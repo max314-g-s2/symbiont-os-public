@@ -1,0 +1,106 @@
+# The development link (D32, D41)
+
+For the developer and the companion threads. This is not user documentation: the stranger of spec §1 never needs it.
+
+The dev qube `a10_SymbiontOS` reaches the box over a USB-C Ethernet adapter that sys-usb hands to the qube (row `dev_link` of `docs/reference.md`). The adapter carries `10.10.10.2/24` and no gateway, so the box never becomes the qube's default route (D32). A keeper puts the address back whenever the adapter loses it (D41).
+
+## Why a keeper
+
+On 2026-11-18 the first T01 session stopped because the box did not answer: the adapter in the qube was down and had no address. The box had lost power for a moment (C9). The Qubes attachment of the adapter survived the cut, its configuration did not. What happens inside the qube at that moment was not looked at; the keeper does not depend on it.
+
+## The keeper
+
+`/rw/config/symbiont-devlink.sh` in the qube, owned by root; `/rw/config` survives restarts of the qube. sha256 of the file as installed on 2026-11-18: `1e19ac6be2a239faff4c06673bdc79877d613dd31a3054245ef65a4c468d876e` (row `dev_link_keeper`).
+
+```bash
+#!/bin/bash
+# SymbiontOS dev link keeper (D32): keeps the static address on the USB Ethernet adapter that
+# leads to the box. No gateway on purpose: the box must never become this qube's default route.
+# The adapter loses its configuration when the box loses power; this loop puts it back.
+ADDR=10.10.10.2/24
+SYS=${SYS:-/sys/class/net}
+
+find_iface() {
+  local d
+  for d in "$SYS"/*; do
+    if [ "$(basename "$(readlink -f "$d/device/subsystem" 2>/dev/null)")" = usb ]; then
+      basename "$d"
+      return 0
+    fi
+  done
+  return 1
+}
+
+while true; do
+  if IFACE=$(find_iface); then
+    ip link set "$IFACE" up
+    if ! ip -o -4 addr show dev "$IFACE" | grep -qF "inet $ADDR "; then
+      if ip addr replace "$ADDR" dev "$IFACE"; then
+        logger -t symbiont-devlink "configured $IFACE with $ADDR"
+      fi
+    fi
+  fi
+  sleep 3
+done
+```
+
+Two lines at the end of `/rw/config/rc.local` start it at every boot of the qube:
+
+```bash
+# SymbiontOS dev link keeper: puts the address back whenever the adapter loses it.
+systemd-run --quiet --unit=symbiont-devlink -p Restart=always -p RestartSec=5 /bin/bash /rw/config/symbiont-devlink.sh 2>/dev/null || true
+```
+
+The older block in `rc.local` (it waits 30 seconds after the qube's start for the adapter and sets the address once) stays; the keeper makes it redundant, not wrong.
+
+Proven by Max on 2026-11-18: with the address removed by hand (`sudo ip addr del 10.10.10.2/24 dev enu1`) it was back after 5 seconds, and the journal of the unit carried the line `configured enu1 with 10.10.10.2/24`. The loop's logic was tested by the T01 companion thread against a fake interface tree before it was handed over; a real power cut at the box has not been observed with the keeper in place.
+
+## Commands
+
+Each block is followed by its expected output. `<ssh user>` is the login on the box and `<box address>` its address; the companion thread gives the blocks in the chat with the real values.
+
+1. Qube: is the link up?
+
+```bash
+systemctl is-active symbiont-devlink; ip -br addr show enu1; ip route get 10.10.10.1; ping -c 3 -W 2 10.10.10.1 | tail -2
+```
+
+Expected: `active`; `enu1 UP 10.10.10.2/24 fe80::...`; `10.10.10.1 dev enu1 src 10.10.10.2 ...`; `3 packets transmitted, 3 received`. The ping answers only while the box holds `10.10.10.1` on its LAN port: the reference build does, a fresh Ubuntu does not until phase 02 has run.
+
+2. dom0, only when `enu1` does not exist, which is the state after a restart of the qube:
+
+```
+qvm-usb attach a10_SymbiontOS sys-usb:5-2; qvm-usb
+```
+
+Expected: the adapter's row names `a10_SymbiontOS` under USED BY. If its device id is not `5-2`, use the one listed. The keeper then configures the adapter within seconds.
+
+3. Qube, only when block 1 does not say `active`:
+
+```bash
+sudo systemd-run --quiet --unit=symbiont-devlink -p Restart=always -p RestartSec=5 /bin/bash /rw/config/symbiont-devlink.sh; sleep 4; systemctl is-active symbiont-devlink; ip -br addr show enu1
+```
+
+Expected: `active`, then the address on `enu1`. If the keeper already runs, the first command prints `Failed to start transient service unit: Unit symbiont-devlink.service was already loaded or has a fragment file.`; that message is harmless.
+
+4. Qube: does the box take a login without a prompt, with `sudo -n`?
+
+```bash
+ssh -o BatchMode=yes -o ConnectTimeout=5 <ssh user>@<box address> 'sudo -n true && echo SUDO_OK'
+```
+
+Expected: `SUDO_OK`. `Connection timed out` points back to block 1; `Permission denied` to the key; `a password is required` to the sudo arrangement of the task at hand.
+
+5. Qube: the outages the keeper has repaired.
+
+```bash
+sudo journalctl -t symbiont-devlink --no-pager | tail -20
+```
+
+Expected: one line per repair, ending in `configured enu1 with 10.10.10.2/24`.
+
+## Limits
+
+- After a restart of the qube the adapter has to be attached from dom0 (block 2). Qubes R4.3 can attach an assigned device by itself; that was not tried here.
+- From T01b until phase 02 has run, the box has no IPv4 address on its LAN port. It is then reached over the router at the DHCP address of its WAN port (D32), or over IPv6 link-local on the dev link (D31).
+- To remove the keeper: delete its two lines from `/rw/config/rc.local` and the script; `sudo systemctl stop symbiont-devlink` stops it at once.

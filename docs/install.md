@@ -12,7 +12,7 @@ You need:
 
 - the box (a mini PC or any UEFI x86_64 computer with two Ethernet ports);
 - a USB keyboard and a screen for the box, for this install only;
-- a USB stick of at least 4 GB holding the official Ubuntu Server 24.04.5 ISO image from ubuntu.com, written to the stick with a tool such as Fedora Media Writer (choose "Select .iso file");
+- a USB stick of at least 8 GB holding the official Ubuntu Server 24.04.5 ISO image from ubuntu.com, written to the stick with a tool such as Fedora Media Writer (choose "Select .iso file");
 - an Ethernet cable from your router to the box;
 - a second Ethernet cable, for the Fedora computer, which you plug in after the install (section 18).
 

@@ -7,7 +7,7 @@ reports are welcome and handled with priority.
 
 Please report vulnerabilities privately. Do not open a public issue.
 
-- Email: **TBD (Max)**: the reporting address will be published here before the first release.
+- Email: physicist341@pm.me
 - Once the repository is public, GitHub's private vulnerability reporting ("Report a
   vulnerability" under the Security tab) can be used as well.
 

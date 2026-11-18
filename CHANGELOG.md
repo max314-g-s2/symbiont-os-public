@@ -22,3 +22,7 @@ All notable changes to SymbiontOS are recorded here. The format follows
   the documents, a Claude Code permission file, and the schedule re-baseline to a 2026-12-13
   release (D22).
 - Reference-build capture script (`scripts/capture_reference_build.py`: read-only, redacting, with manifest and fixture comparison), the redacted inventory of the reference build (`docs/reference-build.md`) and the Ubuntu Server install guide draft (`docs/install.md`).
+- Closing packet of T01 (documents only): decisions D38 to D41 (the drive, Python 3.12 for the
+  dev environment, one WAN uplink at a time with Wi-Fi alone as a requirement, the dev-link
+  keeper), the T01b handoff and `docs/dev_link.md`; `docs/install.md` asks for a stick of
+  8 GB; the reporting address in SECURITY.md.

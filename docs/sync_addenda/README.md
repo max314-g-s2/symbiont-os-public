@@ -6,3 +6,4 @@ Late inputs, one addendum per input, from `docs/templates/sync_addendum.md` (the
 
 | Date | Item | Values filled | Pull request |
 | --- | --- | --- | --- |
+| 2026-11-18 | Max's inputs during T01: the answers to O1 to O5, the drive, the dev environment, the power socket | `python_dev`, `k9_drive_symbiont`, `gate_dates`, SECURITY.md | the T01 closing packet |
