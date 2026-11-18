@@ -1,6 +1,6 @@
 # Installing Ubuntu Server on the box
 
-Draft written in T01; T01b follows it on the real box and records every stumble; screenshots arrive in T12.
+Draft written in T01. T01b followed it on the real box on 2026-11-18; its findings stand at the end of this file as items for T12, and the text between here and there is unchanged. Screenshots arrive in T12.
 
 This guide takes you from an empty box to Ubuntu Server 24.04.5 with an encrypted disk, ready for the Symbiont Companion. It takes about 30 minutes, most of it waiting. You type on the box itself only during this install and, until the Companion sets up remote unlocking, at each start of the box.
 
@@ -172,3 +172,43 @@ Keep the keyboard and the screen attached for now. When the Companion has instal
 ## 20. Next: the Symbiont Companion
 
 The box is ready. Install the Symbiont Companion on your Fedora computer and add the server: the Companion finds the box over the cable, asks for the Ubuntu username and password of section 12, runs a connection test and then leads you through its wizard. The Companion's own guide is written in T12.
+
+## Findings of T01b (2026-11-18): items for T12
+
+This section is a record for the developers and leaves the guide with T12. T01b installed Ubuntu Server 24.04.5 on the reference box with this guide (installer version 24.04.5, row `k9_installer_version` of `docs/reference.md`). Three screens were photographed (the network screen before and after the edit of section 7, the storage summary of section 11); for the others the thread read the installer's source at the tag of the same version. What was neither photographed nor reported is said so below, and stays open.
+
+### Stumbles
+
+1. **Section 7, the port without a cable (it carries D31).** The entry reads "disabled autoconfiguration failed", and the installer then leaves that port out of the installed system's network configuration (row `subiquity_port_without_address`). The guide calls the state "expected and fine" and makes the edit conditional. T12: the edit ("Edit IPv4", "Automatic (DHCP)", "Save") becomes a fixed step for the port without a cable, with the words of the screen: before the edit "disabled autoconfiguration failed", after it "not connected" and "DHCPv4" with a spinner (photos). With the edit done the port carried its link-local address as soon as a cable was in (row `k9_fresh_lan_link_local`).
+2. **Section 19, the first boots are slow.** With the second port on DHCP and no cable in it, the boot waits two minutes for the network (row `k9_fresh_boot_wait`). T12: say so. T03: phase 02 ends the wait.
+3. **Section 10, two disks are offered.** The installer lists the USB stick as a disk as well (photo of the storage summary). T12: name what identifies the right disk, its model and its size.
+4. **Section 10, the subtitle.** Under its title the screen reads "Configure a guided storage layout, or create a custom one:", and that line is what was read as the screen's name in T01b. T12: quote it.
+5. **Section 3, the title.** The language screen is not titled "Welcome!": its title is a row of five greetings with "Welcome!" as the third (source; not read on the box).
+6. **Section 4, a second place.** The check for an installer update runs twice, after the language screen and again after the mirror screen (source), so "Installer update available" can appear after section 9 when the network came up only in the network screen. In the Wi-Fi boot of T01b it did not appear there. T12: one sentence in section 9.
+7. **Section 14, a box that cannot be changed.** "Allow password authentication over SSH" is ticked and locked while no key is imported (source; not reported from the box). T12: reword "Keep ... ticked".
+8. **Section 16, a title in between.** "Updating system" stands between "Installing system" and "Installation complete!" while security updates are applied (source; not reported from the box). The installed kernel was newer than the installer's own (row `k9_fresh_os`), so updates were applied.
+9. **Sections 1 and 2, the stick.** T01b booted the image from a Ventoy stick, not from a stick written with Fedora Media Writer, so the guide's own way of writing the stick was not exercised. The boot-menu key of the reference box and the entries of Ubuntu's boot menu were not recorded. T12 or Gate 3 records them. A server install takes the GA kernel by default (rows `ubuntu_server_kernel_default` and `k9_fresh_os`).
+10. **Section 7, the Wi-Fi branch (D40).** With the wireless adapter in, the screen lists a third entry of type `wlan` (photo). Its form takes the network's name and password, and its own notice reads "Only open or WPA2/PSK networks are supported at this time." (source). T12 writes the branch and states that limit. Result of the test: row `k9_installer_wifi`.
+11. **The durations.** "About 30 minutes" and "10 to 20 minutes" were not measured in T01b (row `k9_install_minutes` is still a stub).
+12. **Not recorded.** The wording of the passphrase prompt (section 19), of the recovery-key option (section 10; the source reads "Also create a recovery key") and of the request to remove the installation medium (section 17).
+
+### Screen titles
+
+| section | title in this guide | title in the installer's source, tag 24.04.5 | read on the box in T01b |
+|---|---|---|---|
+| 2 | the boot menu with "Try or Install Ubuntu Server" | not part of the installer's source | not recorded |
+| 3 | "Welcome!" | five greetings in a row, "Welcome!" the third | not recorded |
+| 4 | "Installer update available" | the same | not recorded |
+| 5 | "Keyboard configuration" | the same | not recorded |
+| 6 | "Choose the type of installation" | the same | not recorded |
+| 7 | "Network configuration" | the same | yes (photos) |
+| 8 | "Proxy configuration" | the same | not recorded |
+| 9 | "Ubuntu archive mirror configuration" | the same | not recorded |
+| 10 | "Guided storage configuration" | the same, with the subtitle of stumble 4 | the subtitle, by Max's report |
+| 11 | "Storage configuration", then "Confirm destructive action" | the same | the first: yes (photo); the dialog: not recorded |
+| 12 | "Profile configuration" (also seen as "Profile setup") | "Profile configuration"; "Profile setup" does not occur | not recorded |
+| 13 | "Upgrade to Ubuntu Pro" | the same | not recorded |
+| 14 | "SSH configuration" (also seen as "SSH Setup") | "SSH configuration"; "SSH Setup" does not occur | not recorded |
+| 15 | "Featured server snaps" | the same | not recorded |
+| 16 | "Installing system", then "Installation complete!" | the same, with "Updating system" in between | not recorded |
+| 19 | the prompt "Please unlock disk" | not part of the installer's source | not recorded |

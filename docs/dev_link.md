@@ -99,6 +99,49 @@ sudo journalctl -t symbiont-devlink --no-pager | tail -20
 
 Expected: one line per repair, ending in `configured enu1 with 10.10.10.2/24`.
 
+## The fresh box (since T01b)
+
+Since T01b the box runs a fresh Ubuntu Server and is reached as `ssh symbiont-box` (row `box_ssh_alias` of `docs/reference.md`): an entry in the qube's SSH configuration that holds the box's router-side address, the login and the key of the dev link. The alias is the only name of the box in the repository. `sudo -n` works through the drop-in `/etc/sudoers.d/90-symbiont-dev`, a development convenience that does not survive the wiped-drive install of Gate 2. `<dev-link key>` and `<link-local address>` stand for values the thread gives in the chat.
+
+6. Qube: does the fresh box take a login through the alias, with `sudo -n`?
+
+```bash
+ssh -o BatchMode=yes -o ConnectTimeout=5 symbiont-box 'sudo -n true && echo SUDO_OK; uname -r'
+```
+
+Expected: `SUDO_OK` and the kernel's version. No connection: the box is off, or it waits at the passphrase prompt on its own screen. Every start and every power cut (C9) leaves it there until the passphrase is typed at its keyboard.
+
+7. Qube: is the box on the dev link? IPv6 link-local (D31) needs no router.
+
+```bash
+ping -6 -c 3 -W 2 ff02::1%enu1 | tail -2; ip -6 neigh show dev enu1
+```
+
+Expected, as measured in T01b (row `dev_qube_ip6_input`): the ping reports `0 received` although the box answers, because the qube's own firewall drops the answers; the neighbour table lists the box's `fe80::` address with its hardware address. A ping to that address is answered: `ping -6 -c 3 <link-local address>%enu1`.
+
+8. Qube: a login over the dev link.
+
+```bash
+ssh -o BatchMode=yes -o IdentitiesOnly=yes -i <dev-link key> -o HostKeyAlias=<box address> <ssh user>@<link-local address>%enu1 'echo LINK_LOCAL_LOGIN_OK'
+```
+
+Expected: `LINK_LOCAL_LOGIN_OK`. The zone suffix `%enu1` belongs in the destination; inside `-o HostName=` ssh reads the percent sign as a token and fails. `HostKeyAlias` names the address under which the host key was recorded at the first login, so the same key is accepted on this path.
+
+9. Qube: when did the Ubuntu installer do what? Read-only; it is the source for row `k9_install_minutes`.
+
+```bash
+ssh -o BatchMode=yes symbiont-box 'sudo -n bash -s' <<'EOS'
+cd /var/log/installer || exit 1
+for f in subiquity-server-debug.log.*; do
+  [ -f "$f" ] || continue
+  echo "== $f"
+  grep -E ' subiquity/Install/install(/(configure_apt|curtin_install|postinstall(/run_unattended_upgrades)?))?:[0-9]+ (start|finish):' "$f" | cut -c1-150
+done
+EOS
+```
+
+Expected: a line `== subiquity-server-debug.log.<number>`, then about ten lines that begin with a date and a time on the installer's clock and end in `start:` or `finish:` with the step's description. The install ran from the `start` line of `curtin_install` to the `finish` line of `install`. The pattern follows the installer's source at tag `24.04.5` (`subiquitycore/log.py`; `subiquitycore/core.py` lines 102 to 110; the decorators in `subiquity/server/controllers/install.py`). It has not been run on the box: if it misses, only the `==` line appears, and nothing is changed either way.
+
 ## Limits
 
 - After a restart of the qube the adapter has to be attached from dom0 (block 2). Qubes R4.3 can attach an assigned device by itself; that was not tried here.

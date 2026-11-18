@@ -145,6 +145,7 @@ Browser -> http://<lan .1>:5000   Deep Research|   nginx login + Open WebUI + Do
 - Default subnets, ports and paths live in `defaults.py` only; no machine-specific literal in code (`test_literals`). Documentation may show reference-build values only on lines marked "Reference build example".
 - Exit codes of `symbiont-install`: 0 success, 1 phase failed, 2 usage or config error, 3 another run holds the lock.
 - Documents in `docs/` use no em-dashes; ranges are written "a to b"; tables never contain a pipe inside a cell.
+- Dates in the documents, in file names and in the gates are UTC dates; a gate is met if its condition holds before the end of its UTC day (D48).
 - Commits by Claude Code carry the `Co-Authored-By` trailer of D36; pull requests are squash-merged by Max (D14, D34).
 
 ## 12. Acceptance tests (additions)
@@ -167,3 +168,4 @@ C1 to C8 of `docs/decision_log.md`, each with the task that answers it. The Plan
 
 - Narrow the Project's GitHub sync to `docs/`, `CLAUDE.md` and `README.md` once the Project's knowledge exceeds 1.5 of 2.0 MB (status line of 2026-11-18).
 - Qubes `.lan` resolution from disposable qubes is not possible; IP-based URLs stay primary (reference build limitation, carried over).
+- The OpenVINO backend of llama.cpp for Intel hardware: a Linux release archive exists at v1.0.0 (row `llama_cpp_version_t02` of `docs/reference.md`), outside the backend list of §5; a candidate for v0.2 once T02's numbers stand (status line 7 of the T01b packet).

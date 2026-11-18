@@ -26,3 +26,7 @@ All notable changes to SymbiontOS are recorded here. The format follows
   dev environment, one WAN uplink at a time with Wi-Fi alone as a requirement, the dev-link
   keeper), the T01b handoff and `docs/dev_link.md`; `docs/install.md` asks for a stick of
   8 GB; the reporting address in SECURITY.md.
+- Closing packet of T01b (documents only): the measured rows of the fresh box in
+  `docs/reference.md`, the findings of the install in `docs/install.md`, decisions D42 to D48
+  (the ground of the T02 benchmark, its correctness criterion, UTC dates), the T02 handoff and
+  kick-off prompts, and the fresh-box blocks of `docs/dev_link.md`.
