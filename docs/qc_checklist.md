@@ -1,0 +1,81 @@
+# Quality-control checklists (companion threads and code sessions)
+
+Procedure only. The state of the project is in `docs/STATUS.md`, the decisions in `docs/decision_log.md`; this file is about how to check work, not what it is. Adapted on 2026-11-18 from Max's project template kit v1.0 (D21) to this repository: the tests live under `installer/tests/` and run from `installer/`, the tools are pinned in `requirements-dev.txt`, pull requests are squash-merged (D14, D34), and the machine under test is a real box reached over SSH.
+
+## A. Starting a companion thread
+1. Read `docs/STATUS.md` and the handoff and expectations files of the task; state the next step in two lines and whether the request fits spec §7.1.
+2. Confirm the Project mirror is current: search the Project's knowledge for the newest decision number named in STATUS.md; if it is absent, ask Max to sync the GitHub source, or to upload STATUS.md, TASKS.md and the tail of the decision log.
+3. Numbers come from `docs/reference.md` and the decision log with their tags; a number from an earlier thread is stale until it is found there.
+4. End of thread: the closing packet as a docs-only pull request (section E), with the timeline map (D35) in STATUS.md §6 and in the handoff message.
+
+## B. Approving a Claude Code plan (plan mode, highest effort)
+Approve only if all are true in the plan as written:
+1. It names the files it read, in the order the prompt lists them, and the branch `task/<id>`.
+2. It repeats the task's acceptance and stop conditions verbatim and ends in one pull request to `main`.
+3. It states it will add, change or remove no value in `defaults.py`, no key in the config schema and no dependency pin; a structural change only with a decision-log line.
+4. Every claim it will assert is in the acceptance column; everything else is "reported, not asserted".
+5. Outputs a reviewer needs are committed under `installer/tests/`, `docs/` or `docs/benchmarks/`; archives of the box stay outside the clone.
+6. Any test or fixture it must change is named, with the reason; fixtures are replaced only by captured real outputs named in the handoff, never edited to pass.
+7. It stops on a value it needs that is not in the documents rather than assuming one.
+8. For a task that touches the box: every on-box command is listed, marked read-only or writing, with its expected output; nothing runs on the box before the plan is approved.
+Reject with the prompt line it contradicts; answer questions only from the documents; a value that is not in the documents is a stub, never a number. A verdict that needs changes is paste-ready revision text (R1 to Rn); answers are one paste-ready block (A1 to An).
+
+## C. Reviewing a pull request before the merge
+In the thread's own clone where the session has one (the planning threads of this project have had read access to the repository through the GitHub integration), otherwise from the diffs and outputs Max pastes:
+```
+git fetch origin && git switch <branch> && git pull
+cd installer && ../.venv/bin/python -m pytest -q && cd ..   # count must not drop; new tests for new functions
+.venv/bin/ruff check . && .venv/bin/ruff format --check .
+git ls-files -z '*.sh' | xargs -0 -r .venv/bin/shellcheck
+.venv/bin/python scripts/check-compose.py
+git diff main --stat -- installer/symbiont_install/defaults.py   # empty, or a decision-log line names the change
+git diff main --stat -- installer/tests/fixtures/                 # empty, or the handoff names the captured outputs
+git diff main -- docs/TASKS.md            # only the task's status and any refinement with a decision line
+git diff main -- docs/decision_log.md     # the session's section; numbers as single roundings of committed files
+git diff main -- docs/reference.md        # rows added only as [stub] or [traced] by a code session
+git diff main --stat -- <every path on the handoff's untouched list>   # empty
+GH_PAGER=cat gh pr checks <n>             # lint and gitleaks green
+```
+Then, item by item against the handoff's acceptance list: pass or fail, each fail with the failing line. Where the task ran on the box, compare the pull request body's command transcripts with the handoff's expected outputs; a claim about the box that has no transcript is "not verified". Then one look per pull request: the number or inventory the task exists to produce, against the expectation recorded before the run. Record the count ("n of n, k fixes"). Max merges with `gh pr merge <n> --squash --delete-branch`, then `git switch main && git pull`.
+
+## D. One at a time
+- At most one open task pull request at any time. Two open pull requests both rewrite STATUS.md and TASKS.md and conflict.
+- A code session gets the kick-off prompt, the task's row and the handoff file; nothing else from the threads. It may read the reference documents under `~/symbiont-plan/` where the handoff says so; nothing from there is quoted into the repository except configuration structure on lines marked "Reference build example".
+- Never run two tasks that touch the same module in parallel.
+- The box is touched by one session at a time; a thread never runs commands on the box.
+
+## E. Docs pull requests from a companion thread
+- With push access: a branch `docs/<date>-<what>` from `main`, the edits, the checks of section C, a pull request; the thread does not merge.
+- Without push access: a bundle as a tree overlay (paths as in the repository) with a checklist from `docs/templates/docs_pr_checklist.md` and, for edits inside existing files, a guarded patch script from `docs/patches/apply_docs_TEMPLATE.py`. Max moves the bundle into the qube with `qvm-copy`; it lands in `~/QubesIncoming/<source qube>/`.
+- Verify before the commit: `git diff main --stat`, the pytest run (it includes the shape tests of the documents), ruff.
+- Never introduce a status tag or a document shape the shape tests have not been told about.
+- Pipes inside table cells split Markdown rows; write "a or b" or "a, b", never a pipe.
+- No em-dashes in the documents (spec §11).
+
+## F. Working with Max (standing rules for every thread)
+1. Every terminal action is delivered as complete, copy-paste-ready command blocks, in order, with the expected output stated after each block; never "edit the file so that", never a prose description of steps that could be a command.
+2. File edits are made by the thread, not by hand: Max uploads the current file (or the thread reads it from the repository), the thread returns the modified file or a pull request, and Max merges. Hand-edit instructions are the fallback only when the file was never shown to the thread, and then they name exact old and new text.
+3. Bundles come as a tree overlay with a checklist file that carries the commands of rule 1, the verification lines and the commit, push, pull-request and merge commands.
+4. Verification precedes commit: the checklist's checks run before `git add -A`, and a failing check stops the procedure with the failing line sent to the thread.
+5. Pagers off in every block (`GIT_PAGER=cat`, `GH_PAGER=cat`); long blocks from a script file; a command piped into `bash` pasted alone.
+6. Qubes mechanics: dom0 commands are marked as such and kept separate from AppVM commands; files reach the qube by `qvm-copy`; the template is touched only for package installs (`sudo dnf install` in the template, then shut it down and restart the AppVM).
+7. Every handoff message to Max ends with the timeline map (D35): all planned tasks, projected effort, dates, gates, the next step marked.
+
+## G. Reproducibility of outputs
+- Rendered templates are deterministic: the same `config.json` and `hardware.json` render byte-identical files except for the provenance header's timestamp, which is excluded from the comparison. Tests render with dummy values and validate the result (`docker compose config`, `xmllint`, `nft -c -f` where available).
+- Benchmark and capture outputs under `docs/benchmarks/` carry a sidecar per file: sha256, the exact command, the llama.cpp version or tool version, the commit, the date, the machine (`reference_box` or the dev qube), and whether a rerun reproduced the number within the stated spread.
+- Archives of the box (T01's capture, the Library test documents) stay outside the clone; the repository holds their manifest hashes in the decision log, never the files.
+- The Project mirror excludes nothing yet; narrow it to `docs/`, `CLAUDE.md` and `README.md` when its capacity passes 1.5 of 2.0 MB (spec §15).
+
+## H. Working on the box
+- Before phase 02 has run, a fresh box is reached at the DHCP address its WAN port gets from the router; afterwards at the LAN gateway address over the dev link (D32).
+- Read-only first: every capture, benchmark or inspection command is read-only unless the task row says otherwise; `sudo -n` only, never an interactive prompt; `BatchMode=yes` on every SSH call.
+- A command that changes the box is run only by a phase of `symbiont-install` (or by the task's named script), after the plan was approved, and its exact command and expected output stand in the pull request body.
+- Never `set -e` with pipelines in a shell wrapper; Python subprocess calls with explicit return-code handling.
+- Nothing from the box's filesystem is committed verbatim: hostnames, MACs, addresses, usernames and keys are redacted or parameterised; a captured real output enters `installer/tests/fixtures/` only after the review confirmed it carries no identifying value beyond the hardware description.
+
+## I. Secrets hygiene before every commit
+- `git diff main --name-only` contains no file from `~/symbiont-plan/`, no `*.pem`, `*.key`, `.env`, htpasswd or `secrets` file.
+- `git diff main | grep -nE 'WEBUI_SECRET_KEY|OWUI_API_KEY|secret_key|PASSWORD=|password:|psk:|PRIVATE KEY|sk-[A-Za-z0-9]{8}|eyJ[A-Za-z0-9_-]{10}'` prints nothing but documented placeholder lines.
+- Fixtures with credential-shaped fields use low-entropy placeholders (`example-not-a-secret`), so gitleaks stays quiet and no allowlist is needed.
+- CI's gitleaks job is the gate; a finding there stops the merge until the history is clean (a rewrite before the repository is public is acceptable only by a decision line).

@@ -25,6 +25,9 @@ companion/dist/
 companion/src-tauri/target/
 node_modules/
 
+# Claude Code: personal permission overrides stay local
+.claude/settings.local.json
+
 # Editors and OS
 .idea/
 .vscode/

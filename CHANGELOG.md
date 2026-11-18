@@ -17,3 +17,7 @@ All notable changes to SymbiontOS are recorded here. The format follows
   `admin_password` must be at least 12 characters.
 - Phase 00 preflight with hardware detection (`hardware.json`).
 - CI lint workflow: shellcheck, ruff, pytest, compose template check, gitleaks.
+- Two-thread method (D21): the six method documents under `docs/` (STATUS, decision log, spec,
+  reference, TASKS, qc checklist), templates, the T01 handoff and kick-off prompt, shape tests of
+  the documents, a Claude Code permission file, and the schedule re-baseline to a 2026-12-13
+  release (D22).

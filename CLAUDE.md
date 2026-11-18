@@ -44,3 +44,27 @@ symbiont-airgap · symbiont-install · symbiont-ingest · "air-gap tests 1 to 12
 ## Out of scope for v0.1 (do not start)
 Suricata, Prometheus/Grafana, BorgBackup automation, Windows/macOS builds, Tailscale, API keys, WireGuard, multi-user,
 `server` network mode, MinerU, LiteLLM, vLLM, bootable SSD images, any ISO generation, Ubuntu rebranding.
+
+## Method (two-thread, D21)
+- Read `docs/STATUS.md` first, then the task's row in `docs/TASKS.md`, the handoff file the kick-off names, and the
+  decisions it names in `docs/decision_log.md`. `docs/spec.md` (scope, locks) and `docs/reference.md` (numbers with
+  tags and locators) are the source of truth; chat history and the Master Plan are not.
+- One task per session, on branch `task/<id>` from `main`. Plan mode first; present the plan before writing code.
+  End with one pull request (`gh pr create`) and stop. Never merge; never push to `main`. Max merges by squash.
+- Never open a file under `docs/handoffs/` whose name starts with `expectations_`.
+- No new decision number: a decision you need is a question to the thread before the plan. No value in `defaults.py`,
+  no config key and no dependency pin added, changed or removed without a decision-log line. Never fill a value in
+  `docs/reference.md`; a session may add a row tagged [stub] or [traced] with a note.
+- Assert only what the task's acceptance column names; everything else is reported, not asserted. Every number
+  written into `docs/decision_log.md` is a single rounding of a value in a committed file or a pasted transcript.
+- Blocked means stop: write the blocker to `docs/STATUS.md` §3, set the task to blocked with the reason, push, open a
+  draft pull request, end the session.
+- End of every session: rewrite `docs/STATUS.md` (sections 1 to 6; it is rewritten, never appended, under 200 lines),
+  write the session's section of `docs/decision_log.md`, set the task's status in `docs/TASKS.md`, add a CHANGELOG line.
+- Tests: `cd installer && ../.venv/bin/python -m pytest -q`, never bare `pytest`; `ruff check .` and
+  `ruff format --check .` from the root; tools pinned in `requirements-dev.txt`. No test is deleted, skipped or marked
+  as expected to fail; fixtures are replaced only by captured real outputs named in the handoff.
+- On the box: read-only unless the task row says otherwise; `sudo -n` and `BatchMode=yes`; nothing runs on the box
+  before the plan is approved; every on-box command and its expected output stand in the pull request body.
+- Documents: no em-dashes; no pipe inside a table cell; terminology as above, never paraphrased.
+- Commits carry `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>` (D36).

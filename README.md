@@ -17,6 +17,9 @@ The target user is a researcher who never has to open a terminal.
 ## Status
 
 Pre-release. Nothing here is usable yet; the first public release (v0.1.0) is in progress.
+Where the work stands, what comes next and the timeline: [`docs/STATUS.md`](docs/STATUS.md).
+How the project is built (one task per Claude Code session, reviewed by a companion thread,
+merged by the maintainer): [`CLAUDE.md`](CLAUDE.md) and [`docs/qc_checklist.md`](docs/qc_checklist.md).
 
 ## Repository map
 
