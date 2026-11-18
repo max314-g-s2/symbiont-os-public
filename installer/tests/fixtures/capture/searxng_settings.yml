@@ -1,0 +1,5 @@
+server:
+  secret_key: "example-not-a-secret"
+  limiter: false
+redis:
+  url: redis://valkey:6379/0

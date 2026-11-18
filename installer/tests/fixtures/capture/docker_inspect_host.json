@@ -1,0 +1,22 @@
+[
+    {
+        "Name": "/engine",
+        "Config": {
+            "Image": "example/engine:latest",
+            "Env": [
+                "OLLAMA_NUM_GPU=999",
+                "OLLAMA_KEEP_ALIVE=-1",
+                "PATH=/usr/local/bin:/usr/bin"
+            ],
+            "Labels": {}
+        },
+        "HostConfig": {
+            "SecurityOpt": [
+                "apparmor=engine-profile"
+            ]
+        },
+        "Mounts": [
+            {"Type": "volume", "Name": "models", "Destination": "/root/.ollama"}
+        ]
+    }
+]

@@ -1,0 +1,174 @@
+# Installing Ubuntu Server on the box
+
+Draft written in T01; T01b follows it on the real box and records every stumble; screenshots arrive in T12.
+
+This guide takes you from an empty box to Ubuntu Server 24.04.5 with an encrypted disk, ready for the Symbiont Companion. It takes about 30 minutes, most of it waiting. You type on the box itself only during this install and, until the Companion sets up remote unlocking, at each start of the box.
+
+The installer shows one screen at a time. Each section below is one screen, in the order they appear. The screen titles are given as we expect them; where the real installer words a title differently, the title is marked "wording to be confirmed in T01b", and you go by the position of the screen, not by its exact title.
+
+## 1. Before you start
+
+You need:
+
+- the box (a mini PC or any UEFI x86_64 computer with two Ethernet ports);
+- a USB keyboard and a screen for the box, for this install only;
+- a USB stick of at least 4 GB holding the official Ubuntu Server 24.04.5 ISO image from ubuntu.com, written to the stick with a tool such as Fedora Media Writer (choose "Select .iso file");
+- an Ethernet cable from your router to the box;
+- a second Ethernet cable, for the Fedora computer, which you plug in after the install (section 18).
+
+Everything on the box's disk is erased during the install. Copy off anything you want to keep first.
+
+Choose the disk encryption passphrase now (section 10) and write it on paper. Use at least 20 characters; a sentence of five or six unrelated words works well. Without it nobody, including you, can read the disk again.
+
+## 2. Start the box from the USB stick
+
+Screen title (wording to be confirmed in T01b): the boot menu with "Try or Install Ubuntu Server".
+
+1. Plug the router cable into one of the box's Ethernet ports. Either port works.
+2. Plug the USB stick, the keyboard and the screen into the box.
+3. Switch the box on and press the boot-menu key of your box while it starts (on many mini PCs this is F7, F10, F11 or F12; the box's manual names it; the key for the reference box is to be confirmed in T01b).
+4. Choose the USB stick in the boot menu.
+5. At the menu with "Try or Install Ubuntu Server", press Enter.
+
+The installer starts after a minute.
+
+## 3. Language
+
+Screen title (wording to be confirmed in T01b): "Welcome!", with a list of languages.
+
+Choose your language with the arrow keys and press Enter. The rest of this guide uses the English wording.
+
+## 4. Installer update
+
+Screen title (wording to be confirmed in T01b): "Installer update available".
+
+This screen appears only when the box is online and a newer installer exists. Choose "Continue without updating" and press Enter. If the screen does not appear, go on to the next section.
+
+## 5. Keyboard
+
+Screen title (wording to be confirmed in T01b): "Keyboard configuration".
+
+Choose the layout of your keyboard (for most US keyboards: English (US)), then "Done".
+
+## 6. Type of installation
+
+Screen title (wording to be confirmed in T01b): "Choose the type of installation".
+
+1. Choose "Ubuntu Server" (not "Ubuntu Server (minimized)").
+2. Leave "Search for third-party drivers" unticked; the Companion installs what your hardware needs later.
+3. Choose "Done".
+
+## 7. Network
+
+Screen title (wording to be confirmed in T01b): "Network configuration".
+
+The screen lists the box's network ports: two Ethernet entries, one per port, each with a name chosen by the system. Both must be enabled and set to get their address automatically (DHCP), because the Companion finds the box later through the second port.
+
+1. The port with the router cable shows an address after a few seconds (four numbers separated by dots). That port is ready.
+2. The port without a cable shows no address, or "disabled", or "not connected". This is expected and fine: nothing is plugged into it yet.
+3. For each of the two Ethernet entries, check that IPv4 is set to "Automatic (DHCP)". If an entry says "disabled" or shows another method: select the entry, press Enter, choose "Edit IPv4", choose "Automatic (DHCP)", then "Save".
+4. Do not set up Wi-Fi, a bond or a VLAN.
+5. Choose "Done".
+
+## 8. Proxy
+
+Screen title (wording to be confirmed in T01b): "Proxy configuration".
+
+Leave the field empty and choose "Done".
+
+## 9. Ubuntu archive mirror
+
+Screen title (wording to be confirmed in T01b): "Ubuntu archive mirror configuration".
+
+Keep the address the installer proposes. It tests the mirror over the router connection; wait until the test reports success, then choose "Done". If the box has no internet connection, the installer says so; you can continue, and the Companion's connection test later reports the missing connection.
+
+## 10. Storage: guided layout and encryption
+
+Screen title (wording to be confirmed in T01b): "Guided storage configuration".
+
+1. Choose "Use an entire disk" and select the disk that will hold SymbiontOS. Everything on it is erased.
+2. Leave "Set up this disk as an LVM group" ticked.
+3. Tick "Encrypt the LVM group with LUKS".
+4. Type the passphrase you wrote down (section 1) into "Passphrase" and again into "Confirm passphrase".
+5. If the screen offers to create a recovery key as well, leave it unticked (wording and behaviour to be confirmed in T01b).
+6. Choose "Done".
+
+## 11. Storage: summary and confirmation
+
+Screen title (wording to be confirmed in T01b): "Storage configuration", followed by the dialog "Confirm destructive action".
+
+The summary lists the new layout: a small boot partition, the encrypted LVM group and, in it, the root volume. On a large disk the root volume uses only part of the group and the rest is shown as free space. Leave it so: SymbiontOS grows the root volume itself during its install (D29).
+
+1. Choose "Done".
+2. The dialog "Confirm destructive action" warns that the disk will be formatted. Choose "Continue".
+
+## 12. Profile
+
+Screen title (wording to be confirmed in T01b): "Profile configuration" (also seen as "Profile setup").
+
+Fill in:
+
+- "Your name": any name, for example your own.
+- "Your server's name": a short name in lowercase letters, digits and hyphens, for example `symbiont`.
+- "Pick a username": a short lowercase name for the Ubuntu login, for example `installer`.
+- "Choose a password" and "Confirm your password": a password of at least 12 characters, written down with the passphrase.
+
+These Ubuntu credentials are only for the install: the Companion asks for them once, to connect to the box and install SymbiontOS. The Companion's wizard then asks for the appliance username and password, which you use every day for Vault, Studio and the Symbiont Console.
+
+Choose "Done".
+
+## 13. Ubuntu Pro
+
+Screen title (wording to be confirmed in T01b): "Upgrade to Ubuntu Pro".
+
+Choose "Skip for now", then "Continue".
+
+## 14. SSH
+
+Screen title (wording to be confirmed in T01b): "SSH configuration" (also seen as "SSH Setup").
+
+1. Tick "Install OpenSSH server". The Companion talks to the box through it.
+2. Keep "Allow password authentication over SSH" ticked, so the Companion can log in with the Ubuntu username and password of section 12.
+3. Do not import an SSH key.
+4. Choose "Done".
+
+## 15. Featured server snaps
+
+Screen title (wording to be confirmed in T01b): "Featured server snaps".
+
+Select nothing and choose "Done".
+
+## 16. Installation
+
+Screen title (wording to be confirmed in T01b): "Installing system", then "Installation complete!".
+
+The installer copies the system and, when the box is online, downloads security updates. This takes 10 to 20 minutes. Wait until the title changes to "Installation complete!" and the option "Reboot Now" appears.
+
+## 17. Reboot and remove the USB stick
+
+1. Choose "Reboot Now".
+2. When the screen asks you to remove the installation medium, pull out the USB stick and press Enter.
+
+## 18. Cabling
+
+The box has two Ethernet ports:
+
+- one goes to your router (the cable you used for the install);
+- the other goes to your Fedora computer, with the second cable.
+
+Plug in the Fedora cable now. It does not matter which port is which: when the Companion's wizard asks about the cables, it makes each port's light blink and asks you which cable is in the blinking port.
+
+## 19. First boot: the encryption passphrase
+
+Screen title (wording to be confirmed in T01b): the prompt "Please unlock disk" followed by the name of the encrypted volume.
+
+At every start the box waits for the disk passphrase before it boots:
+
+1. Type the passphrase of section 10 on the box's keyboard and press Enter. Nothing appears on the screen while you type; that is normal.
+2. The box finishes starting and shows a login prompt with the server's name. You do not need to log in on the box.
+
+Keep the keyboard and the screen attached for now. When the Companion has installed SymbiontOS, its installer phase 03 sets up remote unlocking (D16): from then on you enter the passphrase in the Companion's unlock dialog, and the box needs no keyboard or screen.
+
+## 20. Next: the Symbiont Companion
+
+The box is ready. Install the Symbiont Companion on your Fedora computer and add the server: the Companion finds the box over the cable, asks for the Ubuntu username and password of section 12, runs a connection test and then leads you through its wizard. The Companion's own guide is written in T12.

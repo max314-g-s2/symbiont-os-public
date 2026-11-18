@@ -1,26 +1,26 @@
 # STATUS: SymbiontOS
 
-Updated 2026-11-18 (planning thread "Strategy 1", the transition to the two-thread method, D21). This file is rewritten at the end of every session, never appended to, and stays under 200 lines; history belongs to `docs/decision_log.md`. Section 6 is the timeline map (D35) and is rewritten with every update.
+Updated 2026-11-18 (Claude Code session T01 on `task/T01`, PR #3; T01 in review). This file is rewritten at the end of every session, never appended to, and stays under 200 lines; history belongs to `docs/decision_log.md`. Section 6 is the timeline map (D35) and is rewritten with every update.
 
 ## 1. Where things stand
 
-- `main` is at the squash merge of PR #1 (`7df8688`, Session 0): repository foundation, installer core, phase 00 preflight with hardware detection, placeholders for phases 01 to 12, the 38-gotcha register, CI (shellcheck, ruff, pytest, compose check, gitleaks). 147 tests green.
-- The two-thread method is adopted (D21); this docs pull request adds the six documents, the templates, the shape tests, the Claude Code permission file and the T01 handoff. From its merge on, `docs/` in the repository is the source of truth; the Master Plan v0.4 in the claude.ai Project is the design record and is not edited further.
-- The schedule is re-baselined (D22): G1 2026-11-25, G2 2026-12-02, G3 2026-12-09, G4 (v0.1.0 public) 2026-12-13, hard stop 2026-12-17. Max has not yet confirmed the dates or named blackout days (O1).
-- Hardware: the old box (GandalfAI, the reference build) is cabled to the dev qube `a10_SymbiontOS` over the USB-C Ethernet adapter (`10.10.10.2/24`, no gateway, D32) and to the router; the 970 EVO Plus is not yet installed (T01b).
-- Nothing has been run on the box by this project yet.
+- `main` is at `6aba034`, the squash merge of the docs pull request #2 (the method documents, the re-baseline of D22, the T01 handoff). 153 tests green there.
+- T01 is in review as PR #3 on `task/T01` (not merged): `scripts/capture_reference_build.py` (the read-only capture with redactor, manifest writer, read-only guard, `--list`, `--only`, `--vm-user` and `--compare-fixtures`), its 62 tests in `installer/tests/test_capture_reference_build.py` with synthetic inputs in `installer/tests/fixtures/capture/`, the `docs/install.md` draft, and `docs/reference-build.md` (the redacted inventory and the fixture comparison). The companion thread's revisions R1 to R9 are in the code and the tests.
+- The capture ran on 2026-11-18 against the host and both VMs, read-only, after Max restored the dev link: 106 commands, 102 captured, 4 not present, none refused. The archive lies outside the clone under `~/symbiont-archive/reference-build-<date>-run2/` in the dev qube; its manifest (252 files, 46 of them documents) verifies with `sha256sum -c`, and its hash is in `docs/reference-build.md` and the decision log.
+- Two earlier archive directories are superseded and stay for Max to remove (R8): `reference-build-2026-11-17/` (the aborted attempt, no capture) and `reference-build-2026-11-18/` (the first run, whose redactor broke the JSON of two `docker inspect` outputs on an empty value; fixed in `3937421`, nothing leaked).
+- Fixture findings (reported, not applied; `docs/reference-build.md`): the formats of `lspci -nn`, `free -b`, `ls -l /sys/class/net`, the attribute loop, `/etc/os-release`, `/proc/cpuinfo`, `/proc/net/route` and `ubuntu.sources` match the Session 0 fixtures; `lsblk` and `vgs` differ only because the reference build has no LUKS and no LVM; `vulkaninfo` is absent on the reference build. One value matters beyond format: the box's Ethernet ports are Realtek RTL8125 with the `r8169` driver, not the Intel I226-V with `igc` that the fixtures and `docs/reference.md` row `k9_nics` assume (a question to the thread in the decision log).
+- Hardware: unchanged. The old drive is still in the box, the 970 EVO Plus is not installed (T01b). The dev link came up only after Max set the adapter up by hand: the qube's `/rw/config/rc.local` waits 30 seconds after start for the adapter and leaves it unconfigured when the adapter is attached later.
 
 ## 2. Next step (in order)
 
-1. Max: merge this docs pull request with `gh pr merge <n> --squash --delete-branch`; install `gh` in the template and authenticate it in the qube (runbook in the handoff message); try the branch protection call (O3).
-2. Max: `git switch main && git pull && git switch -c task/T01`; start Claude Code in `~/symbiont-os` in plan mode at the highest effort; paste `docs/prompts/T01_claude_code.md` with the SSH user filled in; open the companion thread with prompt P-D naming T01.
-3. The companion thread: answer the agent's questions from the documents only; approve the plan per qc §B; review the pull request per qc §C; closing packet with the T01b checklist and the T02 handoff.
-4. T01b (Max with the thread): drive swap and the fresh install per `docs/install.md`; the measurements of C7 and D29 recorded in `docs/reference.md`.
+1. The companion thread: review PR #3 per qc §C, including the look at the inventory against the expectations recorded before the run, and the answers to the session's questions in the decision log (row `k9_nics`, the engine's `ollama list`).
+2. Max: merge PR #3 with `gh pr merge 3 --squash --delete-branch`, then `git switch main && git pull`; remove the superseded archive directories named in §1 if wanted.
+3. T01b (Max with the thread): drive swap and the fresh install per `docs/install.md`; the measurements of C7 and D29 recorded in `docs/reference.md`.
 
 ## 3. Blockers
 
 - None in the repository.
-- Calendar: Week 2 of the re-baseline (2026-11-26 to 2026-12-02) holds five sessions (T05, T06, T06b, T07, T08) and Thanksgiving. It fits only if Max is full-time that week; otherwise Gate 2 slips and the drop order of `docs/TASKS.md` applies (C1). Decision with O1.
+- Calendar (unchanged): Week 2 of the re-baseline (2026-11-26 to 2026-12-02) holds five sessions (T05, T06, T06b, T07, T08) and Thanksgiving. It fits only if Max is full-time that week; otherwise Gate 2 slips and the drop order of `docs/TASKS.md` applies (C1). Decision with O1.
 
 ## 4. Inputs owed
 
@@ -30,25 +30,24 @@ Facts and files that only a person can supply, each with its open question in `d
 - O2: the vulnerability reporting address for SECURITY.md (Max, before T15).
 - O3: whether the GitHub plan allows branch protection on the private repository (Max, by 2026-11-19; the runbook command answers it).
 - O4: the first-time user's availability for Gate 3 on 2026-12-09 (Max, by 2026-12-05).
-- O5: whether the USB Wi-Fi adapter stays in the reference setup as WAN failover (Max, before T03).
-- For T01: the SSH user of the old box, pasted into the kick-off prompt; passwordless sudo on the old box for the capture, or acceptance that root-only files are listed as "not captured" (runbook step).
+- O5: whether the USB Wi-Fi adapter stays in the reference setup as WAN failover (Max, before T03). The reference build's netplan carries a Wi-Fi section, and no wireless interface was present at the capture.
 - For T06b: the five Library test documents (one Physical Review two-column paper, one scanned textbook chapter, one born-digital textbook chapter, one arXiv `.tex` with custom macros, one EPUB), supplied outside git.
 - For T12: the Janus engraving file.
 
 ## 5. Green tests
 
-`cd installer && ../.venv/bin/python -m pytest -q`: 153 passed at the head of this pull request (147 of Session 0 plus 6 shape tests), measured in the planning thread's clone on 2026-11-18, and the same 153 under `python -m unittest discover -q tests`. `ruff check .`, `ruff format --check .`, `shellcheck` on `*.sh` and `python scripts/check-compose.py` clean at the same commit.
+`cd installer && ../.venv/bin/python -m pytest -q`: 215 passed at the head of PR #3 (153 of `main` plus 62 in `installer/tests/test_capture_reference_build.py`), measured in the dev qube on 2026-11-18; the same 215 under `python -m unittest discover tests`. `ruff check .`, `ruff format --check .`, `shellcheck` on `*.sh` and `python scripts/check-compose.py --render-only` clean at the same commit.
 
 ## 6. Timeline map (D35; rewritten with every update)
 
-Projection, not measurement: Session 0 is the only completed session and its duration was not recorded, so every duration below is the Master Plan's working assumption (2 to 4 hours of Claude Code per session) plus about one hour of companion-thread review, tagged [assumed] in `docs/reference.md` (row `session_hours_assumed`). Dates shift as a block when a session slips; gates are hard (D22). The next step is marked with "<- next".
+Projection, not measurement: Session 0 and T01 are the only completed sessions and their durations were not recorded, so every duration below is the Master Plan's working assumption (2 to 4 hours of Claude Code per session) plus about one hour of companion-thread review, tagged [assumed] in `docs/reference.md` (row `session_hours_assumed`). Dates shift as a block when a session slips; gates are hard (D22). The next step is marked with "<- next".
 
 | step | what | who | projected effort | window (2026) | gate |
 |---|---|---|---|---|---|
 | T00 | Session 0, repository foundation | Claude Code + review | done | 11-17 | |
-| docs PR | this packet: method documents, T01 handoff | planning thread + Max merge | 0.5 h Max | 11-18 | <- next |
-| T01 | reference-build capture, `docs/install.md` draft | Claude Code 3 h + review 1 h | 4 h | 11-18 to 11-19 | |
-| T01b | drive swap, fresh Ubuntu install, C7 and D29 measurements | Max 2 h + thread 0.5 h | 2.5 h | 11-19 | |
+| docs PR | method documents, T01 handoff | planning thread + Max merge | done | 11-18 | |
+| T01 | reference-build capture, `docs/install.md` draft | Claude Code 3 h + review 1 h | done (PR #3 in review) | 11-18 to 11-19 | |
+| T01b | drive swap, fresh Ubuntu install, C7 and D29 measurements | Max 2 h + thread 0.5 h | 2.5 h | 11-19 | <- next |
 | T02 | engine benchmark, backend and manifest proposal | Claude Code 4 h + box time (downloads, runs) + review 1 h | 5 h plus machine time | 11-19 to 11-21 | |
 | T03 | phases 01 to 03, unlock over SSH | Claude Code 4 h + review 1 h | 5 h | 11-21 to 11-23 | |
 | T04 | phases 04 and 05, engine and models | Claude Code 3 h + review 1 h | 4 h | 11-23 to 11-25 | G1 11-25 |

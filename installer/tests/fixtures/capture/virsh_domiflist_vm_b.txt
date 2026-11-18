@@ -1,0 +1,4 @@
+ Interface   Type      Source   Model    MAC
+---------------------------------------------------------
+ vnet1       network   natnet   virtio   00:00:5e:00:53:b2
+

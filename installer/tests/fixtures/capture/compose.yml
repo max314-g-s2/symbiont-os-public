@@ -1,0 +1,16 @@
+services:
+  webui:
+    image: example/open-webui:main
+    environment:
+      - WEBUI_SECRET_KEY=example-not-a-secret
+      - ENABLE_PERSISTENT_CONFIG=true
+    networks: [internal]
+  research:
+    image: example/research:latest
+    environment:
+      LDR_PASSWORD: example-not-a-secret
+      LDR_DATA_DIR: /data
+      LDR_LLM_MODEL: example-model
+networks:
+  internal:
+    internal: true

@@ -1,0 +1,8 @@
+OpenSSH_9.9p1, OpenSSL 3.2.2 4 Jun 2024
+debug1: Reading configuration data /etc/ssh/ssh_config
+debug1: Connecting to 192.0.2.1 [192.0.2.1] port 22.
+debug1: Server host key: ssh-ed25519 SHA256:examplejumphostkeyexamplejumphostkey000000
+debug1: Authenticated to 192.0.2.1 ([192.0.2.1]:22) using "publickey".
+debug1: Connecting to 192.0.2.40 [192.0.2.40] port 22.
+debug1: Server host key: ssh-ed25519 SHA256:exampletargetkeyexampletargetkey00000000000
+debug1: Authenticated to 192.0.2.40 (via proxy) using "publickey".

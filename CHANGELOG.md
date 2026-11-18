@@ -21,3 +21,4 @@ All notable changes to SymbiontOS are recorded here. The format follows
   reference, TASKS, qc checklist), templates, the T01 handoff and kick-off prompt, shape tests of
   the documents, a Claude Code permission file, and the schedule re-baseline to a 2026-12-13
   release (D22).
+- Reference-build capture script (`scripts/capture_reference_build.py`: read-only, redacting, with manifest and fixture comparison), the redacted inventory of the reference build (`docs/reference-build.md`) and the Ubuntu Server install guide draft (`docs/install.md`).

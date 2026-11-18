@@ -1,0 +1,36 @@
+[
+    {
+        "Name": "/stack-webui",
+        "Config": {
+            "Image": "example/open-webui:main",
+            "Env": [
+                "WEBUI_NAME=Example",
+                "WEBUI_SECRET_KEY=example-not-a-secret",
+                "ENABLE_API_KEYS=false",
+                "LDR_LLM_OPENAI_API_KEY=example-not-a-secret",
+                "PATH=/usr/local/bin:/usr/bin"
+            ],
+            "Labels": {
+                "com.docker.compose.project": "stack",
+                "com.docker.compose.project.working_dir": "/srv/stack"
+            }
+        },
+        "HostConfig": {"SecurityOpt": null},
+        "Mounts": [
+            {"Type": "volume", "Name": "stack_data", "Destination": "/app/backend/data"}
+        ]
+    },
+    {
+        "Name": "/stack-docling",
+        "Config": {
+            "Image": "example/docling-serve:latest",
+            "Env": ["UVICORN_WORKERS=1"],
+            "Labels": {
+                "com.docker.compose.project": "stack",
+                "com.docker.compose.project.working_dir": "/srv/stack"
+            }
+        },
+        "HostConfig": {"SecurityOpt": null},
+        "Mounts": []
+    }
+]

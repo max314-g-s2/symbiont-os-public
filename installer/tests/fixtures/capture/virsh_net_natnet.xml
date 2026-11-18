@@ -1,0 +1,16 @@
+<network>
+  <name>natnet</name>
+  <uuid>00000000-0000-0000-0000-000000000002</uuid>
+  <forward mode='nat'>
+    <nat>
+      <port start='1024' end='65535'/>
+    </nat>
+  </forward>
+  <bridge name='virbr2' stp='on' delay='0'/>
+  <mac address='00:00:5e:00:53:a2'/>
+  <ip address='192.0.2.129' netmask='255.255.255.128'>
+    <dhcp>
+      <range start='192.0.2.140' end='192.0.2.200'/>
+    </dhcp>
+  </ip>
+</network>

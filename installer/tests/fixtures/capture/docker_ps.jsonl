@@ -1,0 +1,2 @@
+{"Command":"\"bash start.sh\"","ID":"0000000000000000000000000000000000000000000000000000000000000001","Image":"example/open-webui:main","Labels":"com.docker.compose.project=stack","Names":"stack-webui","State":"running","Status":"Up 2 days"}
+{"Command":"\"docling-serve run\"","ID":"0000000000000000000000000000000000000000000000000000000000000002","Image":"example/docling-serve:latest","Labels":"com.docker.compose.project=stack","Names":"stack-docling","State":"running","Status":"Up 2 days"}

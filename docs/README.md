@@ -22,7 +22,7 @@ each one is listed (T-numbers follow the Master Plan's sessions: T01 is S1).
 
 | File | Audience | Contents | Session |
 |------|----------|----------|---------|
-| `install.md` | user | Ubuntu Server installer screens, LUKS, cabling, both NICs enabled | T01 draft, T12 |
+| [`install.md`](install.md) | user | Ubuntu Server installer screens, LUKS, cabling, both NICs enabled | T01 draft, T12 |
 | `host-fedora.md` | user | Fedora Workstation as the host | T12 |
 | `host-qubes.md` | user | Fedora in a Qubes AppVM as the host | T12 |
 | [`architecture.md`](architecture.md) | developer | components and the installer phases | stub in T00, filled per phase |
@@ -32,5 +32,5 @@ each one is listed (T-numbers follow the Master Plan's sessions: T01 is S1).
 | [`troubleshooting.md`](troubleshooting.md) | developer now, user from T12 | the 38 gotchas and their dispositions | register in T00, user part in T12 |
 | `hardware.md` | user | tested and coded hardware | T12 |
 | `roadmap.md` | everyone | v0.2 and later | T12 |
-| `reference-build.md` | developer | redacted inventory of the reference build (GandalfAI) captured in T01 | T01 |
+| [`reference-build.md`](reference-build.md) | developer | redacted inventory of the reference build (GandalfAI) captured in T01 | T01 |
 | `benchmarks/` | developer | raw engine benchmark outputs with sidecars | T02 |

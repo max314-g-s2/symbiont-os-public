@@ -1,0 +1,11 @@
+<network>
+  <name>isolated</name>
+  <uuid>00000000-0000-0000-0000-000000000001</uuid>
+  <bridge name='virbr1' stp='on' delay='0'/>
+  <mac address='00:00:5e:00:53:a1'/>
+  <ip address='192.0.2.1' netmask='255.255.255.128'>
+    <dhcp>
+      <range start='192.0.2.10' end='192.0.2.100'/>
+    </dhcp>
+  </ip>
+</network>
