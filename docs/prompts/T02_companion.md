@@ -1,9 +1,9 @@
 # Kick-off prompt: the T02 companion thread
 
-Written by the T01b companion thread on 2026-11-18. Angle-bracket fields are filled by Max when he pastes it; he opens this thread before he starts the code session.
+Written by the T01b companion thread on 2026-11-18 and changed by its quick-add of the same day: the fields for D39, the power socket and O6 are gone, because those inputs are recorded. Angle-bracket fields are filled by Max when he pastes it; he opens this thread before he starts the code session.
 
 ```
-Companion thread for task T02: the engine benchmark on the fresh K9, with a Claude Code session on branch task/T02. main is at <hash> (the squash merge of the T01b closing packet, PR #<n>).
+Companion thread for task T02: the engine benchmark on the fresh K9, with a Claude Code session on branch task/T02. main is at <hash> (the squash merge of the T01b thread's quick-add, PR #<n>, which follows its closing packet, PR #5).
 
 Read the documents from the repository, not from the Project search: add max314-g-s2/symbiont-os to your session and read the files in your own clone at that commit. The Project's mirror was incomplete after the last sync (status line 1 of the T01b closing packet). If you cannot add the repository, say so and I upload the files.
 
@@ -13,5 +13,5 @@ Then: review the session's plan per qc §B and answer its questions only from th
 
 The timeline map (D35) belongs in your hand-off message at the end, not in every message. Every message that carries steps for me is complete in itself, so that I never have to scroll back. Ask me only for what the documents do not hold, each question with its context inside it.
 
-Late inputs: D39 applied: <yes or no, with the output of .venv/bin/python --version>. The contact cleaner for the power socket (C9): <used or not>. O6: <keep the root commit's address public, or publish v0.1.0 from a new repository at T15>. The install times from the box's installer log (row k9_install_minutes): <the output, or not run>.
+Late input: the output of block 9 of docs/dev_link.md, for row k9_install_minutes: <the output, or "not run">.
 ```

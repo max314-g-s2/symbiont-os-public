@@ -30,3 +30,5 @@ All notable changes to SymbiontOS are recorded here. The format follows
   `docs/reference.md`, the findings of the install in `docs/install.md`, decisions D42 to D48
   (the ground of the T02 benchmark, its correctness criterion, UTC dates), the T02 handoff and
   kick-off prompts, and the fresh-box blocks of `docs/dev_link.md`.
+- Quick-add of the T01b thread (documents only): O6 closed (the history is kept), D39 applied
+  (the dev venv on Python 3.12), and the installer-journal block of `docs/dev_link.md` corrected.

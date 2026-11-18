@@ -132,15 +132,21 @@ Expected: `LINK_LOCAL_LOGIN_OK`. The zone suffix `%enu1` belongs in the destinat
 ```bash
 ssh -o BatchMode=yes symbiont-box 'sudo -n bash -s' <<'EOS'
 cd /var/log/installer || exit 1
-for f in subiquity-server-debug.log.*; do
-  [ -f "$f" ] || continue
-  echo "== $f"
-  grep -E ' subiquity/Install/install(/(configure_apt|curtin_install|postinstall(/run_unattended_upgrades)?))?:[0-9]+ (start|finish):' "$f" | cut -c1-150
-done
+j=installer-journal.txt
+[ -f "$j" ] || { echo "no $j"; exit 1; }
+ts='^[A-Z][a-z]{2} [ 0-9][0-9] [0-9]{2}:[0-9]{2}:[0-9]{2} '
+ev=' subiquity_event(\.[0-9]+)?\[[0-9]+\]: '
+echo "journal: $(grep -m1 -E "$ts" "$j" | cut -c1-15) to $(grep -E "$ts" "$j" | tail -1 | cut -c1-15)"
+echo "events: $(grep -c -E "$ev" "$j")"
+grep -E "$ev"' *(configuring apt|installing system|final system configuration|downloading and installing security updates)$' "$j" | sed -E "s/^(.{15}) .*$ev */\1  /"
 EOS
 ```
 
-Expected: a line `== subiquity-server-debug.log.<number>`, then about ten lines that begin with a date and a time on the installer's clock and end in `start:` or `finish:` with the step's description. The install ran from the `start` line of `curtin_install` to the `finish` line of `install`. The pattern follows the installer's source at tag `24.04.5` (`subiquitycore/log.py`; `subiquitycore/core.py` lines 102 to 110; the decorators in `subiquity/server/controllers/install.py`). It has not been run on the box: if it misses, only the `==` line appears, and nothing is changed either way.
+Expected: a line `journal: <first time> to <last time>`, a line `events: <count>`, then eight lines, each a time and the name of a step; each of the four steps appears twice, at its start and at its finish. The journal's first line is the start of the installer's session; its last line is the moment the installer saved its logs, right after the install was complete and before "Reboot Now" was pressed. The install itself ran from the first `configuring apt` to the second `final system configuration`.
+
+The pattern follows the installer's server at tag `24.04.5`: it sends its events to the journal, not to its debug log (`subiquity/server/server.py` lines 357 to 441); the step names are the descriptions in `subiquity/server/controllers/install.py` (lines 182, 308, 715 to 717 and 810); the journal is saved into the installed system by `subiquity/server/controllers/shutdown.py` (lines 71 to 75 and 100 to 127). The block was tested against sample lines of that shape and has not been run on the box. `events: 0` means the journal names the events otherwise, and nothing is changed either way.
+
+A first version of this block, merged with the T01b closing packet, searched the server's debug log and found nothing there on 2026-11-18: erratum E-h in the quick-add section of the T01b thread in `docs/decision_log.md`.
 
 ## Limits
 

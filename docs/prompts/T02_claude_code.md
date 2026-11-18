@@ -1,14 +1,15 @@
 # Kick-off prompt: T02 (Claude Code, plan mode, highest effort)
 
-Written by the T01b companion thread on 2026-11-18. Everything is pasted as it stands. Start Claude Code in `~/symbiont-os` on branch `task/T02` in plan mode, after D39 (the dev venv on Python 3.12).
+Written by the T01b companion thread on 2026-11-18. Everything is pasted as it stands. Start Claude Code in `~/symbiont-os` on branch `task/T02` in plan mode. The dev venv runs Python 3.12 since D39 was applied on 2026-11-18.
 
 ```
 Act for one task, locally on branch task/T02, created from main at its current head (the squash
-merge of the docs pull request "docs: T01b closing packet, D42 to D48, T02 handoff").
+merge of the docs pull request "docs: T01b quick-add, O6 closed, D39 applied, block 9
+corrected", which follows the T01b closing packet).
 Read CLAUDE.md, docs/qc_checklist.md (sections B, G, H, I), docs/STATUS.md, the T02 row of
 docs/TASKS.md, then docs/handoffs/handoff_2026-11-18_T02.md in full, then docs/spec.md sections 8
 and 9 (anchor V2), then in docs/decision_log.md: D2, D3, D4, D7, D29, D32, D36, D42 to D48,
-the concerns C2 and C9 and the closing packet of the T01b companion thread.
+the concerns C2 and C9 and the closing packet of the T01b companion thread with its quick-add.
 docs/handoffs/expectations_2026-11-18_T02.md is not for you: it holds the thread's expectations,
 which stay independent of this run. Do not open it.
 Code to read before planning: scripts/capture_reference_build.py and
