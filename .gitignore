@@ -1,0 +1,32 @@
+# Development virtualenv (create with: python3 -m venv .venv)
+.venv/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+
+# Real installer configs and local overrides carry secrets; never commit them
+config.json
+*.local.json
+.env
+.env.*
+
+# Rendered output from scripts/check-compose.py and local runs
+/out/
+
+# Companion (Tauri 2) build output
+companion/node_modules/
+companion/dist/
+companion/src-tauri/target/
+node_modules/
+
+# Editors and OS
+.idea/
+.vscode/
+*.swp
+.DS_Store

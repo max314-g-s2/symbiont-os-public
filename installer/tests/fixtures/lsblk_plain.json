@@ -1,0 +1,45 @@
+{
+   "blockdevices": [
+      {
+         "name": "nvme0n1",
+         "path": "/dev/nvme0n1",
+         "type": "disk",
+         "size": 1000204886016,
+         "fstype": null,
+         "mountpoints": [],
+         "model": "Example NVMe SSD 1TB",
+         "tran": "nvme",
+         "rm": false,
+         "ro": false,
+         "children": [
+            {
+               "name": "nvme0n1p1",
+               "path": "/dev/nvme0n1p1",
+               "type": "part",
+               "size": 1127219200,
+               "fstype": "vfat",
+               "mountpoints": [
+                   "/boot/efi"
+               ],
+               "model": null,
+               "tran": null,
+               "rm": false,
+               "ro": false
+            },{
+               "name": "nvme0n1p2",
+               "path": "/dev/nvme0n1p2",
+               "type": "part",
+               "size": 999075495936,
+               "fstype": "ext4",
+               "mountpoints": [
+                   "/"
+               ],
+               "model": null,
+               "tran": null,
+               "rm": false,
+               "ro": false
+            }
+         ]
+      }
+   ]
+}

@@ -1,0 +1,13 @@
+# symbiont-install: the SymbiontOS installer. Python standard library only (D7);
+# it is copied to the box and run with `python3 -m symbiont_install`, never pip-installed.
+# Lint settings live in the repository's ruff.toml.
+[project]
+name = "symbiont-install"
+version = "0.1.0.dev0"
+description = "SymbiontOS installer (symbiont-install)"
+license = "Apache-2.0"
+requires-python = ">=3.12"
+dependencies = []
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

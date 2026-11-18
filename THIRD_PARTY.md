@@ -1,0 +1,154 @@
+# Third-party components
+
+SymbiontOS code is Apache-2.0 ([LICENSE](LICENSE)). SymbiontOS does not bundle or redistribute
+the components below: the user installs Ubuntu Server from the official ISO, and the installer
+fetches every other component from its upstream source (the Ubuntu archive, the upstream release
+page, the upstream container registry or Hugging Face) onto the user's own box. Each container
+image also carries the notices of its own base layers.
+
+Versions are pinned in the installer (container images by digest, release binaries and models by
+sha256) and listed in the install report. Entries marked *verify* are checked against the exact
+pinned artifact before v0.1.0: in S2 for the engine and models, in S6 for the Library and VM
+stacks.
+
+## Open WebUI: license and branding
+
+Open WebUI (<https://github.com/open-webui/open-webui>) is distributed under the **Open WebUI
+License** since v0.6.6 (2025-04-19). Releases up to and including v0.6.5 are BSD-3-Clause, and code
+from that period keeps those terms (upstream `LICENSE_HISTORY`). Upstream's own documentation
+(<https://docs.openwebui.com/license>) states that the current license is not OSI-approved.
+
+The license keeps the three BSD-3-Clause conditions (retain the notice in source, reproduce it with
+binaries, no endorsement using the authors' names) and adds a branding clause. As a material
+condition of the license, licensees may not alter, remove, obscure or replace any "Open WebUI"
+branding in any deployment or distribution. Branding includes the name, the logo and any visual,
+textual or symbolic identifiers of the software and its interfaces. The clause has exactly three
+exceptions:
+
+1. a deployment or distribution with no more than 50 end users (individual natural persons with
+   direct access) in any rolling 30-day period;
+2. specific prior written permission from the copyright holder (upstream's documentation says
+   this is granted only to substantive contributors, case by case);
+3. a duly executed enterprise license that expressly permits the modification.
+
+Any other alteration of the branding is a material breach of the license.
+
+How SymbiontOS complies (Plan decision D5):
+
+- Vault and Studio run the upstream `ghcr.io/open-webui/open-webui` image unmodified, pinned by
+  digest at or above 0.12.3. No Dockerfile patches the name, logo, favicons or any other
+  identifier.
+- `WEBUI_NAME` is the only branding setting used, set to the instance name. Upstream keeps its own
+  name next to a custom name (the reference build showed "Name (Open WebUI)"; re-checked
+  against the pinned version in S6).
+- No co-branding is added to Open WebUI's interface. The SymbiontOS logo appears only in the
+  Symbiont Console and the Symbiont Companion.
+- SymbiontOS does not rely on the 50-user exception. That exception covers a single deployment;
+  it does not permit distributing a setup that removes the branding.
+
+## Host operating system and services (Ubuntu archive)
+
+| Component | License | URL | Use |
+|-----------|---------|-----|-----|
+| Ubuntu Server 24.04.5 LTS | various (mostly GPL, LGPL, BSD, MIT) | <https://ubuntu.com/download/server> | host OS, installed by the user from the official ISO |
+| Linux kernel (HWE) | GPL-2.0-only | <https://kernel.org> | host kernel, KVM |
+| systemd (networkd, cryptenroll, sandboxing) | LGPL-2.1-or-later | <https://systemd.io> | services, network, optional TPM unlock |
+| netplan | GPL-3.0 | <https://netplan.io> | network configuration |
+| dnsmasq | GPL-2.0-only or GPL-3.0-only | <https://thekelleys.org.uk/dnsmasq/doc.html> | DHCP and DNS on the LAN |
+| Unbound | BSD-3-Clause | <https://nlnetlabs.nl/projects/unbound/about/> | recursive resolver with query logging |
+| nftables | GPL-2.0 | <https://netfilter.org/projects/nftables/> | firewall, NAT, engine uid rules |
+| cryptsetup | GPL-2.0-or-later | <https://gitlab.com/cryptsetup/cryptsetup> | LUKS root encryption (chosen in the Ubuntu installer) |
+| Dropbear SSH (`dropbear-initramfs`) | MIT-style (Dropbear license) | <https://matt.ucc.asn.au/dropbear/dropbear.html> | remote unlock at boot |
+| OpenSSH | BSD-style | <https://www.openssh.com> | Companion access to the box |
+| AppArmor | GPL-2.0 (libapparmor LGPL-2.1) | <https://apparmor.net> | confinement |
+| tcpdump / libpcap | BSD-3-Clause | <https://www.tcpdump.org> | packet capture |
+| USBGuard | GPL-2.0-or-later | <https://usbguard.github.io> | USB device policy |
+| Linux audit userspace (auditd) | GPL-2.0-or-later (libraries LGPL-2.1-or-later) | <https://github.com/linux-audit/audit-userspace> | audit rules |
+| smartmontools | GPL-2.0-or-later | <https://www.smartmontools.org> | NVMe tamper baseline |
+| GnuPG | GPL-3.0-or-later | <https://gnupg.org> | log sealing (or age, BSD-3-Clause, decided in S10) |
+| Python 3 | PSF-2.0 | <https://www.python.org> | installer, Console, verification |
+| pciutils (`lspci`) | GPL-2.0-or-later | <https://mj.ucw.cz/sw/pciutils/> | hardware detection |
+| util-linux (`lsblk`) | GPL-2.0-or-later (mixed) | <https://github.com/util-linux/util-linux> | hardware detection |
+| procps-ng (`free`) | GPL-2.0-or-later | <https://gitlab.com/procps-ng/procps> | hardware detection |
+| LVM2 (`vgs`) | GPL-2.0 / LGPL-2.1 | <https://sourceware.org/lvm2/> | disk space detection |
+| ethtool | GPL-2.0 | <https://www.kernel.org/pub/software/network/ethtool/> | port LED identification in the wizard |
+
+## Engine and GPU stack
+
+| Component | License | URL | Use |
+|-----------|---------|-----|-----|
+| llama.cpp (`llama-server`) | MIT | <https://github.com/ggml-org/llama.cpp> | `symbiont-llm` engine; official release binary per backend, checksum-verified |
+| Mesa (`mesa-vulkan-drivers`) | MIT (some parts under other permissive licenses) | <https://mesa3d.org> | Vulkan driver (default backend, D3) |
+| Vulkan loader | Apache-2.0 | <https://github.com/KhronosGroup/Vulkan-Loader> | Vulkan runtime |
+| Vulkan-Tools (`vulkaninfo`) | Apache-2.0 | <https://github.com/KhronosGroup/Vulkan-Tools> | GPU detection |
+| Intel compute runtime | MIT | <https://github.com/intel/compute-runtime> | optional SYCL backend only; Intel's oneAPI runtime libraries needed by a SYCL build are under Intel's own license (*verify* in S2 if SYCL is selected) |
+| NVIDIA open GPU kernel modules | MIT / GPL-2.0 (dual) | <https://github.com/NVIDIA/open-gpu-kernel-modules> | NVIDIA hosts only, installed with `ubuntu-drivers` |
+| NVIDIA user-space driver and CUDA runtime | NVIDIA proprietary licenses | <https://www.nvidia.com/drivers> | NVIDIA hosts only, installed from Ubuntu's or NVIDIA's packages; never redistributed by SymbiontOS |
+
+## Virtualisation
+
+| Component | License | URL | Use |
+|-----------|---------|-----|-----|
+| QEMU / KVM | GPL-2.0 | <https://www.qemu.org> | Vault and Studio VMs |
+| libvirt | LGPL-2.1-or-later | <https://libvirt.org> | VM and network management |
+| guestfs-tools (`virt-customize`) | GPL-2.0-or-later | <https://libguestfs.org> | VM base image preparation |
+| cloud-init | Apache-2.0 or GPL-3.0 (dual) | <https://cloud-init.io> | VM first-boot configuration |
+| Ubuntu 24.04 (Noble) cloud image | various (Ubuntu) | <https://cloud-images.ubuntu.com> | VM base image |
+| Docker Engine (`docker.io`) | Apache-2.0 | <https://mobyproject.org> | container runtime inside the VMs |
+| Docker Compose v2 (`docker-compose-v2`) | Apache-2.0 | <https://github.com/docker/compose> | VM stacks |
+
+## VM containers (upstream registries)
+
+The Vault VM never reaches a registry; its images are copied from the host with `docker save`
+over the isolated bridge.
+
+| Component | License | URL | Image | Instances |
+|-----------|---------|-----|-------|-----------|
+| Open WebUI | Open WebUI License (see above) | <https://github.com/open-webui/open-webui> | `ghcr.io/open-webui/open-webui` | Vault, Studio |
+| nginx | BSD-2-Clause | <https://nginx.org> | `docker.io/library/nginx` | Vault, Studio |
+| Docling / docling-serve | MIT | <https://github.com/docling-project/docling-serve> | `quay.io/docling-project/docling-serve` | Vault, Studio |
+| Docling models (layout, table structure, CodeFormula) | *verify* per model card in S6 | <https://huggingface.co/docling-project> | fetched into the image or volume | Vault, Studio |
+| SearXNG | AGPL-3.0-or-later | <https://github.com/searxng/searxng> | `docker.io/searxng/searxng` | Studio |
+| Valkey | BSD-3-Clause | <https://valkey.io> | `docker.io/valkey/valkey` | Studio |
+| Local Deep Research | MIT | <https://github.com/LearningCircuit/local-deep-research> | `docker.io/localdeepresearch/local-deep-research` | Studio (default on, D20) |
+
+SearXNG runs unmodified. If SymbiontOS ever ships a modified SearXNG, the AGPL-3.0 requires
+offering the modified source to the users who interact with it over the network.
+
+## Library pipeline (inside each VM)
+
+| Component | License | URL | Use |
+|-----------|---------|-----|-----|
+| PaddleOCR (`paddleocr[doc-parser]`) | Apache-2.0 | <https://github.com/PaddlePaddle/PaddleOCR> | PDF pipeline (D19) |
+| PaddlePaddle | Apache-2.0 | <https://github.com/PaddlePaddle/Paddle> | CPU runtime of the layout model |
+| PP-DocLayout layout model | Apache-2.0 (*verify* in S6) | <https://huggingface.co/PaddlePaddle> | layout and reading order |
+| pandoc | GPL-2.0-or-later | <https://pandoc.org> | LaTeX and EPUB conversion |
+
+## Models (Hugging Face, downloaded at install)
+
+The model manifest (`installer/symbiont_install/models.json`) is frozen in S2. Only models under
+Apache-2.0 or MIT are default entries (Plan Section 10). Each entry's license is re-verified
+against its model card when the manifest is frozen.
+
+| Model | License (per plan, *verify*) | Role |
+|-------|------------------------------|------|
+| Qwen3.6-35B-A3B | Apache-2.0 | Fast tier |
+| Gemma 4 26B MoE | Apache-2.0 | Fast vision tier |
+| Qwen3.8-27B or Gemma 4 31B | Apache-2.0 | Deep tier |
+| gpt-oss-120b or Qwen3.5-122B-A10B | Apache-2.0 | Deep MoE tier (one ships) |
+| Qwen3-Embedding-0.6B | Apache-2.0 | embeddings |
+| Qwen3-Reranker-0.6B | Apache-2.0 | reranking |
+| PaddleOCR-VL-1.6 (GGUF, with projector) | Apache-2.0 | Library recogniser |
+
+## Symbiont Console and Symbiont Companion (planned)
+
+These are added to this list with exact versions when the code lands (S8 to S11).
+
+| Component | License | URL | Use |
+|-----------|---------|-----|-----|
+| FastAPI | MIT | <https://github.com/fastapi/fastapi> | Console API |
+| Uvicorn | BSD-3-Clause | <https://github.com/encode/uvicorn> | Console server |
+| argon2-cffi | MIT | <https://github.com/hynek/argon2-cffi> | Console password hashing |
+| Tauri 2 | Apache-2.0 OR MIT | <https://github.com/tauri-apps/tauri> | Companion |
+| russh | Apache-2.0 | <https://github.com/Eugeny/russh> | Companion SSH and SFTP |
+| WebKitGTK | LGPL-2.1 / BSD-2-Clause | <https://webkitgtk.org> | Companion webview (from Fedora) |

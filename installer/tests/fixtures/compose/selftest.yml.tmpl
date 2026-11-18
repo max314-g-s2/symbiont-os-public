@@ -1,0 +1,15 @@
+# Self-test for scripts/check-compose.py, never deployed: proves in CI that rendering plus
+# `docker compose config` works before the Vault and Studio templates arrive in S6.
+services:
+  selftest:
+    image: "{{ selftest.image }}"
+    environment:
+      WEBUI_NAME: "{{ instance_names.vault }}"
+      PYTHONUNBUFFERED: "1"
+    networks:
+      - internal
+    ports:
+      - "127.0.0.1:{{ ports.selftest }}:8080"
+networks:
+  internal:
+    internal: true

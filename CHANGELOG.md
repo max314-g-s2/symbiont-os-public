@@ -1,0 +1,19 @@
+# Changelog
+
+All notable changes to SymbiontOS are recorded here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
+[Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+### Added
+- Repository foundation: Apache-2.0 license, working rules (CLAUDE.md), security policy,
+  contribution guide, third-party component list.
+- Installer core: JSON-lines progress, phase state file with an install lock, subprocess runner,
+  config loader, template renderer, phase base class.
+- Config validation for the admin account: `admin_username` is lowercase only
+  (`a-z`, `0-9`, `.`, `_`, `-`, 1 to 64 characters, starting with a letter or digit), because the
+  same string is the Console login, the nginx user and the internal Open WebUI address;
+  `admin_password` must be at least 12 characters.
+- Phase 00 preflight with hardware detection (`hardware.json`).
+- CI lint workflow: shellcheck, ruff, pytest, compose template check, gitleaks.

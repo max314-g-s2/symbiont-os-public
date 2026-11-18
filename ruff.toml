@@ -1,0 +1,17 @@
+# Shared ruff configuration for all Python in the repository.
+# The installer must run on Ubuntu 24.04's Python 3.12, so lint for that version
+# even when the development machine runs a newer one.
+target-version = "py312"
+line-length = 100
+
+[lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "SIM"]
+# S603/S607: subprocesses are started from argv lists on purpose (Plan Section 6, rule 5).
+ignore = ["S603", "S607"]
+
+[lint.per-file-ignores]
+# Tests use dummy credentials on purpose (S105, S106).
+"installer/tests/**" = ["S101", "S105", "S106", "S108"]
+
+[lint.isort]
+known-first-party = ["symbiont_install", "symbiont_verify", "symbiont_console"]

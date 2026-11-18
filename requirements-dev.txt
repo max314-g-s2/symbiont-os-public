@@ -1,0 +1,15 @@
+# Development and CI tool pins: the single source for local use and for
+# .github/workflows/lint.yml. The installer itself has no dependencies (D7).
+#
+#   python3 -m venv .venv
+#   .venv/bin/pip install -r requirements-dev.txt
+#
+# Transitive dependencies are pinned too so local runs and CI resolve the
+# same versions. TODO: add --hash pins before the v0.1.0 release.
+ruff==0.17.5
+pytest==9.2.0
+shellcheck-py==0.11.0.1
+iniconfig==2.3.1
+packaging==26.3
+pluggy==1.7.0
+Pygments==2.21.0

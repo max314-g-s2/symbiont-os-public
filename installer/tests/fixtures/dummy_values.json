@@ -1,0 +1,6 @@
+{
+  "_comment": "Dummy values for rendering templates in CI (scripts/check-compose.py). Never real values, never secrets.",
+  "selftest": {"image": "registry.invalid/symbiont/selftest:0"},
+  "instance_names": {"vault": "Vault", "studio": "Studio"},
+  "ports": {"selftest": 18080}
+}
