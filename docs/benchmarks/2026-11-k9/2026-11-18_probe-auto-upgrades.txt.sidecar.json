@@ -1,0 +1,18 @@
+{
+ "attempt": 1,
+ "bytes": 80,
+ "command": "cat /etc/apt/apt.conf.d/20auto-upgrades",
+ "commit": "b1b770d90d94cad9e9ea5b993bdbc383a522fb28",
+ "date": "2026-11-18",
+ "exit": 0,
+ "fetched_original": "probe-auto-upgrades/1/stdout",
+ "file": "2026-11-18_probe-auto-upgrades.txt",
+ "llama_cpp_version": "v1.0.0, release build b12359",
+ "machine": "reference_box",
+ "mark": "read-only",
+ "redactions": {},
+ "rerun": "none",
+ "sha256": "b81a3a01864d5ed7f8d023f3fa86d65087ad6b85706d399dc229a60b1c784807",
+ "step": "probe/auto-upgrades",
+ "via": "ssh"
+}

@@ -1,0 +1,11 @@
+{
+   "filesystems": [
+      {
+         "source": "/dev/mapper/ubuntu--vg-symbiont--bench",
+         "target": "/srv/symbiont-bench",
+         "fstype": "ext4",
+         "size": 315926315008,
+         "avail": 299011665920
+      }
+   ]
+}

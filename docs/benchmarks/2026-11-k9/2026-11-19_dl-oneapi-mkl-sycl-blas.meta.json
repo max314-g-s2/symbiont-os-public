@@ -1,0 +1,65 @@
+{
+ "argv": [
+  "python3",
+  "-I",
+  "/srv/symbiont-bench/driver/bench_engine.py",
+  "box",
+  "fetch",
+  "--url",
+  "https://files.pythonhosted.org/packages/0f/a8/e143fde37d403c8ff554fb0c8e99a1d292f6171b818f4defa3a20f732d64/onemkl_sycl_blas-2026.2.1-py2.py3-none-manylinux_2_28_x86_64.whl",
+  "--file",
+  "onemkl_sycl_blas-2026.2.1-py2.py3-none-manylinux_2_28_x86_64.whl",
+  "--size",
+  "21892660",
+  "--sha256",
+  "ae64990901643783f87c076957c4acaa0326261d2e35648e41e729ae21be3d7e",
+  "--dest",
+  "/srv/symbiont-bench/oneapi/wheels"
+ ],
+ "background": {
+  "journal": {
+   "maintenance": [],
+   "other": [
+    "session-1184.scope",
+    "session-1185.scope",
+    "session-1186.scope",
+    "session-1187.scope",
+    "session-1188.scope",
+    "symbiont-bench-dl-oneapi-mkl-sycl-blas-a1.service"
+   ],
+   "readable": true
+  },
+  "known": "the orchestrator's poll, one ssh login per minute",
+  "loadavg_max": 0.17,
+  "loadavg_min": 0.17,
+  "processes": [],
+  "units": []
+ },
+ "duration_s": 8.4,
+ "env": {
+  "HOME": "/srv/symbiont-bench/home",
+  "LD_LIBRARY_PATH": null,
+  "ONEAPI_DEVICE_SELECTOR": null,
+  "SYCL_CACHE_PERSISTENT": null,
+  "XDG_CACHE_HOME": "/srv/symbiont-bench/home/.cache"
+ },
+ "euid_is_root": false,
+ "finished": "2026-11-19T06:00:30+00:00",
+ "gids": [
+  4,
+  24,
+  27,
+  30,
+  44,
+  46,
+  101,
+  993,
+  1000
+ ],
+ "rc": 0,
+ "render_and_video": {
+  "render": true,
+  "video": true
+ },
+ "started": "2026-11-19T06:00:21+00:00"
+}

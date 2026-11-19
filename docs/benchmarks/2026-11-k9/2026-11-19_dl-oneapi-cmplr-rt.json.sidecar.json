@@ -1,0 +1,37 @@
+{
+ "attempt": 1,
+ "background": {
+  "journal": {
+   "maintenance": [],
+   "other": [
+    "session-1165.scope",
+    "session-1166.scope",
+    "session-1167.scope",
+    "symbiont-bench-dl-oneapi-cmplr-rt-a1.service"
+   ],
+   "readable": true
+  },
+  "known": "the orchestrator's poll, one ssh login per minute",
+  "loadavg_max": 0.24,
+  "loadavg_min": 0.22,
+  "processes": [],
+  "units": []
+ },
+ "bytes": 647,
+ "command": "sudo -n systemd-run --quiet --collect --unit=symbiont-bench-dl-oneapi-cmplr-rt-a1 --uid=@USER@ --gid=@USER@ -p SupplementaryGroups=render -p SupplementaryGroups=video -p WorkingDirectory=/srv/symbiont-bench -E HOME=/srv/symbiont-bench/home -E XDG_CACHE_HOME=/srv/symbiont-bench/home/.cache -E LC_ALL=C /usr/bin/python3 -I /srv/symbiont-bench/driver/bench_engine.py box exec --run /srv/symbiont-bench/runs/dl-oneapi-cmplr-rt/1 -- python3 -I /srv/symbiont-bench/driver/bench_engine.py box fetch --url https://files.pythonhosted.org/packages/7a/60/c9232e85f37a7f9e40d800679341b27eae240e4992221b861e0f3882d109/intel_cmplr_lib_rt-2026.2.0-py2.py3-none-manylinux_2_28_x86_64.whl --file intel_cmplr_lib_rt-2026.2.0-py2.py3-none-manylinux_2_28_x86_64.whl --size 41454395 --sha256 9f713083073a820d2496a6da8e8d4f3482aba6640f74521d25ea48dcebe72748 --dest /srv/symbiont-bench/oneapi/wheels",
+ "commit": "b1b770d90d94cad9e9ea5b993bdbc383a522fb28",
+ "date": "2026-11-19",
+ "exit": 0,
+ "fetched_original": "dl-oneapi-cmplr-rt/1/stdout",
+ "file": "2026-11-19_dl-oneapi-cmplr-rt.json",
+ "finished": "2026-11-19T05:57:28+00:00",
+ "llama_cpp_version": "v1.0.0, release build b12359",
+ "machine": "reference_box",
+ "mark": "writing:bench",
+ "redactions": {},
+ "rerun": "none",
+ "sha256": "d908846d4ee947ee9149d891bb58250f3f2902fce8e42b505369b6400d4d30df",
+ "started": "2026-11-19T05:57:17+00:00",
+ "step": "dl/oneapi-cmplr-rt",
+ "via": "unit"
+}

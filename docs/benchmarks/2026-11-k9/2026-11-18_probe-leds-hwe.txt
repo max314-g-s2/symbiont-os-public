@@ -1,0 +1,16 @@
+enp170s0-0::lan
+enp170s0-1::lan
+enp170s0-2::lan
+enp170s0-3::lan
+enp171s0-0::lan
+enp171s0-1::lan
+enp171s0-2::lan
+enp171s0-3::lan
+input2::capslock
+input2::numlock
+input2::scrolllock
+input3::capslock
+input3::compose
+input3::kana
+input3::numlock
+input3::scrolllock

@@ -1,0 +1,2 @@
+Available devices:
+  Vulkan0: Intel(R) Arc(tm) Graphics (MTL) (72081 MiB, 64873 MiB free)

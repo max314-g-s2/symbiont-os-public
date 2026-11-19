@@ -1,0 +1,129 @@
+{
+ "answers": [
+  {
+   "content": "Paris",
+   "elapsed_s": 0.759,
+   "id": 1,
+   "pass": true,
+   "raw": {
+    "choices": [
+     {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+       "content": "Paris",
+       "role": "assistant"
+      }
+     }
+    ],
+    "created": 1795071479,
+    "id": "chatcmpl-ioCGgxkPJeDY6d9Qam9QNvsqVSHbSnu1",
+    "model": "/srv/symbiont-bench/models/gemma-4-26B-A4B-it-Q4_0.gguf",
+    "object": "chat.completion",
+    "system_fingerprint": "b12359-b1b770d90",
+    "timings": {
+     "cache_n": 0,
+     "predicted_ms": 107.813,
+     "predicted_n": 2,
+     "predicted_per_second": 9.275319302867,
+     "predicted_per_token_ms": 107.813,
+     "prompt_ms": 647.023,
+     "prompt_n": 27,
+     "prompt_per_second": 41.72958302873313,
+     "prompt_per_token_ms": 23.963814814814814
+    },
+    "usage": {
+     "completion_tokens": 2,
+     "prompt_tokens": 27,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "total_tokens": 29
+    }
+   },
+   "reasoning_chars": 0,
+   "status": 200,
+   "timings": {
+    "cache_n": 0,
+    "predicted_ms": 107.813,
+    "predicted_n": 2,
+    "predicted_per_second": 9.275319302867,
+    "prompt_ms": 647.023,
+    "prompt_n": 27,
+    "prompt_per_second": 41.72958302873313
+   },
+   "why": "pass"
+  }
+ ],
+ "ctx": 8192,
+ "devices": [
+  {
+   "device": "Vulkan0",
+   "free_mib": "64873",
+   "id": "0000:00:02.0",
+   "name": "Intel(R) Arc(tm) Graphics (MTL)"
+  }
+ ],
+ "memory": {
+  "after_answers": {
+   "MemAvailable": 82117742592,
+   "MemTotal": 100777136128,
+   "Shmem": 16945106944,
+   "SwapFree": 8567263232
+  },
+  "after_load": {
+   "MemAvailable": 82150645760,
+   "MemTotal": 100777136128,
+   "Shmem": 16913469440,
+   "SwapFree": 8567263232
+  },
+  "before": {
+   "MemAvailable": 99218960384,
+   "MemTotal": 100777136128,
+   "Shmem": 91521024,
+   "SwapFree": 8567263232
+  },
+  "server": {
+   "VmHWM": 257847296,
+   "VmRSS": 257847296
+  }
+ },
+ "model": "gemma-4-26B-A4B-it-Q4_0.gguf",
+ "starts": [
+  {
+   "cache_bytes_after": 5012708,
+   "first_answer": "Paris",
+   "health_to_first_token_s": 0.709,
+   "health_to_second_token_s": 0.655,
+   "kind": "single",
+   "memory_after_load": {
+    "MemAvailable": 82150645760,
+    "MemTotal": 100777136128,
+    "Shmem": 16913469440,
+    "SwapFree": 8567263232
+   },
+   "memory_before": {
+    "MemAvailable": 99218960384,
+    "MemTotal": 100777136128,
+    "Shmem": 91521024,
+    "SwapFree": 8567263232
+   },
+   "residency_before": {
+    "method": "mincore",
+    "res": 0,
+    "share": 0.0,
+    "size": 14618145824
+   },
+   "server_after_load": {
+    "VmHWM": 257236992,
+    "VmRSS": 257236992
+   },
+   "start_to_first_token_s": 11.265,
+   "start_to_health_s": 10.555
+  }
+ ],
+ "summary": {
+  "pass": 1,
+  "total": 1
+ }
+}

@@ -1,0 +1,14 @@
+{
+ "bytes_per_second": 859862,
+ "client": "curl",
+ "file": "umf-1.2.0-py2.py3-none-manylinux_2_28_x86_64.whl",
+ "index": "PyPI",
+ "licence": "Apache-2.0 with LLVM exceptions",
+ "ok": true,
+ "seconds": 0.5,
+ "sha256": "238d186fdd9e9c0fe1489da95b19b0b79045fe26c4aa98bd0a022a2a3603c195",
+ "sha256_expected": "238d186fdd9e9c0fe1489da95b19b0b79045fe26c4aa98bd0a022a2a3603c195",
+ "size": 429931,
+ "size_expected": 429931,
+ "url": "https://files.pythonhosted.org/packages/e9/98/4df9fdfac2af58f63652936c6f90c4dbf7c237f6aed2c4310c9583e177b0/umf-1.2.0-py2.py3-none-manylinux_2_28_x86_64.whl"
+}

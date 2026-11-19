@@ -1,0 +1,18 @@
+{
+ "attempt": 1,
+ "bytes": 165,
+ "command": "uname -r; dpkg-query -W -f='${Package} ${Version}\\n' linux-generic-hwe-24.04 mesa-vulkan-drivers libvulkan1 vulkan-tools",
+ "commit": "b1b770d90d94cad9e9ea5b993bdbc383a522fb28",
+ "date": "2026-11-18",
+ "exit": 0,
+ "fetched_original": "probe-versions/1/stdout",
+ "file": "2026-11-18_probe-versions.txt",
+ "llama_cpp_version": "v1.0.0, release build b12359",
+ "machine": "reference_box",
+ "mark": "read-only",
+ "redactions": {},
+ "rerun": "none",
+ "sha256": "9fb5cae3aa73f77d166c2ffe88f3243d03f9097376209f7674db93e739330bc9",
+ "step": "probe/versions",
+ "via": "ssh"
+}

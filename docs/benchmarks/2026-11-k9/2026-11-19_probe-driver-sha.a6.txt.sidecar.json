@@ -1,0 +1,18 @@
+{
+ "attempt": 6,
+ "bytes": 109,
+ "command": "sha256sum /srv/symbiont-bench/driver/bench_engine.py",
+ "commit": "b1b770d90d94cad9e9ea5b993bdbc383a522fb28",
+ "date": "2026-11-19",
+ "exit": 0,
+ "fetched_original": "probe-driver-sha/6/stdout",
+ "file": "2026-11-19_probe-driver-sha.a6.txt",
+ "llama_cpp_version": "v1.0.0, release build b12359",
+ "machine": "reference_box",
+ "mark": "read-only",
+ "redactions": {},
+ "rerun": "none",
+ "sha256": "726b125c0454c5e885849f38f4ab94115c3fe2546aa7a93e552f3c4d564711d1",
+ "step": "probe/driver-sha",
+ "via": "ssh"
+}

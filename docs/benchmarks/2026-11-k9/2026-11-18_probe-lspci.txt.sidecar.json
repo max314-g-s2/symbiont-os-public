@@ -1,0 +1,18 @@
+{
+ "attempt": 1,
+ "bytes": 5624,
+ "command": "LC_ALL=C lspci -nnk",
+ "commit": "b1b770d90d94cad9e9ea5b993bdbc383a522fb28",
+ "date": "2026-11-18",
+ "exit": 0,
+ "fetched_original": "probe-lspci/1/stdout",
+ "file": "2026-11-18_probe-lspci.txt",
+ "llama_cpp_version": "v1.0.0, release build b12359",
+ "machine": "reference_box",
+ "mark": "read-only",
+ "redactions": {},
+ "rerun": "none",
+ "sha256": "dabb933928501d55fc1d054334e2f065dba879a9c576720f35ceb3b2ed67ab3f",
+ "step": "probe/lspci",
+ "via": "ssh"
+}

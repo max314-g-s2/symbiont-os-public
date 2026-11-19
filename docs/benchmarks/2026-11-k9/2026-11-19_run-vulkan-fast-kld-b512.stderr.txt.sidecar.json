@@ -1,0 +1,40 @@
+{
+ "attempt": 1,
+ "background": {
+  "journal": {
+   "maintenance": [],
+   "other": [
+    "session-1538.scope",
+    "session-1539.scope",
+    "session-1540.scope",
+    "session-1541.scope",
+    "symbiont-bench-run-vulkan-fast-kld-b512-a1.service",
+    "user-runtime-dir@1000.service",
+    "user@1000.service"
+   ],
+   "readable": true
+  },
+  "known": "the orchestrator's poll, one ssh login per minute",
+  "loadavg_max": 4.23,
+  "loadavg_min": 1.33,
+  "processes": [],
+  "units": []
+ },
+ "bytes": 17083,
+ "command": "sudo -n systemd-run --quiet --collect --unit=symbiont-bench-run-vulkan-fast-kld-b512-a1 --uid=@USER@ --gid=@USER@ -p SupplementaryGroups=render -p SupplementaryGroups=video -p WorkingDirectory=/srv/symbiont-bench -E HOME=/srv/symbiont-bench/home -E XDG_CACHE_HOME=/srv/symbiont-bench/home/.cache -E LC_ALL=C /usr/bin/python3 -I /srv/symbiont-bench/driver/bench_engine.py box exec --run /srv/symbiont-bench/runs/run-vulkan-fast-kld-b512/1 -- /srv/symbiont-bench/bin/vulkan/llama-b12359/llama-perplexity -m /srv/symbiont-bench/models/Qwen3.6-35B-A3B-Q4_K_M.gguf -c 512 --kl-divergence-base /srv/symbiont-bench/kld/fast.kld --kl-divergence -b 512 -ub 512 -ngl 99 -lv 4",
+ "commit": "b1b770d90d94cad9e9ea5b993bdbc383a522fb28",
+ "date": "2026-11-19",
+ "exit": 0,
+ "fetched_original": "run-vulkan-fast-kld-b512/1/stderr",
+ "file": "2026-11-19_run-vulkan-fast-kld-b512.stderr.txt",
+ "finished": "2026-11-19T09:38:46+00:00",
+ "llama_cpp_version": "v1.0.0, release build b12359",
+ "machine": "reference_box",
+ "mark": "writing:bench",
+ "redactions": {},
+ "rerun": "none",
+ "sha256": "5575bce74c78109ac708109674d2e930272fcd7030cdc7475faa11764f290fa5",
+ "started": "2026-11-19T09:37:40+00:00",
+ "step": "run/vulkan/fast/kld-b512",
+ "via": "unit"
+}

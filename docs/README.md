@@ -34,4 +34,4 @@ each one is listed (T-numbers follow the Master Plan's sessions: T01 is S1).
 | `roadmap.md` | everyone | v0.2 and later | T12 |
 | [`reference-build.md`](reference-build.md) | developer | redacted inventory of the reference build (GandalfAI) captured in T01 | T01 |
 | [`dev_link.md`](dev_link.md) | developer | the link between the dev qube and the box: the keeper and the commands to check and restore it (D32, D41) | T01 closing packet |
-| `benchmarks/` | developer | raw engine benchmark outputs with sidecars | T02 |
+| [`benchmarks/`](benchmarks/) | developer | the engine benchmark of T02: the report [`2026-11-k9.md`](benchmarks/2026-11-k9.md) and the raw outputs with a sidecar each under `2026-11-k9/` | T02 |

@@ -1,0 +1,64 @@
+{
+ "argv": [
+  "python3",
+  "-I",
+  "/srv/symbiont-bench/driver/bench_engine.py",
+  "box",
+  "fetch",
+  "--repo",
+  "ggml-org/Qwen3-Reranker-0.6B-Q8_0-GGUF",
+  "--rev",
+  "a02f48bb4f057028298c21fa033da2b30d7742d5",
+  "--file",
+  "qwen3-reranker-0.6b-q8_0.gguf",
+  "--size",
+  "639153184",
+  "--sha256",
+  "22c9979ce4fbcdc5acdc310c6641c32797eff1aa980b8f7a2db8a8ea23429a48",
+  "--dest",
+  "/srv/symbiont-bench/models"
+ ],
+ "background": {
+  "journal": {
+   "maintenance": [],
+   "other": [
+    "session-119.scope",
+    "session-120.scope",
+    "symbiont-bench-dl-rerank-a1.service"
+   ],
+   "readable": true
+  },
+  "known": "the orchestrator's poll, one ssh login per minute",
+  "loadavg_max": 0.34,
+  "loadavg_min": 0.28,
+  "processes": [],
+  "units": []
+ },
+ "duration_s": 16.5,
+ "env": {
+  "HOME": "/srv/symbiont-bench/home",
+  "LD_LIBRARY_PATH": null,
+  "ONEAPI_DEVICE_SELECTOR": null,
+  "SYCL_CACHE_PERSISTENT": null,
+  "XDG_CACHE_HOME": "/srv/symbiont-bench/home/.cache"
+ },
+ "euid_is_root": false,
+ "finished": "2026-11-19T00:04:07+00:00",
+ "gids": [
+  4,
+  24,
+  27,
+  30,
+  44,
+  46,
+  101,
+  993,
+  1000
+ ],
+ "rc": 0,
+ "render_and_video": {
+  "render": true,
+  "video": true
+ },
+ "started": "2026-11-19T00:03:51+00:00"
+}

@@ -1,0 +1,387 @@
+0.00.002.368 I srv  llama_server: initializing ...
+0.00.011.955 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.011.966 I srv  server_run_r: starting server in router mode. models will be automatically loaded on-demand
+0.00.111.660 I srv    operator(): Available models (3):
+0.00.111.668 I srv    operator():   [    preset] chat
+0.00.111.668 I srv    operator():   [    preset] embed
+0.00.111.668 I srv    operator():   [    preset] rerank
+0.00.111.761 W srv  server_setup: security: router mode enabled - do not expose to untrusted environments
+0.00.113.346 I srv  load_startup: (startup) loading model chat
+0.00.113.395 I srv          load: spawning server instance with name=chat on port 37021
+0.00.113.405 I srv          load: spawning server instance with args:
+0.00.113.405 I srv          load:   /srv/symbiont-bench/bin/cpu/llama-b12359/llama-server
+0.00.113.406 I srv          load:   --host
+0.00.113.406 I srv          load:   127.0.0.1
+0.00.113.406 I srv          load:   --log-colors
+0.00.113.406 I srv          load:   off
+0.00.113.406 I srv          load:   --port
+0.00.113.406 I srv          load:   37021
+0.00.113.406 I srv          load:   --reasoning-budget
+0.00.113.406 I srv          load:   0
+0.00.113.406 I srv          load:   --alias
+0.00.113.407 I srv          load:   chat
+0.00.113.407 I srv          load:   --ctx-size
+0.00.113.407 I srv          load:   8192
+0.00.113.407 I srv          load:   --model
+0.00.113.407 I srv          load:   /srv/symbiont-bench/models/Qwen3.6-35B-A3B-Q4_K_M.gguf
+0.00.113.847 I srv  load_startup: (startup) loading model embed
+0.00.113.859 I srv          load: spawning server instance with name=embed on port 46359
+0.00.113.863 I srv          load: spawning server instance with args:
+0.00.113.863 I srv          load:   /srv/symbiont-bench/bin/cpu/llama-b12359/llama-server
+0.00.113.863 I srv          load:   --embeddings
+0.00.113.863 I srv          load:   --host
+0.00.113.863 I srv          load:   127.0.0.1
+0.00.113.863 I srv          load:   --log-colors
+0.00.113.863 I srv          load:   off
+0.00.113.863 I srv          load:   --port
+0.00.113.863 I srv          load:   46359
+0.00.113.863 I srv          load:   --alias
+0.00.113.864 I srv          load:   embed
+0.00.113.864 I srv          load:   --ctx-size
+0.00.113.864 I srv          load:   8192
+0.00.113.864 I srv          load:   --model
+0.00.113.864 I srv          load:   /srv/symbiont-bench/models/Qwen3-Embedding-0.6B-Q8_0.gguf
+0.00.114.132 I srv  load_startup: (startup) loading model rerank
+0.00.114.142 I srv          load: spawning server instance with name=rerank on port 33073
+0.00.114.145 I srv          load: spawning server instance with args:
+0.00.114.145 I srv          load:   /srv/symbiont-bench/bin/cpu/llama-b12359/llama-server
+0.00.114.145 I srv          load:   --host
+0.00.114.145 I srv          load:   127.0.0.1
+0.00.114.146 I srv          load:   --log-colors
+0.00.114.146 I srv          load:   off
+0.00.114.146 I srv          load:   --port
+0.00.114.146 I srv          load:   33073
+0.00.114.146 I srv          load:   --reranking
+0.00.114.146 I srv          load:   --alias
+0.00.114.146 I srv          load:   rerank
+0.00.114.146 I srv          load:   --ctx-size
+0.00.114.146 I srv          load:   8192
+0.00.114.146 I srv          load:   --model
+0.00.114.146 I srv          load:   /srv/symbiont-bench/models/qwen3-reranker-0.6b-q8_0.gguf
+0.00.114.428 I srv  server_on_li: listening on http://127.0.0.1:56399
+[33073] 0.00.002.226 I srv  llama_server: initializing ...
+[37021] 0.00.004.751 I srv  llama_server: initializing ...
+[46359] 0.00.007.698 I srv  llama_server: initializing ...
+[33073] 0.00.016.376 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+[33073] 0.00.016.388 W srv  server_prepa: embeddings enabled with n_batch (2048) > n_ubatch (512)
+[33073] 0.00.016.389 W srv  server_prepa: setting n_batch = n_ubatch = 512 to avoid assertion failure
+[33073] 0.00.017.018 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+[33073] 0.00.021.669 I srv    load_model: loading model '/srv/symbiont-bench/models/qwen3-reranker-0.6b-q8_0.gguf'
+[37021] 0.00.022.286 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+[37021] 0.00.023.013 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+[37021] 0.00.025.653 I srv    load_model: loading model '/srv/symbiont-bench/models/Qwen3.6-35B-A3B-Q4_K_M.gguf'
+[46359] 0.00.027.097 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+[46359] 0.00.027.109 W srv  server_prepa: embeddings enabled with n_batch (2048) > n_ubatch (512)
+[46359] 0.00.027.109 W srv  server_prepa: setting n_batch = n_ubatch = 512 to avoid assertion failure
+[46359] 0.00.029.893 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+[46359] 0.00.031.718 I srv    load_model: loading model '/srv/symbiont-bench/models/Qwen3-Embedding-0.6B-Q8_0.gguf'
+[46359] 0.00.271.117 W load: control-looking token: 128247 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+[33073] 0.00.274.942 W load: control-looking token: 128247 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+[33073] 0.00.889.797 I cmn          init: llama threadpool init, n_threads = 4
+[33073] 0.00.889.924 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[46359] 0.00.924.252 I cmn          init: llama threadpool init, n_threads = 4
+[46359] 0.00.924.359 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[33073] 0.01.092.394 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[46359] 0.01.131.590 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[33073] 0.01.214.818 I srv    load_model: initializing, n_slots = 4, n_ctx_slot = 8192, kv_unified = 'true'
+[33073] 0.01.227.909 I srv  server_run_i: model loaded
+[33073] 0.01.227.916 I srv  server_on_li: listening on http://127.0.0.1:33073
+[33073] 0.01.228.128 I srv    operator(): child server monitoring thread started, waiting for EOF on stdin...
+[46359] 0.01.248.429 I srv    load_model: initializing, n_slots = 4, n_ctx_slot = 8192, kv_unified = 'true'
+[46359] 0.01.253.810 I srv  server_run_i: model loaded
+[46359] 0.01.253.816 I srv  server_on_li: listening on http://127.0.0.1:46359
+[46359] 0.01.254.017 I srv    operator(): child server monitoring thread started, waiting for EOF on stdin...
+0.05.512.444 W srv    operator(): unauthorized: Invalid API Key
+0.05.513.431 W srv    operator(): unauthorized: Invalid API Key
+0.05.515.379 W srv    operator(): unauthorized: Invalid API Key
+0.05.516.092 W srv    operator(): unauthorized: Invalid API Key
+0.05.517.962 W srv    operator(): unauthorized: Invalid API Key
+0.05.518.751 W srv    operator(): unauthorized: Invalid API Key
+0.05.519.354 I srv  ensure_model: waiting until model name=chat is fully loaded...
+[37021] 0.11.458.229 I cmn          init: llama threadpool init, n_threads = 4
+[37021] 0.11.799.171 I srv    load_model: initializing, n_slots = 4, n_ctx_slot = 8192, kv_unified = 'true'
+[37021] 0.11.802.643 W srv          init: chat template supports preserving reasoning, it is enabled by default (may use more tokens, disable via --no-reasoning-preserve)
+[37021] 0.11.802.686 I srv  server_run_i: model loaded
+[37021] 0.11.802.690 I srv  server_on_li: listening on http://127.0.0.1:37021
+[37021] 0.11.802.930 I srv    operator(): child server monitoring thread started, waiting for EOF on stdin...
+0.11.925.104 W srv    operator(): unauthorized: Invalid API Key
+0.11.925.945 W srv    operator(): unauthorized: Invalid API Key
+[37021] 0.11.809.685 I slot get_availabl: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+[37021] 0.11.809.766 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+[37021] 0.12.557.027 I slot print_timing: id  0 | task 0 | prompt eval time =     654.07 ms /    26 tokens (   25.16 ms per token,    39.75 tokens per second)
+[37021] 0.12.557.031 I slot print_timing: id  0 | task 0 |        eval time =      93.14 ms /     2 tokens (   93.14 ms per token,    10.74 tokens per second)
+[37021] 0.12.557.031 I slot print_timing: id  0 | task 0 |       total time =     747.21 ms /    28 tokens
+[37021] 0.12.557.036 I slot print_timing: id  0 | task 0 |    graphs reused =          1
+[37021] 0.12.557.037 I slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)
+[37021] 0.12.557.069 I slot      release: id  0 | task 0 | stop processing: n_tokens = 27, truncated = 0
+0.12.678.625 W srv    operator(): unauthorized: Invalid API Key
+0.12.679.298 W srv    operator(): unauthorized: Invalid API Key
+[46359] 0.12.561.939 I slot get_availabl: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+[46359] 0.12.561.961 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+[46359] 0.12.592.703 I slot      release: id  0 | task 0 | stop processing: n_tokens = 5, truncated = 0
+0.12.714.000 W srv    operator(): unauthorized: Invalid API Key
+0.12.714.388 W srv    operator(): unauthorized: Invalid API Key
+[33073] 0.12.598.075 I slot get_availabl: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+[33073] 0.12.598.105 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+[33073] 0.12.598.143 I slot get_availabl: id  1 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+[33073] 0.12.598.148 I slot launch_slot_: id  1 | task 1 | processing task, is_child = 0
+[33073] 0.12.598.168 I slot get_availabl: id  2 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+[33073] 0.12.598.171 I slot launch_slot_: id  2 | task 2 | processing task, is_child = 0
+[33073] 0.13.326.575 I slot      release: id  0 | task 0 | stop processing: n_tokens = 85, truncated = 0
+[33073] 0.13.326.604 I slot      release: id  1 | task 1 | stop processing: n_tokens = 85, truncated = 0
+[33073] 0.13.326.615 I slot      release: id  2 | task 2 | stop processing: n_tokens = 83, truncated = 0
+0.13.447.916 W srv    operator(): unauthorized: Invalid API Key
+0.13.448.921 W srv    operator(): unauthorized: Invalid API Key
+0.13.449.536 I srv        unload: stopping model instance name=chat
+[37021] 0.13.330.211 I srv    operator(): exit command received, exiting...
+[37021] 0.13.330.391 I srv    operator(): operator(): cleaning up before exit...
+0.13.450.489 W srv    operator(): unauthorized: Invalid API Key
+0.13.451.033 W srv    operator(): unauthorized: Invalid API Key
+[33073] 0.13.388.862 I slot get_availabl: id  3 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+[33073] 0.13.388.972 I slot launch_slot_: id  3 | task 4 | processing task, is_child = 0
+[33073] 0.13.597.119 I slot print_timing: id  3 | task 4 | prompt eval time =     163.64 ms /    26 tokens (    6.29 ms per token,   158.88 tokens per second)
+[33073] 0.13.597.122 I slot print_timing: id  3 | task 4 |        eval time =      44.45 ms /     3 tokens (   22.22 ms per token,    45.00 tokens per second)
+[33073] 0.13.597.123 I slot print_timing: id  3 | task 4 |       total time =     208.09 ms /    29 tokens
+[33073] 0.13.597.128 I slot print_timing: id  3 | task 4 |    graphs reused =          1
+[33073] 0.13.597.128 I slot print_timing: id  3 | task 4 |   graph reallocs =          0    /     0        (same size) / (changed size)
+[33073] 0.13.597.158 I slot      release: id  3 | task 4 | stop processing: n_tokens = 28, truncated = 0
+[33073] 0.13.600.008 I slot get_availabl: id  3 | task -1 | selected slot by LCP similarity, f_sim_best = 1.000 (> 0.100 thold), f_keep = 0.929
+[33073] 0.13.600.076 I slot launch_slot_: id  3 | task 8 | processing task, is_child = 0
+[33073] 0.13.829.403 I slot print_timing: id  3 | task 8 | prompt eval time =     178.72 ms /    26 tokens (    6.87 ms per token,   145.48 tokens per second)
+[33073] 0.13.829.406 I slot print_timing: id  3 | task 8 |        eval time =      50.57 ms /     3 tokens (   25.29 ms per token,    39.55 tokens per second)
+[33073] 0.13.829.407 I slot print_timing: id  3 | task 8 |       total time =     229.29 ms /    29 tokens
+[33073] 0.13.829.408 I slot print_timing: id  3 | task 8 |    graphs reused =          2
+[33073] 0.13.829.408 I slot print_timing: id  3 | task 8 |   graph reallocs =          0    /     0        (same size) / (changed size)
+[33073] 0.13.829.425 I slot      release: id  3 | task 8 | stop processing: n_tokens = 28, truncated = 0
+[46359] 0.13.834.622 I slot get_availabl: id  1 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+[46359] 0.13.834.700 I slot launch_slot_: id  1 | task 2 | processing task, is_child = 0
+0.14.025.918 I srv           run: instance name=chat exited with status 0
+[46359] 0.16.986.633 I slot print_timing: id  1 | task 2 | n_gen =    147, tg =  48.32 t/s, tg_3s =  48.66 t/s
+[46359] 0.19.371.792 I slot print_timing: id  1 | task 2 | prompt eval time =     130.67 ms /    27 tokens (    4.84 ms per token,   206.62 tokens per second)
+[46359] 0.19.371.795 I slot print_timing: id  1 | task 2 |        eval time =    5406.38 ms /   256 tokens (   21.20 ms per token,    47.17 tokens per second)
+[46359] 0.19.371.796 I slot print_timing: id  1 | task 2 |       total time =    5537.05 ms /   283 tokens
+[46359] 0.19.371.801 I slot print_timing: id  1 | task 2 |    graphs reused =        253
+[46359] 0.19.371.801 I slot print_timing: id  1 | task 2 |   graph reallocs =          0    /     0        (same size) / (changed size)
+[46359] 0.19.371.829 I slot      release: id  1 | task 2 | stop processing: n_tokens = 282, truncated = 0
+[46359] 0.19.374.946 I slot get_availabl: id  1 | task -1 | selected slot by LCP similarity, f_sim_best = 1.000 (> 0.100 thold), f_keep = 0.096
+[46359] 0.19.386.445 I slot launch_slot_: id  1 | task 259 | processing task, is_child = 0
+[46359] 0.22.488.681 I slot print_timing: id  1 | task 259 | n_gen =    147, tg =  48.41 t/s, tg_3s =  48.74 t/s
+[46359] 0.24.875.666 I slot print_timing: id  1 | task 259 | prompt eval time =      86.34 ms /    27 tokens (    3.20 ms per token,   312.71 tokens per second)
+[46359] 0.24.875.669 I slot print_timing: id  1 | task 259 |        eval time =    5402.82 ms /   256 tokens (   21.19 ms per token,    47.20 tokens per second)
+[46359] 0.24.875.670 I slot print_timing: id  1 | task 259 |       total time =    5489.16 ms /   283 tokens
+[46359] 0.24.875.671 I slot print_timing: id  1 | task 259 |    graphs reused =        506
+[46359] 0.24.875.671 I slot print_timing: id  1 | task 259 |   graph reallocs =          0    /     0        (same size) / (changed size)
+[46359] 0.24.875.689 I slot      release: id  1 | task 259 | stop processing: n_tokens = 282, truncated = 0
+[46359] 0.24.876.818 I srv    operator(): operator(): cleaning up before exit...
+[33073] 0.24.877.036 I srv    operator(): operator(): cleaning up before exit...
+0.24.996.951 I srv    operator(): operator(): cleaning up before exit...
+0.24.996.998 I srv    unload_all: stopping model instance name=embed
+0.24.997.003 I srv    unload_all: stopping model instance name=rerank
+[46359] 0.24.877.428 I srv    operator(): exit command received, exiting...
+[33073] 0.24.877.433 I srv    operator(): exit command received, exiting...
+0.25.057.700 I srv           run: instance name=rerank exited with status 0
+0.25.061.128 I srv           run: instance name=embed exited with status 0
+0.00.002.488 I srv  llama_server: initializing ...
+0.00.014.405 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.014.430 I srv  server_run_r: starting server in router mode. models will be automatically loaded on-demand
+0.00.117.915 I srv    operator(): Available models (3):
+0.00.117.923 I srv    operator():   [    preset] chat
+0.00.117.923 I srv    operator():   [    preset] embed
+0.00.117.923 I srv    operator():   [    preset] rerank
+0.00.118.016 W srv  server_setup: security: router mode enabled - do not expose to untrusted environments
+0.00.119.601 I srv  server_on_li: listening on http://127.0.0.1:49447
+0.00.497.831 I srv          join: request for name=chat queued at position 1
+0.00.497.838 I srv  ensure_model: waiting until model name=chat is fully loaded...
+0.00.497.843 I srv  ensure_model: slot available, loading queued model name=chat
+0.00.497.901 I srv          load: spawning server instance with name=chat on port 54399
+0.00.497.918 I srv          load: spawning server instance with args:
+0.00.497.919 I srv          load:   /srv/symbiont-bench/bin/cpu/llama-b12359/llama-server
+0.00.497.919 I srv          load:   --host
+0.00.497.919 I srv          load:   127.0.0.1
+0.00.497.919 I srv          load:   --log-colors
+0.00.497.920 I srv          load:   off
+0.00.497.920 I srv          load:   --port
+0.00.497.920 I srv          load:   54399
+0.00.497.920 I srv          load:   --reasoning-budget
+0.00.497.920 I srv          load:   0
+0.00.497.921 I srv          load:   --alias
+0.00.497.921 I srv          load:   chat
+0.00.497.921 I srv          load:   --ctx-size
+0.00.497.921 I srv          load:   8192
+0.00.497.921 I srv          load:   --model
+0.00.497.922 I srv          load:   /srv/symbiont-bench/models/Qwen3.6-35B-A3B-Q4_K_M.gguf
+[54399] 0.00.002.905 I srv  llama_server: initializing ...
+[54399] 0.00.014.672 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+[54399] 0.00.015.305 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+[54399] 0.00.017.605 I srv    load_model: loading model '/srv/symbiont-bench/models/Qwen3.6-35B-A3B-Q4_K_M.gguf'
+[54399] 0.11.131.896 I cmn          init: llama threadpool init, n_threads = 4
+[54399] 0.11.465.664 I srv    load_model: initializing, n_slots = 4, n_ctx_slot = 8192, kv_unified = 'true'
+[54399] 0.11.468.922 W srv          init: chat template supports preserving reasoning, it is enabled by default (may use more tokens, disable via --no-reasoning-preserve)
+[54399] 0.11.468.963 I srv  server_run_i: model loaded
+[54399] 0.11.468.967 I srv  server_on_li: listening on http://127.0.0.1:54399
+[54399] 0.11.469.182 I srv    operator(): child server monitoring thread started, waiting for EOF on stdin...
+[54399] 0.11.472.377 I slot get_availabl: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+[54399] 0.11.472.461 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+[54399] 0.12.207.956 I slot print_timing: id  0 | task 0 | prompt eval time =     642.02 ms /    26 tokens (   24.69 ms per token,    40.50 tokens per second)
+[54399] 0.12.207.960 I slot print_timing: id  0 | task 0 |        eval time =      93.42 ms /     2 tokens (   93.42 ms per token,    10.70 tokens per second)
+[54399] 0.12.207.960 I slot print_timing: id  0 | task 0 |       total time =     735.44 ms /    28 tokens
+[54399] 0.12.207.966 I slot print_timing: id  0 | task 0 |    graphs reused =          1
+[54399] 0.12.207.967 I slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)
+[54399] 0.12.208.000 I slot      release: id  0 | task 0 | stop processing: n_tokens = 27, truncated = 0
+0.12.713.912 I srv          join: request for name=embed queued at position 1
+0.12.713.918 I srv  ensure_model: waiting until model name=embed is fully loaded...
+0.12.713.922 I srv  ensure_model: slot available, loading queued model name=embed
+0.12.713.987 I srv          load: spawning server instance with name=embed on port 58531
+0.12.714.010 I srv          load: spawning server instance with args:
+0.12.714.011 I srv          load:   /srv/symbiont-bench/bin/cpu/llama-b12359/llama-server
+0.12.714.013 I srv          load:   --embeddings
+0.12.714.014 I srv          load:   --host
+0.12.714.015 I srv          load:   127.0.0.1
+0.12.714.015 I srv          load:   --log-colors
+0.12.714.015 I srv          load:   off
+0.12.714.015 I srv          load:   --port
+0.12.714.016 I srv          load:   58531
+0.12.714.016 I srv          load:   --alias
+0.12.714.016 I srv          load:   embed
+0.12.714.016 I srv          load:   --ctx-size
+0.12.714.017 I srv          load:   8192
+0.12.714.017 I srv          load:   --model
+0.12.714.017 I srv          load:   /srv/symbiont-bench/models/Qwen3-Embedding-0.6B-Q8_0.gguf
+[58531] 0.00.002.164 I srv  llama_server: initializing ...
+[58531] 0.00.014.302 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+[58531] 0.00.014.312 W srv  server_prepa: embeddings enabled with n_batch (2048) > n_ubatch (512)
+[58531] 0.00.014.313 W srv  server_prepa: setting n_batch = n_ubatch = 512 to avoid assertion failure
+[58531] 0.00.014.930 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+[58531] 0.00.017.324 I srv    load_model: loading model '/srv/symbiont-bench/models/Qwen3-Embedding-0.6B-Q8_0.gguf'
+[58531] 0.00.221.772 W load: control-looking token: 128247 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+[58531] 0.00.531.410 I cmn          init: llama threadpool init, n_threads = 4
+[58531] 0.00.531.511 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[58531] 0.00.711.961 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[58531] 0.00.805.173 I srv    load_model: initializing, n_slots = 4, n_ctx_slot = 8192, kv_unified = 'true'
+[58531] 0.00.810.287 I srv  server_run_i: model loaded
+[58531] 0.00.810.292 I srv  server_on_li: listening on http://127.0.0.1:58531
+[58531] 0.00.810.535 I srv    operator(): child server monitoring thread started, waiting for EOF on stdin...
+[58531] 0.00.811.776 I slot get_availabl: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+[58531] 0.00.811.790 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+[58531] 0.00.830.037 I slot      release: id  0 | task 0 | stop processing: n_tokens = 2, truncated = 0
+0.13.551.821 I srv          join: request for name=rerank queued at position 1
+0.13.551.826 I srv          tick: evicting idle LRU name=chat for a queued request
+0.13.551.833 I srv  ensure_model: waiting until model name=rerank is fully loaded...
+[54399] 0.13.049.355 I srv    operator(): exit command received, exiting...
+[54399] 0.13.049.519 I srv    operator(): operator(): cleaning up before exit...
+0.14.080.840 I srv           run: instance name=chat exited with status 0
+0.14.080.916 I srv  ensure_model: slot available, loading queued model name=rerank
+0.14.081.014 I srv          load: spawning server instance with name=rerank on port 57091
+0.14.081.039 I srv          load: spawning server instance with args:
+0.14.081.040 I srv          load:   /srv/symbiont-bench/bin/cpu/llama-b12359/llama-server
+0.14.081.041 I srv          load:   --host
+0.14.081.041 I srv          load:   127.0.0.1
+0.14.081.041 I srv          load:   --log-colors
+0.14.081.041 I srv          load:   off
+0.14.081.042 I srv          load:   --port
+0.14.081.042 I srv          load:   57091
+0.14.081.042 I srv          load:   --reranking
+0.14.081.042 I srv          load:   --alias
+0.14.081.043 I srv          load:   rerank
+0.14.081.044 I srv          load:   --ctx-size
+0.14.081.044 I srv          load:   8192
+0.14.081.044 I srv          load:   --model
+0.14.081.044 I srv          load:   /srv/symbiont-bench/models/qwen3-reranker-0.6b-q8_0.gguf
+[57091] 0.00.002.494 I srv  llama_server: initializing ...
+[57091] 0.00.014.383 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+[57091] 0.00.014.395 W srv  server_prepa: embeddings enabled with n_batch (2048) > n_ubatch (512)
+[57091] 0.00.014.396 W srv  server_prepa: setting n_batch = n_ubatch = 512 to avoid assertion failure
+[57091] 0.00.015.030 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+[57091] 0.00.017.357 I srv    load_model: loading model '/srv/symbiont-bench/models/qwen3-reranker-0.6b-q8_0.gguf'
+[57091] 0.00.210.579 W load: control-looking token: 128247 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+[57091] 0.00.519.194 I cmn          init: llama threadpool init, n_threads = 4
+[57091] 0.00.519.309 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[57091] 0.00.694.490 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+[57091] 0.00.786.859 I srv    load_model: initializing, n_slots = 4, n_ctx_slot = 8192, kv_unified = 'true'
+[57091] 0.00.792.188 I srv  server_run_i: model loaded
+[57091] 0.00.792.193 I srv  server_on_li: listening on http://127.0.0.1:57091
+[57091] 0.00.792.392 I srv    operator(): child server monitoring thread started, waiting for EOF on stdin...
+[57091] 0.00.794.391 I slot get_availabl: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+[57091] 0.00.794.408 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+[57091] 0.00.794.432 I slot get_availabl: id  1 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+[57091] 0.00.794.433 I slot launch_slot_: id  1 | task 1 | processing task, is_child = 0
+[57091] 0.01.221.983 I slot      release: id  0 | task 0 | stop processing: n_tokens = 74, truncated = 0
+[57091] 0.01.222.010 I slot      release: id  1 | task 1 | stop processing: n_tokens = 74, truncated = 0
+[57091] 0.01.223.870 I srv    operator(): operator(): cleaning up before exit...
+[58531] 0.02.593.519 I srv    operator(): operator(): cleaning up before exit...
+0.15.312.166 I srv    operator(): operator(): cleaning up before exit...
+0.15.312.225 I srv    unload_all: stopping model instance name=embed
+0.15.312.238 I srv    unload_all: stopping model instance name=rerank
+[57091] 0.01.224.964 I srv    operator(): exit command received, exiting...
+[58531] 0.02.594.164 I srv    operator(): exit command received, exiting...
+0.15.367.993 I srv           run: instance name=rerank exited with status 0
+0.15.376.930 I srv           run: instance name=embed exited with status 0
+0.00.001.984 I srv  llama_server: initializing ...
+0.00.011.440 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.011.448 I srv  server_run_r: starting server in router mode. models will be automatically loaded on-demand
+0.00.101.514 I srv    operator(): Available models (3):
+0.00.101.521 I srv    operator():   [    preset] chat
+0.00.101.521 I srv    operator():   [    preset] embed
+0.00.101.522 I srv    operator():   [    preset] rerank
+0.00.101.615 W srv  server_setup: security: router mode enabled - do not expose to untrusted environments
+0.00.103.351 I srv  server_on_li: listening on http://127.0.0.1:38921
+0.00.498.413 I srv          join: request for name=chat queued at position 1
+0.00.498.422 I srv  ensure_model: waiting until model name=chat is fully loaded...
+0.00.498.433 I srv  ensure_model: slot available, loading queued model name=chat
+0.00.498.507 I srv          load: spawning server instance with name=chat on port 56785
+0.00.498.540 I srv          load: spawning server instance with args:
+0.00.498.540 I srv          load:   /srv/symbiont-bench/bin/cpu/llama-b12359/llama-server
+0.00.498.541 I srv          load:   --host
+0.00.498.541 I srv          load:   127.0.0.1
+0.00.498.541 I srv          load:   --log-colors
+0.00.498.542 I srv          load:   off
+0.00.498.542 I srv          load:   --port
+0.00.498.542 I srv          load:   56785
+0.00.498.542 I srv          load:   --reasoning-budget
+0.00.498.543 I srv          load:   0
+0.00.498.543 I srv          load:   --sleep-idle-seconds
+0.00.498.543 I srv          load:   30
+0.00.498.544 I srv          load:   --alias
+0.00.498.544 I srv          load:   chat
+0.00.498.544 I srv          load:   --ctx-size
+0.00.498.544 I srv          load:   8192
+0.00.498.545 I srv          load:   --model
+0.00.498.545 I srv          load:   /srv/symbiont-bench/models/Qwen3.6-35B-A3B-Q4_K_M.gguf
+[56785] 0.00.002.661 I srv  llama_server: initializing ...
+[56785] 0.00.014.811 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+[56785] 0.00.015.477 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+[56785] 0.00.017.743 I srv    load_model: loading model '/srv/symbiont-bench/models/Qwen3.6-35B-A3B-Q4_K_M.gguf'
+[56785] 0.11.143.346 I cmn          init: llama threadpool init, n_threads = 4
+[56785] 0.11.483.328 I srv    load_model: initializing, n_slots = 4, n_ctx_slot = 8192, kv_unified = 'true'
+[56785] 0.11.486.514 W srv          init: chat template supports preserving reasoning, it is enabled by default (may use more tokens, disable via --no-reasoning-preserve)
+[56785] 0.11.486.557 I srv  server_run_i: model loaded
+[56785] 0.11.486.561 I srv  server_on_li: listening on http://127.0.0.1:56785
+[56785] 0.11.486.799 I srv    operator(): child server monitoring thread started, waiting for EOF on stdin...
+[56785] 0.11.489.748 I slot get_availabl: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+[56785] 0.11.489.826 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+[56785] 0.12.223.623 I slot print_timing: id  0 | task 0 | prompt eval time =     641.15 ms /    26 tokens (   24.66 ms per token,    40.55 tokens per second)
+[56785] 0.12.223.625 I slot print_timing: id  0 | task 0 |        eval time =      92.58 ms /     2 tokens (   92.58 ms per token,    10.80 tokens per second)
+[56785] 0.12.223.626 I slot print_timing: id  0 | task 0 |       total time =     733.74 ms /    28 tokens
+[56785] 0.12.223.630 I slot print_timing: id  0 | task 0 |    graphs reused =          1
+[56785] 0.12.223.631 I slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)
+[56785] 0.12.223.659 I slot      release: id  0 | task 0 | stop processing: n_tokens = 27, truncated = 0
+[56785] 0.42.233.199 I que    start_loop: entering sleeping state
+[56785] 0.42.233.518 I srv  handle_sleep: server is entering sleeping state
+[56785] 0.57.230.064 I que    start_loop: exiting sleeping state
+[56785] 0.57.230.069 I srv  handle_sleep: server is exiting sleeping state
+[56785] 0.57.230.109 I srv    load_model: loading model '/srv/symbiont-bench/models/Qwen3.6-35B-A3B-Q4_K_M.gguf'
+[56785] 1.08.292.149 I cmn          init: llama threadpool init, n_threads = 4
+[56785] 1.08.628.486 I srv    load_model: initializing, n_slots = 4, n_ctx_slot = 8192, kv_unified = 'true'
+[56785] 1.08.630.007 I slot get_availabl: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+[56785] 1.08.630.079 I slot launch_slot_: id  0 | task 4 | processing task, is_child = 0
+[56785] 1.09.370.521 I slot print_timing: id  0 | task 4 | prompt eval time =     647.57 ms /    26 tokens (   24.91 ms per token,    40.15 tokens per second)
+[56785] 1.09.370.523 I slot print_timing: id  0 | task 4 |        eval time =      92.81 ms /     2 tokens (   92.81 ms per token,    10.77 tokens per second)
+[56785] 1.09.370.523 I slot print_timing: id  0 | task 4 |       total time =     740.38 ms /    28 tokens
+[56785] 1.09.370.525 I slot print_timing: id  0 | task 4 |    graphs reused =          1
+[56785] 1.09.370.525 I slot print_timing: id  0 | task 4 |   graph reallocs =          0    /     0        (same size) / (changed size)
+[56785] 1.09.370.538 I slot      release: id  0 | task 4 | stop processing: n_tokens = 27, truncated = 0
+[56785] 1.09.371.489 I srv    operator(): operator(): cleaning up before exit...
+1.09.878.272 I srv    operator(): operator(): cleaning up before exit...
+1.09.878.469 I srv    unload_all: stopping model instance name=chat
+[56785] 1.09.372.644 I srv    operator(): exit command received, exiting...
+1.10.411.200 I srv           run: instance name=chat exited with status 0

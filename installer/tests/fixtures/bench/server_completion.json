@@ -1,0 +1,36 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "Paris",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1795058884,
+  "id": "chatcmpl-O7iyhh3VndBtcCMM2jrWvBSSNXf0DIL8",
+  "model": "/srv/symbiont-bench/models/Qwen3.6-35B-A3B-Q4_K_M.gguf",
+  "object": "chat.completion",
+  "system_fingerprint": "b12359-b1b770d90",
+  "timings": {
+    "cache_n": 0,
+    "predicted_ms": 114.79,
+    "predicted_n": 2,
+    "predicted_per_second": 8.711560240439063,
+    "predicted_per_token_ms": 114.79,
+    "prompt_ms": 1030.312,
+    "prompt_n": 26,
+    "prompt_per_second": 25.23507442405796,
+    "prompt_per_token_ms": 39.627384615384614
+  },
+  "usage": {
+    "completion_tokens": 2,
+    "prompt_tokens": 26,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 28
+  }
+}

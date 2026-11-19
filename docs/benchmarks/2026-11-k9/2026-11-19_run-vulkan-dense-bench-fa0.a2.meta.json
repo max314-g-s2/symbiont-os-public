@@ -1,0 +1,77 @@
+{
+ "argv": [
+  "/srv/symbiont-bench/bin/vulkan/llama-b12359/llama-bench",
+  "-m",
+  "/srv/symbiont-bench/models/gemma-4-31B-it-Q4_0.gguf",
+  "-p",
+  "512",
+  "-n",
+  "128",
+  "-d",
+  "0,4096",
+  "-fa",
+  "0",
+  "-r",
+  "3",
+  "-o",
+  "json",
+  "-ngl",
+  "99"
+ ],
+ "background": {
+  "journal": {
+   "maintenance": [],
+   "other": [
+    "session-791.scope",
+    "session-792.scope",
+    "session-793.scope",
+    "session-794.scope",
+    "session-796.scope",
+    "session-799.scope",
+    "session-801.scope",
+    "session-803.scope",
+    "session-805.scope",
+    "session-807.scope",
+    "session-809.scope",
+    "session-811.scope",
+    "symbiont-bench-run-vulkan-dense-bench-fa0-a2.service",
+    "sysstat-collect.service",
+    "user-runtime-dir@1000.service",
+    "user@1000.service"
+   ],
+   "readable": true
+  },
+  "known": "the orchestrator's poll, one ssh login per minute",
+  "loadavg_max": 0.71,
+  "loadavg_min": 0.17,
+  "processes": [],
+  "units": []
+ },
+ "duration_s": 574.2,
+ "env": {
+  "HOME": "/srv/symbiont-bench/home",
+  "LD_LIBRARY_PATH": null,
+  "ONEAPI_DEVICE_SELECTOR": null,
+  "SYCL_CACHE_PERSISTENT": null,
+  "XDG_CACHE_HOME": "/srv/symbiont-bench/home/.cache"
+ },
+ "euid_is_root": false,
+ "finished": "2026-11-19T04:11:43+00:00",
+ "gids": [
+  4,
+  24,
+  27,
+  30,
+  44,
+  46,
+  101,
+  993,
+  1000
+ ],
+ "rc": 0,
+ "render_and_video": {
+  "render": true,
+  "video": true
+ },
+ "started": "2026-11-19T04:02:09+00:00"
+}

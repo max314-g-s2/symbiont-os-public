@@ -1,0 +1,18 @@
+{
+ "attempt": 1,
+ "bytes": 3267,
+ "command": "apt-get install --print-uris -qq --install-recommends linux-generic-hwe-24.04",
+ "commit": "b1b770d90d94cad9e9ea5b993bdbc383a522fb28",
+ "date": "2026-11-18",
+ "exit": 0,
+ "fetched_original": "pkg-uris-hwe/1/stdout",
+ "file": "2026-11-18_pkg-uris-hwe.txt",
+ "llama_cpp_version": "v1.0.0, release build b12359",
+ "machine": "reference_box",
+ "mark": "read-only",
+ "redactions": {},
+ "rerun": "none",
+ "sha256": "59eac5d740680fc572e9a55bc9015e623f5905810f053d636336ba8bc211bd5a",
+ "step": "pkg/uris-hwe",
+ "via": "ssh"
+}

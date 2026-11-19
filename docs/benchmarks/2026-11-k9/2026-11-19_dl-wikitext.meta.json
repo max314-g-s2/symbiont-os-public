@@ -1,0 +1,67 @@
+{
+ "argv": [
+  "python3",
+  "-I",
+  "/srv/symbiont-bench/driver/bench_engine.py",
+  "box",
+  "fetch",
+  "--dataset",
+  "ggml-org/ci",
+  "--rev",
+  "927b3642933080f1b0e811e2f916e14c292992f9",
+  "--file",
+  "wikitext-2-raw-v1.zip",
+  "--size",
+  "4721645",
+  "--sha256",
+  "ef7edb566e3e2b2d31b29c1fdb0c89a4cc683597484c3dc2517919c615435a11",
+  "--dest",
+  "/srv/symbiont-bench/data"
+ ],
+ "background": {
+  "journal": {
+   "maintenance": [],
+   "other": [
+    "session-164.scope",
+    "session-165.scope",
+    "session-166.scope",
+    "session-167.scope",
+    "session-168.scope",
+    "symbiont-bench-dl-wikitext-a1.service"
+   ],
+   "readable": true
+  },
+  "known": "the orchestrator's poll, one ssh login per minute",
+  "loadavg_max": null,
+  "loadavg_min": null,
+  "processes": [],
+  "units": []
+ },
+ "duration_s": 1.5,
+ "env": {
+  "HOME": "/srv/symbiont-bench/home",
+  "LD_LIBRARY_PATH": null,
+  "ONEAPI_DEVICE_SELECTOR": null,
+  "SYCL_CACHE_PERSISTENT": null,
+  "XDG_CACHE_HOME": "/srv/symbiont-bench/home/.cache"
+ },
+ "euid_is_root": false,
+ "finished": "2026-11-19T00:19:03+00:00",
+ "gids": [
+  4,
+  24,
+  27,
+  30,
+  44,
+  46,
+  101,
+  993,
+  1000
+ ],
+ "rc": 0,
+ "render_and_video": {
+  "render": true,
+  "video": true
+ },
+ "started": "2026-11-19T00:19:01+00:00"
+}

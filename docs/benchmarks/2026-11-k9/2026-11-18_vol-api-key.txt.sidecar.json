@@ -1,0 +1,18 @@
+{
+ "attempt": 1,
+ "bytes": 28,
+ "command": "python3 -I /srv/symbiont-bench/driver/bench_engine.py box make-key /srv/symbiont-bench/run/api-key",
+ "commit": "b1b770d90d94cad9e9ea5b993bdbc383a522fb28",
+ "date": "2026-11-18",
+ "exit": 0,
+ "fetched_original": "vol-api-key/1/stdout",
+ "file": "2026-11-18_vol-api-key.txt",
+ "llama_cpp_version": "v1.0.0, release build b12359",
+ "machine": "reference_box",
+ "mark": "writing:bench",
+ "redactions": {},
+ "rerun": "none",
+ "sha256": "3efefeb869024b479a4e3fb72ce5c6e87b753f1b055b3f6c359fa931470f6eba",
+ "step": "vol/api-key",
+ "via": "ssh"
+}

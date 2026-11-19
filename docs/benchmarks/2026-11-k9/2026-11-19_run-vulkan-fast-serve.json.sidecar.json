@@ -1,0 +1,36 @@
+{
+ "attempt": 1,
+ "background": {
+  "journal": {
+   "maintenance": [],
+   "other": [
+    "session-689.scope",
+    "session-690.scope",
+    "symbiont-bench-run-vulkan-fast-serve-a1.service"
+   ],
+   "readable": true
+  },
+  "known": "the orchestrator's poll, one ssh login per minute",
+  "loadavg_max": 1.3,
+  "loadavg_min": 1.03,
+  "processes": [],
+  "units": []
+ },
+ "bytes": 15128,
+ "command": "sudo -n systemd-run --quiet --collect --unit=symbiont-bench-run-vulkan-fast-serve-a1 --uid=@USER@ --gid=@USER@ -p SupplementaryGroups=render -p SupplementaryGroups=video -p WorkingDirectory=/srv/symbiont-bench -E HOME=/srv/symbiont-bench/home -E XDG_CACHE_HOME=/srv/symbiont-bench/home/.cache -E LC_ALL=C /usr/bin/python3 -I /srv/symbiont-bench/driver/bench_engine.py box exec --run /srv/symbiont-bench/runs/run-vulkan-fast-serve/1 -- python3 -I /srv/symbiont-bench/driver/bench_engine.py box serve --server /srv/symbiont-bench/bin/vulkan/llama-b12359/llama-server --model /srv/symbiont-bench/models/Qwen3.6-35B-A3B-Q4_K_M.gguf --ctx 8192 --key-file /srv/symbiont-bench/run/api-key --cold --ngl 99 --lv 4",
+ "commit": "b1b770d90d94cad9e9ea5b993bdbc383a522fb28",
+ "date": "2026-11-19",
+ "exit": 0,
+ "fetched_original": "run-vulkan-fast-serve/1/stdout",
+ "file": "2026-11-19_run-vulkan-fast-serve.json",
+ "finished": "2026-11-19T03:28:28+00:00",
+ "llama_cpp_version": "v1.0.0, release build b12359",
+ "machine": "reference_box",
+ "mark": "writing:bench",
+ "redactions": {},
+ "rerun": "none",
+ "sha256": "9e7b677c3599b92f5a61ae079ccc1e448495af2b1b39c669779a7b7a70ebe19c",
+ "started": "2026-11-19T03:27:43+00:00",
+ "step": "run/vulkan/fast/serve",
+ "via": "unit"
+}

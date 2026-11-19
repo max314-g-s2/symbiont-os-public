@@ -1,0 +1,43 @@
+{
+ "attempt": 1,
+ "background": {
+  "journal": {
+   "maintenance": [],
+   "other": [
+    "session-1503.scope",
+    "session-1504.scope",
+    "session-1505.scope",
+    "session-1506.scope",
+    "session-1507.scope",
+    "session-1509.scope",
+    "symbiont-bench-run-cpu-fast-kld-self-a1.service",
+    "sysstat-collect.service",
+    "user-runtime-dir@1000.service",
+    "user@1000.service"
+   ],
+   "readable": true
+  },
+  "known": "the orchestrator's poll, one ssh login per minute",
+  "loadavg_max": 3.9,
+  "loadavg_min": 2.74,
+  "processes": [],
+  "units": []
+ },
+ "bytes": 1436,
+ "command": "sudo -n systemd-run --quiet --collect --unit=symbiont-bench-run-cpu-fast-kld-self-a1 --uid=@USER@ --gid=@USER@ -p SupplementaryGroups=render -p SupplementaryGroups=video -p WorkingDirectory=/srv/symbiont-bench -E HOME=/srv/symbiont-bench/home -E XDG_CACHE_HOME=/srv/symbiont-bench/home/.cache -E LC_ALL=C /usr/bin/python3 -I /srv/symbiont-bench/driver/bench_engine.py box exec --run /srv/symbiont-bench/runs/run-cpu-fast-kld-self/1 -- /srv/symbiont-bench/bin/cpu/llama-b12359/llama-perplexity -m /srv/symbiont-bench/models/Qwen3.6-35B-A3B-Q4_K_M.gguf -c 512 --kl-divergence-base /srv/symbiont-bench/kld/fast.kld --kl-divergence",
+ "commit": "b1b770d90d94cad9e9ea5b993bdbc383a522fb28",
+ "date": "2026-11-19",
+ "exit": 0,
+ "fetched_original": "run-cpu-fast-kld-self/1/meta.json",
+ "file": "2026-11-19_run-cpu-fast-kld-self.meta.json",
+ "finished": "2026-11-19T09:31:30+00:00",
+ "llama_cpp_version": "v1.0.0, release build b12359",
+ "machine": "reference_box",
+ "mark": "writing:bench",
+ "redactions": {},
+ "rerun": "none",
+ "sha256": "f07cc8443447198f3a5bcc2939bec42ec97130daeddf99029aa3126458286a99",
+ "started": "2026-11-19T09:28:32+00:00",
+ "step": "run/cpu/fast/kld-self",
+ "via": "unit"
+}

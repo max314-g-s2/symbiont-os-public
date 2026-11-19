@@ -1,0 +1,74 @@
+{
+ "argv": [
+  "/srv/symbiont-bench/bin/cpu/llama-b12359/llama-bench",
+  "-m",
+  "/srv/symbiont-bench/models/Qwen3-32B-Q4_K_M.gguf",
+  "-p",
+  "512",
+  "-n",
+  "128",
+  "-d",
+  "0",
+  "-fa",
+  "1",
+  "-t",
+  "14",
+  "-r",
+  "3",
+  "-o",
+  "json"
+ ],
+ "background": {
+  "journal": {
+   "maintenance": [],
+   "other": [
+    "session-1778.scope",
+    "session-1779.scope",
+    "session-1780.scope",
+    "session-1781.scope",
+    "session-1783.scope",
+    "session-1785.scope",
+    "session-1787.scope",
+    "session-1789.scope",
+    "session-1791.scope",
+    "symbiont-bench-run-cpu-ctl-dense-bench-t14-a1.service",
+    "sysstat-collect.service",
+    "user-runtime-dir@1000.service",
+    "user@1000.service"
+   ],
+   "readable": true
+  },
+  "known": "the orchestrator's poll, one ssh login per minute",
+  "loadavg_max": 13.46,
+  "loadavg_min": 2.9,
+  "processes": [],
+  "units": []
+ },
+ "duration_s": 370.6,
+ "env": {
+  "HOME": "/srv/symbiont-bench/home",
+  "LD_LIBRARY_PATH": null,
+  "ONEAPI_DEVICE_SELECTOR": null,
+  "SYCL_CACHE_PERSISTENT": null,
+  "XDG_CACHE_HOME": "/srv/symbiont-bench/home/.cache"
+ },
+ "euid_is_root": false,
+ "finished": "2026-11-19T10:52:14+00:00",
+ "gids": [
+  4,
+  24,
+  27,
+  30,
+  44,
+  46,
+  101,
+  993,
+  1000
+ ],
+ "rc": 0,
+ "render_and_video": {
+  "render": true,
+  "video": true
+ },
+ "started": "2026-11-19T10:46:04+00:00"
+}

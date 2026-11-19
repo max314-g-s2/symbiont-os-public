@@ -1,0 +1,35 @@
+{
+ "attempt": 1,
+ "background": {
+  "journal": {
+   "maintenance": [],
+   "other": [
+    "session-181.scope",
+    "symbiont-bench-run-cpu-devices-a1.service"
+   ],
+   "readable": true
+  },
+  "known": "the orchestrator's poll, one ssh login per minute",
+  "loadavg_max": null,
+  "loadavg_min": null,
+  "processes": [],
+  "units": []
+ },
+ "bytes": 396,
+ "command": "sudo -n systemd-run --quiet --collect --unit=symbiont-bench-run-cpu-devices-a1 --uid=@USER@ --gid=@USER@ -p SupplementaryGroups=render -p SupplementaryGroups=video -p WorkingDirectory=/srv/symbiont-bench -E HOME=/srv/symbiont-bench/home -E XDG_CACHE_HOME=/srv/symbiont-bench/home/.cache -E LC_ALL=C /usr/bin/python3 -I /srv/symbiont-bench/driver/bench_engine.py box exec --run /srv/symbiont-bench/runs/run-cpu-devices/1 -- /srv/symbiont-bench/bin/cpu/llama-b12359/llama-bench --list-devices",
+ "commit": "b1b770d90d94cad9e9ea5b993bdbc383a522fb28",
+ "date": "2026-11-19",
+ "exit": 0,
+ "fetched_original": "run-cpu-devices/1/stderr",
+ "file": "2026-11-19_run-cpu-devices.stderr.txt",
+ "finished": "2026-11-19T00:25:55+00:00",
+ "llama_cpp_version": "v1.0.0, release build b12359",
+ "machine": "reference_box",
+ "mark": "writing:bench",
+ "redactions": {},
+ "rerun": "none",
+ "sha256": "d33cdb9f51d4ad42a594cc5e03ea98df56839a4aad75cbb8fd3a202d7b437c35",
+ "started": "2026-11-19T00:25:55+00:00",
+ "step": "run/cpu/devices",
+ "via": "unit"
+}

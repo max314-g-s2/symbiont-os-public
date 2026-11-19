@@ -1,0 +1,18 @@
+{
+ "attempt": 1,
+ "bytes": 98,
+ "command": "env HOME=/srv/symbiont-bench/home XDG_CACHE_HOME=/srv/symbiont-bench/home/.cache LC_ALL=C LD_LIBRARY_PATH=/srv/symbiont-bench/oneapi/lib /srv/symbiont-bench/bin/sycl16/llama-b12359/llama-server --version",
+ "commit": "b1b770d90d94cad9e9ea5b993bdbc383a522fb28",
+ "date": "2026-11-19",
+ "exit": 0,
+ "fetched_original": "probe-version-sycl16/1/stderr",
+ "file": "2026-11-19_probe-version-sycl16.stderr.txt",
+ "llama_cpp_version": "v1.0.0, release build b12359",
+ "machine": "reference_box",
+ "mark": "read-only",
+ "redactions": {},
+ "rerun": "none",
+ "sha256": "1d003643f29d29f949e9039ea817c36909baa9471cf7fbd3fde7f8d08da0f2a5",
+ "step": "probe/version-sycl16",
+ "via": "ssh"
+}

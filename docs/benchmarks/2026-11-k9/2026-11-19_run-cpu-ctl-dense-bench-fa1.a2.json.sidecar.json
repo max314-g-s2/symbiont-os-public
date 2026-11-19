@@ -1,0 +1,50 @@
+{
+ "attempt": 2,
+ "background": {
+  "journal": {
+   "maintenance": [],
+   "other": [
+    "session-1120.scope",
+    "session-1121.scope",
+    "session-1122.scope",
+    "session-1124.scope",
+    "session-1126.scope",
+    "session-1128.scope",
+    "session-1130.scope",
+    "session-1132.scope",
+    "session-1134.scope",
+    "session-1136.scope",
+    "symbiont-bench-run-cpu-ctl-dense-bench-fa1-a2.service",
+    "sysstat-collect.service",
+    "user-runtime-dir@1000.service",
+    "user@1000.service"
+   ],
+   "readable": true
+  },
+  "known": "the orchestrator's poll, one ssh login per minute",
+  "loadavg_max": 4.14,
+  "loadavg_min": 0.22,
+  "processes": [],
+  "units": []
+ },
+ "bytes": 2475,
+ "command": "sudo -n systemd-run --quiet --collect --unit=symbiont-bench-run-cpu-ctl-dense-bench-fa1-a2 --uid=@USER@ --gid=@USER@ -p SupplementaryGroups=render -p SupplementaryGroups=video -p WorkingDirectory=/srv/symbiont-bench -E HOME=/srv/symbiont-bench/home -E XDG_CACHE_HOME=/srv/symbiont-bench/home/.cache -E LC_ALL=C /usr/bin/python3 -I /srv/symbiont-bench/driver/bench_engine.py box exec --run /srv/symbiont-bench/runs/run-cpu-ctl-dense-bench-fa1/2 -- /srv/symbiont-bench/bin/cpu/llama-b12359/llama-bench -m /srv/symbiont-bench/models/Qwen3-32B-Q4_K_M.gguf -p 512 -n 128 -d 0 -fa 1 -r 3 -o json",
+ "commit": "b1b770d90d94cad9e9ea5b993bdbc383a522fb28",
+ "date": "2026-11-19",
+ "exit": 0,
+ "fetched_original": "run-cpu-ctl-dense-bench-fa1/2/stdout",
+ "file": "2026-11-19_run-cpu-ctl-dense-bench-fa1.a2.json",
+ "finished": "2026-11-19T05:53:52+00:00",
+ "llama_cpp_version": "v1.0.0, release build b12359",
+ "machine": "reference_box",
+ "mark": "writing:bench",
+ "redactions": {},
+ "rerun": {
+  "rerun_of": "2026-11-19_run-cpu-ctl-dense-bench-fa1.json",
+  "within_first_spread": false
+ },
+ "sha256": "4478320b8f438f3a833e8c605f2e11e55cd04a4c03da2ea292668d14ab3ff923",
+ "started": "2026-11-19T05:45:05+00:00",
+ "step": "run/cpu/ctl-dense/bench-fa1",
+ "via": "unit"
+}

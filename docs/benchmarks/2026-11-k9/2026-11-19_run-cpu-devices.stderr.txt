@@ -1,0 +1,4 @@
+load_backend: loaded RPC backend from /srv/symbiont-bench/bin/cpu/llama-b12359/libggml-rpc.so
+load_backend: loaded CPU backend from /srv/symbiont-bench/bin/cpu/llama-b12359/libggml-cpu-alderlake.so
+load_backend: loaded RPC backend from /srv/symbiont-bench/bin/cpu/llama-b12359/libggml-rpc.so
+load_backend: loaded CPU backend from /srv/symbiont-bench/bin/cpu/llama-b12359/libggml-cpu-alderlake.so

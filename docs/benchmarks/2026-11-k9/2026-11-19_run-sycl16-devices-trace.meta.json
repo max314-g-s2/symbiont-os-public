@@ -1,0 +1,56 @@
+{
+ "argv": [
+  "env",
+  "LD_DEBUG=libs",
+  "SYCL_UR_TRACE=1",
+  "/srv/symbiont-bench/bin/sycl16/llama-b12359/llama-bench",
+  "--list-devices"
+ ],
+ "background": {
+  "journal": {
+   "maintenance": [],
+   "other": [
+    "session-1243.scope",
+    "session-1245.scope",
+    "session-1246.scope",
+    "session-1247.scope",
+    "symbiont-bench-run-sycl16-devices-trace-a1.service",
+    "user-runtime-dir@1000.service",
+    "user@1000.service"
+   ],
+   "readable": true
+  },
+  "known": "the orchestrator's poll, one ssh login per minute",
+  "loadavg_max": null,
+  "loadavg_min": null,
+  "processes": [],
+  "units": []
+ },
+ "duration_s": 0.2,
+ "env": {
+  "HOME": "/srv/symbiont-bench/home",
+  "LD_LIBRARY_PATH": "/srv/symbiont-bench/oneapi/lib",
+  "ONEAPI_DEVICE_SELECTOR": "level_zero:gpu",
+  "SYCL_CACHE_PERSISTENT": "1",
+  "XDG_CACHE_HOME": "/srv/symbiont-bench/home/.cache"
+ },
+ "euid_is_root": false,
+ "finished": "2026-11-19T06:14:45+00:00",
+ "gids": [
+  4,
+  24,
+  27,
+  30,
+  44,
+  46,
+  101,
+  993,
+  1000
+ ],
+ "rc": -11,
+ "render_and_video": {
+  "render": true,
+  "video": true
+ },
+ "started": "2026-11-19T06:14:44+00:00"
+}

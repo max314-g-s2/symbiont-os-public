@@ -1,0 +1,14 @@
+Hit:1 http://us.archive.ubuntu.com/ubuntu noble InRelease
+Get:2 http://us.archive.ubuntu.com/ubuntu noble-updates InRelease [126 kB]
+Hit:3 http://us.archive.ubuntu.com/ubuntu noble-backports InRelease
+Get:4 http://us.archive.ubuntu.com/ubuntu noble-updates/main amd64 Packages [1,455 kB]
+Get:5 http://us.archive.ubuntu.com/ubuntu noble-updates/universe amd64 Packages [1,715 kB]
+Get:6 http://us.archive.ubuntu.com/ubuntu noble-updates/universe Translation-en [346 kB]
+Get:7 http://security.ubuntu.com/ubuntu noble-security InRelease [126 kB]
+Get:8 http://security.ubuntu.com/ubuntu noble-security/main amd64 Packages [1,198 kB]
+Get:9 http://security.ubuntu.com/ubuntu noble-security/main Translation-en [239 kB]
+Get:10 http://security.ubuntu.com/ubuntu noble-security/restricted amd64 Packages [1,792 kB]
+Get:11 http://security.ubuntu.com/ubuntu noble-security/restricted Translation-en [414 kB]
+Get:12 http://security.ubuntu.com/ubuntu noble-security/universe amd64 Packages [1,229 kB]
+Fetched 8,641 kB in 4s (2,025 kB/s)
+Reading package lists...

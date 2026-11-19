@@ -1,0 +1,44 @@
+{
+ "attempt": 1,
+ "background": {
+  "journal": {
+   "maintenance": [],
+   "other": [
+    "session-146.scope",
+    "session-147.scope",
+    "session-148.scope",
+    "session-150.scope",
+    "session-152.scope",
+    "session-155.scope",
+    "session-157.scope",
+    "session-160.scope",
+    "symbiont-bench-dl-deep-alt-a1.service",
+    "user-runtime-dir@1000.service",
+    "user@1000.service"
+   ],
+   "readable": true
+  },
+  "known": "the orchestrator's poll, one ssh login per minute",
+  "loadavg_max": 0.31,
+  "loadavg_min": 0.06,
+  "processes": [],
+  "units": []
+ },
+ "bytes": 1427,
+ "command": "sudo -n systemd-run --quiet --collect --unit=symbiont-bench-dl-deep-alt-a1 --uid=@USER@ --gid=@USER@ -p SupplementaryGroups=render -p SupplementaryGroups=video -p WorkingDirectory=/srv/symbiont-bench -E HOME=/srv/symbiont-bench/home -E XDG_CACHE_HOME=/srv/symbiont-bench/home/.cache -E LC_ALL=C /usr/bin/python3 -I /srv/symbiont-bench/driver/bench_engine.py box exec --run /srv/symbiont-bench/runs/dl-deep-alt/1 -- python3 -I /srv/symbiont-bench/driver/bench_engine.py box fetch --repo ggml-org/Qwen3.8-27B-GGUF --rev c1869413dece09109e55b7dcc2c77ef382b0d0bd --file Qwen3.8-27B-Q4_K_M.gguf --size 19403684480 --sha256 d15d4b6de55f662ac40e867702d31afe738d032fa06b829b2b1a21a49d4a48ee --dest /srv/symbiont-bench/models",
+ "commit": "b1b770d90d94cad9e9ea5b993bdbc383a522fb28",
+ "date": "2026-11-19",
+ "exit": 0,
+ "fetched_original": "dl-deep-alt/1/meta.json",
+ "file": "2026-11-19_dl-deep-alt.meta.json",
+ "finished": "2026-11-19T00:18:33+00:00",
+ "llama_cpp_version": "v1.0.0, release build b12359",
+ "machine": "reference_box",
+ "mark": "writing:bench",
+ "redactions": {},
+ "rerun": "none",
+ "sha256": "b289ca292bfc907d2e1afb22b3fdcbf688541ff3af7be90b183500a92c601c40",
+ "started": "2026-11-19T00:11:57+00:00",
+ "step": "dl/deep-alt",
+ "via": "unit"
+}

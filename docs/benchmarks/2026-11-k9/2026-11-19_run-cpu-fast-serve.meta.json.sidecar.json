@@ -1,0 +1,36 @@
+{
+ "attempt": 1,
+ "background": {
+  "journal": {
+   "maintenance": [],
+   "other": [
+    "session-254.scope",
+    "session-255.scope",
+    "symbiont-bench-run-cpu-fast-serve-a1.service"
+   ],
+   "readable": true
+  },
+  "known": "the orchestrator's poll, one ssh login per minute",
+  "loadavg_max": 3.03,
+  "loadavg_min": 2.37,
+  "processes": [],
+  "units": []
+ },
+ "bytes": 1155,
+ "command": "sudo -n systemd-run --quiet --collect --unit=symbiont-bench-run-cpu-fast-serve-a1 --uid=@USER@ --gid=@USER@ -p SupplementaryGroups=render -p SupplementaryGroups=video -p WorkingDirectory=/srv/symbiont-bench -E HOME=/srv/symbiont-bench/home -E XDG_CACHE_HOME=/srv/symbiont-bench/home/.cache -E LC_ALL=C /usr/bin/python3 -I /srv/symbiont-bench/driver/bench_engine.py box exec --run /srv/symbiont-bench/runs/run-cpu-fast-serve/1 -- python3 -I /srv/symbiont-bench/driver/bench_engine.py box serve --server /srv/symbiont-bench/bin/cpu/llama-b12359/llama-server --model /srv/symbiont-bench/models/Qwen3.6-35B-A3B-Q4_K_M.gguf --ctx 8192 --key-file /srv/symbiont-bench/run/api-key --cold",
+ "commit": "b1b770d90d94cad9e9ea5b993bdbc383a522fb28",
+ "date": "2026-11-19",
+ "exit": 0,
+ "fetched_original": "run-cpu-fast-serve/1/meta.json",
+ "file": "2026-11-19_run-cpu-fast-serve.meta.json",
+ "finished": "2026-11-19T00:49:59+00:00",
+ "llama_cpp_version": "v1.0.0, release build b12359",
+ "machine": "reference_box",
+ "mark": "writing:bench",
+ "redactions": {},
+ "rerun": "none",
+ "sha256": "8c497cce8bb48e3a37cb9bb51797bbc4aca0b4c0f50978898fcec06ea9db3738",
+ "started": "2026-11-19T00:49:17+00:00",
+ "step": "run/cpu/fast/serve",
+ "via": "unit"
+}

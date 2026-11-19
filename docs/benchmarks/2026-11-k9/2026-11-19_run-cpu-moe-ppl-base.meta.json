@@ -1,0 +1,72 @@
+{
+ "argv": [
+  "/srv/symbiont-bench/bin/cpu/llama-b12359/llama-perplexity",
+  "-m",
+  "/srv/symbiont-bench/models/gpt-oss-120b-MXFP4.gguf",
+  "-f",
+  "/srv/symbiont-bench/data/wikitext-2-raw/wiki.test.raw",
+  "-c",
+  "512",
+  "--chunks",
+  "16",
+  "--kl-divergence-base",
+  "/srv/symbiont-bench/kld/moe.kld"
+ ],
+ "background": {
+  "journal": {
+   "maintenance": [],
+   "other": [
+    "session-1485.scope",
+    "session-1486.scope",
+    "session-1487.scope",
+    "session-1488.scope",
+    "session-1489.scope",
+    "session-1491.scope",
+    "session-1494.scope",
+    "session-1496.scope",
+    "session-1498.scope",
+    "symbiont-bench-run-cpu-moe-ppl-base-a1.service",
+    "user-runtime-dir@1000.service",
+    "user@1000.service"
+   ],
+   "readable": true
+  },
+  "known": "the orchestrator's poll, one ssh login per minute",
+  "loadavg_max": 3.99,
+  "loadavg_min": 1.43,
+  "processes": [],
+  "units": []
+ },
+ "duration_s": 361.8,
+ "env": {
+  "HOME": "/srv/symbiont-bench/home",
+  "LD_LIBRARY_PATH": null,
+  "ONEAPI_DEVICE_SELECTOR": null,
+  "SYCL_CACHE_PERSISTENT": null,
+  "XDG_CACHE_HOME": "/srv/symbiont-bench/home/.cache"
+ },
+ "euid_is_root": false,
+ "finished": "2026-11-19T09:28:29+00:00",
+ "gids": [
+  4,
+  24,
+  27,
+  30,
+  44,
+  46,
+  101,
+  993,
+  1000
+ ],
+ "kld_base": {
+  "bytes": 1640943508,
+  "path": "/srv/symbiont-bench/kld/moe.kld",
+  "sha256": "5bc1f8b6f53442a5f084102f11d73a2f05ad0d3b2bb736ced82acb28ec740fa8"
+ },
+ "rc": 0,
+ "render_and_video": {
+  "render": true,
+  "video": true
+ },
+ "started": "2026-11-19T09:22:27+00:00"
+}

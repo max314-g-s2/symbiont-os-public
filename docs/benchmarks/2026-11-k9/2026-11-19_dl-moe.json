@@ -1,0 +1,16 @@
+{
+ "bytes_per_second": 51024186,
+ "client": "curl",
+ "file": "gpt-oss-120b-MXFP4.gguf",
+ "licence": "apache-2.0",
+ "licence_ok": true,
+ "ok": true,
+ "repo": "ggml-org/gpt-oss-120b-GGUF",
+ "rev": "f59990363fbbb67f01bce03e5e7bf0929e3e320b",
+ "seconds": 1242.3,
+ "sha256": "582bd40f6886200101f4c4ed9f25f3fe80cc14c86e9e2b37746cd8904a0c622d",
+ "sha256_expected": "582bd40f6886200101f4c4ed9f25f3fe80cc14c86e9e2b37746cd8904a0c622d",
+ "size": 63387346208,
+ "size_expected": 63387346208,
+ "url": "https://huggingface.co/ggml-org/gpt-oss-120b-GGUF/resolve/f59990363fbbb67f01bce03e5e7bf0929e3e320b/gpt-oss-120b-MXFP4.gguf"
+}

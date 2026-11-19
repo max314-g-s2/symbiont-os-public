@@ -1,0 +1,8 @@
+0.06.133.534 I cmn          init: llama threadpool init, n_threads = 4
+0.06.994.479 I 
+0.06.994.574 I system_info: n_threads = 4 (n_threads_batch = 4) / 18 | CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX_VNNI = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | LLAMAFILE = 1 | OPENMP = 1 | REPACK = 1 | 
+0.07.005.563 I perplexity: saving all logits to /srv/symbiont-bench/kld/deep-alt.kld
+0.07.005.577 I perplexity: tokenizing the input ..
+0.07.401.128 I perplexity: tokenization took 395.542 ms
+0.07.401.337 I perplexity: calculating perplexity over 16 chunks, n_ctx=512, batch_size=2048, n_seq=4
+4.30.089.466 I perplexity: 262.62 seconds per pass - ETA 17.38.203.341 I Final estimate: PPL = 7.4283 +/- 0.29278

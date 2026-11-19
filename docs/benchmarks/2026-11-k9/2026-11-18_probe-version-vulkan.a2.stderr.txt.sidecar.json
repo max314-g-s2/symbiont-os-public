@@ -1,0 +1,18 @@
+{
+ "attempt": 2,
+ "bytes": 90,
+ "command": "env HOME=/srv/symbiont-bench/home XDG_CACHE_HOME=/srv/symbiont-bench/home/.cache LC_ALL=C /srv/symbiont-bench/bin/vulkan/llama-b12359/llama-server --version",
+ "commit": "b1b770d90d94cad9e9ea5b993bdbc383a522fb28",
+ "date": "2026-11-18",
+ "exit": 0,
+ "fetched_original": "probe-version-vulkan/2/stderr",
+ "file": "2026-11-18_probe-version-vulkan.a2.stderr.txt",
+ "llama_cpp_version": "v1.0.0, release build b12359",
+ "machine": "reference_box",
+ "mark": "read-only",
+ "redactions": {},
+ "rerun": "none",
+ "sha256": "84b24d587b02c1860940e1d4ff82193bc84df1334c75e96435e78e313f9e3f5f",
+ "step": "probe/version-vulkan",
+ "via": "ssh"
+}

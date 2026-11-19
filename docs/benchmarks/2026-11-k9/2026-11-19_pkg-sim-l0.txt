@@ -1,0 +1,18 @@
+NOTE: This is only a simulation!
+      apt-get needs root privileges for real execution.
+      Keep also in mind that locking is deactivated,
+      so don't depend on the relevance to the real current situation!
+Reading package lists...
+Building dependency tree...
+Reading state information...
+The following additional packages will be installed:
+  libigdgmm12
+The following NEW packages will be installed:
+  libigdgmm12 libze-intel-gpu1 libze1
+0 upgraded, 3 newly installed, 0 to remove and 30 not upgraded.
+Inst libigdgmm12 (22.3.17+ds1-1ubuntu1 Ubuntu:24.04/noble-updates [amd64])
+Inst libze-intel-gpu1 (23.43.27642.40-1ubuntu3 Ubuntu:24.04/noble [amd64])
+Inst libze1 (1.16.1-1build1 Ubuntu:24.04/noble [amd64])
+Conf libigdgmm12 (22.3.17+ds1-1ubuntu1 Ubuntu:24.04/noble-updates [amd64])
+Conf libze-intel-gpu1 (23.43.27642.40-1ubuntu3 Ubuntu:24.04/noble [amd64])
+Conf libze1 (1.16.1-1build1 Ubuntu:24.04/noble [amd64])

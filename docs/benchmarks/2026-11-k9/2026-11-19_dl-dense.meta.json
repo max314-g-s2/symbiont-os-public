@@ -1,0 +1,77 @@
+{
+ "argv": [
+  "python3",
+  "-I",
+  "/srv/symbiont-bench/driver/bench_engine.py",
+  "box",
+  "fetch",
+  "--repo",
+  "ggml-org/gemma-4-31B-it-GGUF",
+  "--rev",
+  "f39d380138390ea246513ff0f087352f3cfc3a1b",
+  "--file",
+  "gemma-4-31B-it-Q4_0.gguf",
+  "--size",
+  "17992313088",
+  "--sha256",
+  "031dc1c5fa9c5a0abbf3c39c5173fb2af65f5ac2dc2a090268561d3c72dcd834",
+  "--dest",
+  "/srv/symbiont-bench/models"
+ ],
+ "background": {
+  "journal": {
+   "maintenance": [
+    "dpkg-db-backup.service",
+    "logrotate.service"
+   ],
+   "other": [
+    "session-101.scope",
+    "session-103.scope",
+    "session-105.scope",
+    "session-96.scope",
+    "session-97.scope",
+    "session-98.scope",
+    "symbiont-bench-dl-dense-a1.service",
+    "sysstat-collect.service",
+    "user-runtime-dir@1000.service",
+    "user@1000.service"
+   ],
+   "readable": true
+  },
+  "known": "the orchestrator's poll, one ssh login per minute",
+  "loadavg_max": 1.66,
+  "loadavg_min": 0.12,
+  "processes": [],
+  "units": [
+   "dpkg-db-backup.service",
+   "logrotate.service"
+  ]
+ },
+ "duration_s": 272.8,
+ "env": {
+  "HOME": "/srv/symbiont-bench/home",
+  "LD_LIBRARY_PATH": null,
+  "ONEAPI_DEVICE_SELECTOR": null,
+  "SYCL_CACHE_PERSISTENT": null,
+  "XDG_CACHE_HOME": "/srv/symbiont-bench/home/.cache"
+ },
+ "euid_is_root": false,
+ "finished": "2026-11-19T00:02:19+00:00",
+ "gids": [
+  4,
+  24,
+  27,
+  30,
+  44,
+  46,
+  101,
+  993,
+  1000
+ ],
+ "rc": 0,
+ "render_and_video": {
+  "render": true,
+  "video": true
+ },
+ "started": "2026-11-18T23:57:46+00:00"
+}

@@ -1,0 +1,72 @@
+{
+ "argv": [
+  "/srv/symbiont-bench/bin/vulkan/llama-b12359/llama-bench",
+  "-m",
+  "/srv/symbiont-bench/models/gpt-oss-120b-MXFP4.gguf",
+  "-p",
+  "512",
+  "-n",
+  "128",
+  "-d",
+  "0",
+  "-fa",
+  "1",
+  "-t",
+  "14",
+  "-r",
+  "3",
+  "-o",
+  "json",
+  "-dev",
+  "none"
+ ],
+ "background": {
+  "journal": {
+   "maintenance": [],
+   "other": [
+    "session-2219.scope",
+    "session-2220.scope",
+    "session-2221.scope",
+    "session-2222.scope",
+    "session-2224.scope",
+    "symbiont-bench-run-vulkan-moe-bench-devnone-a1.service",
+    "sysstat-collect.service",
+    "user-runtime-dir@1000.service",
+    "user@1000.service"
+   ],
+   "readable": true
+  },
+  "known": "the orchestrator's poll, one ssh login per minute",
+  "loadavg_max": 7.8,
+  "loadavg_min": 0.14,
+  "processes": [],
+  "units": []
+ },
+ "duration_s": 150.5,
+ "env": {
+  "HOME": "/srv/symbiont-bench/home",
+  "LD_LIBRARY_PATH": null,
+  "ONEAPI_DEVICE_SELECTOR": null,
+  "SYCL_CACHE_PERSISTENT": null,
+  "XDG_CACHE_HOME": "/srv/symbiont-bench/home/.cache"
+ },
+ "euid_is_root": false,
+ "finished": "2026-11-19T14:12:30+00:00",
+ "gids": [
+  4,
+  24,
+  27,
+  30,
+  44,
+  46,
+  101,
+  993,
+  1000
+ ],
+ "rc": 0,
+ "render_and_video": {
+  "render": true,
+  "video": true
+ },
+ "started": "2026-11-19T14:09:59+00:00"
+}

@@ -1,0 +1,117 @@
+{
+ "devices": [
+  {
+   "device": "Vulkan0",
+   "free_mib": "64873",
+   "id": "0000:00:02.0",
+   "name": "Intel(R) Arc(tm) Graphics (MTL)"
+  },
+  {
+   "device": "Vulkan0",
+   "free_mib": "64873",
+   "id": "0000:00:02.0",
+   "name": "Intel(R) Arc(tm) Graphics (MTL)"
+  },
+  {
+   "device": "Vulkan0",
+   "free_mib": "64873",
+   "id": "0000:00:02.0",
+   "name": "Intel(R) Arc(tm) Graphics (MTL)"
+  },
+  {
+   "device": "Vulkan0",
+   "free_mib": "64873",
+   "id": "0000:00:02.0",
+   "name": "Intel(R) Arc(tm) Graphics (MTL)"
+  }
+ ],
+ "loads": [
+  {
+   "kind": "cold",
+   "model": "fast",
+   "request_to_first_token_s": 13.7,
+   "residency_before": {
+    "method": "mincore",
+    "res": 11145216,
+    "share": 0.0005425381437823377,
+    "size": 20542732576
+   },
+   "states_after": [
+    {
+     "id": "dense",
+     "status": "unloaded"
+    },
+    {
+     "id": "fast",
+     "status": "loaded"
+    }
+   ]
+  },
+  {
+   "kind": "cold",
+   "model": "dense",
+   "request_to_first_token_s": 16.793,
+   "residency_before": {
+    "method": "mincore",
+    "res": 15994880,
+    "share": 0.0008889840856908948,
+    "size": 17992313088
+   },
+   "states_after": [
+    {
+     "id": "dense",
+     "status": "loaded"
+    },
+    {
+     "id": "fast",
+     "status": "unloaded"
+    }
+   ]
+  },
+  {
+   "kind": "warm",
+   "model": "fast",
+   "request_to_first_token_s": 7.186,
+   "residency_before": {
+    "method": "mincore",
+    "res": 20542732576,
+    "share": 1.0,
+    "size": 20542732576
+   },
+   "states_after": [
+    {
+     "id": "dense",
+     "status": "unloaded"
+    },
+    {
+     "id": "fast",
+     "status": "loaded"
+    }
+   ]
+  },
+  {
+   "kind": "warm",
+   "model": "dense",
+   "request_to_first_token_s": 11.133,
+   "residency_before": {
+    "method": "mincore",
+    "res": 17992313088,
+    "share": 1.0,
+    "size": 17992313088
+   },
+   "states_after": [
+    {
+     "id": "dense",
+     "status": "loaded"
+    },
+    {
+     "id": "fast",
+     "status": "unloaded"
+    }
+   ]
+  }
+ ],
+ "models_max": 1,
+ "preset": "version = 1\n\n[*]\nc = 8192\nreasoning-budget = 0\nn-gpu-layers = 99\nlog-verbosity = 4\n\n[fast]\nmodel = /srv/symbiont-bench/models/Qwen3.6-35B-A3B-Q4_K_M.gguf\n\n[dense]\nmodel = /srv/symbiont-bench/models/gemma-4-31B-it-Q4_0.gguf\n",
+ "router_start_to_health_s": 0.523
+}

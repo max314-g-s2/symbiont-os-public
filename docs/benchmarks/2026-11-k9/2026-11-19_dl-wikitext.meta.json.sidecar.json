@@ -1,0 +1,39 @@
+{
+ "attempt": 1,
+ "background": {
+  "journal": {
+   "maintenance": [],
+   "other": [
+    "session-164.scope",
+    "session-165.scope",
+    "session-166.scope",
+    "session-167.scope",
+    "session-168.scope",
+    "symbiont-bench-dl-wikitext-a1.service"
+   ],
+   "readable": true
+  },
+  "known": "the orchestrator's poll, one ssh login per minute",
+  "loadavg_max": null,
+  "loadavg_min": null,
+  "processes": [],
+  "units": []
+ },
+ "bytes": 1269,
+ "command": "sudo -n systemd-run --quiet --collect --unit=symbiont-bench-dl-wikitext-a1 --uid=@USER@ --gid=@USER@ -p SupplementaryGroups=render -p SupplementaryGroups=video -p WorkingDirectory=/srv/symbiont-bench -E HOME=/srv/symbiont-bench/home -E XDG_CACHE_HOME=/srv/symbiont-bench/home/.cache -E LC_ALL=C /usr/bin/python3 -I /srv/symbiont-bench/driver/bench_engine.py box exec --run /srv/symbiont-bench/runs/dl-wikitext/1 -- python3 -I /srv/symbiont-bench/driver/bench_engine.py box fetch --dataset ggml-org/ci --rev 927b3642933080f1b0e811e2f916e14c292992f9 --file wikitext-2-raw-v1.zip --size 4721645 --sha256 ef7edb566e3e2b2d31b29c1fdb0c89a4cc683597484c3dc2517919c615435a11 --dest /srv/symbiont-bench/data",
+ "commit": "b1b770d90d94cad9e9ea5b993bdbc383a522fb28",
+ "date": "2026-11-19",
+ "exit": 0,
+ "fetched_original": "dl-wikitext/1/meta.json",
+ "file": "2026-11-19_dl-wikitext.meta.json",
+ "finished": "2026-11-19T00:19:03+00:00",
+ "llama_cpp_version": "v1.0.0, release build b12359",
+ "machine": "reference_box",
+ "mark": "writing:bench",
+ "redactions": {},
+ "rerun": "none",
+ "sha256": "d5c3f05af49e3e7a8213207fa7b1ea5bf3480920d8dc66b7eaeb18c4993cbb2c",
+ "started": "2026-11-19T00:19:01+00:00",
+ "step": "dl/wikitext",
+ "via": "unit"
+}

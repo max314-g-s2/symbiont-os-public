@@ -1,0 +1,54 @@
+NOTE: This is only a simulation!
+      apt-get needs root privileges for real execution.
+      Keep also in mind that locking is deactivated,
+      so don't depend on the relevance to the real current situation!
+Reading package lists...
+Building dependency tree...
+Reading state information...
+The following additional packages will be installed:
+  libdebuginfod-common libdebuginfod1t64 libllvm19
+  linux-headers-7.0.0-43-generic linux-headers-generic-hwe-24.04
+  linux-hwe-7.0-headers-7.0.0-43 linux-hwe-7.0-tools-7.0.0-43
+  linux-image-7.0.0-43-generic linux-image-generic-hwe-24.04
+  linux-main-modules-v4l2loopback-7.0.0-43-generic
+  linux-main-modules-zfs-7.0.0-43-generic linux-modules-7.0.0-43-generic
+  linux-tools-7.0.0-43-generic
+Suggested packages:
+  linux-hwe-7.0-tools
+The following NEW packages will be installed:
+  libdebuginfod-common libdebuginfod1t64 libllvm19 linux-generic-hwe-24.04
+  linux-headers-7.0.0-43-generic linux-headers-generic-hwe-24.04
+  linux-hwe-7.0-headers-7.0.0-43 linux-hwe-7.0-tools-7.0.0-43
+  linux-image-7.0.0-43-generic linux-image-generic-hwe-24.04
+  linux-main-modules-v4l2loopback-7.0.0-43-generic
+  linux-main-modules-zfs-7.0.0-43-generic linux-modules-7.0.0-43-generic
+  linux-tools-7.0.0-43-generic
+0 upgraded, 14 newly installed, 0 to remove and 30 not upgraded.
+Inst libdebuginfod-common (0.190-1.1ubuntu0.1 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [all])
+Inst libdebuginfod1t64 (0.190-1.1ubuntu0.1 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [amd64])
+Inst libllvm19 (1:19.1.1-1ubuntu1~24.04.2 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [amd64])
+Inst linux-main-modules-zfs-7.0.0-43-generic (7.0.0-43.43~24.04.1 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [amd64]) []
+Inst linux-main-modules-v4l2loopback-7.0.0-43-generic (7.0.0-43.43~24.04.1 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [amd64]) []
+Inst linux-modules-7.0.0-43-generic (7.0.0-43.43~24.04.1 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [amd64]) []
+Inst linux-image-7.0.0-43-generic (7.0.0-43.43~24.04.1 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [amd64])
+Inst linux-image-generic-hwe-24.04 (7.0.0-43.43~24.04.1 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [amd64])
+Inst linux-hwe-7.0-headers-7.0.0-43 (7.0.0-43.43~24.04.1 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [all])
+Inst linux-headers-7.0.0-43-generic (7.0.0-43.43~24.04.1 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [amd64])
+Inst linux-headers-generic-hwe-24.04 (7.0.0-43.43~24.04.1 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [amd64])
+Inst linux-generic-hwe-24.04 (7.0.0-43.43~24.04.1 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [amd64])
+Inst linux-hwe-7.0-tools-7.0.0-43 (7.0.0-43.43~24.04.1 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [amd64])
+Inst linux-tools-7.0.0-43-generic (7.0.0-43.43~24.04.1 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [amd64])
+Conf libdebuginfod-common (0.190-1.1ubuntu0.1 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [all])
+Conf libdebuginfod1t64 (0.190-1.1ubuntu0.1 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [amd64])
+Conf libllvm19 (1:19.1.1-1ubuntu1~24.04.2 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [amd64])
+Conf linux-main-modules-zfs-7.0.0-43-generic (7.0.0-43.43~24.04.1 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [amd64])
+Conf linux-main-modules-v4l2loopback-7.0.0-43-generic (7.0.0-43.43~24.04.1 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [amd64])
+Conf linux-modules-7.0.0-43-generic (7.0.0-43.43~24.04.1 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [amd64])
+Conf linux-image-7.0.0-43-generic (7.0.0-43.43~24.04.1 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [amd64])
+Conf linux-image-generic-hwe-24.04 (7.0.0-43.43~24.04.1 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [amd64])
+Conf linux-hwe-7.0-headers-7.0.0-43 (7.0.0-43.43~24.04.1 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [all])
+Conf linux-headers-7.0.0-43-generic (7.0.0-43.43~24.04.1 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [amd64])
+Conf linux-headers-generic-hwe-24.04 (7.0.0-43.43~24.04.1 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [amd64])
+Conf linux-generic-hwe-24.04 (7.0.0-43.43~24.04.1 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [amd64])
+Conf linux-hwe-7.0-tools-7.0.0-43 (7.0.0-43.43~24.04.1 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [amd64])
+Conf linux-tools-7.0.0-43-generic (7.0.0-43.43~24.04.1 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [amd64])

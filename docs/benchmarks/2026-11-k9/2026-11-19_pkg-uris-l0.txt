@@ -1,0 +1,3 @@
+'http://us.archive.ubuntu.com/ubuntu/pool/universe/i/intel-gmmlib/libigdgmm12_22.3.17%2bds1-1ubuntu1_amd64.deb' libigdgmm12_22.3.17+ds1-1ubuntu1_amd64.deb 145046 MD5Sum:3b74c45e6de12abc13a171dc8351e50e
+'http://us.archive.ubuntu.com/ubuntu/pool/universe/i/intel-compute-runtime/libze-intel-gpu1_23.43.27642.40-1ubuntu3_amd64.deb' libze-intel-gpu1_23.43.27642.40-1ubuntu3_amd64.deb 2332024 MD5Sum:6fb1c2124b2d8858a76e51c729710707
+'http://us.archive.ubuntu.com/ubuntu/pool/universe/l/level-zero/libze1_1.16.1-1build1_amd64.deb' libze1_1.16.1-1build1_amd64.deb 212352 MD5Sum:c4e1caecc3f76fd7b22d98b6851aec7c

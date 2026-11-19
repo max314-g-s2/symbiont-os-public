@@ -1,0 +1,3 @@
+'DISPLAY' environment variable not set... skipping surface info
+WARNING: [../src/intel/vulkan_hasvk/anv_device.c:1595] Code 0 : Unable to open device /dev/dri/renderD128: Permission denied (VK_ERROR_INCOMPATIBLE_DRIVER)
+WARNING: [../src/intel/vulkan/anv_physical_device.c:2562] Code 0 : Unable to open device /dev/dri/renderD128: Permission denied (VK_ERROR_INCOMPATIBLE_DRIVER)

@@ -1,0 +1,17 @@
+2026-11-18T23:21:22+00:00 <host> systemd[1]: unattended-upgrades.service: Deactivated successfully.
+-- Boot db172178a85b462ab90f04cfa08c5d0d --
+2026-11-18T23:22:17+00:00 <host> systemd[1]: Started unattended-upgrades.service - Unattended Upgrades Shutdown.
+2026-11-19T06:18:42+00:00 <host> systemd[1]: Starting apt-daily-upgrade.service - Daily apt upgrade and clean activities...
+2026-11-19T06:19:12+00:00 <host> systemd-networkd-wait-online[62744]: Timeout occurred while waiting for network connectivity.
+2026-11-19T06:19:12+00:00 <host> apt-helper[62742]: E: Sub-process /lib/systemd/systemd-networkd-wait-online returned an error code (1)
+2026-11-19T06:19:28+00:00 <host> apt.systemd.daily[62938]: /usr/bin/unattended-upgrade:567: DeprecationWarning: This process (pid=62938) is multi-threaded, use of fork() may lead to deadlocks in the child.
+2026-11-19T06:19:28+00:00 <host> apt.systemd.daily[62938]:   pid = os.fork()
+2026-11-19T06:19:31+00:00 <host> systemd[1]: apt-daily-upgrade.service: Deactivated successfully.
+2026-11-19T06:19:31+00:00 <host> systemd[1]: Finished apt-daily-upgrade.service - Daily apt upgrade and clean activities.
+2026-11-19T06:19:31+00:00 <host> systemd[1]: apt-daily-upgrade.service: Consumed 4.108s CPU time.
+2026-11-19T07:21:17+00:00 <host> systemd[1]: Starting apt-daily.service - Daily apt download activities...
+2026-11-19T07:21:47+00:00 <host> systemd-networkd-wait-online[71053]: Timeout occurred while waiting for network connectivity.
+2026-11-19T07:21:47+00:00 <host> apt-helper[71051]: E: Sub-process /lib/systemd/systemd-networkd-wait-online returned an error code (1)
+2026-11-19T07:25:10+00:00 <host> systemd[1]: apt-daily.service: Deactivated successfully.
+2026-11-19T07:25:10+00:00 <host> systemd[1]: Finished apt-daily.service - Daily apt download activities.
+2026-11-19T07:25:10+00:00 <host> systemd[1]: apt-daily.service: Consumed 4.031s CPU time.

@@ -1,0 +1,6 @@
+dpkg-query: no packages found matching linux-generic-hwe-24.04
+dpkg-query: no packages found matching mesa-vulkan-drivers
+dpkg-query: no packages found matching libvulkan1
+dpkg-query: no packages found matching vulkan-tools
+dpkg-query: no packages found matching libze1
+dpkg-query: no packages found matching libze-intel-gpu1

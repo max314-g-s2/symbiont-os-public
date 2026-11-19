@@ -1,0 +1,9 @@
+libgomp1:
+  Installed: (none)
+  Candidate: 14.2.0-4ubuntu2~24.04.1
+  Version table:
+     14.2.0-4ubuntu2~24.04.1 500
+        500 http://us.archive.ubuntu.com/ubuntu noble-updates/main amd64 Packages
+        500 http://security.ubuntu.com/ubuntu noble-security/main amd64 Packages
+     14-20240412-0ubuntu1 500
+        500 http://us.archive.ubuntu.com/ubuntu noble/main amd64 Packages

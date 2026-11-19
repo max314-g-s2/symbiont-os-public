@@ -1,0 +1,10 @@
+0.00.733.572 W load: control-looking token:    212 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.00.733.642 W load: control-looking token:     50 '<|tool_response>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.00.741.649 W load: '</s>' is a normal token here, removing it from EOG list
+0.09.550.176 I cmn          init: llama threadpool init, n_threads = 4
+0.10.435.098 I 
+0.10.435.173 I system_info: n_threads = 4 (n_threads_batch = 4) / 18 | CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX_VNNI = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | LLAMAFILE = 1 | OPENMP = 1 | REPACK = 1 | 
+0.10.435.187 I perplexity: tokenizing the input ..
+0.11.120.871 I perplexity: tokenization took 685.676 ms
+0.11.121.079 I perplexity: calculating perplexity over 16 chunks, n_ctx=512, batch_size=2048, n_seq=4
+4.25.388.681 I perplexity: 254.27 seconds per pass - ETA 17.12.393.526 I Final estimate: PPL = 2437.0820 +/- 219.07148

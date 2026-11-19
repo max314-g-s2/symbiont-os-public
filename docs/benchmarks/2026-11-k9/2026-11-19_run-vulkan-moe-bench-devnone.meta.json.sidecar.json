@@ -1,0 +1,42 @@
+{
+ "attempt": 1,
+ "background": {
+  "journal": {
+   "maintenance": [],
+   "other": [
+    "session-2219.scope",
+    "session-2220.scope",
+    "session-2221.scope",
+    "session-2222.scope",
+    "session-2224.scope",
+    "symbiont-bench-run-vulkan-moe-bench-devnone-a1.service",
+    "sysstat-collect.service",
+    "user-runtime-dir@1000.service",
+    "user@1000.service"
+   ],
+   "readable": true
+  },
+  "known": "the orchestrator's poll, one ssh login per minute",
+  "loadavg_max": 7.8,
+  "loadavg_min": 0.14,
+  "processes": [],
+  "units": []
+ },
+ "bytes": 1276,
+ "command": "sudo -n systemd-run --quiet --collect --unit=symbiont-bench-run-vulkan-moe-bench-devnone-a1 --uid=@USER@ --gid=@USER@ -p SupplementaryGroups=render -p SupplementaryGroups=video -p WorkingDirectory=/srv/symbiont-bench -E HOME=/srv/symbiont-bench/home -E XDG_CACHE_HOME=/srv/symbiont-bench/home/.cache -E LC_ALL=C /usr/bin/python3 -I /srv/symbiont-bench/driver/bench_engine.py box exec --run /srv/symbiont-bench/runs/run-vulkan-moe-bench-devnone/1 -- /srv/symbiont-bench/bin/vulkan/llama-b12359/llama-bench -m /srv/symbiont-bench/models/gpt-oss-120b-MXFP4.gguf -p 512 -n 128 -d 0 -fa 1 -t 14 -r 3 -o json -dev none",
+ "commit": "b1b770d90d94cad9e9ea5b993bdbc383a522fb28",
+ "date": "2026-11-19",
+ "exit": 0,
+ "fetched_original": "run-vulkan-moe-bench-devnone/1/meta.json",
+ "file": "2026-11-19_run-vulkan-moe-bench-devnone.meta.json",
+ "finished": "2026-11-19T14:12:30+00:00",
+ "llama_cpp_version": "v1.0.0, release build b12359",
+ "machine": "reference_box",
+ "mark": "writing:bench",
+ "redactions": {},
+ "rerun": "none",
+ "sha256": "bc6e8d6b2c0c915c93a16ccdeef30b8a449c1353a9a0b17ac2c2bb69f1ed2fd1",
+ "started": "2026-11-19T14:09:59+00:00",
+ "step": "run/vulkan/moe/bench-devnone",
+ "via": "unit"
+}

@@ -1,0 +1,18 @@
+{
+ "attempt": 1,
+ "bytes": 24060,
+ "command": "ldd /srv/symbiont-bench/bin/cpu/llama-b12359/llama-server /srv/symbiont-bench/bin/cpu/llama-b12359/llama-bench /srv/symbiont-bench/bin/cpu/llama-b12359/llama-perplexity /srv/symbiont-bench/bin/cpu/llama-b12359/lib*.so",
+ "commit": "b1b770d90d94cad9e9ea5b993bdbc383a522fb28",
+ "date": "2026-11-18",
+ "exit": 0,
+ "fetched_original": "probe-ldd-cpu/1/stdout",
+ "file": "2026-11-18_probe-ldd-cpu.txt",
+ "llama_cpp_version": "v1.0.0, release build b12359",
+ "machine": "reference_box",
+ "mark": "read-only",
+ "redactions": {},
+ "rerun": "none",
+ "sha256": "8d801b26c2a456ff9af343b19d1f0a2bd18a31621cc46add4abc5a1f7a46b5b2",
+ "step": "probe/ldd-cpu",
+ "via": "ssh"
+}

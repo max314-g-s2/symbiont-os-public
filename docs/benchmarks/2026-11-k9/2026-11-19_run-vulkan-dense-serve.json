@@ -1,0 +1,652 @@
+{
+ "answers": [
+  {
+   "content": "Paris",
+   "elapsed_s": 3.101,
+   "id": 1,
+   "pass": true,
+   "raw": {
+    "choices": [
+     {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+       "content": "Paris",
+       "role": "assistant"
+      }
+     }
+    ],
+    "created": 1795060769,
+    "id": "chatcmpl-zZYjXdgGQ9D0FBDkq77kVlih32ZwRkCN",
+    "model": "/srv/symbiont-bench/models/gemma-4-31B-it-Q4_0.gguf",
+    "object": "chat.completion",
+    "system_fingerprint": "b12359-b1b770d90",
+    "timings": {
+     "cache_n": 0,
+     "predicted_ms": 457.097,
+     "predicted_n": 2,
+     "predicted_per_second": 2.187719455607891,
+     "predicted_per_token_ms": 457.097,
+     "prompt_ms": 2639.706,
+     "prompt_n": 27,
+     "prompt_per_second": 10.228411800405045,
+     "prompt_per_token_ms": 97.7668888888889
+    },
+    "usage": {
+     "completion_tokens": 2,
+     "prompt_tokens": 27,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "total_tokens": 29
+    }
+   },
+   "reasoning_chars": 0,
+   "status": 200,
+   "timings": {
+    "cache_n": 0,
+    "predicted_ms": 457.097,
+    "predicted_n": 2,
+    "predicted_per_second": 2.187719455607891,
+    "prompt_ms": 2639.706,
+    "prompt_n": 27,
+    "prompt_per_second": 10.228411800405045
+   },
+   "why": "pass"
+  },
+  {
+   "content": "56",
+   "elapsed_s": 3.699,
+   "id": 2,
+   "pass": true,
+   "raw": {
+    "choices": [
+     {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+       "content": "56",
+       "role": "assistant"
+      }
+     }
+    ],
+    "created": 1795060773,
+    "id": "chatcmpl-OwFj1CfQ06No20LrSXun7MtzLgsjqxOv",
+    "model": "/srv/symbiont-bench/models/gemma-4-31B-it-Q4_0.gguf",
+    "object": "chat.completion",
+    "system_fingerprint": "b12359-b1b770d90",
+    "timings": {
+     "cache_n": 0,
+     "predicted_ms": 912.153,
+     "predicted_n": 3,
+     "predicted_per_second": 2.192614616188293,
+     "predicted_per_token_ms": 456.0765,
+     "prompt_ms": 2653.919,
+     "prompt_n": 28,
+     "prompt_per_second": 10.550435035884668,
+     "prompt_per_token_ms": 94.78282142857142
+    },
+    "usage": {
+     "completion_tokens": 3,
+     "prompt_tokens": 28,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "total_tokens": 31
+    }
+   },
+   "reasoning_chars": 0,
+   "status": 200,
+   "timings": {
+    "cache_n": 0,
+    "predicted_ms": 912.153,
+    "predicted_n": 3,
+    "predicted_per_second": 2.192614616188293,
+    "prompt_ms": 2653.919,
+    "prompt_n": 28,
+    "prompt_per_second": 10.550435035884668
+   },
+   "why": "pass"
+  },
+  {
+   "content": "Au",
+   "elapsed_s": 3.251,
+   "id": 3,
+   "pass": true,
+   "raw": {
+    "choices": [
+     {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+       "content": "Au",
+       "role": "assistant"
+      }
+     }
+    ],
+    "created": 1795060776,
+    "id": "chatcmpl-rO5XyBP79qbpPr8heGZK8MRzOA4Lr4OT",
+    "model": "/srv/symbiont-bench/models/gemma-4-31B-it-Q4_0.gguf",
+    "object": "chat.completion",
+    "system_fingerprint": "b12359-b1b770d90",
+    "timings": {
+     "cache_n": 0,
+     "predicted_ms": 457.318,
+     "predicted_n": 2,
+     "predicted_per_second": 2.186662235031204,
+     "predicted_per_token_ms": 457.318,
+     "prompt_ms": 2648.498,
+     "prompt_n": 27,
+     "prompt_per_second": 10.19445738679055,
+     "prompt_per_token_ms": 98.09251851851852
+    },
+    "usage": {
+     "completion_tokens": 2,
+     "prompt_tokens": 27,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "total_tokens": 29
+    }
+   },
+   "reasoning_chars": 0,
+   "status": 200,
+   "timings": {
+    "cache_n": 0,
+    "predicted_ms": 457.318,
+    "predicted_n": 2,
+    "predicted_per_second": 2.186662235031204,
+    "prompt_ms": 2648.498,
+    "prompt_n": 27,
+    "prompt_per_second": 10.19445738679055
+   },
+   "why": "pass"
+  },
+  {
+   "content": "366",
+   "elapsed_s": 4.157,
+   "id": 4,
+   "pass": true,
+   "raw": {
+    "choices": [
+     {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+       "content": "366",
+       "role": "assistant"
+      }
+     }
+    ],
+    "created": 1795060780,
+    "id": "chatcmpl-nolpTcLDeF0BllTxXygQDeWWpwOirkL2",
+    "model": "/srv/symbiont-bench/models/gemma-4-31B-it-Q4_0.gguf",
+    "object": "chat.completion",
+    "system_fingerprint": "b12359-b1b770d90",
+    "timings": {
+     "cache_n": 0,
+     "predicted_ms": 1365.881,
+     "predicted_n": 4,
+     "predicted_per_second": 2.1963846045153277,
+     "predicted_per_token_ms": 455.2936666666667,
+     "prompt_ms": 2658.164,
+     "prompt_n": 28,
+     "prompt_per_second": 10.533586340045233,
+     "prompt_per_token_ms": 94.93442857142858
+    },
+    "usage": {
+     "completion_tokens": 4,
+     "prompt_tokens": 28,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "total_tokens": 32
+    }
+   },
+   "reasoning_chars": 0,
+   "status": 200,
+   "timings": {
+    "cache_n": 0,
+    "predicted_ms": 1365.881,
+    "predicted_n": 4,
+    "predicted_per_second": 2.1963846045153277,
+    "prompt_ms": 2658.164,
+    "prompt_n": 28,
+    "prompt_per_second": 10.533586340045233
+   },
+   "why": "pass"
+  },
+  {
+   "content": "Jupiter",
+   "elapsed_s": 3.266,
+   "id": 5,
+   "pass": true,
+   "raw": {
+    "choices": [
+     {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+       "content": "Jupiter",
+       "role": "assistant"
+      }
+     }
+    ],
+    "created": 1795060784,
+    "id": "chatcmpl-sGRj00Fcdtbjwod4qJThBsHWJSSdtvVV",
+    "model": "/srv/symbiont-bench/models/gemma-4-31B-it-Q4_0.gguf",
+    "object": "chat.completion",
+    "system_fingerprint": "b12359-b1b770d90",
+    "timings": {
+     "cache_n": 0,
+     "predicted_ms": 457.091,
+     "predicted_n": 2,
+     "predicted_per_second": 2.1877481726833388,
+     "predicted_per_token_ms": 457.091,
+     "prompt_ms": 2663.126,
+     "prompt_n": 28,
+     "prompt_per_second": 10.513959910270861,
+     "prompt_per_token_ms": 95.11164285714287
+    },
+    "usage": {
+     "completion_tokens": 2,
+     "prompt_tokens": 28,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "total_tokens": 30
+    }
+   },
+   "reasoning_chars": 0,
+   "status": 200,
+   "timings": {
+    "cache_n": 0,
+    "predicted_ms": 457.091,
+    "predicted_n": 2,
+    "predicted_per_second": 2.1877481726833388,
+    "prompt_ms": 2663.126,
+    "prompt_n": 28,
+    "prompt_per_second": 10.513959910270861
+   },
+   "why": "pass"
+  },
+  {
+   "content": "100",
+   "elapsed_s": 4.25,
+   "id": 6,
+   "pass": true,
+   "raw": {
+    "choices": [
+     {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+       "content": "100",
+       "role": "assistant"
+      }
+     }
+    ],
+    "created": 1795060788,
+    "id": "chatcmpl-lr0mC4ZeK3NtrayL9svp5WzW4YnsFVvs",
+    "model": "/srv/symbiont-bench/models/gemma-4-31B-it-Q4_0.gguf",
+    "object": "chat.completion",
+    "system_fingerprint": "b12359-b1b770d90",
+    "timings": {
+     "cache_n": 0,
+     "predicted_ms": 1370.036,
+     "predicted_n": 4,
+     "predicted_per_second": 2.1897234817187283,
+     "predicted_per_token_ms": 456.6786666666667,
+     "prompt_ms": 2743.55,
+     "prompt_n": 32,
+     "prompt_per_second": 11.663720362304312,
+     "prompt_per_token_ms": 85.7359375
+    },
+    "usage": {
+     "completion_tokens": 4,
+     "prompt_tokens": 32,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "total_tokens": 36
+    }
+   },
+   "reasoning_chars": 0,
+   "status": 200,
+   "timings": {
+    "cache_n": 0,
+    "predicted_ms": 1370.036,
+    "predicted_n": 4,
+    "predicted_per_second": 2.1897234817187283,
+    "prompt_ms": 2743.55,
+    "prompt_n": 32,
+    "prompt_per_second": 11.663720362304312
+   },
+   "why": "pass"
+  },
+  {
+   "content": "Shakespeare",
+   "elapsed_s": 3.289,
+   "id": 7,
+   "pass": true,
+   "raw": {
+    "choices": [
+     {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+       "content": "Shakespeare",
+       "role": "assistant"
+      }
+     }
+    ],
+    "created": 1795060791,
+    "id": "chatcmpl-kzKCUkOwVytIYriaJjqjMl5Qex3vY6js",
+    "model": "/srv/symbiont-bench/models/gemma-4-31B-it-Q4_0.gguf",
+    "object": "chat.completion",
+    "system_fingerprint": "b12359-b1b770d90",
+    "timings": {
+     "cache_n": 0,
+     "predicted_ms": 457.368,
+     "predicted_n": 2,
+     "predicted_per_second": 2.186423186580609,
+     "predicted_per_token_ms": 457.368,
+     "prompt_ms": 2668.122,
+     "prompt_n": 27,
+     "prompt_per_second": 10.119477295266108,
+     "prompt_per_token_ms": 98.81933333333333
+    },
+    "usage": {
+     "completion_tokens": 2,
+     "prompt_tokens": 27,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "total_tokens": 29
+    }
+   },
+   "reasoning_chars": 0,
+   "status": 200,
+   "timings": {
+    "cache_n": 0,
+    "predicted_ms": 457.368,
+    "predicted_n": 2,
+    "predicted_per_second": 2.186423186580609,
+    "prompt_ms": 2668.122,
+    "prompt_n": 27,
+    "prompt_per_second": 10.119477295266108
+   },
+   "why": "pass"
+  },
+  {
+   "content": "12",
+   "elapsed_s": 3.731,
+   "id": 8,
+   "pass": true,
+   "raw": {
+    "choices": [
+     {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+       "content": "12",
+       "role": "assistant"
+      }
+     }
+    ],
+    "created": 1795060795,
+    "id": "chatcmpl-zvtqsqC36nH2kKJ3is6YqD0cap0AZyli",
+    "model": "/srv/symbiont-bench/models/gemma-4-31B-it-Q4_0.gguf",
+    "object": "chat.completion",
+    "system_fingerprint": "b12359-b1b770d90",
+    "timings": {
+     "cache_n": 0,
+     "predicted_ms": 911.455,
+     "predicted_n": 3,
+     "predicted_per_second": 2.1942937391313886,
+     "predicted_per_token_ms": 455.7275,
+     "prompt_ms": 2685.814,
+     "prompt_n": 30,
+     "prompt_per_second": 11.169798057497653,
+     "prompt_per_token_ms": 89.52713333333332
+    },
+    "usage": {
+     "completion_tokens": 3,
+     "prompt_tokens": 30,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "total_tokens": 33
+    }
+   },
+   "reasoning_chars": 0,
+   "status": 200,
+   "timings": {
+    "cache_n": 0,
+    "predicted_ms": 911.455,
+    "predicted_n": 3,
+    "predicted_per_second": 2.1942937391313886,
+    "prompt_ms": 2685.814,
+    "prompt_n": 30,
+    "prompt_per_second": 11.169798057497653
+   },
+   "why": "pass"
+  },
+  {
+   "content": "Dog",
+   "elapsed_s": 3.288,
+   "id": 9,
+   "pass": true,
+   "raw": {
+    "choices": [
+     {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+       "content": "Dog",
+       "role": "assistant"
+      }
+     }
+    ],
+    "created": 1795060798,
+    "id": "chatcmpl-gfATWnF47Ifl25A699HMrFFpBa6wqJbq",
+    "model": "/srv/symbiont-bench/models/gemma-4-31B-it-Q4_0.gguf",
+    "object": "chat.completion",
+    "system_fingerprint": "b12359-b1b770d90",
+    "timings": {
+     "cache_n": 0,
+     "predicted_ms": 458.554,
+     "predicted_n": 2,
+     "predicted_per_second": 2.180768241035952,
+     "predicted_per_token_ms": 458.554,
+     "prompt_ms": 2678.928,
+     "prompt_n": 29,
+     "prompt_per_second": 10.825225612633114,
+     "prompt_per_token_ms": 92.37682758620689
+    },
+    "usage": {
+     "completion_tokens": 2,
+     "prompt_tokens": 29,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "total_tokens": 31
+    }
+   },
+   "reasoning_chars": 0,
+   "status": 200,
+   "timings": {
+    "cache_n": 0,
+    "predicted_ms": 458.554,
+    "predicted_n": 2,
+    "predicted_per_second": 2.180768241035952,
+    "prompt_ms": 2678.928,
+    "prompt_n": 29,
+    "prompt_per_second": 10.825225612633114
+   },
+   "why": "pass"
+  },
+  {
+   "content": "1945",
+   "elapsed_s": 4.65,
+   "id": 10,
+   "pass": true,
+   "raw": {
+    "choices": [
+     {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+       "content": "1945",
+       "role": "assistant"
+      }
+     }
+    ],
+    "created": 1795060803,
+    "id": "chatcmpl-oYwtlBeNKWmlomGtdD2A0suR4LzZDIjl",
+    "model": "/srv/symbiont-bench/models/gemma-4-31B-it-Q4_0.gguf",
+    "object": "chat.completion",
+    "system_fingerprint": "b12359-b1b770d90",
+    "timings": {
+     "cache_n": 0,
+     "predicted_ms": 1822.507,
+     "predicted_n": 5,
+     "predicted_per_second": 2.1947789500945674,
+     "predicted_per_token_ms": 455.62675,
+     "prompt_ms": 2682.351,
+     "prompt_n": 29,
+     "prompt_per_second": 10.811411332819604,
+     "prompt_per_token_ms": 92.49486206896552
+    },
+    "usage": {
+     "completion_tokens": 5,
+     "prompt_tokens": 29,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "total_tokens": 34
+    }
+   },
+   "reasoning_chars": 0,
+   "status": 200,
+   "timings": {
+    "cache_n": 0,
+    "predicted_ms": 1822.507,
+    "predicted_n": 5,
+    "predicted_per_second": 2.1947789500945674,
+    "prompt_ms": 2682.351,
+    "prompt_n": 29,
+    "prompt_per_second": 10.811411332819604
+   },
+   "why": "pass"
+  }
+ ],
+ "ctx": 8192,
+ "devices": [
+  {
+   "device": "Vulkan0",
+   "free_mib": "64873",
+   "id": "0000:00:02.0",
+   "name": "Intel(R) Arc(tm) Graphics (MTL)"
+  },
+  {
+   "device": "Vulkan0",
+   "free_mib": "64873",
+   "id": "0000:00:02.0",
+   "name": "Intel(R) Arc(tm) Graphics (MTL)"
+  }
+ ],
+ "memory": {
+  "after_answers": {
+   "MemAvailable": 74252607488,
+   "MemTotal": 100777136128,
+   "Shmem": 24495992832,
+   "SwapFree": 8589922304
+  },
+  "after_load": {
+   "MemAvailable": 74663854080,
+   "MemTotal": 100777136128,
+   "Shmem": 24470212608,
+   "SwapFree": 8589922304
+  },
+  "before": {
+   "MemAvailable": 99400544256,
+   "MemTotal": 100777136128,
+   "Shmem": 92819456,
+   "SwapFree": 8589922304
+  },
+  "server": {
+   "VmHWM": 610533376,
+   "VmRSS": 610533376
+  }
+ },
+ "model": "gemma-4-31B-it-Q4_0.gguf",
+ "starts": [
+  {
+   "cache_bytes_after": 3786116,
+   "first_answer": "Paris",
+   "health_to_first_token_s": 2.863,
+   "health_to_second_token_s": 2.652,
+   "kind": "cold",
+   "memory_after_load": {
+    "MemAvailable": 74663854080,
+    "MemTotal": 100777136128,
+    "Shmem": 24470212608,
+    "SwapFree": 8589922304
+   },
+   "memory_before": {
+    "MemAvailable": 99400544256,
+    "MemTotal": 100777136128,
+    "Shmem": 92819456,
+    "SwapFree": 8589922304
+   },
+   "residency_before": {
+    "method": "mincore",
+    "res": 0,
+    "share": 0.0,
+    "size": 17992313088
+   },
+   "server_after_load": {
+    "VmHWM": 232894464,
+    "VmRSS": 232894464
+   },
+   "start_to_first_token_s": 17.434,
+   "start_to_health_s": 14.569
+  },
+  {
+   "cache_bytes_after": 3786116,
+   "first_answer": "Paris",
+   "health_to_first_token_s": 2.671,
+   "health_to_second_token_s": 2.651,
+   "kind": "warm",
+   "memory_after_load": {
+    "MemAvailable": 74629328896,
+    "MemTotal": 100777136128,
+    "Shmem": 24470233088,
+    "SwapFree": 8589922304
+   },
+   "memory_before": {
+    "MemAvailable": 99261063168,
+    "MemTotal": 100777136128,
+    "Shmem": 92950528,
+    "SwapFree": 8589922304
+   },
+   "residency_before": {
+    "method": "mincore",
+    "res": 17992313088,
+    "share": 1.0,
+    "size": 17992313088
+   },
+   "server_after_load": {
+    "VmHWM": 234790912,
+    "VmRSS": 234790912
+   },
+   "start_to_first_token_s": 11.234,
+   "start_to_health_s": 8.563
+  }
+ ],
+ "summary": {
+  "pass": 10,
+  "total": 10
+ }
+}

@@ -1,0 +1,14 @@
+{
+ "bytes_per_second": 2637670,
+ "client": "curl",
+ "file": "onemkl_sycl_blas-2026.2.1-py2.py3-none-manylinux_2_28_x86_64.whl",
+ "index": "PyPI",
+ "licence": "Intel Simplified Software License",
+ "ok": true,
+ "seconds": 8.3,
+ "sha256": "ae64990901643783f87c076957c4acaa0326261d2e35648e41e729ae21be3d7e",
+ "sha256_expected": "ae64990901643783f87c076957c4acaa0326261d2e35648e41e729ae21be3d7e",
+ "size": 21892660,
+ "size_expected": 21892660,
+ "url": "https://files.pythonhosted.org/packages/0f/a8/e143fde37d403c8ff554fb0c8e99a1d292f6171b818f4defa3a20f732d64/onemkl_sycl_blas-2026.2.1-py2.py3-none-manylinux_2_28_x86_64.whl"
+}

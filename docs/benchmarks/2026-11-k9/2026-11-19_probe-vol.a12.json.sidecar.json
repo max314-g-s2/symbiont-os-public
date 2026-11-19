@@ -1,0 +1,18 @@
+{
+ "attempt": 12,
+ "bytes": 237,
+ "command": "findmnt -b -J -o SOURCE,TARGET,FSTYPE,SIZE,AVAIL /srv/symbiont-bench",
+ "commit": "b1b770d90d94cad9e9ea5b993bdbc383a522fb28",
+ "date": "2026-11-19",
+ "exit": 0,
+ "fetched_original": "probe-vol/12/stdout",
+ "file": "2026-11-19_probe-vol.a12.json",
+ "llama_cpp_version": "v1.0.0, release build b12359",
+ "machine": "reference_box",
+ "mark": "read-only",
+ "redactions": {},
+ "rerun": "none",
+ "sha256": "58916dcf76b2d6e3e5aa57f33894fe82404f26867afeb04918a2924bb93adf40",
+ "step": "probe/vol",
+ "via": "ssh"
+}

@@ -1,0 +1,18 @@
+{
+ "attempt": 1,
+ "bytes": 4677,
+ "command": "apt-get -s install --install-recommends linux-generic-hwe-24.04",
+ "commit": "b1b770d90d94cad9e9ea5b993bdbc383a522fb28",
+ "date": "2026-11-18",
+ "exit": 0,
+ "fetched_original": "pkg-sim-hwe/1/stdout",
+ "file": "2026-11-18_pkg-sim-hwe.txt",
+ "llama_cpp_version": "v1.0.0, release build b12359",
+ "machine": "reference_box",
+ "mark": "read-only",
+ "redactions": {},
+ "rerun": "none",
+ "sha256": "f544f2481974d8d68e856d76ba1ccd95570c2cff5adf5307842c1f7c80b1b3d1",
+ "step": "pkg/sim-hwe",
+ "via": "ssh"
+}

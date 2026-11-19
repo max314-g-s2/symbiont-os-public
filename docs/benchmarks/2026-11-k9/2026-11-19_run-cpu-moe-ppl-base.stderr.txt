@@ -1,0 +1,13 @@
+0.00.571.920 W load: setting token '<|channel|>' (200005) attribute to USER_DEFINED (16), old attributes: 8
+0.00.572.411 W load: setting token '<|message|>' (200008) attribute to USER_DEFINED (16), old attributes: 8
+0.00.572.504 W load: setting token '<|constrain|>' (200003) attribute to USER_DEFINED (16), old attributes: 8
+0.00.576.455 W load: setting token '<|start|>' (200006) attribute to USER_DEFINED (16), old attributes: 8
+0.00.577.485 W load: special_eog_ids contains both '<|return|>' and '<|call|>', or '<|calls|>' and '<|flush|>' tokens, removing '<|end|>' token from EOG list
+0.52.276.065 I cmn          init: llama threadpool init, n_threads = 4
+0.53.450.450 I 
+0.53.451.524 I system_info: n_threads = 4 (n_threads_batch = 4) / 18 | CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX_VNNI = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | LLAMAFILE = 1 | OPENMP = 1 | REPACK = 1 | 
+0.53.451.813 I perplexity: saving all logits to /srv/symbiont-bench/kld/moe.kld
+0.53.451.890 I perplexity: tokenizing the input ..
+0.54.827.206 I perplexity: tokenization took 1375.31 ms
+0.54.827.416 I perplexity: calculating perplexity over 16 chunks, n_ctx=512, batch_size=2048, n_seq=4
+2.24.198.931 I perplexity: 89.31 seconds per pass - ETA 5.59.935.666 I Final estimate: PPL = 433.1518 +/- 19.75293

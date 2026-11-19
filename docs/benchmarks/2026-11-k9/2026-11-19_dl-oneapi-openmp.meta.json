@@ -1,0 +1,65 @@
+{
+ "argv": [
+  "python3",
+  "-I",
+  "/srv/symbiont-bench/driver/bench_engine.py",
+  "box",
+  "fetch",
+  "--url",
+  "https://files.pythonhosted.org/packages/79/fd/8c80ef4b540e62761bb62b6bde10c17339218f6a25e27aedac816ac5c4c1/intel_openmp-2026.2.0-py2.py3-none-manylinux_2_28_x86_64.whl",
+  "--file",
+  "intel_openmp-2026.2.0-py2.py3-none-manylinux_2_28_x86_64.whl",
+  "--size",
+  "50322489",
+  "--sha256",
+  "2308a1a3e74718a9cd8cccf218c34d8cd80b43d3b89dfbb01b38dee205c50980",
+  "--dest",
+  "/srv/symbiont-bench/oneapi/wheels"
+ ],
+ "background": {
+  "journal": {
+   "maintenance": [],
+   "other": [
+    "session-1170.scope",
+    "session-1171.scope",
+    "session-1172.scope",
+    "session-1173.scope",
+    "session-1174.scope",
+    "symbiont-bench-dl-oneapi-openmp-a1.service"
+   ],
+   "readable": true
+  },
+  "known": "the orchestrator's poll, one ssh login per minute",
+  "loadavg_max": 0.23,
+  "loadavg_min": 0.16,
+  "processes": [],
+  "units": []
+ },
+ "duration_s": 11.4,
+ "env": {
+  "HOME": "/srv/symbiont-bench/home",
+  "LD_LIBRARY_PATH": null,
+  "ONEAPI_DEVICE_SELECTOR": null,
+  "SYCL_CACHE_PERSISTENT": null,
+  "XDG_CACHE_HOME": "/srv/symbiont-bench/home/.cache"
+ },
+ "euid_is_root": false,
+ "finished": "2026-11-19T05:58:30+00:00",
+ "gids": [
+  4,
+  24,
+  27,
+  30,
+  44,
+  46,
+  101,
+  993,
+  1000
+ ],
+ "rc": 0,
+ "render_and_video": {
+  "render": true,
+  "video": true
+ },
+ "started": "2026-11-19T05:58:18+00:00"
+}

@@ -1,0 +1,38 @@
+Started symbiont-bench-pkg-install-l0-a1.service - /bin/sh -c "apt-get install -y libze1 libze-intel-gpu1; echo exit=\$?".
+Reading package lists...
+Building dependency tree...
+Reading state information...
+The following additional packages will be installed:
+  libigdgmm12
+The following NEW packages will be installed:
+  libigdgmm12 libze-intel-gpu1 libze1
+0 upgraded, 3 newly installed, 0 to remove and 30 not upgraded.
+Need to get 2,689 kB of archives.
+After this operation, 30.8 MB of additional disk space will be used.
+Get:1 http://us.archive.ubuntu.com/ubuntu noble-updates/universe amd64 libigdgmm12 amd64 22.3.17+ds1-1ubuntu1 [145 kB]
+Get:2 http://us.archive.ubuntu.com/ubuntu noble/universe amd64 libze-intel-gpu1 amd64 23.43.27642.40-1ubuntu3 [2,332 kB]
+Get:3 http://us.archive.ubuntu.com/ubuntu noble/universe amd64 libze1 amd64 1.16.1-1build1 [212 kB]
+Fetched 2,689 kB in 1s (1,894 kB/s)
+Selecting previously unselected package libigdgmm12:amd64.
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 129536 files and directories currently installed.)
+Preparing to unpack .../libigdgmm12_22.3.17+ds1-1ubuntu1_amd64.deb ...
+Unpacking libigdgmm12:amd64 (22.3.17+ds1-1ubuntu1) ...
+Selecting previously unselected package libze-intel-gpu1.
+Preparing to unpack .../libze-intel-gpu1_23.43.27642.40-1ubuntu3_amd64.deb ...
+Unpacking libze-intel-gpu1 (23.43.27642.40-1ubuntu3) ...
+Selecting previously unselected package libze1:amd64.
+Preparing to unpack .../libze1_1.16.1-1build1_amd64.deb ...
+Unpacking libze1:amd64 (1.16.1-1build1) ...
+Setting up libigdgmm12:amd64 (22.3.17+ds1-1ubuntu1) ...
+Setting up libze1:amd64 (1.16.1-1build1) ...
+Setting up libze-intel-gpu1 (23.43.27642.40-1ubuntu3) ...
+Processing triggers for libc-bin (2.39-0ubuntu8.12) ...
+Running kernel seems to be up-to-date.
+The processor microcode seems to be up-to-date.
+No services need to be restarted.
+No containers need to be restarted.
+No user sessions are running outdated binaries.
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+exit=0
+symbiont-bench-pkg-install-l0-a1.service: Deactivated successfully.
+symbiont-bench-pkg-install-l0-a1.service: Consumed 1.872s CPU time.

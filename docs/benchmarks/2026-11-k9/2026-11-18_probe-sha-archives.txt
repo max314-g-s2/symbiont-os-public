@@ -1,0 +1,4 @@
+d99294800f95a9d65440a067a04ca89fe4eb35966a69243c176b8a4392fef18c  /srv/symbiont-bench/archives/llama-b12359-bin-ubuntu-sycl-fp16-x64.tar.gz
+d5238b1af1314322206048559a6101d07527771d4cdaa78136c851f3e1e840ad  /srv/symbiont-bench/archives/llama-b12359-bin-ubuntu-sycl-fp32-x64.tar.gz
+19b60f00395a3f4954e46a5037695bc1d843404fc9d3124f82a612ecd8fbe9f0  /srv/symbiont-bench/archives/llama-b12359-bin-ubuntu-vulkan-x64.tar.gz
+0bc1f091e8916102b6d8f2cf944233a620e90a0f856c72d0ce41150c65c2e72e  /srv/symbiont-bench/archives/llama-b12359-bin-ubuntu-x64.tar.gz

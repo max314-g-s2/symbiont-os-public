@@ -1,0 +1,28 @@
+{
+ "attempt": 1,
+ "attestation": {
+  "commit": "2d8a32502909ca065c41c4cf5f2fb1c427c047fc",
+  "exit": 0,
+  "ref": "refs/heads/master",
+  "trigger": "workflow_run",
+  "workflow": "https://github.com/ggml-org/llama.cpp/.github/workflows/release-publish.yml@refs/heads/master",
+  "workflow_sha": "2d8a32502909ca065c41c4cf5f2fb1c427c047fc"
+ },
+ "bytes": 10271,
+ "command": "gh attestation verify llama-b12359-bin-ubuntu-sycl-fp32-x64.tar.gz --repo ggml-org/llama.cpp --format json",
+ "commit": "b1b770d90d94cad9e9ea5b993bdbc383a522fb28",
+ "date": "2026-11-18",
+ "exit": 0,
+ "fetched_original": "qube-attest-sycl32/1/stdout",
+ "file": "2026-11-18_qube-attest-sycl32.json",
+ "llama_cpp_version": "v1.0.0, release build b12359",
+ "machine": "dev_qube",
+ "mark": "read-only",
+ "omitted": "attestation.bundle (kept with the fetched original, outside the clone)",
+ "original_sha256": "8320bea4e91bf724e038aad386cd06db523114c8623b8e56c5e9a9da9d8f5f7d",
+ "redactions": {},
+ "rerun": "none",
+ "sha256": "cc5009c7e052ba5892201a2865d7893ec25db032cd29a7f2d5d18cb0b6ff9c83",
+ "step": "qube/attest-sycl32",
+ "via": "local"
+}

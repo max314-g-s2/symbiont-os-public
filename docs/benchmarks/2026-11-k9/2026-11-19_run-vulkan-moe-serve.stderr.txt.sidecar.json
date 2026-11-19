@@ -1,0 +1,42 @@
+{
+ "attempt": 1,
+ "background": {
+  "journal": {
+   "maintenance": [],
+   "other": [
+    "session-943.scope",
+    "session-944.scope",
+    "session-946.scope",
+    "session-948.scope",
+    "symbiont-bench-run-vulkan-moe-serve-a1.service",
+    "user-runtime-dir@1000.service",
+    "user@1000.service"
+   ],
+   "readable": true
+  },
+  "known": "the orchestrator's poll, one ssh login per minute",
+  "loadavg_max": 3.15,
+  "loadavg_min": 0.91,
+  "processes": [],
+  "units": []
+ },
+ "bytes": 91022,
+ "command": "sudo -n systemd-run --quiet --collect --unit=symbiont-bench-run-vulkan-moe-serve-a1 --uid=@USER@ --gid=@USER@ -p SupplementaryGroups=render -p SupplementaryGroups=video -p WorkingDirectory=/srv/symbiont-bench -E HOME=/srv/symbiont-bench/home -E XDG_CACHE_HOME=/srv/symbiont-bench/home/.cache -E LC_ALL=C /usr/bin/python3 -I /srv/symbiont-bench/driver/bench_engine.py box exec --run /srv/symbiont-bench/runs/run-vulkan-moe-serve/1 -- python3 -I /srv/symbiont-bench/driver/bench_engine.py box serve --server /srv/symbiont-bench/bin/vulkan/llama-b12359/llama-server --model /srv/symbiont-bench/models/gpt-oss-120b-MXFP4.gguf --ctx 8192 --key-file /srv/symbiont-bench/run/api-key --cold --ngl 99 --lv 4",
+ "commit": "b1b770d90d94cad9e9ea5b993bdbc383a522fb28",
+ "date": "2026-11-19",
+ "exit": 0,
+ "fetched_original": "run-vulkan-moe-serve/1/stderr",
+ "file": "2026-11-19_run-vulkan-moe-serve.stderr.txt",
+ "finished": "2026-11-19T04:57:17+00:00",
+ "llama_cpp_version": "v1.0.0, release build b12359",
+ "machine": "reference_box",
+ "mark": "writing:bench",
+ "redactions": {
+  "key_tail": 2
+ },
+ "rerun": "none",
+ "sha256": "628d7d27a8192b44409c5a0fa17bf18f873c44c422b40a42e7e0c605561ddb87",
+ "started": "2026-11-19T04:54:22+00:00",
+ "step": "run/vulkan/moe/serve",
+ "via": "unit"
+}

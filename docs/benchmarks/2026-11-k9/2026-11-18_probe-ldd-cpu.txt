@@ -1,0 +1,361 @@
+/srv/symbiont-bench/bin/cpu/llama-b12359/llama-server:
+	linux-vdso.so.1 (0x000070f900616000)
+	libllama-server-impl.so => /srv/symbiont-bench/bin/cpu/llama-b12359/libllama-server-impl.so (0x000070f8ffe00000)
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x000070f8ffa00000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x000070f9005d5000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x000070f8ff600000)
+	libllama-common.so.1 => /srv/symbiont-bench/bin/cpu/llama-b12359/libllama-common.so.1 (0x000070f8ff000000)
+	libmtmd.so.1 => /srv/symbiont-bench/bin/cpu/llama-b12359/libmtmd.so.1 (0x000070f8fec00000)
+	libllama.so.1 => /srv/symbiont-bench/bin/cpu/llama-b12359/libllama.so.1 (0x000070f8fe600000)
+	libggml.so.1 => /srv/symbiont-bench/bin/cpu/llama-b12359/libggml.so.1 (0x000070f9005c7000)
+	libggml-base.so.1 => /srv/symbiont-bench/bin/cpu/llama-b12359/libggml-base.so.1 (0x000070f8ffd2e000)
+	libssl.so.3 => /lib/x86_64-linux-gnu/libssl.so.3 (0x000070f8ffc84000)
+	libcrypto.so.3 => /lib/x86_64-linux-gnu/libcrypto.so.3 (0x000070f8fe000000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x000070f8ff917000)
+	/lib64/ld-linux-x86-64.so.2 (0x000070f900618000)
+	libgomp.so.1 => not found
+/srv/symbiont-bench/bin/cpu/llama-b12359/llama-bench:
+	linux-vdso.so.1 (0x000074694ecdd000)
+	libllama-bench-impl.so => /srv/symbiont-bench/bin/cpu/llama-b12359/libllama-bench-impl.so (0x000074694ec67000)
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x000074694e800000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x000074694ec33000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x000074694e400000)
+	libllama-common.so.1 => /srv/symbiont-bench/bin/cpu/llama-b12359/libllama-common.so.1 (0x000074694de00000)
+	libllama.so.1 => /srv/symbiont-bench/bin/cpu/llama-b12359/libllama.so.1 (0x000074694d800000)
+	libggml.so.1 => /srv/symbiont-bench/bin/cpu/llama-b12359/libggml.so.1 (0x000074694ec25000)
+	libggml-base.so.1 => /srv/symbiont-bench/bin/cpu/llama-b12359/libggml-base.so.1 (0x000074694eb53000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x000074694e717000)
+	/lib64/ld-linux-x86-64.so.2 (0x000074694ecdf000)
+	libssl.so.3 => /lib/x86_64-linux-gnu/libssl.so.3 (0x000074694eaa9000)
+	libcrypto.so.3 => /lib/x86_64-linux-gnu/libcrypto.so.3 (0x000074694d200000)
+	libgomp.so.1 => not found
+/srv/symbiont-bench/bin/cpu/llama-b12359/llama-perplexity:
+	linux-vdso.so.1 (0x00007d40c3f27000)
+	libllama-perplexity-impl.so => /srv/symbiont-bench/bin/cpu/llama-b12359/libllama-perplexity-impl.so (0x00007d40c3ef4000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007d40c3c00000)
+	libllama-common.so.1 => /srv/symbiont-bench/bin/cpu/llama-b12359/libllama-common.so.1 (0x00007d40c3600000)
+	libllama.so.1 => /srv/symbiont-bench/bin/cpu/llama-b12359/libllama.so.1 (0x00007d40c3000000)
+	libggml-base.so.1 => /srv/symbiont-bench/bin/cpu/llama-b12359/libggml-base.so.1 (0x00007d40c3e1c000)
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x00007d40c2c00000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007d40c3517000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007d40c3bd2000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007d40c3f29000)
+	libssl.so.3 => /lib/x86_64-linux-gnu/libssl.so.3 (0x00007d40c2f56000)
+	libcrypto.so.3 => /lib/x86_64-linux-gnu/libcrypto.so.3 (0x00007d40c2600000)
+	libggml.so.1 => /srv/symbiont-bench/bin/cpu/llama-b12359/libggml.so.1 (0x00007d40c3bc6000)
+	libgomp.so.1 => not found
+/srv/symbiont-bench/bin/cpu/llama-b12359/libggml-base.so:
+	linux-vdso.so.1 (0x0000746913609000)
+	libgomp.so.1 => not found
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x0000746913200000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x0000746913117000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007469134fb000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x0000746912e00000)
+	/lib64/ld-linux-x86-64.so.2 (0x000074691360b000)
+/srv/symbiont-bench/bin/cpu/llama-b12359/libggml-cpu-alderlake.so:
+	linux-vdso.so.1 (0x0000748aab1c5000)
+	libggml-base.so.1 => /srv/symbiont-bench/bin/cpu/llama-b12359/libggml-base.so.1 (0x0000748aaaf1a000)
+	libgomp.so.1 => not found
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x0000748aaac00000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x0000748aaab17000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x0000748aaaee6000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x0000748aaa800000)
+	/lib64/ld-linux-x86-64.so.2 (0x0000748aab1c7000)
+	libgomp.so.1 => not found
+/srv/symbiont-bench/bin/cpu/llama-b12359/libggml-cpu-cannonlake.so:
+	linux-vdso.so.1 (0x00007959797cf000)
+	libggml-base.so.1 => /srv/symbiont-bench/bin/cpu/llama-b12359/libggml-base.so.1 (0x00007959794fe000)
+	libgomp.so.1 => not found
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x0000795979200000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x0000795979117000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007959794ca000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x0000795978e00000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007959797d1000)
+	libgomp.so.1 => not found
+/srv/symbiont-bench/bin/cpu/llama-b12359/libggml-cpu-cascadelake.so:
+	linux-vdso.so.1 (0x000070240aedd000)
+	libggml-base.so.1 => /srv/symbiont-bench/bin/cpu/llama-b12359/libggml-base.so.1 (0x000070240ac08000)
+	libgomp.so.1 => not found
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x000070240a800000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x000070240ab19000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x000070240aaeb000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x000070240a400000)
+	/lib64/ld-linux-x86-64.so.2 (0x000070240aedf000)
+	libgomp.so.1 => not found
+/srv/symbiont-bench/bin/cpu/llama-b12359/libggml-cpu-cooperlake.so:
+	linux-vdso.so.1 (0x00007048150a9000)
+	libggml-base.so.1 => /srv/symbiont-bench/bin/cpu/llama-b12359/libggml-base.so.1 (0x0000704814dd4000)
+	libgomp.so.1 => not found
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x0000704814a00000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x0000704814ce5000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x0000704814cb7000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x0000704814600000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007048150ab000)
+	libgomp.so.1 => not found
+/srv/symbiont-bench/bin/cpu/llama-b12359/libggml-cpu-haswell.so:
+	linux-vdso.so.1 (0x000073cd3ed93000)
+	libggml-base.so.1 => /srv/symbiont-bench/bin/cpu/llama-b12359/libggml-base.so.1 (0x000073cd3eae8000)
+	libgomp.so.1 => not found
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x000073cd3e800000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x000073cd3e717000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x000073cd3eab4000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x000073cd3e400000)
+	/lib64/ld-linux-x86-64.so.2 (0x000073cd3ed95000)
+	libgomp.so.1 => not found
+/srv/symbiont-bench/bin/cpu/llama-b12359/libggml-cpu-icelake.so:
+	linux-vdso.so.1 (0x00007f2ac938a000)
+	libggml-base.so.1 => /srv/symbiont-bench/bin/cpu/llama-b12359/libggml-base.so.1 (0x00007f2ac90b5000)
+	libgomp.so.1 => not found
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x00007f2ac8e00000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007f2ac8d17000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007f2ac9081000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f2ac8a00000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007f2ac938c000)
+	libgomp.so.1 => not found
+/srv/symbiont-bench/bin/cpu/llama-b12359/libggml-cpu-ivybridge.so:
+	linux-vdso.so.1 (0x00007cd43ad8b000)
+	libggml-base.so.1 => /srv/symbiont-bench/bin/cpu/llama-b12359/libggml-base.so.1 (0x00007cd43aaed000)
+	libgomp.so.1 => not found
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x00007cd43a800000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007cd43a717000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007cd43aab9000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007cd43a400000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007cd43ad8d000)
+	libgomp.so.1 => not found
+/srv/symbiont-bench/bin/cpu/llama-b12359/libggml-cpu-piledriver.so:
+	linux-vdso.so.1 (0x00007c95f8be4000)
+	libggml-base.so.1 => /srv/symbiont-bench/bin/cpu/llama-b12359/libggml-base.so.1 (0x00007c95f8947000)
+	libgomp.so.1 => not found
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x00007c95f8600000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007c95f8517000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007c95f8913000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007c95f8200000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007c95f8be6000)
+	libgomp.so.1 => not found
+/srv/symbiont-bench/bin/cpu/llama-b12359/libggml-cpu-sandybridge.so:
+	linux-vdso.so.1 (0x000075ac4c345000)
+	libggml-base.so.1 => /srv/symbiont-bench/bin/cpu/llama-b12359/libggml-base.so.1 (0x000075ac4c0ae000)
+	libgomp.so.1 => not found
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x000075ac4be00000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x000075ac4bd17000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x000075ac4bce9000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x000075ac4ba00000)
+	/lib64/ld-linux-x86-64.so.2 (0x000075ac4c347000)
+	libgomp.so.1 => not found
+/srv/symbiont-bench/bin/cpu/llama-b12359/libggml-cpu-sapphirerapids.so:
+	linux-vdso.so.1 (0x000070e9946f0000)
+	libggml-base.so.1 => /srv/symbiont-bench/bin/cpu/llama-b12359/libggml-base.so.1 (0x000070e99432e000)
+	libgomp.so.1 => not found
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x000070e994000000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x000070e993f17000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x000070e9946b4000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x000070e993c00000)
+	/lib64/ld-linux-x86-64.so.2 (0x000070e9946f2000)
+	libgomp.so.1 => not found
+/srv/symbiont-bench/bin/cpu/llama-b12359/libggml-cpu-skylakex.so:
+	linux-vdso.so.1 (0x00007fba37dcc000)
+	libggml-base.so.1 => /srv/symbiont-bench/bin/cpu/llama-b12359/libggml-base.so.1 (0x00007fba37afb000)
+	libgomp.so.1 => not found
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x00007fba37800000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007fba37717000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007fba37ac7000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007fba37400000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007fba37dce000)
+	libgomp.so.1 => not found
+/srv/symbiont-bench/bin/cpu/llama-b12359/libggml-cpu-sse42.so:
+	linux-vdso.so.1 (0x0000782049ed3000)
+	libggml-base.so.1 => /srv/symbiont-bench/bin/cpu/llama-b12359/libggml-base.so.1 (0x0000782049c96000)
+	libgomp.so.1 => not found
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x0000782049a00000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x0000782049917000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007820498e9000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x0000782049600000)
+	/lib64/ld-linux-x86-64.so.2 (0x0000782049ed5000)
+	libgomp.so.1 => not found
+/srv/symbiont-bench/bin/cpu/llama-b12359/libggml-cpu-x64.so:
+	linux-vdso.so.1 (0x0000765b6feb9000)
+	libggml-base.so.1 => /srv/symbiont-bench/bin/cpu/llama-b12359/libggml-base.so.1 (0x0000765b6fc7d000)
+	libgomp.so.1 => not found
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x0000765b6f800000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x0000765b6fb8e000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x0000765b6fb60000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x0000765b6f400000)
+	/lib64/ld-linux-x86-64.so.2 (0x0000765b6febb000)
+	libgomp.so.1 => not found
+/srv/symbiont-bench/bin/cpu/llama-b12359/libggml-cpu-zen4.so:
+	linux-vdso.so.1 (0x000075afd6b01000)
+	libggml-base.so.1 => /srv/symbiont-bench/bin/cpu/llama-b12359/libggml-base.so.1 (0x000075afd682c000)
+	libgomp.so.1 => not found
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x000075afd6400000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x000075afd673d000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x000075afd670f000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x000075afd6000000)
+	/lib64/ld-linux-x86-64.so.2 (0x000075afd6b03000)
+	libgomp.so.1 => not found
+/srv/symbiont-bench/bin/cpu/llama-b12359/libggml-rpc.so:
+	linux-vdso.so.1 (0x000074eb006ad000)
+	libggml-base.so.1 => /srv/symbiont-bench/bin/cpu/llama-b12359/libggml-base.so.1 (0x000074eb00593000)
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x000074eb00200000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x000074eb0055f000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x000074eaffe00000)
+	/lib64/ld-linux-x86-64.so.2 (0x000074eb006af000)
+	libgomp.so.1 => not found
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x000074eb00117000)
+/srv/symbiont-bench/bin/cpu/llama-b12359/libggml.so:
+	linux-vdso.so.1 (0x000071e86ab2f000)
+	libggml-base.so.1 => /srv/symbiont-bench/bin/cpu/llama-b12359/libggml-base.so.1 (0x000071e86aa49000)
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x000071e86a600000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x000071e86aa15000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x000071e86a200000)
+	libgomp.so.1 => not found
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x000071e86a92a000)
+	/lib64/ld-linux-x86-64.so.2 (0x000071e86ab31000)
+/srv/symbiont-bench/bin/cpu/llama-b12359/libllama-batched-bench-impl.so:
+	linux-vdso.so.1 (0x0000787e53f3b000)
+	libllama-common.so.1 => /srv/symbiont-bench/bin/cpu/llama-b12359/libllama-common.so.1 (0x0000787e53800000)
+	libllama.so.1 => /srv/symbiont-bench/bin/cpu/llama-b12359/libllama.so.1 (0x0000787e53200000)
+	libggml-base.so.1 => /srv/symbiont-bench/bin/cpu/llama-b12359/libggml-base.so.1 (0x0000787e53e55000)
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x0000787e52e00000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x0000787e53e21000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x0000787e52a00000)
+	libssl.so.3 => /lib/x86_64-linux-gnu/libssl.so.3 (0x0000787e53d75000)
+	libcrypto.so.3 => /lib/x86_64-linux-gnu/libcrypto.so.3 (0x0000787e52400000)
+	libggml.so.1 => /srv/symbiont-bench/bin/cpu/llama-b12359/libggml.so.1 (0x0000787e53d69000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x0000787e53717000)
+	/lib64/ld-linux-x86-64.so.2 (0x0000787e53f3d000)
+	libgomp.so.1 => not found
+/srv/symbiont-bench/bin/cpu/llama-b12359/libllama-bench-impl.so:
+	linux-vdso.so.1 (0x000075798fa54000)
+	libllama-common.so.1 => /srv/symbiont-bench/bin/cpu/llama-b12359/libllama-common.so.1 (0x000075798f400000)
+	libllama.so.1 => /srv/symbiont-bench/bin/cpu/llama-b12359/libllama.so.1 (0x000075798ee00000)
+	libggml.so.1 => /srv/symbiont-bench/bin/cpu/llama-b12359/libggml.so.1 (0x000075798f9d7000)
+	libggml-base.so.1 => /srv/symbiont-bench/bin/cpu/llama-b12359/libggml-base.so.1 (0x000075798f32e000)
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x000075798ea00000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x000075798ed17000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x000075798f9a1000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x000075798e600000)
+	libssl.so.3 => /lib/x86_64-linux-gnu/libssl.so.3 (0x000075798f284000)
+	libcrypto.so.3 => /lib/x86_64-linux-gnu/libcrypto.so.3 (0x000075798e000000)
+	/lib64/ld-linux-x86-64.so.2 (0x000075798fa56000)
+	libgomp.so.1 => not found
+/srv/symbiont-bench/bin/cpu/llama-b12359/libllama-cli-impl.so:
+	linux-vdso.so.1 (0x00007f5d505a3000)
+	libllama-server-impl.so => /srv/symbiont-bench/bin/cpu/llama-b12359/libllama-server-impl.so (0x00007f5d4fe00000)
+	libllama-common.so.1 => /srv/symbiont-bench/bin/cpu/llama-b12359/libllama-common.so.1 (0x00007f5d4f800000)
+	libllama.so.1 => /srv/symbiont-bench/bin/cpu/llama-b12359/libllama.so.1 (0x00007f5d4f200000)
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x00007f5d4ee00000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007f5d4fdd2000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f5d4ea00000)
+	libmtmd.so.1 => /srv/symbiont-bench/bin/cpu/llama-b12359/libmtmd.so.1 (0x00007f5d4e600000)
+	libggml.so.1 => /srv/symbiont-bench/bin/cpu/llama-b12359/libggml.so.1 (0x00007f5d5054b000)
+	libggml-base.so.1 => /srv/symbiont-bench/bin/cpu/llama-b12359/libggml-base.so.1 (0x00007f5d4f72e000)
+	libssl.so.3 => /lib/x86_64-linux-gnu/libssl.so.3 (0x00007f5d4f684000)
+	libcrypto.so.3 => /lib/x86_64-linux-gnu/libcrypto.so.3 (0x00007f5d4e000000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007f5d4f117000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007f5d505a5000)
+	libgomp.so.1 => not found
+/srv/symbiont-bench/bin/cpu/llama-b12359/libllama-common.so:
+	linux-vdso.so.1 (0x00007ee3d2996000)
+	libllama.so.1 => /srv/symbiont-bench/bin/cpu/llama-b12359/libllama.so.1 (0x00007ee3d1e00000)
+	libssl.so.3 => /lib/x86_64-linux-gnu/libssl.so.3 (0x00007ee3d2356000)
+	libcrypto.so.3 => /lib/x86_64-linux-gnu/libcrypto.so.3 (0x00007ee3d1800000)
+	libggml.so.1 => /srv/symbiont-bench/bin/cpu/llama-b12359/libggml.so.1 (0x00007ee3d297c000)
+	libggml-base.so.1 => /srv/symbiont-bench/bin/cpu/llama-b12359/libggml-base.so.1 (0x00007ee3d2284000)
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x00007ee3d1400000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007ee3d1d17000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007ee3d17d2000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007ee3d1000000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007ee3d2998000)
+	libgomp.so.1 => not found
+/srv/symbiont-bench/bin/cpu/llama-b12359/libllama-completion-impl.so:
+	linux-vdso.so.1 (0x00007fc04db2c000)
+	libllama-common.so.1 => /srv/symbiont-bench/bin/cpu/llama-b12359/libllama-common.so.1 (0x00007fc04d400000)
+	libllama.so.1 => /srv/symbiont-bench/bin/cpu/llama-b12359/libllama.so.1 (0x00007fc04ce00000)
+	libggml-base.so.1 => /srv/symbiont-bench/bin/cpu/llama-b12359/libggml-base.so.1 (0x00007fc04da35000)
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x00007fc04ca00000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007fc04da01000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007fc04c600000)
+	libssl.so.3 => /lib/x86_64-linux-gnu/libssl.so.3 (0x00007fc04d356000)
+	libcrypto.so.3 => /lib/x86_64-linux-gnu/libcrypto.so.3 (0x00007fc04c000000)
+	libggml.so.1 => /srv/symbiont-bench/bin/cpu/llama-b12359/libggml.so.1 (0x00007fc04d9f3000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007fc04cd17000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007fc04db2e000)
+	libgomp.so.1 => not found
+/srv/symbiont-bench/bin/cpu/llama-b12359/libllama-fit-params-impl.so:
+	linux-vdso.so.1 (0x000071cf5cf7c000)
+	libllama-common.so.1 => /srv/symbiont-bench/bin/cpu/llama-b12359/libllama-common.so.1 (0x000071cf5ca00000)
+	libllama.so.1 => /srv/symbiont-bench/bin/cpu/llama-b12359/libllama.so.1 (0x000071cf5c400000)
+	libggml-base.so.1 => /srv/symbiont-bench/bin/cpu/llama-b12359/libggml-base.so.1 (0x000071cf5c92e000)
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x000071cf5c000000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x000071cf5c900000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x000071cf5bc00000)
+	libssl.so.3 => /lib/x86_64-linux-gnu/libssl.so.3 (0x000071cf5c356000)
+	libcrypto.so.3 => /lib/x86_64-linux-gnu/libcrypto.so.3 (0x000071cf5b600000)
+	libggml.so.1 => /srv/symbiont-bench/bin/cpu/llama-b12359/libggml.so.1 (0x000071cf5c8f2000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x000071cf5bf17000)
+	/lib64/ld-linux-x86-64.so.2 (0x000071cf5cf7e000)
+	libgomp.so.1 => not found
+/srv/symbiont-bench/bin/cpu/llama-b12359/libllama-perplexity-impl.so:
+	linux-vdso.so.1 (0x000074b42c4f4000)
+	libllama-common.so.1 => /srv/symbiont-bench/bin/cpu/llama-b12359/libllama-common.so.1 (0x000074b42be00000)
+	libllama.so.1 => /srv/symbiont-bench/bin/cpu/llama-b12359/libllama.so.1 (0x000074b42b800000)
+	libggml-base.so.1 => /srv/symbiont-bench/bin/cpu/llama-b12359/libggml-base.so.1 (0x000074b42c3f4000)
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x000074b42b400000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x000074b42bd17000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x000074b42c3be000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x000074b42b000000)
+	libssl.so.3 => /lib/x86_64-linux-gnu/libssl.so.3 (0x000074b42b756000)
+	libcrypto.so.3 => /lib/x86_64-linux-gnu/libcrypto.so.3 (0x000074b42aa00000)
+	libggml.so.1 => /srv/symbiont-bench/bin/cpu/llama-b12359/libggml.so.1 (0x000074b42c3b2000)
+	/lib64/ld-linux-x86-64.so.2 (0x000074b42c4f6000)
+	libgomp.so.1 => not found
+/srv/symbiont-bench/bin/cpu/llama-b12359/libllama-quantize-impl.so:
+	linux-vdso.so.1 (0x000078b662999000)
+	libllama-common.so.1 => /srv/symbiont-bench/bin/cpu/llama-b12359/libllama-common.so.1 (0x000078b662400000)
+	libllama.so.1 => /srv/symbiont-bench/bin/cpu/llama-b12359/libllama.so.1 (0x000078b661e00000)
+	libggml-base.so.1 => /srv/symbiont-bench/bin/cpu/llama-b12359/libggml-base.so.1 (0x000078b66232e000)
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x000078b661a00000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x000078b662300000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x000078b661600000)
+	libssl.so.3 => /lib/x86_64-linux-gnu/libssl.so.3 (0x000078b661d56000)
+	libcrypto.so.3 => /lib/x86_64-linux-gnu/libcrypto.so.3 (0x000078b661000000)
+	libggml.so.1 => /srv/symbiont-bench/bin/cpu/llama-b12359/libggml.so.1 (0x000078b66296a000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x000078b661917000)
+	/lib64/ld-linux-x86-64.so.2 (0x000078b66299b000)
+	libgomp.so.1 => not found
+/srv/symbiont-bench/bin/cpu/llama-b12359/libllama-server-impl.so:
+	linux-vdso.so.1 (0x00007c62f5784000)
+	libllama-common.so.1 => /srv/symbiont-bench/bin/cpu/llama-b12359/libllama-common.so.1 (0x00007c62f4a00000)
+	libmtmd.so.1 => /srv/symbiont-bench/bin/cpu/llama-b12359/libmtmd.so.1 (0x00007c62f4600000)
+	libllama.so.1 => /srv/symbiont-bench/bin/cpu/llama-b12359/libllama.so.1 (0x00007c62f4000000)
+	libggml.so.1 => /srv/symbiont-bench/bin/cpu/llama-b12359/libggml.so.1 (0x00007c62f5770000)
+	libggml-base.so.1 => /srv/symbiont-bench/bin/cpu/llama-b12359/libggml-base.so.1 (0x00007c62f492e000)
+	libssl.so.3 => /lib/x86_64-linux-gnu/libssl.so.3 (0x00007c62f4884000)
+	libcrypto.so.3 => /lib/x86_64-linux-gnu/libcrypto.so.3 (0x00007c62f3a00000)
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x00007c62f3600000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007c62f4517000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007c62f4fd2000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007c62f3200000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007c62f5786000)
+	libgomp.so.1 => not found
+/srv/symbiont-bench/bin/cpu/llama-b12359/libllama.so:
+	linux-vdso.so.1 (0x000076e6a7349000)
+	libggml.so.1 => /srv/symbiont-bench/bin/cpu/llama-b12359/libggml.so.1 (0x000076e6a7335000)
+	libggml-base.so.1 => /srv/symbiont-bench/bin/cpu/llama-b12359/libggml-base.so.1 (0x000076e6a6d2e000)
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x000076e6a6a00000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x000076e6a6917000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x000076e6a7301000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x000076e6a6600000)
+	/lib64/ld-linux-x86-64.so.2 (0x000076e6a734b000)
+	libgomp.so.1 => not found
+/srv/symbiont-bench/bin/cpu/llama-b12359/libmtmd.so:
+	linux-vdso.so.1 (0x0000751c7c00b000)
+	libllama.so.1 => /srv/symbiont-bench/bin/cpu/llama-b12359/libllama.so.1 (0x0000751c7b600000)
+	libggml.so.1 => /srv/symbiont-bench/bin/cpu/llama-b12359/libggml.so.1 (0x0000751c7bff7000)
+	libggml-base.so.1 => /srv/symbiont-bench/bin/cpu/llama-b12359/libggml-base.so.1 (0x0000751c7bf25000)
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x0000751c7b200000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x0000751c7be36000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x0000751c7bbd2000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x0000751c7ae00000)
+	/lib64/ld-linux-x86-64.so.2 (0x0000751c7c00d000)
+	libgomp.so.1 => not found

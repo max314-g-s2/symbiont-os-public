@@ -1,0 +1,2 @@
+Filesystem                                1B-blocks         Used    Available Use% Mounted on
+/dev/mapper/ubuntu--vg-symbiont--bench 315926315008 186972774400 112830636032  63% /srv/symbiont-bench

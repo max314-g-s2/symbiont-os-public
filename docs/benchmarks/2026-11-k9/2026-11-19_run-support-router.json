@@ -1,0 +1,465 @@
+{
+ "devices": [],
+ "models_max_2": {
+  "models_max": 2,
+  "sequence": [
+   {
+    "elapsed_s": 12.214,
+    "model": "chat",
+    "states_after": [
+     {
+      "id": "chat",
+      "status": "loaded"
+     },
+     {
+      "id": "embed",
+      "status": "unloaded"
+     },
+     {
+      "id": "rerank",
+      "status": "unloaded"
+     }
+    ],
+    "status": 200
+   },
+   {
+    "elapsed_s": 0.836,
+    "model": "embed",
+    "states_after": [
+     {
+      "id": "chat",
+      "status": "loaded"
+     },
+     {
+      "id": "embed",
+      "status": "loaded"
+     },
+     {
+      "id": "rerank",
+      "status": "unloaded"
+     }
+    ],
+    "status": 200
+   },
+   {
+    "elapsed_s": 1.759,
+    "model": "rerank",
+    "states_after": [
+     {
+      "id": "chat",
+      "status": "unloaded"
+     },
+     {
+      "id": "embed",
+      "status": "loaded"
+     },
+     {
+      "id": "rerank",
+      "status": "loaded"
+     }
+    ],
+    "status": 200
+   }
+  ]
+ },
+ "one_instance": {
+  "health_without_key": 200,
+  "instance_ports": [
+   {
+    "checks": [
+     {
+      "method": "GET",
+      "no_key": 200,
+      "route": "/v1/models",
+      "wrong_key": 200
+     },
+     {
+      "method": "POST",
+      "no_key": 200,
+      "route": "/v1/chat/completions",
+      "wrong_key": 200
+     }
+    ],
+    "port": 33073
+   },
+   {
+    "checks": [
+     {
+      "method": "GET",
+      "no_key": 200,
+      "route": "/v1/models",
+      "wrong_key": 200
+     },
+     {
+      "method": "POST",
+      "no_key": 200,
+      "route": "/v1/chat/completions",
+      "wrong_key": 200
+     }
+    ],
+    "port": 46359
+   }
+  ],
+  "models_max": 3,
+  "routes": [
+   {
+    "elapsed_s": 0.001,
+    "excerpt": "{\"data\":[{\"id\":\"chat\",\"aliases\":[],\"tags\":[],\"object\":\"model\",\"owned_by\":\"llamacpp\",\"created\":1795055508,\"status\":{\"value\":\"loading\",\"args\":[\"/srv/symbiont-bench/bin/cpu/llama-b12359/llama-server\",\"--host\",\"127.0.0.1\",\"--log-colors\",\"off\",\"--port\",\"37021\",\"--reasoning-budget\",\"0\",\"--alias\",\"chat\",\"-",
+    "key": 200,
+    "method": "GET",
+    "no_key": 401,
+    "route": "/v1/models",
+    "wrong_key": 401
+   },
+   {
+    "elapsed_s": 0.001,
+    "excerpt": "{\"data\":[{\"id\":\"chat\",\"aliases\":[],\"tags\":[],\"object\":\"model\",\"owned_by\":\"llamacpp\",\"created\":1795055508,\"status\":{\"value\":\"loading\",\"args\":[\"/srv/symbiont-bench/bin/cpu/llama-b12359/llama-server\",\"--host\",\"127.0.0.1\",\"--log-colors\",\"off\",\"--port\",\"37021\",\"--reasoning-budget\",\"0\",\"--alias\",\"chat\",\"-",
+    "key": 200,
+    "method": "GET",
+    "no_key": 401,
+    "route": "/models",
+    "wrong_key": 401
+   },
+   {
+    "elapsed_s": 6.405,
+    "excerpt": "{\"default_generation_settings\":{\"params\":{\"seed\":4294967295,\"temperature\":1.0,\"dynatemp_range\":0.0,\"dynatemp_exponent\":1.0,\"top_k\":20,\"top_p\":0.949999988079071,\"min_p\":0.05000000074505806,\"top_n_sigma\":-1.0,\"xtc_probability\":0.0,\"xtc_threshold\":0.10000000149011612,\"typical_p\":1.0,\"repeat_last_n\":64,",
+    "key": 200,
+    "method": "GET",
+    "no_key": 401,
+    "route": "/props?model=chat",
+    "wrong_key": 401
+   },
+   {
+    "elapsed_s": 0.752,
+    "excerpt": "{\"choices\":[{\"finish_reason\":\"stop\",\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Paris\"}}],\"created\":1795055516,\"model\":\"chat\",\"system_fingerprint\":\"b12359-b1b770d90\",\"object\":\"chat.completion\",\"usage\":{\"completion_tokens\":2,\"prompt_tokens\":26,\"total_tokens\":28,\"prompt_tokens_details\":{\"cached",
+    "key": 200,
+    "method": "POST",
+    "no_key": 401,
+    "route": "/v1/chat/completions",
+    "wrong_key": 401
+   },
+   {
+    "elapsed_s": 0.034,
+    "excerpt": "{\"model\":\"embed\",\"object\":\"list\",\"usage\":{\"prompt_tokens\":5,\"total_tokens\":5},\"data\":[{\"embedding\":[-0.036619629710912704,-0.03883224353194237,-0.005467117764055729,-0.03314276412129402,0.01888853684067726,-0.03363686427474022,0.03310316056013107,-0.04374236240983009,-0.027434248477220535,0.02216351",
+    "key": 200,
+    "method": "POST",
+    "no_key": 401,
+    "route": "/v1/embeddings",
+    "wrong_key": 401
+   },
+   {
+    "elapsed_s": 0.732,
+    "excerpt": "{\"model\":\"rerank\",\"object\":\"list\",\"usage\":{\"prompt_tokens\":253,\"total_tokens\":253},\"results\":[{\"index\":0,\"relevance_score\":0.9979138374328613},{\"index\":1,\"relevance_score\":0.00015957484720274806},{\"index\":2,\"relevance_score\":1.604841418156866e-05}]}",
+    "key": 200,
+    "method": "POST",
+    "no_key": 401,
+    "route": "/v1/rerank",
+    "wrong_key": 401
+   },
+   {
+    "elapsed_s": 0.001,
+    "excerpt": "{\"success\":true}",
+    "key": 200,
+    "method": "POST",
+    "no_key": 401,
+    "route": "/models/unload",
+    "wrong_key": 401
+   },
+   {
+    "elapsed_s": 0.001,
+    "excerpt": "{\"error\":{\"code\":400,\"message\":\"model is already running\",\"type\":\"invalid_request_error\"}}",
+    "key": 400,
+    "method": "POST",
+    "no_key": 401,
+    "route": "/models/load",
+    "wrong_key": 401
+   }
+  ],
+  "serves_all_three": true,
+  "sockets": [
+   {
+    "address": "127.0.0.1",
+    "comm": "llama-server",
+    "pid": 27754,
+    "port": 56399
+   },
+   {
+    "address": "127.0.0.1",
+    "comm": "llama-server",
+    "pid": 27781,
+    "port": 33073
+   },
+   {
+    "address": "127.0.0.1",
+    "comm": "llama-server",
+    "pid": 27780,
+    "port": 46359
+   }
+  ],
+  "start_to_health_s": 0.515,
+  "states_after": [
+   {
+    "id": "chat",
+    "status": "loaded"
+   },
+   {
+    "id": "embed",
+    "status": "loaded"
+   },
+   {
+    "id": "rerank",
+    "status": "loaded"
+   }
+  ],
+  "states_at_start": [
+   {
+    "id": "chat",
+    "status": "loading"
+   },
+   {
+    "id": "embed",
+    "status": "loaded"
+   },
+   {
+    "id": "rerank",
+    "status": "loaded"
+   }
+  ]
+ },
+ "preset": "version = 1\n\n[*]\nc = 8192\n\n[chat]\nmodel = /srv/symbiont-bench/models/Qwen3.6-35B-A3B-Q4_K_M.gguf\nreasoning-budget = 0\nload-on-startup = true\n\n[embed]\nmodel = /srv/symbiont-bench/models/Qwen3-Embedding-0.6B-Q8_0.gguf\nembedding = true\nload-on-startup = true\n\n[rerank]\nmodel = /srv/symbiont-bench/models/qwen3-reranker-0.6b-q8_0.gguf\nrerank = true\nload-on-startup = true\n",
+ "sleep_idle": {
+  "after_sleep": {
+   "model": "chat",
+   "request_to_first_token_s": 12.05
+  },
+  "first": {
+   "model": "chat",
+   "request_to_first_token_s": 12.14
+  },
+  "is_sleeping_after_45s": true,
+  "props_status": 200,
+  "sleep_idle_seconds": 30,
+  "states_after_45s": [
+   {
+    "id": "chat",
+    "status": "sleeping"
+   },
+   {
+    "id": "embed",
+    "status": "unloaded"
+   },
+   {
+    "id": "rerank",
+    "status": "unloaded"
+   }
+  ]
+ },
+ "summary": {
+  "instance_ports": [
+   {
+    "checks": [
+     {
+      "method": "GET",
+      "no_key": 200,
+      "route": "/v1/models",
+      "wrong_key": 200
+     },
+     {
+      "method": "POST",
+      "no_key": 200,
+      "route": "/v1/chat/completions",
+      "wrong_key": 200
+     }
+    ],
+    "port": 33073
+   },
+   {
+    "checks": [
+     {
+      "method": "GET",
+      "no_key": 200,
+      "route": "/v1/models",
+      "wrong_key": 200
+     },
+     {
+      "method": "POST",
+      "no_key": 200,
+      "route": "/v1/chat/completions",
+      "wrong_key": 200
+     }
+    ],
+    "port": 46359
+   }
+  ],
+  "models_max_2": {
+   "models_max": 2,
+   "sequence": [
+    {
+     "elapsed_s": 12.214,
+     "model": "chat",
+     "states_after": [
+      {
+       "id": "chat",
+       "status": "loaded"
+      },
+      {
+       "id": "embed",
+       "status": "unloaded"
+      },
+      {
+       "id": "rerank",
+       "status": "unloaded"
+      }
+     ],
+     "status": 200
+    },
+    {
+     "elapsed_s": 0.836,
+     "model": "embed",
+     "states_after": [
+      {
+       "id": "chat",
+       "status": "loaded"
+      },
+      {
+       "id": "embed",
+       "status": "loaded"
+      },
+      {
+       "id": "rerank",
+       "status": "unloaded"
+      }
+     ],
+     "status": 200
+    },
+    {
+     "elapsed_s": 1.759,
+     "model": "rerank",
+     "states_after": [
+      {
+       "id": "chat",
+       "status": "unloaded"
+      },
+      {
+       "id": "embed",
+       "status": "loaded"
+      },
+      {
+       "id": "rerank",
+       "status": "loaded"
+      }
+     ],
+     "status": 200
+    }
+   ]
+  },
+  "routes": [
+   {
+    "elapsed_s": 0.001,
+    "excerpt": "{\"data\":[{\"id\":\"chat\",\"aliases\":[],\"tags\":[],\"object\":\"model\",\"owned_by\":\"llamacpp\",\"created\":1795055508,\"status\":{\"value\":\"loading\",\"args\":[\"/srv/symbiont-bench/bin/cpu/llama-b12359/llama-server\",\"--host\",\"127.0.0.1\",\"--log-colors\",\"off\",\"--port\",\"37021\",\"--reasoning-budget\",\"0\",\"--alias\",\"chat\",\"-",
+    "key": 200,
+    "method": "GET",
+    "no_key": 401,
+    "route": "/v1/models",
+    "wrong_key": 401
+   },
+   {
+    "elapsed_s": 0.001,
+    "excerpt": "{\"data\":[{\"id\":\"chat\",\"aliases\":[],\"tags\":[],\"object\":\"model\",\"owned_by\":\"llamacpp\",\"created\":1795055508,\"status\":{\"value\":\"loading\",\"args\":[\"/srv/symbiont-bench/bin/cpu/llama-b12359/llama-server\",\"--host\",\"127.0.0.1\",\"--log-colors\",\"off\",\"--port\",\"37021\",\"--reasoning-budget\",\"0\",\"--alias\",\"chat\",\"-",
+    "key": 200,
+    "method": "GET",
+    "no_key": 401,
+    "route": "/models",
+    "wrong_key": 401
+   },
+   {
+    "elapsed_s": 6.405,
+    "excerpt": "{\"default_generation_settings\":{\"params\":{\"seed\":4294967295,\"temperature\":1.0,\"dynatemp_range\":0.0,\"dynatemp_exponent\":1.0,\"top_k\":20,\"top_p\":0.949999988079071,\"min_p\":0.05000000074505806,\"top_n_sigma\":-1.0,\"xtc_probability\":0.0,\"xtc_threshold\":0.10000000149011612,\"typical_p\":1.0,\"repeat_last_n\":64,",
+    "key": 200,
+    "method": "GET",
+    "no_key": 401,
+    "route": "/props?model=chat",
+    "wrong_key": 401
+   },
+   {
+    "elapsed_s": 0.752,
+    "excerpt": "{\"choices\":[{\"finish_reason\":\"stop\",\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Paris\"}}],\"created\":1795055516,\"model\":\"chat\",\"system_fingerprint\":\"b12359-b1b770d90\",\"object\":\"chat.completion\",\"usage\":{\"completion_tokens\":2,\"prompt_tokens\":26,\"total_tokens\":28,\"prompt_tokens_details\":{\"cached",
+    "key": 200,
+    "method": "POST",
+    "no_key": 401,
+    "route": "/v1/chat/completions",
+    "wrong_key": 401
+   },
+   {
+    "elapsed_s": 0.034,
+    "excerpt": "{\"model\":\"embed\",\"object\":\"list\",\"usage\":{\"prompt_tokens\":5,\"total_tokens\":5},\"data\":[{\"embedding\":[-0.036619629710912704,-0.03883224353194237,-0.005467117764055729,-0.03314276412129402,0.01888853684067726,-0.03363686427474022,0.03310316056013107,-0.04374236240983009,-0.027434248477220535,0.02216351",
+    "key": 200,
+    "method": "POST",
+    "no_key": 401,
+    "route": "/v1/embeddings",
+    "wrong_key": 401
+   },
+   {
+    "elapsed_s": 0.732,
+    "excerpt": "{\"model\":\"rerank\",\"object\":\"list\",\"usage\":{\"prompt_tokens\":253,\"total_tokens\":253},\"results\":[{\"index\":0,\"relevance_score\":0.9979138374328613},{\"index\":1,\"relevance_score\":0.00015957484720274806},{\"index\":2,\"relevance_score\":1.604841418156866e-05}]}",
+    "key": 200,
+    "method": "POST",
+    "no_key": 401,
+    "route": "/v1/rerank",
+    "wrong_key": 401
+   },
+   {
+    "elapsed_s": 0.001,
+    "excerpt": "{\"success\":true}",
+    "key": 200,
+    "method": "POST",
+    "no_key": 401,
+    "route": "/models/unload",
+    "wrong_key": 401
+   },
+   {
+    "elapsed_s": 0.001,
+    "excerpt": "{\"error\":{\"code\":400,\"message\":\"model is already running\",\"type\":\"invalid_request_error\"}}",
+    "key": 400,
+    "method": "POST",
+    "no_key": 401,
+    "route": "/models/load",
+    "wrong_key": 401
+   }
+  ],
+  "serves_all_three": true,
+  "sleep_idle": {
+   "after_sleep": {
+    "model": "chat",
+    "request_to_first_token_s": 12.05
+   },
+   "first": {
+    "model": "chat",
+    "request_to_first_token_s": 12.14
+   },
+   "is_sleeping_after_45s": true,
+   "props_status": 200,
+   "sleep_idle_seconds": 30
+  },
+  "sockets": [
+   {
+    "address": "127.0.0.1",
+    "comm": "llama-server",
+    "pid": 27754,
+    "port": 56399
+   },
+   {
+    "address": "127.0.0.1",
+    "comm": "llama-server",
+    "pid": 27781,
+    "port": 33073
+   },
+   {
+    "address": "127.0.0.1",
+    "comm": "llama-server",
+    "pid": 27780,
+    "port": 46359
+   }
+  ]
+ }
+}

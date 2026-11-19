@@ -1,0 +1,14 @@
+{
+ "bytes_per_second": 2080027,
+ "client": "curl",
+ "file": "tbb-2023.2.0-py2.py3-none-manylinux_2_28_x86_64.whl",
+ "index": "PyPI",
+ "licence": "Intel Simplified Software License",
+ "ok": true,
+ "seconds": 3.3,
+ "sha256": "7d80615b6e970f11671fa05b6eaa9483ac864fbfe525ac280271a78b37870b7c",
+ "sha256_expected": "7d80615b6e970f11671fa05b6eaa9483ac864fbfe525ac280271a78b37870b7c",
+ "size": 6864088,
+ "size_expected": 6864088,
+ "url": "https://files.pythonhosted.org/packages/59/fd/8ca476c7b2513b1e64e08d3f5404c8ed19b34d0213000b5e23b3a91676c2/tbb-2023.2.0-py2.py3-none-manylinux_2_28_x86_64.whl"
+}

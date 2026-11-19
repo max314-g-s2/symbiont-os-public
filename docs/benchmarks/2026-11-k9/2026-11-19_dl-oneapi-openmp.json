@@ -1,0 +1,14 @@
+{
+ "bytes_per_second": 4453318,
+ "client": "curl",
+ "file": "intel_openmp-2026.2.0-py2.py3-none-manylinux_2_28_x86_64.whl",
+ "index": "PyPI",
+ "licence": "Intel End User License Agreement for Developer Tools",
+ "ok": true,
+ "seconds": 11.3,
+ "sha256": "2308a1a3e74718a9cd8cccf218c34d8cd80b43d3b89dfbb01b38dee205c50980",
+ "sha256_expected": "2308a1a3e74718a9cd8cccf218c34d8cd80b43d3b89dfbb01b38dee205c50980",
+ "size": 50322489,
+ "size_expected": 50322489,
+ "url": "https://files.pythonhosted.org/packages/79/fd/8c80ef4b540e62761bb62b6bde10c17339218f6a25e27aedac816ac5c4c1/intel_openmp-2026.2.0-py2.py3-none-manylinux_2_28_x86_64.whl"
+}

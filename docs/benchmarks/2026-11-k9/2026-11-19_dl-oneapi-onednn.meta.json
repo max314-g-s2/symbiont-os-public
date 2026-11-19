@@ -1,0 +1,60 @@
+{
+ "argv": [
+  "python3",
+  "-I",
+  "/srv/symbiont-bench/driver/bench_engine.py",
+  "box",
+  "fetch",
+  "--url",
+  "https://files.pythonhosted.org/packages/c0/36/3afb0a4a1e34e22d84b8af5a2f512bdd58f99f28900fccd519e5cb54148d/onednn-2026.1.0-py2.py3-none-manylinux_2_28_x86_64.whl",
+  "--file",
+  "onednn-2026.1.0-py2.py3-none-manylinux_2_28_x86_64.whl",
+  "--size",
+  "97048451",
+  "--sha256",
+  "b04a8ffa6ebcd011f1091902d59d9707c2f620cce626fba2961520c671f3247f",
+  "--dest",
+  "/srv/symbiont-bench/oneapi/wheels"
+ ],
+ "background": {
+  "journal": {
+   "maintenance": [],
+   "other": [
+    "session-1216.scope"
+   ],
+   "readable": true
+  },
+  "known": "the orchestrator's poll, one ssh login per minute",
+  "loadavg_max": 0.03,
+  "loadavg_min": 0.03,
+  "processes": [],
+  "units": []
+ },
+ "duration_s": 14.6,
+ "env": {
+  "HOME": "/srv/symbiont-bench/home",
+  "LD_LIBRARY_PATH": null,
+  "ONEAPI_DEVICE_SELECTOR": null,
+  "SYCL_CACHE_PERSISTENT": null,
+  "XDG_CACHE_HOME": "/srv/symbiont-bench/home/.cache"
+ },
+ "euid_is_root": false,
+ "finished": "2026-11-19T06:04:42+00:00",
+ "gids": [
+  4,
+  24,
+  27,
+  30,
+  44,
+  46,
+  101,
+  993,
+  1000
+ ],
+ "rc": 0,
+ "render_and_video": {
+  "render": true,
+  "video": true
+ },
+ "started": "2026-11-19T06:04:28+00:00"
+}

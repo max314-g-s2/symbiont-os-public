@@ -1,0 +1,14 @@
+{
+ "bytes_per_second": 11810845,
+ "client": "curl",
+ "file": "intel_cmplr_lib_ur-2026.2.0-py2.py3-none-manylinux_2_28_x86_64.whl",
+ "index": "PyPI",
+ "licence": "Intel End User License Agreement for Developer Tools",
+ "ok": true,
+ "seconds": 2.8,
+ "sha256": "0d0a5099aa2e1e38375b509c2a8182e719ed74aa656b2a800ddf6cfbd3384b80",
+ "sha256_expected": "0d0a5099aa2e1e38375b509c2a8182e719ed74aa656b2a800ddf6cfbd3384b80",
+ "size": 33070367,
+ "size_expected": 33070367,
+ "url": "https://files.pythonhosted.org/packages/f3/5b/10acaa79feeae68db3ee7e1e712cb007c665b05000c71a7e7afdab1750e6/intel_cmplr_lib_ur-2026.2.0-py2.py3-none-manylinux_2_28_x86_64.whl"
+}

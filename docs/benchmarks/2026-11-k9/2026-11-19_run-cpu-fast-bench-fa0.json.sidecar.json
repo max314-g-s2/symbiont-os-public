@@ -1,0 +1,41 @@
+{
+ "attempt": 1,
+ "background": {
+  "journal": {
+   "maintenance": [],
+   "other": [
+    "session-186.scope",
+    "session-187.scope",
+    "session-189.scope",
+    "session-191.scope",
+    "session-193.scope",
+    "symbiont-bench-run-cpu-fast-bench-fa0-a1.service",
+    "user-runtime-dir@1000.service",
+    "user@1000.service"
+   ],
+   "readable": true
+  },
+  "known": "the orchestrator's poll, one ssh login per minute",
+  "loadavg_max": 3.96,
+  "loadavg_min": 0.12,
+  "processes": [],
+  "units": []
+ },
+ "bytes": 5009,
+ "command": "sudo -n systemd-run --quiet --collect --unit=symbiont-bench-run-cpu-fast-bench-fa0-a1 --uid=@USER@ --gid=@USER@ -p SupplementaryGroups=render -p SupplementaryGroups=video -p WorkingDirectory=/srv/symbiont-bench -E HOME=/srv/symbiont-bench/home -E XDG_CACHE_HOME=/srv/symbiont-bench/home/.cache -E LC_ALL=C /usr/bin/python3 -I /srv/symbiont-bench/driver/bench_engine.py box exec --run /srv/symbiont-bench/runs/run-cpu-fast-bench-fa0/1 -- /srv/symbiont-bench/bin/cpu/llama-b12359/llama-bench -m /srv/symbiont-bench/models/Qwen3.6-35B-A3B-Q4_K_M.gguf -p 512 -n 128 -d 0,4096 -fa 0 -r 3 -o json",
+ "commit": "b1b770d90d94cad9e9ea5b993bdbc383a522fb28",
+ "date": "2026-11-19",
+ "exit": 0,
+ "fetched_original": "run-cpu-fast-bench-fa0/1/stdout",
+ "file": "2026-11-19_run-cpu-fast-bench-fa0.json",
+ "finished": "2026-11-19T00:30:03+00:00",
+ "llama_cpp_version": "v1.0.0, release build b12359",
+ "machine": "reference_box",
+ "mark": "writing:bench",
+ "redactions": {},
+ "rerun": "none",
+ "sha256": "a61f1658282068364e1a911e2055eb8da7faef1749281bcdf86ac4a323957ec8",
+ "started": "2026-11-19T00:25:56+00:00",
+ "step": "run/cpu/fast/bench-fa0",
+ "via": "unit"
+}

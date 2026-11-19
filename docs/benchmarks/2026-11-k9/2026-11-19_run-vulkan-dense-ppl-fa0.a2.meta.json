@@ -1,0 +1,68 @@
+{
+ "argv": [
+  "/srv/symbiont-bench/bin/vulkan/llama-b12359/llama-perplexity",
+  "-m",
+  "/srv/symbiont-bench/models/gemma-4-31B-it-Q4_0.gguf",
+  "-f",
+  "/srv/symbiont-bench/data/wikitext-2-raw/wiki.test.raw",
+  "-c",
+  "512",
+  "--chunks",
+  "16",
+  "-fa",
+  "off",
+  "-ngl",
+  "99",
+  "-lv",
+  "4"
+ ],
+ "background": {
+  "journal": {
+   "maintenance": [],
+   "other": [
+    "session-1361.scope",
+    "session-1362.scope",
+    "session-1363.scope",
+    "session-1365.scope",
+    "session-1368.scope",
+    "session-1370.scope",
+    "symbiont-bench-run-vulkan-dense-ppl-fa0-a2.service",
+    "user-runtime-dir@1000.service",
+    "user@1000.service"
+   ],
+   "readable": true
+  },
+  "known": "the orchestrator's poll, one ssh login per minute",
+  "loadavg_max": 2.98,
+  "loadavg_min": 0.84,
+  "processes": [],
+  "units": []
+ },
+ "duration_s": 243.6,
+ "env": {
+  "HOME": "/srv/symbiont-bench/home",
+  "LD_LIBRARY_PATH": null,
+  "ONEAPI_DEVICE_SELECTOR": null,
+  "SYCL_CACHE_PERSISTENT": null,
+  "XDG_CACHE_HOME": "/srv/symbiont-bench/home/.cache"
+ },
+ "euid_is_root": false,
+ "finished": "2026-11-19T06:56:17+00:00",
+ "gids": [
+  4,
+  24,
+  27,
+  30,
+  44,
+  46,
+  101,
+  993,
+  1000
+ ],
+ "rc": 0,
+ "render_and_video": {
+  "render": true,
+  "video": true
+ },
+ "started": "2026-11-19T06:52:14+00:00"
+}

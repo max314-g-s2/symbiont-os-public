@@ -1,0 +1,34 @@
+{
+ "attempt": 1,
+ "background": {
+  "journal": {
+   "maintenance": [],
+   "other": [
+    "session-556.scope"
+   ],
+   "readable": true
+  },
+  "known": "the orchestrator's poll, one ssh login per minute",
+  "loadavg_max": 1.3,
+  "loadavg_min": 0.5,
+  "processes": [],
+  "units": []
+ },
+ "bytes": 2614,
+ "command": "sudo -n systemd-run --quiet --collect --unit=symbiont-bench-run-support-deep-alt-a1 --uid=@USER@ --gid=@USER@ -p SupplementaryGroups=render -p SupplementaryGroups=video -p WorkingDirectory=/srv/symbiont-bench -E HOME=/srv/symbiont-bench/home -E XDG_CACHE_HOME=/srv/symbiont-bench/home/.cache -E LC_ALL=C /usr/bin/python3 -I /srv/symbiont-bench/driver/bench_engine.py box exec --run /srv/symbiont-bench/runs/run-support-deep-alt/1 -- python3 -I /srv/symbiont-bench/driver/bench_engine.py box serve --server /srv/symbiont-bench/bin/cpu/llama-b12359/llama-server --model /srv/symbiont-bench/models/Qwen3.8-27B-Q4_K_M.gguf --ctx 8192 --key-file /srv/symbiont-bench/run/api-key --prompts 1",
+ "commit": "b1b770d90d94cad9e9ea5b993bdbc383a522fb28",
+ "date": "2026-11-19",
+ "exit": 0,
+ "fetched_original": "run-support-deep-alt/1/stdout",
+ "file": "2026-11-19_run-support-deep-alt.json",
+ "finished": "2026-11-19T02:35:14+00:00",
+ "llama_cpp_version": "v1.0.0, release build b12359",
+ "machine": "reference_box",
+ "mark": "writing:bench",
+ "redactions": {},
+ "rerun": "none",
+ "sha256": "2ac4c7d13dfce2af72fe2c2a16829865b27327908478c1682e8949509314bd58",
+ "started": "2026-11-19T02:34:47+00:00",
+ "step": "run/support/deep-alt",
+ "via": "unit"
+}

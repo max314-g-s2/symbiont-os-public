@@ -1,0 +1,2 @@
+libze-intel-gpu1 23.43.27642.40-1ubuntu3
+libze1 1.16.1-1build1

@@ -1,0 +1,38 @@
+{
+ "attempt": 1,
+ "background": {
+  "journal": {
+   "maintenance": [],
+   "other": [
+    "session-1074.scope",
+    "session-1075.scope",
+    "session-1076.scope",
+    "session-1077.scope",
+    "symbiont-bench-run-vulkan-ctl-moe-kap-a1.service"
+   ],
+   "readable": true
+  },
+  "known": "the orchestrator's poll, one ssh login per minute",
+  "loadavg_max": 0.61,
+  "loadavg_min": 0.56,
+  "processes": [],
+  "units": []
+ },
+ "bytes": 1238,
+ "command": "sudo -n systemd-run --quiet --collect --unit=symbiont-bench-run-vulkan-ctl-moe-kap-a1 --uid=@USER@ --gid=@USER@ -p SupplementaryGroups=render -p SupplementaryGroups=video -p WorkingDirectory=/srv/symbiont-bench -E HOME=/srv/symbiont-bench/home -E XDG_CACHE_HOME=/srv/symbiont-bench/home/.cache -E LC_ALL=C /usr/bin/python3 -I /srv/symbiont-bench/driver/bench_engine.py box exec --run /srv/symbiont-bench/runs/run-vulkan-ctl-moe-kap/1 -- python3 -I /srv/symbiont-bench/driver/bench_engine.py box serve --server /srv/symbiont-bench/bin/vulkan/llama-b12359/llama-server --model /srv/symbiont-bench/models/Qwen3-30B-A3B-Q4_K_M.gguf --ctx 8192 --key-file /srv/symbiont-bench/run/api-key --ngl 99 --lv 4",
+ "commit": "b1b770d90d94cad9e9ea5b993bdbc383a522fb28",
+ "date": "2026-11-19",
+ "exit": 0,
+ "fetched_original": "run-vulkan-ctl-moe-kap/1/meta.json",
+ "file": "2026-11-19_run-vulkan-ctl-moe-kap.meta.json",
+ "finished": "2026-11-19T05:34:13+00:00",
+ "llama_cpp_version": "v1.0.0, release build b12359",
+ "machine": "reference_box",
+ "mark": "writing:bench",
+ "redactions": {},
+ "rerun": "none",
+ "sha256": "59c1a7d80ae4238fd87b3ed17b62456e01b9d889395551fbba29a15665989a0f",
+ "started": "2026-11-19T05:33:55+00:00",
+ "step": "run/vulkan/ctl-moe/kap",
+ "via": "unit"
+}

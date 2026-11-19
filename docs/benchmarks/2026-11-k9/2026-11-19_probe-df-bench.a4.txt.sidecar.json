@@ -1,0 +1,18 @@
+{
+ "attempt": 4,
+ "bytes": 197,
+ "command": "df -B1 /srv/symbiont-bench",
+ "commit": "b1b770d90d94cad9e9ea5b993bdbc383a522fb28",
+ "date": "2026-11-19",
+ "exit": 0,
+ "fetched_original": "probe-df-bench/4/stdout",
+ "file": "2026-11-19_probe-df-bench.a4.txt",
+ "llama_cpp_version": "v1.0.0, release build b12359",
+ "machine": "reference_box",
+ "mark": "read-only",
+ "redactions": {},
+ "rerun": "none",
+ "sha256": "2ebd7e3733a5952e227ded4f30f13de179934d3a160cf251c06c6de75159bbf4",
+ "step": "probe/df-bench",
+ "via": "ssh"
+}

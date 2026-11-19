@@ -1,0 +1,40 @@
+{
+ "attempt": 1,
+ "background": {
+  "journal": {
+   "maintenance": [],
+   "other": [
+    "session-1053.scope",
+    "session-1054.scope",
+    "session-1055.scope",
+    "symbiont-bench-run-cpu-ctl-dense-kap-a1.service",
+    "sysstat-collect.service",
+    "user-runtime-dir@1000.service",
+    "user@1000.service"
+   ],
+   "readable": true
+  },
+  "known": "the orchestrator's poll, one ssh login per minute",
+  "loadavg_max": 3.62,
+  "loadavg_min": 2.67,
+  "processes": [],
+  "units": []
+ },
+ "bytes": 11896,
+ "command": "sudo -n systemd-run --quiet --collect --unit=symbiont-bench-run-cpu-ctl-dense-kap-a1 --uid=@USER@ --gid=@USER@ -p SupplementaryGroups=render -p SupplementaryGroups=video -p WorkingDirectory=/srv/symbiont-bench -E HOME=/srv/symbiont-bench/home -E XDG_CACHE_HOME=/srv/symbiont-bench/home/.cache -E LC_ALL=C /usr/bin/python3 -I /srv/symbiont-bench/driver/bench_engine.py box exec --run /srv/symbiont-bench/runs/run-cpu-ctl-dense-kap/1 -- python3 -I /srv/symbiont-bench/driver/bench_engine.py box serve --server /srv/symbiont-bench/bin/cpu/llama-b12359/llama-server --model /srv/symbiont-bench/models/Qwen3-32B-Q4_K_M.gguf --ctx 8192 --key-file /srv/symbiont-bench/run/api-key",
+ "commit": "b1b770d90d94cad9e9ea5b993bdbc383a522fb28",
+ "date": "2026-11-19",
+ "exit": 0,
+ "fetched_original": "run-cpu-ctl-dense-kap/1/stderr",
+ "file": "2026-11-19_run-cpu-ctl-dense-kap.stderr.txt",
+ "finished": "2026-11-19T05:31:18+00:00",
+ "llama_cpp_version": "v1.0.0, release build b12359",
+ "machine": "reference_box",
+ "mark": "writing:bench",
+ "redactions": {},
+ "rerun": "none",
+ "sha256": "90133644c55f7e6e880fd5ee481f334c89ff3d3af048cb17cbd9ae3d1af0caab",
+ "started": "2026-11-19T05:29:50+00:00",
+ "step": "run/cpu/ctl-dense/kap",
+ "via": "unit"
+}

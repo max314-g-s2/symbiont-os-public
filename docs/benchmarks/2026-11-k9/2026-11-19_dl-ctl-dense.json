@@ -1,0 +1,16 @@
+{
+ "bytes_per_second": 41482261,
+ "client": "curl",
+ "file": "Qwen3-32B-Q4_K_M.gguf",
+ "licence": "apache-2.0",
+ "licence_ok": true,
+ "ok": true,
+ "repo": "ggml-org/Qwen3-32B-GGUF",
+ "rev": "e4005dee6f6a2628021dc11026193fd389c476ba",
+ "seconds": 476.4,
+ "sha256": "4d7312a48e7f11572045afe2b27b3bc3407f3f01ceb9aedb594ea82364f91194",
+ "sha256_expected": "4d7312a48e7f11572045afe2b27b3bc3407f3f01ceb9aedb594ea82364f91194",
+ "size": 19762149152,
+ "size_expected": 19762149152,
+ "url": "https://huggingface.co/ggml-org/Qwen3-32B-GGUF/resolve/e4005dee6f6a2628021dc11026193fd389c476ba/Qwen3-32B-Q4_K_M.gguf"
+}

@@ -1,0 +1,80 @@
+{
+ "argv": [
+  "python3",
+  "-I",
+  "/srv/symbiont-bench/driver/bench_engine.py",
+  "box",
+  "fetch",
+  "--repo",
+  "ggml-org/Qwen3.6-35B-A3B-GGUF",
+  "--rev",
+  "52f9f9b8052fb9c8b69bba4a95eda0f319ac3d2a",
+  "--file",
+  "Qwen3.6-35B-A3B-Q4_K_M.gguf",
+  "--size",
+  "20542732576",
+  "--sha256",
+  "f4ffe03c9139e6a905a5d346f77d9fabdd179367c3280dfd005d1e75ca5ed8c8",
+  "--dest",
+  "/srv/symbiont-bench/models"
+ ],
+ "background": {
+  "journal": {
+   "maintenance": [
+    "fwupd-refresh.service"
+   ],
+   "other": [
+    "fwupd.service",
+    "modprobe@sd_mod.service",
+    "session-73.scope",
+    "session-75.scope",
+    "session-76.scope",
+    "session-77.scope",
+    "session-78.scope",
+    "session-80.scope",
+    "session-82.scope",
+    "session-84.scope",
+    "session-87.scope",
+    "session-89.scope",
+    "symbiont-bench-dl-fast-a1.service",
+    "user-runtime-dir@1000.service",
+    "user@1000.service"
+   ],
+   "readable": true
+  },
+  "known": "the orchestrator's poll, one ssh login per minute",
+  "loadavg_max": 1.63,
+  "loadavg_min": 0.0,
+  "processes": [],
+  "units": [
+   "fwupd-refresh.service"
+  ]
+ },
+ "duration_s": 423.4,
+ "env": {
+  "HOME": "/srv/symbiont-bench/home",
+  "LD_LIBRARY_PATH": null,
+  "ONEAPI_DEVICE_SELECTOR": null,
+  "SYCL_CACHE_PERSISTENT": null,
+  "XDG_CACHE_HOME": "/srv/symbiont-bench/home/.cache"
+ },
+ "euid_is_root": false,
+ "finished": "2026-11-18T23:57:45+00:00",
+ "gids": [
+  4,
+  24,
+  27,
+  30,
+  44,
+  46,
+  101,
+  993,
+  1000
+ ],
+ "rc": 0,
+ "render_and_video": {
+  "render": true,
+  "video": true
+ },
+ "started": "2026-11-18T23:50:41+00:00"
+}

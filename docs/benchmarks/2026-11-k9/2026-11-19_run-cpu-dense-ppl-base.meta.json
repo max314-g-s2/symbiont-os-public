@@ -1,0 +1,86 @@
+{
+ "argv": [
+  "/srv/symbiont-bench/bin/cpu/llama-b12359/llama-perplexity",
+  "-m",
+  "/srv/symbiont-bench/models/gemma-4-31B-it-Q4_0.gguf",
+  "-f",
+  "/srv/symbiont-bench/data/wikitext-2-raw/wiki.test.raw",
+  "-c",
+  "512",
+  "--chunks",
+  "16",
+  "--kl-divergence-base",
+  "/srv/symbiont-bench/kld/dense.kld"
+ ],
+ "background": {
+  "journal": {
+   "maintenance": [],
+   "other": [
+    "session-1440.scope",
+    "session-1441.scope",
+    "session-1442.scope",
+    "session-1443.scope",
+    "session-1444.scope",
+    "session-1446.scope",
+    "session-1448.scope",
+    "session-1450.scope",
+    "session-1452.scope",
+    "session-1454.scope",
+    "session-1456.scope",
+    "session-1458.scope",
+    "session-1460.scope",
+    "session-1462.scope",
+    "session-1464.scope",
+    "session-1467.scope",
+    "session-1469.scope",
+    "session-1472.scope",
+    "session-1474.scope",
+    "session-1476.scope",
+    "session-1478.scope",
+    "session-1480.scope",
+    "symbiont-bench-run-cpu-dense-ppl-base-a1.service",
+    "sysstat-collect.service",
+    "user-runtime-dir@1000.service",
+    "user@1000.service"
+   ],
+   "readable": true
+  },
+  "known": "the orchestrator's poll, one ssh login per minute",
+  "loadavg_max": 5.14,
+  "loadavg_min": 3.02,
+  "processes": [],
+  "units": []
+ },
+ "duration_s": 1039.2,
+ "env": {
+  "HOME": "/srv/symbiont-bench/home",
+  "LD_LIBRARY_PATH": null,
+  "ONEAPI_DEVICE_SELECTOR": null,
+  "SYCL_CACHE_PERSISTENT": null,
+  "XDG_CACHE_HOME": "/srv/symbiont-bench/home/.cache"
+ },
+ "euid_is_root": false,
+ "finished": "2026-11-19T09:21:35+00:00",
+ "gids": [
+  4,
+  24,
+  27,
+  30,
+  44,
+  46,
+  101,
+  993,
+  1000
+ ],
+ "kld_base": {
+  "bytes": 2139160468,
+  "path": "/srv/symbiont-bench/kld/dense.kld",
+  "sha256": "ed540b92608d889b187ac38a36abc4783d16baf2139f4f091c87ae4db48fc491"
+ },
+ "rc": 0,
+ "render_and_video": {
+  "render": true,
+  "video": true
+ },
+ "started": "2026-11-19T09:04:15+00:00"
+}

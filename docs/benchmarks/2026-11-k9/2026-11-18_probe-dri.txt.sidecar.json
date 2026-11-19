@@ -1,0 +1,18 @@
+{
+ "attempt": 1,
+ "bytes": 174,
+ "command": "ls -l /dev/dri/",
+ "commit": "b1b770d90d94cad9e9ea5b993bdbc383a522fb28",
+ "date": "2026-11-18",
+ "exit": 0,
+ "fetched_original": "probe-dri/1/stdout",
+ "file": "2026-11-18_probe-dri.txt",
+ "llama_cpp_version": "v1.0.0, release build b12359",
+ "machine": "reference_box",
+ "mark": "read-only",
+ "redactions": {},
+ "rerun": "none",
+ "sha256": "83f16af5c7e27b72de24ef9aa3dd8561d0081c8b5c4d9c34722a8dcabec72507",
+ "step": "probe/dri",
+ "via": "ssh"
+}

@@ -1,0 +1,122 @@
+{
+ "answers": [
+  {
+   "content": "Paris",
+   "elapsed_s": 4.534,
+   "id": 1,
+   "pass": true,
+   "raw": {
+    "choices": [
+     {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+       "content": "Paris",
+       "role": "assistant"
+      }
+     }
+    ],
+    "created": 1795055714,
+    "id": "chatcmpl-6hxDVJl5YIwWU7nUZL3oKHzSyqIVTPKl",
+    "model": "/srv/symbiont-bench/models/Qwen3.8-27B-Q4_K_M.gguf",
+    "object": "chat.completion",
+    "system_fingerprint": "b12359-b1b770d90",
+    "timings": {
+     "cache_n": 0,
+     "predicted_ms": 550.832,
+     "predicted_n": 2,
+     "predicted_per_second": 1.8154355592993872,
+     "predicted_per_token_ms": 550.832,
+     "prompt_ms": 3981.001,
+     "prompt_n": 26,
+     "prompt_per_second": 6.53102071564413,
+     "prompt_per_token_ms": 153.1154230769231
+    },
+    "usage": {
+     "completion_tokens": 2,
+     "prompt_tokens": 26,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "total_tokens": 28
+    }
+   },
+   "reasoning_chars": 0,
+   "status": 200,
+   "timings": {
+    "cache_n": 0,
+    "predicted_ms": 550.832,
+    "predicted_n": 2,
+    "predicted_per_second": 1.8154355592993872,
+    "prompt_ms": 3981.001,
+    "prompt_n": 26,
+    "prompt_per_second": 6.53102071564413
+   },
+   "why": "pass"
+  }
+ ],
+ "ctx": 8192,
+ "devices": [],
+ "memory": {
+  "after_answers": {
+   "MemAvailable": 88162435072,
+   "MemTotal": 100777136128,
+   "Shmem": 92807168,
+   "SwapFree": 8589930496
+  },
+  "after_load": {
+   "MemAvailable": 88200577024,
+   "MemTotal": 100777136128,
+   "Shmem": 92807168,
+   "SwapFree": 8589930496
+  },
+  "before": {
+   "MemAvailable": 99059974144,
+   "MemTotal": 100777136128,
+   "Shmem": 92823552,
+   "SwapFree": 8589930496
+  },
+  "server": {
+   "VmHWM": 30477860864,
+   "VmRSS": 30477860864
+  }
+ },
+ "model": "Qwen3.8-27B-Q4_K_M.gguf",
+ "starts": [
+  {
+   "cache_bytes_after": 2254668,
+   "first_answer": "Paris",
+   "health_to_first_token_s": 3.997,
+   "health_to_second_token_s": 3.9,
+   "kind": "single",
+   "memory_after_load": {
+    "MemAvailable": 88200577024,
+    "MemTotal": 100777136128,
+    "Shmem": 92807168,
+    "SwapFree": 8589930496
+   },
+   "memory_before": {
+    "MemAvailable": 99059974144,
+    "MemTotal": 100777136128,
+    "Shmem": 92823552,
+    "SwapFree": 8589930496
+   },
+   "residency_before": {
+    "method": "mincore",
+    "res": 0,
+    "share": 0.0,
+    "size": 19403684480
+   },
+   "server_after_load": {
+    "VmHWM": 30311256064,
+    "VmRSS": 30311256064
+   },
+   "start_to_first_token_s": 17.547,
+   "start_to_health_s": 13.549
+  }
+ ],
+ "summary": {
+  "pass": 1,
+  "total": 1
+ }
+}

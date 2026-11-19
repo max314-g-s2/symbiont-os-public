@@ -1,0 +1,183 @@
+0.00.003.596 I srv  llama_server: initializing ...
+0.00.025.856 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.025.864 I srv  server_run_r: starting server in router mode. models will be automatically loaded on-demand
+0.00.147.712 I srv    operator(): Available models (2):
+0.00.147.721 I srv    operator():   [    preset] dense
+0.00.147.721 I srv    operator():   [    preset] fast
+0.00.148.022 W srv  server_setup: security: router mode enabled - do not expose to untrusted environments
+0.00.149.715 I srv  server_on_li: listening on http://127.0.0.1:55407
+0.00.855.364 I srv          join: request for name=fast queued at position 1
+0.00.855.374 I srv  ensure_model: waiting until model name=fast is fully loaded...
+0.00.855.388 I srv  ensure_model: slot available, loading queued model name=fast
+0.00.855.477 I srv          load: spawning server instance with name=fast on port 53667
+0.00.855.501 I srv          load: spawning server instance with args:
+0.00.855.502 I srv          load:   /srv/symbiont-bench/bin/cpu/llama-b12359/llama-server
+0.00.855.502 I srv          load:   --host
+0.00.855.502 I srv          load:   127.0.0.1
+0.00.855.502 I srv          load:   --log-colors
+0.00.855.503 I srv          load:   off
+0.00.855.503 I srv          load:   --port
+0.00.855.503 I srv          load:   53667
+0.00.855.503 I srv          load:   --reasoning-budget
+0.00.855.503 I srv          load:   0
+0.00.855.503 I srv          load:   --alias
+0.00.855.504 I srv          load:   fast
+0.00.855.504 I srv          load:   --ctx-size
+0.00.855.504 I srv          load:   8192
+0.00.855.504 I srv          load:   --model
+0.00.855.504 I srv          load:   /srv/symbiont-bench/models/Qwen3.6-35B-A3B-Q4_K_M.gguf
+[53667] 0.00.002.475 I srv  llama_server: initializing ...
+[53667] 0.00.014.522 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+[53667] 0.00.015.152 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+[53667] 0.00.018.514 I srv    load_model: loading model '/srv/symbiont-bench/models/Qwen3.6-35B-A3B-Q4_K_M.gguf'
+[53667] 0.16.698.988 I cmn          init: llama threadpool init, n_threads = 4
+[53667] 0.17.072.267 I srv    load_model: initializing, n_slots = 4, n_ctx_slot = 8192, kv_unified = 'true'
+[53667] 0.17.082.223 W srv          init: chat template supports preserving reasoning, it is enabled by default (may use more tokens, disable via --no-reasoning-preserve)
+[53667] 0.17.082.268 I srv  server_run_i: model loaded
+[53667] 0.17.082.272 I srv  server_on_li: listening on http://127.0.0.1:53667
+[53667] 0.17.082.505 I srv    operator(): child server monitoring thread started, waiting for EOF on stdin...
+[53667] 0.17.086.168 I slot get_availabl: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+[53667] 0.17.086.343 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+[53667] 0.17.827.363 I slot print_timing: id  0 | task 0 | prompt eval time =     647.67 ms /    26 tokens (   24.91 ms per token,    40.14 tokens per second)
+[53667] 0.17.827.367 I slot print_timing: id  0 | task 0 |        eval time =      93.28 ms /     2 tokens (   93.28 ms per token,    10.72 tokens per second)
+[53667] 0.17.827.368 I slot print_timing: id  0 | task 0 |       total time =     740.95 ms /    28 tokens
+[53667] 0.17.827.373 I slot print_timing: id  0 | task 0 |    graphs reused =          1
+[53667] 0.17.827.374 I slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)
+[53667] 0.17.827.402 I slot      release: id  0 | task 0 | stop processing: n_tokens = 27, truncated = 0
+0.19.004.899 I srv          join: request for name=dense queued at position 1
+0.19.004.908 I srv          tick: evicting idle LRU name=fast for a queued request
+0.19.004.928 I srv  ensure_model: waiting until model name=dense is fully loaded...
+[53667] 0.18.144.232 I srv    operator(): exit command received, exiting...
+[53667] 0.18.144.541 I srv    operator(): operator(): cleaning up before exit...
+0.19.534.974 I srv           run: instance name=fast exited with status 0
+0.19.535.099 I srv  ensure_model: slot available, loading queued model name=dense
+0.19.535.233 I srv          load: spawning server instance with name=dense on port 54787
+0.19.535.265 I srv          load: spawning server instance with args:
+0.19.535.266 I srv          load:   /srv/symbiont-bench/bin/cpu/llama-b12359/llama-server
+0.19.535.266 I srv          load:   --host
+0.19.535.266 I srv          load:   127.0.0.1
+0.19.535.267 I srv          load:   --log-colors
+0.19.535.267 I srv          load:   off
+0.19.535.267 I srv          load:   --port
+0.19.535.268 I srv          load:   54787
+0.19.535.268 I srv          load:   --reasoning-budget
+0.19.535.268 I srv          load:   0
+0.19.535.269 I srv          load:   --alias
+0.19.535.269 I srv          load:   dense
+0.19.535.269 I srv          load:   --ctx-size
+0.19.535.269 I srv          load:   8192
+0.19.535.270 I srv          load:   --model
+0.19.535.270 I srv          load:   /srv/symbiont-bench/models/gemma-4-31B-it-Q4_0.gguf
+[54787] 0.00.002.445 I srv  llama_server: initializing ...
+[54787] 0.00.014.269 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+[54787] 0.00.014.889 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+[54787] 0.00.017.156 I srv    load_model: loading model '/srv/symbiont-bench/models/gemma-4-31B-it-Q4_0.gguf'
+[54787] 0.00.695.325 W load: control-looking token:    212 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+[54787] 0.00.695.397 W load: control-looking token:     50 '<|tool_response>' was not control-type; this is probably a bug in the model. its type will be overridden
+[54787] 0.00.703.618 W load: '</s>' is a normal token here, removing it from EOG list
+[54787] 0.15.594.290 I cmn          init: llama threadpool init, n_threads = 4
+[54787] 0.18.106.440 I srv    load_model: initializing, n_slots = 4, n_ctx_slot = 8192, kv_unified = 'true'
+[54787] 0.18.117.181 I srv  server_run_i: model loaded
+[54787] 0.18.117.191 I srv  server_on_li: listening on http://127.0.0.1:54787
+[54787] 0.18.117.446 I srv    operator(): child server monitoring thread started, waiting for EOF on stdin...
+[54787] 0.18.121.002 I slot get_availabl: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+[54787] 0.18.121.092 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+[54787] 0.21.515.537 I slot print_timing: id  0 | task 0 | prompt processing, n_tokens =     23, progress = 0.85, t =   3.39 s / 6.78 tokens per second
+[54787] 0.22.659.116 I slot print_timing: id  0 | task 0 | prompt eval time =    4082.85 ms /    27 tokens (  151.22 ms per token,     6.61 tokens per second)
+[54787] 0.22.659.118 I slot print_timing: id  0 | task 0 |        eval time =     455.11 ms /     2 tokens (  455.11 ms per token,     2.20 tokens per second)
+[54787] 0.22.659.119 I slot print_timing: id  0 | task 0 |       total time =    4537.96 ms /    29 tokens
+[54787] 0.22.659.124 I slot print_timing: id  0 | task 0 |    graphs reused =          1
+[54787] 0.22.659.124 I slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)
+[54787] 0.22.659.150 I slot      release: id  0 | task 0 | stop processing: n_tokens = 28, truncated = 0
+0.42.658.291 I srv          join: request for name=fast queued at position 1
+0.42.658.296 I srv          tick: evicting idle LRU name=dense for a queued request
+0.42.658.304 I srv  ensure_model: waiting until model name=fast is fully loaded...
+[54787] 0.23.117.598 I srv    operator(): exit command received, exiting...
+[54787] 0.23.118.008 I srv    operator(): operator(): cleaning up before exit...
+0.43.268.601 I srv           run: instance name=dense exited with status 0
+0.43.268.724 I srv  ensure_model: slot available, loading queued model name=fast
+0.43.268.826 I srv          load: spawning server instance with name=fast on port 56505
+0.43.268.848 I srv          load: spawning server instance with args:
+0.43.268.848 I srv          load:   /srv/symbiont-bench/bin/cpu/llama-b12359/llama-server
+0.43.268.848 I srv          load:   --host
+0.43.268.849 I srv          load:   127.0.0.1
+0.43.268.849 I srv          load:   --log-colors
+0.43.268.849 I srv          load:   off
+0.43.268.849 I srv          load:   --port
+0.43.268.849 I srv          load:   56505
+0.43.268.850 I srv          load:   --reasoning-budget
+0.43.268.850 I srv          load:   0
+0.43.268.850 I srv          load:   --alias
+0.43.268.850 I srv          load:   fast
+0.43.268.850 I srv          load:   --ctx-size
+0.43.268.851 I srv          load:   8192
+0.43.268.851 I srv          load:   --model
+0.43.268.851 I srv          load:   /srv/symbiont-bench/models/Qwen3.6-35B-A3B-Q4_K_M.gguf
+[56505] 0.00.002.551 I srv  llama_server: initializing ...
+[56505] 0.00.014.491 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+[56505] 0.00.015.114 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+[56505] 0.00.017.556 I srv    load_model: loading model '/srv/symbiont-bench/models/Qwen3.6-35B-A3B-Q4_K_M.gguf'
+[56505] 0.11.181.653 I cmn          init: llama threadpool init, n_threads = 4
+[56505] 0.11.514.032 I srv    load_model: initializing, n_slots = 4, n_ctx_slot = 8192, kv_unified = 'true'
+[56505] 0.11.517.614 W srv          init: chat template supports preserving reasoning, it is enabled by default (may use more tokens, disable via --no-reasoning-preserve)
+[56505] 0.11.517.657 I srv  server_run_i: model loaded
+[56505] 0.11.517.661 I srv  server_on_li: listening on http://127.0.0.1:56505
+[56505] 0.11.517.878 I srv    operator(): child server monitoring thread started, waiting for EOF on stdin...
+[56505] 0.11.520.568 I slot get_availabl: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+[56505] 0.11.520.666 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+[56505] 0.12.256.753 I slot print_timing: id  0 | task 0 | prompt eval time =     642.66 ms /    26 tokens (   24.72 ms per token,    40.46 tokens per second)
+[56505] 0.12.256.755 I slot print_timing: id  0 | task 0 |        eval time =      93.35 ms /     2 tokens (   93.35 ms per token,    10.71 tokens per second)
+[56505] 0.12.256.756 I slot print_timing: id  0 | task 0 |       total time =     736.01 ms /    28 tokens
+[56505] 0.12.256.760 I slot print_timing: id  0 | task 0 |    graphs reused =          1
+[56505] 0.12.256.761 I slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)
+[56505] 0.12.256.787 I slot      release: id  0 | task 0 | stop processing: n_tokens = 27, truncated = 0
+0.55.933.079 I srv          join: request for name=dense queued at position 1
+0.55.933.084 I srv          tick: evicting idle LRU name=fast for a queued request
+0.55.933.093 I srv  ensure_model: waiting until model name=dense is fully loaded...
+[56505] 0.12.658.187 I srv    operator(): exit command received, exiting...
+[56505] 0.12.658.322 I srv    operator(): operator(): cleaning up before exit...
+0.56.461.820 I srv           run: instance name=fast exited with status 0
+0.56.461.946 I srv  ensure_model: slot available, loading queued model name=dense
+0.56.462.031 I srv          load: spawning server instance with name=dense on port 50239
+0.56.462.047 I srv          load: spawning server instance with args:
+0.56.462.048 I srv          load:   /srv/symbiont-bench/bin/cpu/llama-b12359/llama-server
+0.56.462.048 I srv          load:   --host
+0.56.462.048 I srv          load:   127.0.0.1
+0.56.462.048 I srv          load:   --log-colors
+0.56.462.048 I srv          load:   off
+0.56.462.048 I srv          load:   --port
+0.56.462.048 I srv          load:   50239
+0.56.462.048 I srv          load:   --reasoning-budget
+0.56.462.048 I srv          load:   0
+0.56.462.048 I srv          load:   --alias
+0.56.462.049 I srv          load:   dense
+0.56.462.049 I srv          load:   --ctx-size
+0.56.462.049 I srv          load:   8192
+0.56.462.049 I srv          load:   --model
+0.56.462.049 I srv          load:   /srv/symbiont-bench/models/gemma-4-31B-it-Q4_0.gguf
+[50239] 0.00.002.566 I srv  llama_server: initializing ...
+[50239] 0.00.014.523 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+[50239] 0.00.015.141 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+[50239] 0.00.017.446 I srv    load_model: loading model '/srv/symbiont-bench/models/gemma-4-31B-it-Q4_0.gguf'
+[50239] 0.00.704.972 W load: control-looking token:    212 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+[50239] 0.00.705.046 W load: control-looking token:     50 '<|tool_response>' was not control-type; this is probably a bug in the model. its type will be overridden
+[50239] 0.00.712.764 W load: '</s>' is a normal token here, removing it from EOG list
+[50239] 0.10.316.909 I cmn          init: llama threadpool init, n_threads = 4
+[50239] 0.12.812.528 I srv    load_model: initializing, n_slots = 4, n_ctx_slot = 8192, kv_unified = 'true'
+[50239] 0.12.818.043 I srv  server_run_i: model loaded
+[50239] 0.12.818.049 I srv  server_on_li: listening on http://127.0.0.1:50239
+[50239] 0.12.818.279 I srv    operator(): child server monitoring thread started, waiting for EOF on stdin...
+[50239] 0.12.820.098 I slot get_availabl: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+[50239] 0.12.820.191 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+[50239] 0.16.322.835 I slot print_timing: id  0 | task 0 | prompt processing, n_tokens =     23, progress = 0.85, t =   3.50 s / 6.57 tokens per second
+[50239] 0.17.512.940 I slot print_timing: id  0 | task 0 | prompt eval time =    4229.60 ms /    27 tokens (  156.65 ms per token,     6.38 tokens per second)
+[50239] 0.17.512.943 I slot print_timing: id  0 | task 0 |        eval time =     463.06 ms /     2 tokens (  463.06 ms per token,     2.16 tokens per second)
+[50239] 0.17.512.943 I slot print_timing: id  0 | task 0 |       total time =    4692.66 ms /    29 tokens
+[50239] 0.17.512.948 I slot print_timing: id  0 | task 0 |    graphs reused =          1
+[50239] 0.17.512.949 I slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)
+[50239] 0.17.512.974 I slot      release: id  0 | task 0 | stop processing: n_tokens = 28, truncated = 0
+[50239] 0.17.515.041 I srv    operator(): operator(): cleaning up before exit...
+1.13.981.390 I srv    operator(): operator(): cleaning up before exit...
+1.13.981.423 I srv    unload_all: stopping model instance name=dense
+[50239] 0.17.515.913 I srv    operator(): exit command received, exiting...
+1.14.587.936 I srv           run: instance name=dense exited with status 0

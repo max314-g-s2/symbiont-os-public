@@ -1,0 +1,34 @@
+{
+ "attempt": 1,
+ "background": {
+  "journal": {
+   "maintenance": [],
+   "other": [
+    "session-1216.scope"
+   ],
+   "readable": true
+  },
+  "known": "the orchestrator's poll, one ssh login per minute",
+  "loadavg_max": 0.03,
+  "loadavg_min": 0.03,
+  "processes": [],
+  "units": []
+ },
+ "bytes": 0,
+ "command": "sudo -n systemd-run --quiet --collect --unit=symbiont-bench-dl-oneapi-onednn-a1 --uid=@USER@ --gid=@USER@ -p SupplementaryGroups=render -p SupplementaryGroups=video -p WorkingDirectory=/srv/symbiont-bench -E HOME=/srv/symbiont-bench/home -E XDG_CACHE_HOME=/srv/symbiont-bench/home/.cache -E LC_ALL=C /usr/bin/python3 -I /srv/symbiont-bench/driver/bench_engine.py box exec --run /srv/symbiont-bench/runs/dl-oneapi-onednn/1 -- python3 -I /srv/symbiont-bench/driver/bench_engine.py box fetch --url https://files.pythonhosted.org/packages/c0/36/3afb0a4a1e34e22d84b8af5a2f512bdd58f99f28900fccd519e5cb54148d/onednn-2026.1.0-py2.py3-none-manylinux_2_28_x86_64.whl --file onednn-2026.1.0-py2.py3-none-manylinux_2_28_x86_64.whl --size 97048451 --sha256 b04a8ffa6ebcd011f1091902d59d9707c2f620cce626fba2961520c671f3247f --dest /srv/symbiont-bench/oneapi/wheels",
+ "commit": "b1b770d90d94cad9e9ea5b993bdbc383a522fb28",
+ "date": "2026-11-19",
+ "exit": 0,
+ "fetched_original": "dl-oneapi-onednn/1/stderr",
+ "file": "2026-11-19_dl-oneapi-onednn.stderr.txt",
+ "finished": "2026-11-19T06:04:42+00:00",
+ "llama_cpp_version": "v1.0.0, release build b12359",
+ "machine": "reference_box",
+ "mark": "writing:bench",
+ "redactions": {},
+ "rerun": "none",
+ "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+ "started": "2026-11-19T06:04:28+00:00",
+ "step": "dl/oneapi-onednn",
+ "via": "unit"
+}

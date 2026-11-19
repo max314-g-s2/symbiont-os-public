@@ -1,0 +1,633 @@
+{
+ "answers": [
+  {
+   "content": "Paris",
+   "elapsed_s": 0.737,
+   "id": 1,
+   "pass": true,
+   "raw": {
+    "choices": [
+     {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+       "content": "Paris",
+       "role": "assistant"
+      }
+     }
+    ],
+    "created": 1795049377,
+    "id": "chatcmpl-cGP1ih30hpF5Qm6pttzBeVZv3UnYAZoQ",
+    "model": "/srv/symbiont-bench/models/Qwen3.6-35B-A3B-Q4_K_M.gguf",
+    "object": "chat.completion",
+    "system_fingerprint": "b12359-b1b770d90",
+    "timings": {
+     "cache_n": 0,
+     "predicted_ms": 92.907,
+     "predicted_n": 2,
+     "predicted_per_second": 10.763451623666677,
+     "predicted_per_token_ms": 92.907,
+     "prompt_ms": 640.607,
+     "prompt_n": 26,
+     "prompt_per_second": 40.58650623549228,
+     "prompt_per_token_ms": 24.63873076923077
+    },
+    "usage": {
+     "completion_tokens": 2,
+     "prompt_tokens": 26,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "total_tokens": 28
+    }
+   },
+   "reasoning_chars": 0,
+   "status": 200,
+   "timings": {
+    "cache_n": 0,
+    "predicted_ms": 92.907,
+    "predicted_n": 2,
+    "predicted_per_second": 10.763451623666677,
+    "prompt_ms": 640.607,
+    "prompt_n": 26,
+    "prompt_per_second": 40.58650623549228
+   },
+   "why": "pass"
+  },
+  {
+   "content": "56",
+   "elapsed_s": 0.895,
+   "id": 2,
+   "pass": true,
+   "raw": {
+    "choices": [
+     {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+       "content": "56",
+       "role": "assistant"
+      }
+     }
+    ],
+    "created": 1795049378,
+    "id": "chatcmpl-on5ap9rTlaNEIgBHZ5AEbvUIg5MaQNBp",
+    "model": "/srv/symbiont-bench/models/Qwen3.6-35B-A3B-Q4_K_M.gguf",
+    "object": "chat.completion",
+    "system_fingerprint": "b12359-b1b770d90",
+    "timings": {
+     "cache_n": 0,
+     "predicted_ms": 184.415,
+     "predicted_n": 3,
+     "predicted_per_second": 10.845104790825042,
+     "predicted_per_token_ms": 92.2075,
+     "prompt_ms": 684.301,
+     "prompt_n": 27,
+     "prompt_per_second": 39.456321121845505,
+     "prompt_per_token_ms": 25.344481481481484
+    },
+    "usage": {
+     "completion_tokens": 3,
+     "prompt_tokens": 27,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "total_tokens": 30
+    }
+   },
+   "reasoning_chars": 0,
+   "status": 200,
+   "timings": {
+    "cache_n": 0,
+    "predicted_ms": 184.415,
+    "predicted_n": 3,
+    "predicted_per_second": 10.845104790825042,
+    "prompt_ms": 684.301,
+    "prompt_n": 27,
+    "prompt_per_second": 39.456321121845505
+   },
+   "why": "pass"
+  },
+  {
+   "content": "Au",
+   "elapsed_s": 0.775,
+   "id": 3,
+   "pass": true,
+   "raw": {
+    "choices": [
+     {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+       "content": "Au",
+       "role": "assistant"
+      }
+     }
+    ],
+    "created": 1795049378,
+    "id": "chatcmpl-lN01C8GsIcCcDQ9b7BRRS3UJhBy5hmht",
+    "model": "/srv/symbiont-bench/models/Qwen3.6-35B-A3B-Q4_K_M.gguf",
+    "object": "chat.completion",
+    "system_fingerprint": "b12359-b1b770d90",
+    "timings": {
+     "cache_n": 0,
+     "predicted_ms": 92.431,
+     "predicted_n": 2,
+     "predicted_per_second": 10.818881111315468,
+     "predicted_per_token_ms": 92.431,
+     "prompt_ms": 654.361,
+     "prompt_n": 26,
+     "prompt_per_second": 39.733419320527965,
+     "prompt_per_token_ms": 25.16773076923077
+    },
+    "usage": {
+     "completion_tokens": 2,
+     "prompt_tokens": 26,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "total_tokens": 28
+    }
+   },
+   "reasoning_chars": 0,
+   "status": 200,
+   "timings": {
+    "cache_n": 0,
+    "predicted_ms": 92.431,
+    "predicted_n": 2,
+    "predicted_per_second": 10.818881111315468,
+    "prompt_ms": 654.361,
+    "prompt_n": 26,
+    "prompt_per_second": 39.733419320527965
+   },
+   "why": "pass"
+  },
+  {
+   "content": "366",
+   "elapsed_s": 0.983,
+   "id": 4,
+   "pass": true,
+   "raw": {
+    "choices": [
+     {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+       "content": "366",
+       "role": "assistant"
+      }
+     }
+    ],
+    "created": 1795049379,
+    "id": "chatcmpl-CmLclqfHDufz2JH0kt6cxBwRx0jY6WDH",
+    "model": "/srv/symbiont-bench/models/Qwen3.6-35B-A3B-Q4_K_M.gguf",
+    "object": "chat.completion",
+    "system_fingerprint": "b12359-b1b770d90",
+    "timings": {
+     "cache_n": 0,
+     "predicted_ms": 275.401,
+     "predicted_n": 4,
+     "predicted_per_second": 10.893206633236627,
+     "predicted_per_token_ms": 91.80033333333334,
+     "prompt_ms": 681.102,
+     "prompt_n": 27,
+     "prompt_per_second": 39.64163957821296,
+     "prompt_per_token_ms": 25.226
+    },
+    "usage": {
+     "completion_tokens": 4,
+     "prompt_tokens": 27,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "total_tokens": 31
+    }
+   },
+   "reasoning_chars": 0,
+   "status": 200,
+   "timings": {
+    "cache_n": 0,
+    "predicted_ms": 275.401,
+    "predicted_n": 4,
+    "predicted_per_second": 10.893206633236627,
+    "prompt_ms": 681.102,
+    "prompt_n": 27,
+    "prompt_per_second": 39.64163957821296
+   },
+   "why": "pass"
+  },
+  {
+   "content": "Jupiter",
+   "elapsed_s": 0.795,
+   "id": 5,
+   "pass": true,
+   "raw": {
+    "choices": [
+     {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+       "content": "Jupiter",
+       "role": "assistant"
+      }
+     }
+    ],
+    "created": 1795049380,
+    "id": "chatcmpl-nyXkpQ3lHNaIlJwnF8sg7nJnUakDeSUq",
+    "model": "/srv/symbiont-bench/models/Qwen3.6-35B-A3B-Q4_K_M.gguf",
+    "object": "chat.completion",
+    "system_fingerprint": "b12359-b1b770d90",
+    "timings": {
+     "cache_n": 0,
+     "predicted_ms": 92.172,
+     "predicted_n": 2,
+     "predicted_per_second": 10.849281777546327,
+     "predicted_per_token_ms": 92.172,
+     "prompt_ms": 677.561,
+     "prompt_n": 27,
+     "prompt_per_second": 39.84881066058997,
+     "prompt_per_token_ms": 25.094851851851853
+    },
+    "usage": {
+     "completion_tokens": 2,
+     "prompt_tokens": 27,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "total_tokens": 29
+    }
+   },
+   "reasoning_chars": 0,
+   "status": 200,
+   "timings": {
+    "cache_n": 0,
+    "predicted_ms": 92.172,
+    "predicted_n": 2,
+    "predicted_per_second": 10.849281777546327,
+    "prompt_ms": 677.561,
+    "prompt_n": 27,
+    "prompt_per_second": 39.84881066058997
+   },
+   "why": "pass"
+  },
+  {
+   "content": "100",
+   "elapsed_s": 1.055,
+   "id": 6,
+   "pass": true,
+   "raw": {
+    "choices": [
+     {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+       "content": "100",
+       "role": "assistant"
+      }
+     }
+    ],
+    "created": 1795049381,
+    "id": "chatcmpl-wMRpd54YQ4qLgunQ6Z2I3hJ6Ohf7xYSR",
+    "model": "/srv/symbiont-bench/models/Qwen3.6-35B-A3B-Q4_K_M.gguf",
+    "object": "chat.completion",
+    "system_fingerprint": "b12359-b1b770d90",
+    "timings": {
+     "cache_n": 0,
+     "predicted_ms": 276.606,
+     "predicted_n": 4,
+     "predicted_per_second": 10.845751719051648,
+     "predicted_per_token_ms": 92.202,
+     "prompt_ms": 751.266,
+     "prompt_n": 31,
+     "prompt_per_second": 41.263680241086384,
+     "prompt_per_token_ms": 24.234387096774192
+    },
+    "usage": {
+     "completion_tokens": 4,
+     "prompt_tokens": 31,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "total_tokens": 35
+    }
+   },
+   "reasoning_chars": 0,
+   "status": 200,
+   "timings": {
+    "cache_n": 0,
+    "predicted_ms": 276.606,
+    "predicted_n": 4,
+    "predicted_per_second": 10.845751719051648,
+    "prompt_ms": 751.266,
+    "prompt_n": 31,
+    "prompt_per_second": 41.263680241086384
+   },
+   "why": "pass"
+  },
+  {
+   "content": "Shakespeare",
+   "elapsed_s": 0.853,
+   "id": 7,
+   "pass": true,
+   "raw": {
+    "choices": [
+     {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+       "content": "Shakespeare",
+       "role": "assistant"
+      }
+     }
+    ],
+    "created": 1795049382,
+    "id": "chatcmpl-JXI4Obm90vDCVf27YXOQcE83K9ushclL",
+    "model": "/srv/symbiont-bench/models/Qwen3.6-35B-A3B-Q4_K_M.gguf",
+    "object": "chat.completion",
+    "system_fingerprint": "b12359-b1b770d90",
+    "timings": {
+     "cache_n": 0,
+     "predicted_ms": 184.241,
+     "predicted_n": 3,
+     "predicted_per_second": 10.855347072584278,
+     "predicted_per_token_ms": 92.1205,
+     "prompt_ms": 642.343,
+     "prompt_n": 26,
+     "prompt_per_second": 40.476816903118745,
+     "prompt_per_token_ms": 24.705499999999997
+    },
+    "usage": {
+     "completion_tokens": 3,
+     "prompt_tokens": 26,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "total_tokens": 29
+    }
+   },
+   "reasoning_chars": 0,
+   "status": 200,
+   "timings": {
+    "cache_n": 0,
+    "predicted_ms": 184.241,
+    "predicted_n": 3,
+    "predicted_per_second": 10.855347072584278,
+    "prompt_ms": 642.343,
+    "prompt_n": 26,
+    "prompt_per_second": 40.476816903118745
+   },
+   "why": "pass"
+  },
+  {
+   "content": "12",
+   "elapsed_s": 0.925,
+   "id": 8,
+   "pass": true,
+   "raw": {
+    "choices": [
+     {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+       "content": "12",
+       "role": "assistant"
+      }
+     }
+    ],
+    "created": 1795049383,
+    "id": "chatcmpl-JFQ5EcsdgKxUJZSH9vbt1LO0Tqf3t93u",
+    "model": "/srv/symbiont-bench/models/Qwen3.6-35B-A3B-Q4_K_M.gguf",
+    "object": "chat.completion",
+    "system_fingerprint": "b12359-b1b770d90",
+    "timings": {
+     "cache_n": 0,
+     "predicted_ms": 183.972,
+     "predicted_n": 3,
+     "predicted_per_second": 10.871219533407258,
+     "predicted_per_token_ms": 91.986,
+     "prompt_ms": 716.7,
+     "prompt_n": 29,
+     "prompt_per_second": 40.46323426817357,
+     "prompt_per_token_ms": 24.71379310344828
+    },
+    "usage": {
+     "completion_tokens": 3,
+     "prompt_tokens": 29,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "total_tokens": 32
+    }
+   },
+   "reasoning_chars": 0,
+   "status": 200,
+   "timings": {
+    "cache_n": 0,
+    "predicted_ms": 183.972,
+    "predicted_n": 3,
+    "predicted_per_second": 10.871219533407258,
+    "prompt_ms": 716.7,
+    "prompt_n": 29,
+    "prompt_per_second": 40.46323426817357
+   },
+   "why": "pass"
+  },
+  {
+   "content": "Dog",
+   "elapsed_s": 0.798,
+   "id": 9,
+   "pass": true,
+   "raw": {
+    "choices": [
+     {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+       "content": "Dog",
+       "role": "assistant"
+      }
+     }
+    ],
+    "created": 1795049384,
+    "id": "chatcmpl-sjvudOI2OJfw4bwz0cHliV9XPXIBKxDg",
+    "model": "/srv/symbiont-bench/models/Qwen3.6-35B-A3B-Q4_K_M.gguf",
+    "object": "chat.completion",
+    "system_fingerprint": "b12359-b1b770d90",
+    "timings": {
+     "cache_n": 0,
+     "predicted_ms": 92.526,
+     "predicted_n": 2,
+     "predicted_per_second": 10.80777295030586,
+     "predicted_per_token_ms": 92.526,
+     "prompt_ms": 678.925,
+     "prompt_n": 28,
+     "prompt_per_second": 41.241668814670255,
+     "prompt_per_token_ms": 24.24732142857143
+    },
+    "usage": {
+     "completion_tokens": 2,
+     "prompt_tokens": 28,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "total_tokens": 30
+    }
+   },
+   "reasoning_chars": 0,
+   "status": 200,
+   "timings": {
+    "cache_n": 0,
+    "predicted_ms": 92.526,
+    "predicted_n": 2,
+    "predicted_per_second": 10.80777295030586,
+    "prompt_ms": 678.925,
+    "prompt_n": 28,
+    "prompt_per_second": 41.241668814670255
+   },
+   "why": "pass"
+  },
+  {
+   "content": "1945",
+   "elapsed_s": 1.082,
+   "id": 10,
+   "pass": true,
+   "raw": {
+    "choices": [
+     {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+       "content": "1945",
+       "role": "assistant"
+      }
+     }
+    ],
+    "created": 1795049385,
+    "id": "chatcmpl-YDxOfMbBB3gn9cvBIZ2aUTce0cXpftpC",
+    "model": "/srv/symbiont-bench/models/Qwen3.6-35B-A3B-Q4_K_M.gguf",
+    "object": "chat.completion",
+    "system_fingerprint": "b12359-b1b770d90",
+    "timings": {
+     "cache_n": 0,
+     "predicted_ms": 368.109,
+     "predicted_n": 5,
+     "predicted_per_second": 10.866346652757743,
+     "predicted_per_token_ms": 92.02725,
+     "prompt_ms": 688.817,
+     "prompt_n": 28,
+     "prompt_per_second": 40.649403252242614,
+     "prompt_per_token_ms": 24.600607142857143
+    },
+    "usage": {
+     "completion_tokens": 5,
+     "prompt_tokens": 28,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "total_tokens": 33
+    }
+   },
+   "reasoning_chars": 0,
+   "status": 200,
+   "timings": {
+    "cache_n": 0,
+    "predicted_ms": 368.109,
+    "predicted_n": 5,
+    "predicted_per_second": 10.866346652757743,
+    "prompt_ms": 688.817,
+    "prompt_n": 28,
+    "prompt_per_second": 40.649403252242614
+   },
+   "why": "pass"
+  }
+ ],
+ "ctx": 8192,
+ "devices": [],
+ "memory": {
+  "after_answers": {
+   "MemAvailable": 79297359872,
+   "MemTotal": 100777136128,
+   "Shmem": 92807168,
+   "SwapFree": 8589930496
+  },
+  "after_load": {
+   "MemAvailable": 80596996096,
+   "MemTotal": 100777136128,
+   "Shmem": 92807168,
+   "SwapFree": 8589930496
+  },
+  "before": {
+   "MemAvailable": 99445989376,
+   "MemTotal": 100777136128,
+   "Shmem": 92827648,
+   "SwapFree": 8589930496
+  },
+  "server": {
+   "VmHWM": 40475443200,
+   "VmRSS": 40475443200
+  }
+ },
+ "model": "Qwen3.6-35B-A3B-Q4_K_M.gguf",
+ "starts": [
+  {
+   "cache_bytes_after": 1313379,
+   "first_answer": "Paris",
+   "health_to_first_token_s": 0.66,
+   "health_to_second_token_s": 0.648,
+   "kind": "cold",
+   "memory_after_load": {
+    "MemAvailable": 80596996096,
+    "MemTotal": 100777136128,
+    "Shmem": 92807168,
+    "SwapFree": 8589930496
+   },
+   "memory_before": {
+    "MemAvailable": 99445989376,
+    "MemTotal": 100777136128,
+    "Shmem": 92827648,
+    "SwapFree": 8589930496
+   },
+   "residency_before": {
+    "error": "FileNotFoundError"
+   },
+   "server_after_load": {
+    "VmHWM": 39206629376,
+    "VmRSS": 39206629376
+   },
+   "start_to_first_token_s": 18.23,
+   "start_to_health_s": 17.569
+  },
+  {
+   "cache_bytes_after": 1313379,
+   "first_answer": "Paris",
+   "health_to_first_token_s": 0.651,
+   "health_to_second_token_s": 0.651,
+   "kind": "warm",
+   "memory_after_load": {
+    "MemAvailable": 80438116352,
+    "MemTotal": 100777136128,
+    "Shmem": 92807168,
+    "SwapFree": 8589930496
+   },
+   "memory_before": {
+    "MemAvailable": 98975453184,
+    "MemTotal": 100777136128,
+    "Shmem": 92807168,
+    "SwapFree": 8589930496
+   },
+   "residency_before": {
+    "error": "FileNotFoundError"
+   },
+   "server_after_load": {
+    "VmHWM": 39207079936,
+    "VmRSS": 39207079936
+   },
+   "start_to_first_token_s": 12.383,
+   "start_to_health_s": 11.731
+  }
+ ],
+ "summary": {
+  "pass": 10,
+  "total": 10
+ }
+}

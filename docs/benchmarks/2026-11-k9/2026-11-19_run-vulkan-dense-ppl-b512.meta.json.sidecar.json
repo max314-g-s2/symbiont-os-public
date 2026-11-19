@@ -1,0 +1,40 @@
+{
+ "attempt": 1,
+ "background": {
+  "journal": {
+   "maintenance": [],
+   "other": [
+    "session-1278.scope",
+    "session-1279.scope",
+    "session-1281.scope",
+    "session-1283.scope",
+    "session-1287.scope",
+    "user-runtime-dir@1000.service",
+    "user@1000.service"
+   ],
+   "readable": true
+  },
+  "known": "the orchestrator's poll, one ssh login per minute",
+  "loadavg_max": 3.31,
+  "loadavg_min": 0.44,
+  "processes": [],
+  "units": []
+ },
+ "bytes": 1231,
+ "command": "sudo -n systemd-run --quiet --collect --unit=symbiont-bench-run-vulkan-dense-ppl-b512-a1 --uid=@USER@ --gid=@USER@ -p SupplementaryGroups=render -p SupplementaryGroups=video -p WorkingDirectory=/srv/symbiont-bench -E HOME=/srv/symbiont-bench/home -E XDG_CACHE_HOME=/srv/symbiont-bench/home/.cache -E LC_ALL=C /usr/bin/python3 -I /srv/symbiont-bench/driver/bench_engine.py box exec --run /srv/symbiont-bench/runs/run-vulkan-dense-ppl-b512/1 -- /srv/symbiont-bench/bin/vulkan/llama-b12359/llama-perplexity -m /srv/symbiont-bench/models/gemma-4-31B-it-Q4_0.gguf -f /srv/symbiont-bench/data/wikitext-2-raw/wiki.test.raw -c 512 --chunks 16 -b 512 -ub 512 -ngl 99 -lv 4",
+ "commit": "b1b770d90d94cad9e9ea5b993bdbc383a522fb28",
+ "date": "2026-11-19",
+ "exit": 0,
+ "fetched_original": "run-vulkan-dense-ppl-b512/1/meta.json",
+ "file": "2026-11-19_run-vulkan-dense-ppl-b512.meta.json",
+ "finished": "2026-11-19T06:26:12+00:00",
+ "llama_cpp_version": "v1.0.0, release build b12359",
+ "machine": "reference_box",
+ "mark": "writing:bench",
+ "redactions": {},
+ "rerun": "none",
+ "sha256": "4e380d25d8dc8e911f97f3fdf7ae883db96c1fa3263d992410d0460317633f80",
+ "started": "2026-11-19T06:21:52+00:00",
+ "step": "run/vulkan/dense/ppl-b512",
+ "via": "unit"
+}

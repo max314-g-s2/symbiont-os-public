@@ -1,0 +1,16 @@
+{
+ "bytes_per_second": 39798927,
+ "client": "curl",
+ "file": "gemma-4-26B-A4B-it-Q4_0.gguf",
+ "licence": "apache-2.0",
+ "licence_ok": true,
+ "ok": true,
+ "repo": "ggml-org/gemma-4-26B-A4B-it-GGUF",
+ "rev": "1ca99aae748b4b01f609fa51eb23682ee5f00b85",
+ "seconds": 367.3,
+ "sha256": "d208665ab1cd3a69f7a9a4bc59430e8448c8093d9b06334f566ac59d6d504a03",
+ "sha256_expected": "d208665ab1cd3a69f7a9a4bc59430e8448c8093d9b06334f566ac59d6d504a03",
+ "size": 14618145824,
+ "size_expected": 14618145824,
+ "url": "https://huggingface.co/ggml-org/gemma-4-26B-A4B-it-GGUF/resolve/1ca99aae748b4b01f609fa51eb23682ee5f00b85/gemma-4-26B-A4B-it-Q4_0.gguf"
+}

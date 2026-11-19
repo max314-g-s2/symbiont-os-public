@@ -1,0 +1,64 @@
+{
+ "attempt": 1,
+ "background": {
+  "journal": {
+   "maintenance": [
+    "fwupd-refresh.service"
+   ],
+   "other": [
+    "session-566.scope",
+    "session-567.scope",
+    "session-568.scope",
+    "session-569.scope",
+    "session-571.scope",
+    "session-573.scope",
+    "session-575.scope",
+    "session-577.scope",
+    "session-579.scope",
+    "session-581.scope",
+    "session-584.scope",
+    "session-586.scope",
+    "session-588.scope",
+    "session-590.scope",
+    "session-592.scope",
+    "session-594.scope",
+    "session-596.scope",
+    "session-598.scope",
+    "session-600.scope",
+    "session-602.scope",
+    "session-605.scope",
+    "session-607.scope",
+    "session-609.scope",
+    "symbiont-bench-dl-moe-a1.service",
+    "sysstat-collect.service",
+    "user-runtime-dir@1000.service",
+    "user@1000.service"
+   ],
+   "readable": true
+  },
+  "known": "the orchestrator's poll, one ssh login per minute",
+  "loadavg_max": 1.71,
+  "loadavg_min": 0.02,
+  "processes": [],
+  "units": [
+   "fwupd-refresh.service"
+  ]
+ },
+ "bytes": 1892,
+ "command": "sudo -n systemd-run --quiet --collect --unit=symbiont-bench-dl-moe-a1 --uid=@USER@ --gid=@USER@ -p SupplementaryGroups=render -p SupplementaryGroups=video -p WorkingDirectory=/srv/symbiont-bench -E HOME=/srv/symbiont-bench/home -E XDG_CACHE_HOME=/srv/symbiont-bench/home/.cache -E LC_ALL=C /usr/bin/python3 -I /srv/symbiont-bench/driver/bench_engine.py box exec --run /srv/symbiont-bench/runs/dl-moe/1 -- python3 -I /srv/symbiont-bench/driver/bench_engine.py box fetch --repo ggml-org/gpt-oss-120b-GGUF --rev f59990363fbbb67f01bce03e5e7bf0929e3e320b --file gpt-oss-120b-MXFP4.gguf --size 63387346208 --sha256 582bd40f6886200101f4c4ed9f25f3fe80cc14c86e9e2b37746cd8904a0c622d --dest /srv/symbiont-bench/models",
+ "commit": "b1b770d90d94cad9e9ea5b993bdbc383a522fb28",
+ "date": "2026-11-19",
+ "exit": 0,
+ "fetched_original": "dl-moe/1/meta.json",
+ "file": "2026-11-19_dl-moe.meta.json",
+ "finished": "2026-11-19T03:07:55+00:00",
+ "llama_cpp_version": "v1.0.0, release build b12359",
+ "machine": "reference_box",
+ "mark": "writing:bench",
+ "redactions": {},
+ "rerun": "none",
+ "sha256": "f6ef3652ae16860e1260e4e2c87c2ec5906b009f01c70f294c3a896866b12896",
+ "started": "2026-11-19T02:47:12+00:00",
+ "step": "dl/moe",
+ "via": "unit"
+}

@@ -1,0 +1,39 @@
+{
+ "attempt": 1,
+ "background": {
+  "journal": {
+   "maintenance": [],
+   "other": [
+    "session-1198.scope",
+    "session-1199.scope",
+    "session-1200.scope",
+    "session-1201.scope",
+    "session-1202.scope",
+    "symbiont-bench-dl-oneapi-umf-a1.service"
+   ],
+   "readable": true
+  },
+  "known": "the orchestrator's poll, one ssh login per minute",
+  "loadavg_max": null,
+  "loadavg_min": null,
+  "processes": [],
+  "units": []
+ },
+ "bytes": 1394,
+ "command": "sudo -n systemd-run --quiet --collect --unit=symbiont-bench-dl-oneapi-umf-a1 --uid=@USER@ --gid=@USER@ -p SupplementaryGroups=render -p SupplementaryGroups=video -p WorkingDirectory=/srv/symbiont-bench -E HOME=/srv/symbiont-bench/home -E XDG_CACHE_HOME=/srv/symbiont-bench/home/.cache -E LC_ALL=C /usr/bin/python3 -I /srv/symbiont-bench/driver/bench_engine.py box exec --run /srv/symbiont-bench/runs/dl-oneapi-umf/1 -- python3 -I /srv/symbiont-bench/driver/bench_engine.py box fetch --url https://files.pythonhosted.org/packages/e9/98/4df9fdfac2af58f63652936c6f90c4dbf7c237f6aed2c4310c9583e177b0/umf-1.2.0-py2.py3-none-manylinux_2_28_x86_64.whl --file umf-1.2.0-py2.py3-none-manylinux_2_28_x86_64.whl --size 429931 --sha256 238d186fdd9e9c0fe1489da95b19b0b79045fe26c4aa98bd0a022a2a3603c195 --dest /srv/symbiont-bench/oneapi/wheels",
+ "commit": "b1b770d90d94cad9e9ea5b993bdbc383a522fb28",
+ "date": "2026-11-19",
+ "exit": 0,
+ "fetched_original": "dl-oneapi-umf/1/meta.json",
+ "file": "2026-11-19_dl-oneapi-umf.meta.json",
+ "finished": "2026-11-19T06:02:25+00:00",
+ "llama_cpp_version": "v1.0.0, release build b12359",
+ "machine": "reference_box",
+ "mark": "writing:bench",
+ "redactions": {},
+ "rerun": "none",
+ "sha256": "0be485655b658ca5915bf5fe807a02d6c27214452a382d94d0aa99f9024755fb",
+ "started": "2026-11-19T06:02:24+00:00",
+ "step": "dl/oneapi-umf",
+ "via": "unit"
+}

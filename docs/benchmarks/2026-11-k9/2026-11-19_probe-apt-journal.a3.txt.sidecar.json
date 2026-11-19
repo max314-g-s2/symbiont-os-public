@@ -1,0 +1,20 @@
+{
+ "attempt": 3,
+ "bytes": 1900,
+ "command": "sudo -n journalctl -u apt-daily.service -u apt-daily-upgrade.service -u unattended-upgrades.service --since @1795043917 -o short-iso --no-pager",
+ "commit": "b1b770d90d94cad9e9ea5b993bdbc383a522fb28",
+ "date": "2026-11-19",
+ "exit": 0,
+ "fetched_original": "probe-apt-journal/3/stdout",
+ "file": "2026-11-19_probe-apt-journal.a3.txt",
+ "llama_cpp_version": "v1.0.0, release build b12359",
+ "machine": "reference_box",
+ "mark": "read-only",
+ "redactions": {
+  "host:journal": 16
+ },
+ "rerun": "none",
+ "sha256": "bf519b82a1f272ddbc34dd006a87cee4853dc1f9a3bc7975f07f0d30ee8bc3f9",
+ "step": "probe/apt-journal",
+ "via": "ssh"
+}

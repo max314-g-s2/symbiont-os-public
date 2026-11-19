@@ -1,0 +1,18 @@
+{
+ "attempt": 1,
+ "bytes": 18,
+ "command": "uname -r",
+ "commit": "b1b770d90d94cad9e9ea5b993bdbc383a522fb28",
+ "date": "2026-11-18",
+ "exit": 0,
+ "fetched_original": "probe-uname/1/stdout",
+ "file": "2026-11-18_probe-uname.txt",
+ "llama_cpp_version": "v1.0.0, release build b12359",
+ "machine": "reference_box",
+ "mark": "read-only",
+ "redactions": {},
+ "rerun": "none",
+ "sha256": "745322ecb27976cfe4135324fc79db65053b370a48b4f81fa648c05997b20394",
+ "step": "probe/uname",
+ "via": "ssh"
+}

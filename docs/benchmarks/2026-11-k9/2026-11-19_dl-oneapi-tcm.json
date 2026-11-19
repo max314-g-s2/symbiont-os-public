@@ -1,0 +1,14 @@
+{
+ "bytes_per_second": 1648657,
+ "client": "curl",
+ "file": "tcmlib-1.6.0-py2.py3-none-manylinux_2_28_x86_64.whl",
+ "index": "PyPI",
+ "licence": "Intel Simplified Software License",
+ "ok": true,
+ "seconds": 1.7,
+ "sha256": "46c2491988bfd18c4733eeb08aca6a386706a497b92cc51d155f37ddea003c14",
+ "sha256_expected": "46c2491988bfd18c4733eeb08aca6a386706a497b92cc51d155f37ddea003c14",
+ "size": 2802717,
+ "size_expected": 2802717,
+ "url": "https://files.pythonhosted.org/packages/a4/95/d2616129c971d989c1f5ec2ea697a6885165570c69d9fa50bfbde8195d26/tcmlib-1.6.0-py2.py3-none-manylinux_2_28_x86_64.whl"
+}

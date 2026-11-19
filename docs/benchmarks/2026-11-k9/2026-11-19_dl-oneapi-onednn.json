@@ -1,0 +1,14 @@
+{
+ "bytes_per_second": 6692997,
+ "client": "curl",
+ "file": "onednn-2026.1.0-py2.py3-none-manylinux_2_28_x86_64.whl",
+ "index": "PyPI",
+ "licence": "Apache v2.0",
+ "ok": true,
+ "seconds": 14.5,
+ "sha256": "b04a8ffa6ebcd011f1091902d59d9707c2f620cce626fba2961520c671f3247f",
+ "sha256_expected": "b04a8ffa6ebcd011f1091902d59d9707c2f620cce626fba2961520c671f3247f",
+ "size": 97048451,
+ "size_expected": 97048451,
+ "url": "https://files.pythonhosted.org/packages/c0/36/3afb0a4a1e34e22d84b8af5a2f512bdd58f99f28900fccd519e5cb54148d/onednn-2026.1.0-py2.py3-none-manylinux_2_28_x86_64.whl"
+}

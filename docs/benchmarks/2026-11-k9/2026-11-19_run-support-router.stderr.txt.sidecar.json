@@ -1,0 +1,40 @@
+{
+ "attempt": 1,
+ "background": {
+  "journal": {
+   "maintenance": [],
+   "other": [
+    "session-538.scope",
+    "session-539.scope",
+    "session-540.scope",
+    "session-541.scope",
+    "symbiont-bench-run-support-router-a1.service",
+    "user-runtime-dir@1000.service",
+    "user@1000.service"
+   ],
+   "readable": true
+  },
+  "known": "the orchestrator's poll, one ssh login per minute",
+  "loadavg_max": 2.14,
+  "loadavg_min": 0.82,
+  "processes": [],
+  "units": []
+ },
+ "bytes": 32489,
+ "command": "sudo -n systemd-run --quiet --collect --unit=symbiont-bench-run-support-router-a1 --uid=@USER@ --gid=@USER@ -p SupplementaryGroups=render -p SupplementaryGroups=video -p WorkingDirectory=/srv/symbiont-bench -E HOME=/srv/symbiont-bench/home -E XDG_CACHE_HOME=/srv/symbiont-bench/home/.cache -E LC_ALL=C /usr/bin/python3 -I /srv/symbiont-bench/driver/bench_engine.py box exec --run /srv/symbiont-bench/runs/run-support-router/1 -- python3 -I /srv/symbiont-bench/driver/bench_engine.py box router --server /srv/symbiont-bench/bin/cpu/llama-b12359/llama-server --chat /srv/symbiont-bench/models/Qwen3.6-35B-A3B-Q4_K_M.gguf --embed /srv/symbiont-bench/models/Qwen3-Embedding-0.6B-Q8_0.gguf --rerank /srv/symbiont-bench/models/qwen3-reranker-0.6b-q8_0.gguf --ctx 8192 --key-file /srv/symbiont-bench/run/api-key",
+ "commit": "b1b770d90d94cad9e9ea5b993bdbc383a522fb28",
+ "date": "2026-11-19",
+ "exit": 0,
+ "fetched_original": "run-support-router/1/stderr",
+ "file": "2026-11-19_run-support-router.stderr.txt",
+ "finished": "2026-11-19T02:33:34+00:00",
+ "llama_cpp_version": "v1.0.0, release build b12359",
+ "machine": "reference_box",
+ "mark": "writing:bench",
+ "redactions": {},
+ "rerun": "none",
+ "sha256": "c4be81322b1ff63954a91ba118fec55027fef96051268e4690bf38b7516dff85",
+ "started": "2026-11-19T02:31:43+00:00",
+ "step": "run/support/router",
+ "via": "unit"
+}

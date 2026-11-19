@@ -1,0 +1,25 @@
+	linux-vdso.so.1 (0x00007e11b47d6000)
+	libggml-base.so.1 => /srv/symbiont-bench/bin/sycl16/llama-b12359/libggml-base.so.1 (0x00007e11afed7000)
+	libze_loader.so.1 => not found
+	libdnnl.so.3 => not found
+	libsycl.so.9 => not found
+	libtbb.so.12 => not found
+	libmkl_sycl_blas.so.6 => not found
+	libmkl_intel_ilp64.so.3 => not found
+	libmkl_intel_thread.so.3 => not found
+	libmkl_core.so.3 => not found
+	libiomp5.so => not found
+	libimf.so => not found
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007e11afdee000)
+	libsvml.so => not found
+	libirng.so => not found
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x00007e11afa00000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007e11b4794000)
+	libintlc.so.5 => not found
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007e11af600000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007e11b47d8000)
+	libiomp5.so => not found
+	libsvml.so => not found
+	libirng.so => not found
+	libimf.so => not found
+	libintlc.so.5 => not found

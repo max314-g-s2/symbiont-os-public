@@ -1,0 +1,52 @@
+{
+ "attempt": 1,
+ "background": {
+  "journal": {
+   "maintenance": [
+    "fwupd-refresh.service"
+   ],
+   "other": [
+    "fwupd.service",
+    "modprobe@sd_mod.service",
+    "session-73.scope",
+    "session-75.scope",
+    "session-76.scope",
+    "session-77.scope",
+    "session-78.scope",
+    "session-80.scope",
+    "session-82.scope",
+    "session-84.scope",
+    "session-87.scope",
+    "session-89.scope",
+    "symbiont-bench-dl-fast-a1.service",
+    "user-runtime-dir@1000.service",
+    "user@1000.service"
+   ],
+   "readable": true
+  },
+  "known": "the orchestrator's poll, one ssh login per minute",
+  "loadavg_max": 1.63,
+  "loadavg_min": 0.0,
+  "processes": [],
+  "units": [
+   "fwupd-refresh.service"
+  ]
+ },
+ "bytes": 0,
+ "command": "sudo -n systemd-run --quiet --collect --unit=symbiont-bench-dl-fast-a1 --uid=@USER@ --gid=@USER@ -p SupplementaryGroups=render -p SupplementaryGroups=video -p WorkingDirectory=/srv/symbiont-bench -E HOME=/srv/symbiont-bench/home -E XDG_CACHE_HOME=/srv/symbiont-bench/home/.cache -E LC_ALL=C /usr/bin/python3 -I /srv/symbiont-bench/driver/bench_engine.py box exec --run /srv/symbiont-bench/runs/dl-fast/1 -- python3 -I /srv/symbiont-bench/driver/bench_engine.py box fetch --repo ggml-org/Qwen3.6-35B-A3B-GGUF --rev 52f9f9b8052fb9c8b69bba4a95eda0f319ac3d2a --file Qwen3.6-35B-A3B-Q4_K_M.gguf --size 20542732576 --sha256 f4ffe03c9139e6a905a5d346f77d9fabdd179367c3280dfd005d1e75ca5ed8c8 --dest /srv/symbiont-bench/models",
+ "commit": "b1b770d90d94cad9e9ea5b993bdbc383a522fb28",
+ "date": "2026-11-18",
+ "exit": 0,
+ "fetched_original": "dl-fast/1/stderr",
+ "file": "2026-11-18_dl-fast.stderr.txt",
+ "finished": "2026-11-18T23:57:45+00:00",
+ "llama_cpp_version": "v1.0.0, release build b12359",
+ "machine": "reference_box",
+ "mark": "writing:bench",
+ "redactions": {},
+ "rerun": "none",
+ "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+ "started": "2026-11-18T23:50:41+00:00",
+ "step": "dl/fast",
+ "via": "unit"
+}

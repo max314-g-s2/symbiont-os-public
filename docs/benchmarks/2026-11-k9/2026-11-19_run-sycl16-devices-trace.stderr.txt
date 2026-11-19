@@ -1,0 +1,518 @@
+     61822:	find library=libllama-bench-impl.so [0]; searching
+     61822:	 search path=/srv/symbiont-bench/oneapi/lib/glibc-hwcaps/x86-64-v3:/srv/symbiont-bench/oneapi/lib/glibc-hwcaps/x86-64-v2:/srv/symbiont-bench/oneapi/lib		(LD_LIBRARY_PATH)
+     61822:	  trying file=/srv/symbiont-bench/oneapi/lib/glibc-hwcaps/x86-64-v3/libllama-bench-impl.so
+     61822:	  trying file=/srv/symbiont-bench/oneapi/lib/glibc-hwcaps/x86-64-v2/libllama-bench-impl.so
+     61822:	  trying file=/srv/symbiont-bench/oneapi/lib/libllama-bench-impl.so
+     61822:	 search path=/srv/symbiont-bench/bin/sycl16/llama-b12359/glibc-hwcaps/x86-64-v3:/srv/symbiont-bench/bin/sycl16/llama-b12359/glibc-hwcaps/x86-64-v2:/srv/symbiont-bench/bin/sycl16/llama-b12359		(RUNPATH from file /srv/symbiont-bench/bin/sycl16/llama-b12359/llama-bench)
+     61822:	  trying file=/srv/symbiont-bench/bin/sycl16/llama-b12359/glibc-hwcaps/x86-64-v3/libllama-bench-impl.so
+     61822:	  trying file=/srv/symbiont-bench/bin/sycl16/llama-b12359/glibc-hwcaps/x86-64-v2/libllama-bench-impl.so
+     61822:	  trying file=/srv/symbiont-bench/bin/sycl16/llama-b12359/libllama-bench-impl.so
+     61822:	
+     61822:	find library=libllama-common.so.1 [0]; searching
+     61822:	 search path=/srv/symbiont-bench/oneapi/lib		(LD_LIBRARY_PATH)
+     61822:	  trying file=/srv/symbiont-bench/oneapi/lib/libllama-common.so.1
+     61822:	 search path=/srv/symbiont-bench/bin/sycl16/llama-b12359		(RUNPATH from file /srv/symbiont-bench/bin/sycl16/llama-b12359/llama-bench)
+     61822:	  trying file=/srv/symbiont-bench/bin/sycl16/llama-b12359/libllama-common.so.1
+     61822:	
+     61822:	find library=libllama.so.1 [0]; searching
+     61822:	 search path=/srv/symbiont-bench/oneapi/lib		(LD_LIBRARY_PATH)
+     61822:	  trying file=/srv/symbiont-bench/oneapi/lib/libllama.so.1
+     61822:	 search path=/srv/symbiont-bench/bin/sycl16/llama-b12359		(RUNPATH from file /srv/symbiont-bench/bin/sycl16/llama-b12359/llama-bench)
+     61822:	  trying file=/srv/symbiont-bench/bin/sycl16/llama-b12359/libllama.so.1
+     61822:	
+     61822:	find library=libggml.so.1 [0]; searching
+     61822:	 search path=/srv/symbiont-bench/oneapi/lib		(LD_LIBRARY_PATH)
+     61822:	  trying file=/srv/symbiont-bench/oneapi/lib/libggml.so.1
+     61822:	 search path=/srv/symbiont-bench/bin/sycl16/llama-b12359		(RUNPATH from file /srv/symbiont-bench/bin/sycl16/llama-b12359/llama-bench)
+     61822:	  trying file=/srv/symbiont-bench/bin/sycl16/llama-b12359/libggml.so.1
+     61822:	
+     61822:	find library=libggml-cpu.so.1 [0]; searching
+     61822:	 search path=/srv/symbiont-bench/oneapi/lib		(LD_LIBRARY_PATH)
+     61822:	  trying file=/srv/symbiont-bench/oneapi/lib/libggml-cpu.so.1
+     61822:	 search path=/srv/symbiont-bench/bin/sycl16/llama-b12359		(RUNPATH from file /srv/symbiont-bench/bin/sycl16/llama-b12359/llama-bench)
+     61822:	  trying file=/srv/symbiont-bench/bin/sycl16/llama-b12359/libggml-cpu.so.1
+     61822:	
+     61822:	find library=libggml-sycl.so.1 [0]; searching
+     61822:	 search path=/srv/symbiont-bench/oneapi/lib		(LD_LIBRARY_PATH)
+     61822:	  trying file=/srv/symbiont-bench/oneapi/lib/libggml-sycl.so.1
+     61822:	 search path=/srv/symbiont-bench/bin/sycl16/llama-b12359		(RUNPATH from file /srv/symbiont-bench/bin/sycl16/llama-b12359/llama-bench)
+     61822:	  trying file=/srv/symbiont-bench/bin/sycl16/llama-b12359/libggml-sycl.so.1
+     61822:	
+     61822:	find library=libggml-base.so.1 [0]; searching
+     61822:	 search path=/srv/symbiont-bench/oneapi/lib		(LD_LIBRARY_PATH)
+     61822:	  trying file=/srv/symbiont-bench/oneapi/lib/libggml-base.so.1
+     61822:	 search path=/srv/symbiont-bench/bin/sycl16/llama-b12359		(RUNPATH from file /srv/symbiont-bench/bin/sycl16/llama-b12359/llama-bench)
+     61822:	  trying file=/srv/symbiont-bench/bin/sycl16/llama-b12359/libggml-base.so.1
+     61822:	
+     61822:	find library=libstdc++.so.6 [0]; searching
+     61822:	 search path=/srv/symbiont-bench/oneapi/lib		(LD_LIBRARY_PATH)
+     61822:	  trying file=/srv/symbiont-bench/oneapi/lib/libstdc++.so.6
+     61822:	 search path=/srv/symbiont-bench/bin/sycl16/llama-b12359		(RUNPATH from file /srv/symbiont-bench/bin/sycl16/llama-b12359/llama-bench)
+     61822:	  trying file=/srv/symbiont-bench/bin/sycl16/llama-b12359/libstdc++.so.6
+     61822:	 search cache=/etc/ld.so.cache
+     61822:	  trying file=/lib/x86_64-linux-gnu/libstdc++.so.6
+     61822:	
+     61822:	find library=libm.so.6 [0]; searching
+     61822:	 search path=/srv/symbiont-bench/oneapi/lib		(LD_LIBRARY_PATH)
+     61822:	  trying file=/srv/symbiont-bench/oneapi/lib/libm.so.6
+     61822:	 search path=/srv/symbiont-bench/bin/sycl16/llama-b12359		(RUNPATH from file /srv/symbiont-bench/bin/sycl16/llama-b12359/llama-bench)
+     61822:	  trying file=/srv/symbiont-bench/bin/sycl16/llama-b12359/libm.so.6
+     61822:	 search cache=/etc/ld.so.cache
+     61822:	  trying file=/lib/x86_64-linux-gnu/libm.so.6
+     61822:	
+     61822:	find library=libgcc_s.so.1 [0]; searching
+     61822:	 search path=/srv/symbiont-bench/oneapi/lib		(LD_LIBRARY_PATH)
+     61822:	  trying file=/srv/symbiont-bench/oneapi/lib/libgcc_s.so.1
+     61822:	 search path=/srv/symbiont-bench/bin/sycl16/llama-b12359		(RUNPATH from file /srv/symbiont-bench/bin/sycl16/llama-b12359/llama-bench)
+     61822:	  trying file=/srv/symbiont-bench/bin/sycl16/llama-b12359/libgcc_s.so.1
+     61822:	 search cache=/etc/ld.so.cache
+     61822:	  trying file=/lib/x86_64-linux-gnu/libgcc_s.so.1
+     61822:	
+     61822:	find library=libc.so.6 [0]; searching
+     61822:	 search path=/srv/symbiont-bench/oneapi/lib		(LD_LIBRARY_PATH)
+     61822:	  trying file=/srv/symbiont-bench/oneapi/lib/libc.so.6
+     61822:	 search path=/srv/symbiont-bench/bin/sycl16/llama-b12359		(RUNPATH from file /srv/symbiont-bench/bin/sycl16/llama-b12359/llama-bench)
+     61822:	  trying file=/srv/symbiont-bench/bin/sycl16/llama-b12359/libc.so.6
+     61822:	 search cache=/etc/ld.so.cache
+     61822:	  trying file=/lib/x86_64-linux-gnu/libc.so.6
+     61822:	
+     61822:	find library=libsvml.so [0]; searching
+     61822:	 search path=/srv/symbiont-bench/oneapi/lib		(LD_LIBRARY_PATH)
+     61822:	  trying file=/srv/symbiont-bench/oneapi/lib/libsvml.so
+     61822:	
+     61822:	find library=libirng.so [0]; searching
+     61822:	 search path=/srv/symbiont-bench/oneapi/lib		(LD_LIBRARY_PATH)
+     61822:	  trying file=/srv/symbiont-bench/oneapi/lib/libirng.so
+     61822:	
+     61822:	find library=libimf.so [0]; searching
+     61822:	 search path=/srv/symbiont-bench/oneapi/lib		(LD_LIBRARY_PATH)
+     61822:	  trying file=/srv/symbiont-bench/oneapi/lib/libimf.so
+     61822:	
+     61822:	find library=libintlc.so.5 [0]; searching
+     61822:	 search path=/srv/symbiont-bench/oneapi/lib		(LD_LIBRARY_PATH)
+     61822:	  trying file=/srv/symbiont-bench/oneapi/lib/libintlc.so.5
+     61822:	
+     61822:	find library=libssl.so.3 [0]; searching
+     61822:	 search path=/srv/symbiont-bench/oneapi/lib		(LD_LIBRARY_PATH)
+     61822:	  trying file=/srv/symbiont-bench/oneapi/lib/libssl.so.3
+     61822:	 search path=/srv/symbiont-bench/bin/sycl16/llama-b12359		(RUNPATH from file /srv/symbiont-bench/bin/sycl16/llama-b12359/llama-bench)
+     61822:	  trying file=/srv/symbiont-bench/bin/sycl16/llama-b12359/libssl.so.3
+     61822:	 search cache=/etc/ld.so.cache
+     61822:	  trying file=/lib/x86_64-linux-gnu/libssl.so.3
+     61822:	
+     61822:	find library=libcrypto.so.3 [0]; searching
+     61822:	 search path=/srv/symbiont-bench/oneapi/lib		(LD_LIBRARY_PATH)
+     61822:	  trying file=/srv/symbiont-bench/oneapi/lib/libcrypto.so.3
+     61822:	 search path=/srv/symbiont-bench/bin/sycl16/llama-b12359		(RUNPATH from file /srv/symbiont-bench/bin/sycl16/llama-b12359/llama-bench)
+     61822:	  trying file=/srv/symbiont-bench/bin/sycl16/llama-b12359/libcrypto.so.3
+     61822:	 search cache=/etc/ld.so.cache
+     61822:	  trying file=/lib/x86_64-linux-gnu/libcrypto.so.3
+     61822:	
+     61822:	find library=libiomp5.so [0]; searching
+     61822:	 search path=/srv/symbiont-bench/oneapi/lib		(LD_LIBRARY_PATH)
+     61822:	  trying file=/srv/symbiont-bench/oneapi/lib/libiomp5.so
+     61822:	
+     61822:	find library=libze_loader.so.1 [0]; searching
+     61822:	 search path=/srv/symbiont-bench/oneapi/lib		(LD_LIBRARY_PATH)
+     61822:	  trying file=/srv/symbiont-bench/oneapi/lib/libze_loader.so.1
+     61822:	 search path=/srv/symbiont-bench/bin/sycl16/llama-b12359:/opt/intel/oneapi/mkl/2026.2/lib/glibc-hwcaps/x86-64-v3:/opt/intel/oneapi/mkl/2026.2/lib/glibc-hwcaps/x86-64-v2:/opt/intel/oneapi/mkl/2026.2/lib		(RUNPATH from file /srv/symbiont-bench/bin/sycl16/llama-b12359/llama-bench)
+     61822:	  trying file=/srv/symbiont-bench/bin/sycl16/llama-b12359/libze_loader.so.1
+     61822:	  trying file=/opt/intel/oneapi/mkl/2026.2/lib/glibc-hwcaps/x86-64-v3/libze_loader.so.1
+     61822:	  trying file=/opt/intel/oneapi/mkl/2026.2/lib/glibc-hwcaps/x86-64-v2/libze_loader.so.1
+     61822:	  trying file=/opt/intel/oneapi/mkl/2026.2/lib/libze_loader.so.1
+     61822:	 search cache=/etc/ld.so.cache
+     61822:	  trying file=/lib/x86_64-linux-gnu/libze_loader.so.1
+     61822:	
+     61822:	find library=libdnnl.so.3 [0]; searching
+     61822:	 search path=/srv/symbiont-bench/oneapi/lib		(LD_LIBRARY_PATH)
+     61822:	  trying file=/srv/symbiont-bench/oneapi/lib/libdnnl.so.3
+     61822:	
+     61822:	find library=libsycl.so.9 [0]; searching
+     61822:	 search path=/srv/symbiont-bench/oneapi/lib		(LD_LIBRARY_PATH)
+     61822:	  trying file=/srv/symbiont-bench/oneapi/lib/libsycl.so.9
+     61822:	
+     61822:	find library=libtbb.so.12 [0]; searching
+     61822:	 search path=/srv/symbiont-bench/oneapi/lib		(LD_LIBRARY_PATH)
+     61822:	  trying file=/srv/symbiont-bench/oneapi/lib/libtbb.so.12
+     61822:	
+     61822:	find library=libmkl_sycl_blas.so.6 [0]; searching
+     61822:	 search path=/srv/symbiont-bench/oneapi/lib		(LD_LIBRARY_PATH)
+     61822:	  trying file=/srv/symbiont-bench/oneapi/lib/libmkl_sycl_blas.so.6
+     61822:	
+     61822:	find library=libmkl_intel_ilp64.so.3 [0]; searching
+     61822:	 search path=/srv/symbiont-bench/oneapi/lib		(LD_LIBRARY_PATH)
+     61822:	  trying file=/srv/symbiont-bench/oneapi/lib/libmkl_intel_ilp64.so.3
+     61822:	
+     61822:	find library=libmkl_intel_thread.so.3 [0]; searching
+     61822:	 search path=/srv/symbiont-bench/oneapi/lib		(LD_LIBRARY_PATH)
+     61822:	  trying file=/srv/symbiont-bench/oneapi/lib/libmkl_intel_thread.so.3
+     61822:	
+     61822:	find library=libmkl_core.so.3 [0]; searching
+     61822:	 search path=/srv/symbiont-bench/oneapi/lib		(LD_LIBRARY_PATH)
+     61822:	  trying file=/srv/symbiont-bench/oneapi/lib/libmkl_core.so.3
+     61822:	
+     61822:	find library=librt.so.1 [0]; searching
+     61822:	 search path=/srv/symbiont-bench/oneapi/lib		(LD_LIBRARY_PATH)
+     61822:	  trying file=/srv/symbiont-bench/oneapi/lib/librt.so.1
+     61822:	 search cache=/etc/ld.so.cache
+     61822:	  trying file=/lib/x86_64-linux-gnu/librt.so.1
+     61822:	
+     61822:	find library=libdl.so.2 [0]; searching
+     61822:	 search path=/srv/symbiont-bench/oneapi/lib		(LD_LIBRARY_PATH)
+     61822:	  trying file=/srv/symbiont-bench/oneapi/lib/libdl.so.2
+     61822:	 search cache=/etc/ld.so.cache
+     61822:	  trying file=/lib/x86_64-linux-gnu/libdl.so.2
+     61822:	
+     61822:	find library=libpthread.so.0 [0]; searching
+     61822:	 search path=/srv/symbiont-bench/oneapi/lib		(LD_LIBRARY_PATH)
+     61822:	  trying file=/srv/symbiont-bench/oneapi/lib/libpthread.so.0
+     61822:	 search cache=/etc/ld.so.cache
+     61822:	  trying file=/lib/x86_64-linux-gnu/libpthread.so.0
+     61822:	
+     61822:	
+     61822:	calling init: /lib64/ld-linux-x86-64.so.2
+     61822:	
+     61822:	
+     61822:	calling init: /lib/x86_64-linux-gnu/libc.so.6
+     61822:	
+     61822:	
+     61822:	calling init: /lib/x86_64-linux-gnu/libpthread.so.0
+     61822:	
+     61822:	
+     61822:	calling init: /lib/x86_64-linux-gnu/libdl.so.2
+     61822:	
+     61822:	
+     61822:	calling init: /lib/x86_64-linux-gnu/librt.so.1
+     61822:	
+     61822:	
+     61822:	calling init: /srv/symbiont-bench/oneapi/lib/libmkl_core.so.3
+     61822:	
+     61822:	
+     61822:	calling init: /srv/symbiont-bench/oneapi/lib/libmkl_intel_thread.so.3
+     61822:	
+     61822:	
+     61822:	calling init: /srv/symbiont-bench/oneapi/lib/libmkl_intel_ilp64.so.3
+     61822:	
+     61822:	
+     61822:	calling init: /lib/x86_64-linux-gnu/libm.so.6
+     61822:	
+     61822:	
+     61822:	calling init: /lib/x86_64-linux-gnu/libgcc_s.so.1
+     61822:	
+     61822:	
+     61822:	calling init: /lib/x86_64-linux-gnu/libstdc++.so.6
+     61822:	
+     61822:	
+     61822:	calling init: /srv/symbiont-bench/oneapi/lib/libsycl.so.9
+     61822:	
+     61822:	
+     61822:	calling init: /srv/symbiont-bench/oneapi/lib/libmkl_sycl_blas.so.6
+     61822:	
+     61822:	
+     61822:	calling init: /srv/symbiont-bench/oneapi/lib/libtbb.so.12
+     61822:	
+     61822:	find library=libtbbmalloc.so.2 [0]; searching
+     61822:	 search path=/srv/symbiont-bench/oneapi/lib		(LD_LIBRARY_PATH)
+     61822:	  trying file=/srv/symbiont-bench/oneapi/lib/libtbbmalloc.so.2
+     61822:	
+     61822:	
+     61822:	calling init: /srv/symbiont-bench/oneapi/lib/libtbbmalloc.so.2
+     61822:	
+     61822:	find library=libtcm.so.1 [0]; searching
+     61822:	 search path=/srv/symbiont-bench/oneapi/lib		(LD_LIBRARY_PATH)
+     61822:	  trying file=/srv/symbiont-bench/oneapi/lib/libtcm.so.1
+     61822:	
+     61822:	find library=libtcm.so.1 [0]; searching
+     61822:	 search path=/srv/symbiont-bench/oneapi/lib		(LD_LIBRARY_PATH)
+     61822:	  trying file=/srv/symbiont-bench/oneapi/lib/libtcm.so.1
+     61822:	
+     61822:	find library=libhwloc.so.15 [0]; searching
+     61822:	 search path=/srv/symbiont-bench/oneapi/lib		(LD_LIBRARY_PATH)
+     61822:	  trying file=/srv/symbiont-bench/oneapi/lib/libhwloc.so.15
+     61822:	
+     61822:	
+     61822:	calling init: /srv/symbiont-bench/oneapi/lib/libhwloc.so.15
+     61822:	
+     61822:	
+     61822:	calling init: /srv/symbiont-bench/oneapi/lib/libtcm.so.1
+     61822:	
+     61822:	
+     61822:	calling init: /srv/symbiont-bench/oneapi/lib/libintlc.so.5
+     61822:	
+     61822:	
+     61822:	calling init: /srv/symbiont-bench/oneapi/lib/libsvml.so
+     61822:	
+     61822:	
+     61822:	calling init: /srv/symbiont-bench/oneapi/lib/libimf.so
+     61822:	
+     61822:	
+     61822:	calling init: /srv/symbiont-bench/oneapi/lib/libdnnl.so.3
+     61822:	
+     61822:	
+     61822:	calling init: /lib/x86_64-linux-gnu/libze_loader.so.1
+     61822:	
+     61822:	
+     61822:	calling init: /srv/symbiont-bench/oneapi/lib/libiomp5.so
+     61822:	
+     61822:	
+     61822:	calling init: /lib/x86_64-linux-gnu/libcrypto.so.3
+     61822:	
+     61822:	
+     61822:	calling init: /lib/x86_64-linux-gnu/libssl.so.3
+     61822:	
+     61822:	
+     61822:	calling init: /srv/symbiont-bench/oneapi/lib/libirng.so
+     61822:	
+     61822:	
+     61822:	calling init: /srv/symbiont-bench/bin/sycl16/llama-b12359/libggml-base.so.1
+     61822:	
+     61822:	
+     61822:	calling init: /srv/symbiont-bench/bin/sycl16/llama-b12359/libggml-sycl.so.1
+     61822:	
+     61822:	
+     61822:	calling init: /srv/symbiont-bench/bin/sycl16/llama-b12359/libggml-cpu.so.1
+     61822:	
+     61822:	
+     61822:	calling init: /srv/symbiont-bench/bin/sycl16/llama-b12359/libggml.so.1
+     61822:	
+     61822:	
+     61822:	calling init: /srv/symbiont-bench/bin/sycl16/llama-b12359/libllama.so.1
+     61822:	
+     61822:	
+     61822:	calling init: /srv/symbiont-bench/bin/sycl16/llama-b12359/libllama-common.so.1
+     61822:	
+     61822:	
+     61822:	calling init: /srv/symbiont-bench/bin/sycl16/llama-b12359/libllama-bench-impl.so
+     61822:	
+     61822:	
+     61822:	initialize program: /srv/symbiont-bench/bin/sycl16/llama-b12359/llama-bench
+     61822:	
+     61822:	
+     61822:	transferring control: /srv/symbiont-bench/bin/sycl16/llama-b12359/llama-bench
+     61822:	
+     61822:	find library=libze_intel_gpu.so.1 [0]; searching
+     61822:	 search path=/srv/symbiont-bench/oneapi/lib		(LD_LIBRARY_PATH)
+     61822:	  trying file=/srv/symbiont-bench/oneapi/lib/libze_intel_gpu.so.1
+     61822:	 search cache=/etc/ld.so.cache
+     61822:	  trying file=/lib/x86_64-linux-gnu/libze_intel_gpu.so.1
+     61822:	
+     61822:	find library=libigdgmm.so.12 [0]; searching
+     61822:	 search path=/srv/symbiont-bench/oneapi/lib		(LD_LIBRARY_PATH)
+     61822:	  trying file=/srv/symbiont-bench/oneapi/lib/libigdgmm.so.12
+     61822:	 search cache=/etc/ld.so.cache
+     61822:	  trying file=/lib/x86_64-linux-gnu/libigdgmm.so.12
+     61822:	
+     61822:	
+     61822:	calling init: /lib/x86_64-linux-gnu/libigdgmm.so.12
+     61822:	
+     61822:	
+     61822:	calling init: /lib/x86_64-linux-gnu/libze_intel_gpu.so.1
+     61822:	
+     61822:	find library=libze_intel_vpu.so.1 [0]; searching
+     61822:	 search path=/srv/symbiont-bench/oneapi/lib		(LD_LIBRARY_PATH)
+     61822:	  trying file=/srv/symbiont-bench/oneapi/lib/libze_intel_vpu.so.1
+     61822:	 search cache=/etc/ld.so.cache
+     61822:	 search path=/lib/x86_64-linux-gnu/glibc-hwcaps/x86-64-v3:/lib/x86_64-linux-gnu/glibc-hwcaps/x86-64-v2:/lib/x86_64-linux-gnu:/usr/lib/x86_64-linux-gnu/glibc-hwcaps/x86-64-v3:/usr/lib/x86_64-linux-gnu/glibc-hwcaps/x86-64-v2:/usr/lib/x86_64-linux-gnu:/lib/glibc-hwcaps/x86-64-v3:/lib/glibc-hwcaps/x86-64-v2:/lib:/usr/lib/glibc-hwcaps/x86-64-v3:/usr/lib/glibc-hwcaps/x86-64-v2:/usr/lib		(system search path)
+     61822:	  trying file=/lib/x86_64-linux-gnu/glibc-hwcaps/x86-64-v3/libze_intel_vpu.so.1
+     61822:	  trying file=/lib/x86_64-linux-gnu/glibc-hwcaps/x86-64-v2/libze_intel_vpu.so.1
+     61822:	  trying file=/lib/x86_64-linux-gnu/libze_intel_vpu.so.1
+     61822:	  trying file=/usr/lib/x86_64-linux-gnu/glibc-hwcaps/x86-64-v3/libze_intel_vpu.so.1
+     61822:	  trying file=/usr/lib/x86_64-linux-gnu/glibc-hwcaps/x86-64-v2/libze_intel_vpu.so.1
+     61822:	  trying file=/usr/lib/x86_64-linux-gnu/libze_intel_vpu.so.1
+     61822:	  trying file=/lib/glibc-hwcaps/x86-64-v3/libze_intel_vpu.so.1
+     61822:	  trying file=/lib/glibc-hwcaps/x86-64-v2/libze_intel_vpu.so.1
+     61822:	  trying file=/lib/libze_intel_vpu.so.1
+     61822:	  trying file=/usr/lib/glibc-hwcaps/x86-64-v3/libze_intel_vpu.so.1
+     61822:	  trying file=/usr/lib/glibc-hwcaps/x86-64-v2/libze_intel_vpu.so.1
+     61822:	  trying file=/usr/lib/libze_intel_vpu.so.1
+     61822:	
+     61822:	find library=libze_tracing_layer.so.1 [0]; searching
+     61822:	 search path=/srv/symbiont-bench/oneapi/lib		(LD_LIBRARY_PATH)
+     61822:	  trying file=/srv/symbiont-bench/oneapi/lib/libze_tracing_layer.so.1
+     61822:	 search cache=/etc/ld.so.cache
+     61822:	  trying file=/lib/x86_64-linux-gnu/libze_tracing_layer.so.1
+     61822:	
+     61822:	
+     61822:	calling init: /lib/x86_64-linux-gnu/libze_tracing_layer.so.1
+     61822:	
+     61822:	/lib/x86_64-linux-gnu/libze_intel_gpu.so.1: error: symbol lookup error: undefined symbol: zeGetCommandListExpProcAddrTable (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_intel_gpu.so.1: error: symbol lookup error: undefined symbol: zetGetMetricProgrammableExpProcAddrTable (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_intel_gpu.so.1: error: symbol lookup error: undefined symbol: zetGetMetricExpProcAddrTable (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_intel_gpu.so.1: error: symbol lookup error: undefined symbol: zesGetDeviceExpProcAddrTable (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_intel_gpu.so.1: error: symbol lookup error: undefined symbol: zesGetDriverExpProcAddrTable (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_intel_gpu.so.1: error: symbol lookup error: undefined symbol: zesGetFirmwareExpProcAddrTable (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_intel_gpu.so.1: error: symbol lookup error: undefined symbol: zesGetVFManagementExpProcAddrTable (fatal)
+Build with Macros:
+  GGML_SYCL_DNNL: yes
+  GGML_SYCL_F16: yes
+  GGML_SYCL_FORCE_MMQ: no
+  GGML_SYCL_SUPPORT_XMX: yes
+  GGML_SYCL_GRAPH: yes
+  GGML_SYCL_SUPPORT_LEVEL_ZERO_API: yes
+  GGML_SYCL_SUPPORT_VMM: yes
+Running with Environment Variables:
+  GGML_SYCL_DEBUG: 0
+  GGML_SYCL_DEV_DEBUG: 0
+  GGML_SYCL_DEV2DEV_MEMCPY: 0 (SYCL API)
+  GGML_SYCL_GET_MEM_API: 0 (Level Zero API)
+  GGML_SYCL_ENABLE_DNN: 1
+  GGML_SYCL_FA_ONEDNN: 1
+  GGML_SYCL_FA_ONEDNN_MAX_KV: 0
+  GGML_SYCL_ENABLE_MKL_FA: 1
+  GGML_SYCL_FA_DPAS: 1
+  GGML_SYCL_MEMTRACE: 0
+  GGML_SYCL_MEMTRACE_STEP: 64
+  GGML_SYCL_ENABLE_FLASH_ATTN: 1
+  GGML_SYCL_ENABLE_GRAPH: 0
+  GGML_SYCL_GRAPH_EVICTION_TIMEOUT: 10
+  GGML_SYCL_ENABLE_OPT: 1
+  GGML_SYCL_XMX_GATHER_TYPES: -1
+  GGML_SYCL_MMID_SCHED: 1
+  GGML_SYCL_XMX_GATHER_SHAPES: 255
+  GGML_SYCL_DYNAMIC_PRECISION: F16
+  GGML_SYCL_DYNAMIC_REQUIRED_PRECISION: F32
+  GGML_SYCL_ENABLE_VMM: 1
+  GGML_SYCL_ENABLE_FUSION: 1
+  GGML_SYCL_UPLOAD_STAGING_SLOTS: 4
+  GGML_SYCL_ENABLE_ESIMD: 1
+  GGML_SYCL_MMVQ_WIDE: 1
+  GGML_SYCL_ENABLE_XMX_ESIMD: 1
+  GGML_SYCL_XMX_MAX_COLS: 80
+  GGML_SYCL_XMX_GLU_MAX_COLS: 16
+  GGML_SYCL_PRIORITIZE_DMMV: 0
+  GGML_SYCL_USE_ASYNC_MEM_OP: 1
+  GGML_SYCL_USE_LEVEL_ZERO_API: 1
+  GGML_SYCL_USM_SYSTEM: 0
+  GGML_SYCL_BMG_VRAM_CHECK: 1
+  GGML_SYCL_ENABLE_HOST_PINNED_MEM: 1
+  GGML_SYCL_HOST_PINNED_MEM_2G: 0
+  GGML_SYCL_SPARSE_FA: 0
+  GGML_SYCL_SPARSE_FA_DEBUG: 0
+  GGML_SYCL_SPARSE_FA_MARGIN: 256
+     61822:	find library=libumf.so.1 [0]; searching
+     61822:	 search path=/srv/symbiont-bench/oneapi/lib		(LD_LIBRARY_PATH)
+     61822:	  trying file=/srv/symbiont-bench/oneapi/lib/libumf.so.1
+     61822:	
+     61822:	
+     61822:	calling init: /srv/symbiont-bench/oneapi/lib/libumf.so.1
+     61822:	
+     61822:	
+     61822:	calling init: /srv/symbiont-bench/oneapi/lib/libur_adapter_level_zero.so.0
+     61822:	
+     61822:	
+     61822:	calling init: /srv/symbiont-bench/oneapi/lib/libur_adapter_level_zero_v2.so.0
+     61822:	
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zelLoaderZerTracingLayerInit (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zelLoaderGetContext (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zeInitDrivers (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zeGetRTASBuilderProcAddrTable (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zeRTASBuilderCreateExt (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zeRTASBuilderGetBuildPropertiesExt (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zeRTASBuilderBuildExt (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zeRTASBuilderCommandListAppendCopyExt (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zeRTASBuilderDestroyExt (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zeGetRTASParallelOperationProcAddrTable (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zeRTASParallelOperationCreateExt (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zeRTASParallelOperationGetPropertiesExt (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zeRTASParallelOperationJoinExt (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zeRTASParallelOperationDestroyExt (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zeDriverRTASFormatCompatibilityCheckExt (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zeDriverGetDefaultContext (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zeDeviceImportExternalSemaphoreExt (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zeDeviceReleaseExternalSemaphoreExt (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zeDeviceGetVectorWidthPropertiesExt (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zeDeviceSynchronize (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zeDeviceGetAggregatedCopyOffloadIncrementValue (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zeDeviceGetRuntimeRequirements (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zeDeviceGetRuntimeRequirementsKey (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zeDeviceValidateRuntimeRequirements (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zeDeviceGetCounterBasedEventMaxValue (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zeCommandQueueGetFlags (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zeCommandQueueGetMode (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zeCommandQueueGetPriority (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zeCommandListAppendSignalExternalSemaphoreExt (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zeCommandListAppendWaitExternalSemaphoreExt (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zeCommandListAppendLaunchKernelWithParameters (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zeCommandListAppendLaunchKernelWithArguments (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zeCommandListAppendMemoryCopyWithParameters (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zeCommandListAppendMemoryFillWithParameters (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zeCommandListImmediateAppendCommandListsWithParameters (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zeCommandListGetFlags (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zeCommandListImmediateGetFlags (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zeCommandListImmediateGetMode (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zeCommandListImmediateGetPriority (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zeCommandListBeginGraphCaptureExt (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zeCommandListBeginCaptureIntoGraphExt (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zeCommandListIsGraphCaptureEnabledExt (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zeCommandListEndGraphCaptureExt (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zeCommandListGetGraphExt (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zeCommandListAppendGraphExt (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zeCommandListAppendHostFunction (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_intel_gpu.so.1: error: symbol lookup error: undefined symbol: zeGetCommandListExpProcAddrTable (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zeCommandListGetNextCommandIdWithKernelsExp (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zeCommandListUpdateMutableCommandKernelsExp (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zeCommandListIsMutableExp (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zeEventCounterBasedCreate (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zeEventCounterBasedGetIpcHandle (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zeEventCounterBasedOpenIpcHandle (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zeEventCounterBasedCloseIpcHandle (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zeEventCounterBasedGetDeviceAddress (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zeEventGetCounterBasedFlags (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zeKernelGetBinaryExp (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zeKernelGetAllocationPropertiesExp (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zeMemGetIpcHandleWithProperties (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zePhysicalMemGetProperties (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zeGetExecutableGraphProcAddrTable (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zeExecutableGraphGetSourceGraphExt (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zeExecutableGraphDestroyExt (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zeGetGraphProcAddrTable (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zeGraphCreateExt (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zeGraphGetPrimaryCommandListExt (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zeGraphSetDestructionCallbackExt (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zeGraphInstantiateExt (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zeGraphIsEmptyExt (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zeGraphDumpContentsExt (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zeGraphDestroyExt (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zetGetMetricDecoderExpProcAddrTable (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zetMetricDecoderCreateExp (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zetMetricDecoderDestroyExp (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zetMetricDecoderGetDecodableMetricsExp (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_intel_gpu.so.1: error: symbol lookup error: undefined symbol: zetGetMetricProgrammableExpProcAddrTable (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zetGetMetricTracerExpProcAddrTable (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zetMetricTracerCreateExp (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zetMetricTracerDestroyExp (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zetMetricTracerEnableExp (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zetMetricTracerDisableExp (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zetMetricTracerReadDataExp (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zetMetricTracerDecodeExp (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zetGetDeviceExpProcAddrTable (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zetDeviceGetConcurrentMetricGroupsExp (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zetDeviceCreateMetricGroupsFromMetricsExp (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zetDeviceEnableMetricsExp (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zetDeviceDisableMetricsExp (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zetGetCommandListExpProcAddrTable (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zetCommandListAppendMarkerExp (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_intel_gpu.so.1: error: symbol lookup error: undefined symbol: zetGetMetricExpProcAddrTable (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zetMetricCreateFromProgrammableExp2 (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zesDevicePciLinkSpeedUpdateExt (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_intel_gpu.so.1: error: symbol lookup error: undefined symbol: zesGetDeviceExpProcAddrTable (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zesDeviceEnumEnabledVFExp (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_intel_gpu.so.1: error: symbol lookup error: undefined symbol: zesGetDriverExpProcAddrTable (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_intel_gpu.so.1: error: symbol lookup error: undefined symbol: zesGetFirmwareExpProcAddrTable (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zesPowerGetUsage (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zesPowerGetLimitsExt2 (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zesPowerSetLimitsExt2 (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zesRasGetSupportedCategoriesExp (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zesRasGetStateExp2 (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zesRasGetConfigExp (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zesRasSetConfigExp (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_intel_gpu.so.1: error: symbol lookup error: undefined symbol: zesGetVFManagementExpProcAddrTable (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zesVFManagementGetVFCapabilitiesExp (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zesVFManagementGetVFMemoryUtilizationExp2 (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zesVFManagementGetVFEngineUtilizationExp2 (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zesVFManagementGetVFCapabilitiesExp2 (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zerGetGlobalProcAddrTable (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zerGetLastErrorDescription (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zerTranslateDeviceHandleToIdentifier (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zerTranslateIdentifierToDeviceHandle (fatal)
+     61822:	/lib/x86_64-linux-gnu/libze_loader.so.1: error: symbol lookup error: undefined symbol: zerGetDefaultContext (fatal)

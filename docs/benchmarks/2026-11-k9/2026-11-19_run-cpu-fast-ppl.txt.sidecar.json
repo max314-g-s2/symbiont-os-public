@@ -1,0 +1,42 @@
+{
+ "attempt": 1,
+ "background": {
+  "journal": {
+   "maintenance": [],
+   "other": [
+    "session-240.scope",
+    "session-241.scope",
+    "session-242.scope",
+    "session-243.scope",
+    "session-244.scope",
+    "session-246.scope",
+    "symbiont-bench-run-cpu-fast-ppl-a1.service",
+    "user-runtime-dir@1000.service",
+    "user@1000.service"
+   ],
+   "readable": true
+  },
+  "known": "the orchestrator's poll, one ssh login per minute",
+  "loadavg_max": 4.8,
+  "loadavg_min": 4.04,
+  "processes": [],
+  "units": []
+ },
+ "bytes": 182,
+ "command": "sudo -n systemd-run --quiet --collect --unit=symbiont-bench-run-cpu-fast-ppl-a1 --uid=@USER@ --gid=@USER@ -p SupplementaryGroups=render -p SupplementaryGroups=video -p WorkingDirectory=/srv/symbiont-bench -E HOME=/srv/symbiont-bench/home -E XDG_CACHE_HOME=/srv/symbiont-bench/home/.cache -E LC_ALL=C /usr/bin/python3 -I /srv/symbiont-bench/driver/bench_engine.py box exec --run /srv/symbiont-bench/runs/run-cpu-fast-ppl/1 -- /srv/symbiont-bench/bin/cpu/llama-b12359/llama-perplexity -m /srv/symbiont-bench/models/Qwen3.6-35B-A3B-Q4_K_M.gguf -f /srv/symbiont-bench/data/wikitext-2-raw/wiki.test.raw -c 512 --chunks 16",
+ "commit": "b1b770d90d94cad9e9ea5b993bdbc383a522fb28",
+ "date": "2026-11-19",
+ "exit": 0,
+ "fetched_original": "run-cpu-fast-ppl/1/stdout",
+ "file": "2026-11-19_run-cpu-fast-ppl.txt",
+ "finished": "2026-11-19T00:48:59+00:00",
+ "llama_cpp_version": "v1.0.0, release build b12359",
+ "machine": "reference_box",
+ "mark": "writing:bench",
+ "redactions": {},
+ "rerun": "none",
+ "sha256": "52d6ab1fbab8923555a1be32566415cd613e35eecbf3a9b8d44b46e134aec577",
+ "started": "2026-11-19T00:46:10+00:00",
+ "step": "run/cpu/fast/ppl",
+ "via": "unit"
+}

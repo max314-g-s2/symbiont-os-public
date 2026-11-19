@@ -1,0 +1,14 @@
+{
+ "bytes_per_second": 12057404,
+ "client": "curl",
+ "file": "mkl-2026.2.1-py2.py3-none-manylinux_2_28_x86_64.whl",
+ "index": "PyPI",
+ "licence": "Intel Simplified Software License",
+ "ok": true,
+ "seconds": 19.0,
+ "sha256": "76322a3abf512594ab7b4e82cb72df91e4e5d195498769aa8b292373c1ddd6d1",
+ "sha256_expected": "76322a3abf512594ab7b4e82cb72df91e4e5d195498769aa8b292373c1ddd6d1",
+ "size": 229090670,
+ "size_expected": 229090670,
+ "url": "https://files.pythonhosted.org/packages/e9/31/53bb8fd1098caaf2c634cae75a1abbc1d3c67089a085afa38eeea79f7ea7/mkl-2026.2.1-py2.py3-none-manylinux_2_28_x86_64.whl"
+}

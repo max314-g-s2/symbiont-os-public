@@ -1,0 +1,18 @@
+{
+ "attempt": 1,
+ "bytes": 261,
+ "command": "ls /sys/class/leds/",
+ "commit": "b1b770d90d94cad9e9ea5b993bdbc383a522fb28",
+ "date": "2026-11-18",
+ "exit": 0,
+ "fetched_original": "probe-leds-hwe/1/stdout",
+ "file": "2026-11-18_probe-leds-hwe.txt",
+ "llama_cpp_version": "v1.0.0, release build b12359",
+ "machine": "reference_box",
+ "mark": "read-only",
+ "redactions": {},
+ "rerun": "none",
+ "sha256": "4b42f915c1e4f9f9995b6b5e13e7d91f71a0418652c7408bedd725a51791c15e",
+ "step": "probe/leds-hwe",
+ "via": "ssh"
+}

@@ -1,0 +1,39 @@
+{
+ "attempt": 1,
+ "background": {
+  "journal": {
+   "maintenance": [],
+   "other": [
+    "session-1619.scope",
+    "session-1620.scope",
+    "session-1622.scope",
+    "session-1624.scope",
+    "user-runtime-dir@1000.service",
+    "user@1000.service"
+   ],
+   "readable": true
+  },
+  "known": "the orchestrator's poll, one ssh login per minute",
+  "loadavg_max": 3.35,
+  "loadavg_min": 0.84,
+  "processes": [],
+  "units": []
+ },
+ "bytes": 15765,
+ "command": "sudo -n systemd-run --quiet --collect --unit=symbiont-bench-run-vulkan-moe-kld-a1 --uid=@USER@ --gid=@USER@ -p SupplementaryGroups=render -p SupplementaryGroups=video -p WorkingDirectory=/srv/symbiont-bench -E HOME=/srv/symbiont-bench/home -E XDG_CACHE_HOME=/srv/symbiont-bench/home/.cache -E LC_ALL=C /usr/bin/python3 -I /srv/symbiont-bench/driver/bench_engine.py box exec --run /srv/symbiont-bench/runs/run-vulkan-moe-kld/1 -- /srv/symbiont-bench/bin/vulkan/llama-b12359/llama-perplexity -m /srv/symbiont-bench/models/gpt-oss-120b-MXFP4.gguf -c 512 --kl-divergence-base /srv/symbiont-bench/kld/moe.kld --kl-divergence -ngl 99 -lv 4",
+ "commit": "b1b770d90d94cad9e9ea5b993bdbc383a522fb28",
+ "date": "2026-11-19",
+ "exit": 0,
+ "fetched_original": "run-vulkan-moe-kld/1/stderr",
+ "file": "2026-11-19_run-vulkan-moe-kld.stderr.txt",
+ "finished": "2026-11-19T10:03:27+00:00",
+ "llama_cpp_version": "v1.0.0, release build b12359",
+ "machine": "reference_box",
+ "mark": "writing:bench",
+ "redactions": {},
+ "rerun": "none",
+ "sha256": "828c83d00bbb56229f040999a5125aa32458d5aa7924c0fc9dc2bc8a02bd856d",
+ "started": "2026-11-19T10:00:23+00:00",
+ "step": "run/vulkan/moe/kld",
+ "via": "unit"
+}

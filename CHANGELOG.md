@@ -32,3 +32,17 @@ All notable changes to SymbiontOS are recorded here. The format follows
   kick-off prompts, and the fresh-box blocks of `docs/dev_link.md`.
 - Quick-add of the T01b thread (documents only): O6 closed (the history is kept), D39 applied
   (the dev venv on Python 3.12), and the installer-journal block of `docs/dev_link.md` corrected.
+- Engine benchmark of T02 on the K9 (`scripts/bench_engine.py`): llama.cpp v1.0.0 on CPU and
+  Vulkan for the three model tiers and the two controls, SYCL not run; raw outputs with sidecars
+  under `docs/benchmarks/2026-11-k9/`, the report `docs/benchmarks/2026-11-k9.md`, and the
+  proposal for the backend and the manifest in the decision log.
+- Review fixes of T02 (answer A14, reported only): the address rule leaves engine log times and
+  `conformanceVersion` values alone; a perplexity value names the file of its final estimate; KL
+  divergence of Vulkan against the CPU's log-probabilities, Vulkan with its 16-bit floats off, the
+  CPU at 14 threads, the other Deep candidate as one more control, and both runs of every rerun
+  bench step in the report.
+- Review fixes of T02 (answer A15, reported only): disk identifiers are redacted in raw outputs
+  (`disk_id`), and the Vulkan archive's `llama-bench` with no device runs as two more cells.
+- The model manifest of T02 (answer A16): `installer/symbiont_install/models.json` with seven
+  entries (fast, fast-vision, deep, deep-moe, embed, rerank, qwen3-32b), their minimum RAM and VRAM
+  in bytes and their device per backend, and a test of its shape.

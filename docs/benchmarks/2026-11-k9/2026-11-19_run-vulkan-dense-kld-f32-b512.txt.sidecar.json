@@ -1,0 +1,44 @@
+{
+ "attempt": 1,
+ "background": {
+  "journal": {
+   "maintenance": [],
+   "other": [
+    "session-1675.scope",
+    "session-1676.scope",
+    "session-1677.scope",
+    "session-1678.scope",
+    "session-1680.scope",
+    "session-1682.scope",
+    "session-1684.scope",
+    "symbiont-bench-run-vulkan-dense-kld-f32-b512-a1.service",
+    "sysstat-collect.service",
+    "user-runtime-dir@1000.service",
+    "user@1000.service"
+   ],
+   "readable": true
+  },
+  "known": "the orchestrator's poll, one ssh login per minute",
+  "loadavg_max": 4.0,
+  "loadavg_min": 1.34,
+  "processes": [],
+  "units": []
+ },
+ "bytes": 3351,
+ "command": "sudo -n systemd-run --quiet --collect --unit=symbiont-bench-run-vulkan-dense-kld-f32-b512-a1 --uid=@USER@ --gid=@USER@ -p SupplementaryGroups=render -p SupplementaryGroups=video -p WorkingDirectory=/srv/symbiont-bench -E HOME=/srv/symbiont-bench/home -E XDG_CACHE_HOME=/srv/symbiont-bench/home/.cache -E LC_ALL=C /usr/bin/python3 -I /srv/symbiont-bench/driver/bench_engine.py box exec --run /srv/symbiont-bench/runs/run-vulkan-dense-kld-f32-b512/1 -- env GGML_VK_DISABLE_F16=1 /srv/symbiont-bench/bin/vulkan/llama-b12359/llama-perplexity -m /srv/symbiont-bench/models/gemma-4-31B-it-Q4_0.gguf -c 512 --kl-divergence-base /srv/symbiont-bench/kld/dense.kld --kl-divergence -b 512 -ub 512 -ngl 99 -lv 4",
+ "commit": "b1b770d90d94cad9e9ea5b993bdbc383a522fb28",
+ "date": "2026-11-19",
+ "exit": 0,
+ "fetched_original": "run-vulkan-dense-kld-f32-b512/1/stdout",
+ "file": "2026-11-19_run-vulkan-dense-kld-f32-b512.txt",
+ "finished": "2026-11-19T10:20:25+00:00",
+ "llama_cpp_version": "v1.0.0, release build b12359",
+ "machine": "reference_box",
+ "mark": "writing:bench",
+ "redactions": {},
+ "rerun": "none",
+ "sha256": "f8b4c19b859d24c6a4263c50529f0ca6672985826f1b437412b6cc4114845ecc",
+ "started": "2026-11-19T10:16:37+00:00",
+ "step": "run/vulkan/dense/kld-f32-b512",
+ "via": "unit"
+}

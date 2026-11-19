@@ -1,0 +1,11 @@
+0.00.734.338 W load: control-looking token:    212 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.00.734.400 W load: control-looking token:     50 '<|tool_response>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.00.742.383 W load: '</s>' is a normal token here, removing it from EOG list
+0.09.577.596 I cmn          init: llama threadpool init, n_threads = 4
+0.10.451.240 I 
+0.10.451.310 I system_info: n_threads = 4 (n_threads_batch = 4) / 18 | CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX_VNNI = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | LLAMAFILE = 1 | OPENMP = 1 | REPACK = 1 | 
+0.10.451.367 I perplexity: saving all logits to /srv/symbiont-bench/kld/dense.kld
+0.10.451.371 I perplexity: tokenizing the input ..
+0.11.180.034 I perplexity: tokenization took 728.655 ms
+0.11.180.239 I perplexity: calculating perplexity over 16 chunks, n_ctx=512, batch_size=2048, n_seq=4
+4.26.045.656 I perplexity: 254.79 seconds per pass - ETA 17.18.577.454 I Final estimate: PPL = 2437.0820 +/- 219.07148

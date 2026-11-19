@@ -1,0 +1,43 @@
+{
+ "attempt": 1,
+ "background": {
+  "journal": {
+   "maintenance": [],
+   "other": [
+    "session-2133.scope",
+    "session-2134.scope",
+    "session-2135.scope",
+    "session-2136.scope",
+    "session-2137.scope",
+    "session-2139.scope",
+    "session-2142.scope",
+    "symbiont-bench-run-vulkan-deep-alt-kld-a1.service",
+    "user-runtime-dir@1000.service",
+    "user@1000.service"
+   ],
+   "readable": true
+  },
+  "known": "the orchestrator's poll, one ssh login per minute",
+  "loadavg_max": 2.76,
+  "loadavg_min": 0.23,
+  "processes": [],
+  "units": []
+ },
+ "bytes": 16581,
+ "command": "sudo -n systemd-run --quiet --collect --unit=symbiont-bench-run-vulkan-deep-alt-kld-a1 --uid=@USER@ --gid=@USER@ -p SupplementaryGroups=render -p SupplementaryGroups=video -p WorkingDirectory=/srv/symbiont-bench -E HOME=/srv/symbiont-bench/home -E XDG_CACHE_HOME=/srv/symbiont-bench/home/.cache -E LC_ALL=C /usr/bin/python3 -I /srv/symbiont-bench/driver/bench_engine.py box exec --run /srv/symbiont-bench/runs/run-vulkan-deep-alt-kld/1 -- /srv/symbiont-bench/bin/vulkan/llama-b12359/llama-perplexity -m /srv/symbiont-bench/models/Qwen3.8-27B-Q4_K_M.gguf -c 512 --kl-divergence-base /srv/symbiont-bench/kld/deep-alt.kld --kl-divergence -ngl 99 -lv 4",
+ "commit": "b1b770d90d94cad9e9ea5b993bdbc383a522fb28",
+ "date": "2026-11-19",
+ "exit": 0,
+ "fetched_original": "run-vulkan-deep-alt-kld/1/stderr",
+ "file": "2026-11-19_run-vulkan-deep-alt-kld.stderr.txt",
+ "finished": "2026-11-19T13:16:42+00:00",
+ "llama_cpp_version": "v1.0.0, release build b12359",
+ "machine": "reference_box",
+ "mark": "writing:bench",
+ "redactions": {},
+ "rerun": "none",
+ "sha256": "c15faad97a23a1baf46cc7d576e0dfd17cb3993de8efb324bf17627c37342406",
+ "started": "2026-11-19T13:12:44+00:00",
+ "step": "run/vulkan/deep-alt/kld",
+ "via": "unit"
+}

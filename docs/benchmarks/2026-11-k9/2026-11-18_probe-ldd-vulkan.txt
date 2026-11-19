@@ -1,0 +1,371 @@
+/srv/symbiont-bench/bin/vulkan/llama-b12359/llama-server:
+	linux-vdso.so.1 (0x00007cb3c3f54000)
+	libllama-server-impl.so => /srv/symbiont-bench/bin/vulkan/llama-b12359/libllama-server-impl.so (0x00007cb3c3800000)
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x00007cb3c3400000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007cb3c37cc000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007cb3c3000000)
+	libllama-common.so.1 => /srv/symbiont-bench/bin/vulkan/llama-b12359/libllama-common.so.1 (0x00007cb3c2a00000)
+	libmtmd.so.1 => /srv/symbiont-bench/bin/vulkan/llama-b12359/libmtmd.so.1 (0x00007cb3c2600000)
+	libllama.so.1 => /srv/symbiont-bench/bin/vulkan/llama-b12359/libllama.so.1 (0x00007cb3c2000000)
+	libggml.so.1 => /srv/symbiont-bench/bin/vulkan/llama-b12359/libggml.so.1 (0x00007cb3c37c0000)
+	libggml-base.so.1 => /srv/symbiont-bench/bin/vulkan/llama-b12359/libggml-base.so.1 (0x00007cb3c36ee000)
+	libssl.so.3 => /lib/x86_64-linux-gnu/libssl.so.3 (0x00007cb3c3356000)
+	libcrypto.so.3 => /lib/x86_64-linux-gnu/libcrypto.so.3 (0x00007cb3c1a00000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007cb3c326d000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007cb3c3f56000)
+	libgomp.so.1 => not found
+/srv/symbiont-bench/bin/vulkan/llama-b12359/llama-bench:
+	linux-vdso.so.1 (0x00007bb73c60e000)
+	libllama-bench-impl.so => /srv/symbiont-bench/bin/vulkan/llama-b12359/libllama-bench-impl.so (0x00007bb73c598000)
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x00007bb73c200000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007bb73c564000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007bb73be00000)
+	libllama-common.so.1 => /srv/symbiont-bench/bin/vulkan/llama-b12359/libllama-common.so.1 (0x00007bb73b800000)
+	libllama.so.1 => /srv/symbiont-bench/bin/vulkan/llama-b12359/libllama.so.1 (0x00007bb73b200000)
+	libggml.so.1 => /srv/symbiont-bench/bin/vulkan/llama-b12359/libggml.so.1 (0x00007bb73c556000)
+	libggml-base.so.1 => /srv/symbiont-bench/bin/vulkan/llama-b12359/libggml-base.so.1 (0x00007bb73c484000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007bb73c117000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007bb73c610000)
+	libssl.so.3 => /lib/x86_64-linux-gnu/libssl.so.3 (0x00007bb73c06d000)
+	libcrypto.so.3 => /lib/x86_64-linux-gnu/libcrypto.so.3 (0x00007bb73ac00000)
+	libgomp.so.1 => not found
+/srv/symbiont-bench/bin/vulkan/llama-b12359/llama-perplexity:
+	linux-vdso.so.1 (0x000075b69b936000)
+	libllama-perplexity-impl.so => /srv/symbiont-bench/bin/vulkan/llama-b12359/libllama-perplexity-impl.so (0x000075b69b903000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x000075b69b600000)
+	libllama-common.so.1 => /srv/symbiont-bench/bin/vulkan/llama-b12359/libllama-common.so.1 (0x000075b69b000000)
+	libllama.so.1 => /srv/symbiont-bench/bin/vulkan/llama-b12359/libllama.so.1 (0x000075b69aa00000)
+	libggml-base.so.1 => /srv/symbiont-bench/bin/vulkan/llama-b12359/libggml-base.so.1 (0x000075b69b82b000)
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x000075b69a600000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x000075b69af17000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x000075b69b5d2000)
+	/lib64/ld-linux-x86-64.so.2 (0x000075b69b938000)
+	libssl.so.3 => /lib/x86_64-linux-gnu/libssl.so.3 (0x000075b69a956000)
+	libcrypto.so.3 => /lib/x86_64-linux-gnu/libcrypto.so.3 (0x000075b69a000000)
+	libggml.so.1 => /srv/symbiont-bench/bin/vulkan/llama-b12359/libggml.so.1 (0x000075b69b81b000)
+	libgomp.so.1 => not found
+/srv/symbiont-bench/bin/vulkan/llama-b12359/libggml-base.so:
+	linux-vdso.so.1 (0x00007ea0db7b0000)
+	libgomp.so.1 => not found
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x00007ea0db400000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007ea0db317000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007ea0db6a2000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007ea0db000000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007ea0db7b2000)
+/srv/symbiont-bench/bin/vulkan/llama-b12359/libggml-cpu-alderlake.so:
+	linux-vdso.so.1 (0x000077da4c932000)
+	libggml-base.so.1 => /srv/symbiont-bench/bin/vulkan/llama-b12359/libggml-base.so.1 (0x000077da4c687000)
+	libgomp.so.1 => not found
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x000077da4c400000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x000077da4c317000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x000077da4c2e9000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x000077da4c000000)
+	/lib64/ld-linux-x86-64.so.2 (0x000077da4c934000)
+	libgomp.so.1 => not found
+/srv/symbiont-bench/bin/vulkan/llama-b12359/libggml-cpu-cannonlake.so:
+	linux-vdso.so.1 (0x000075aef357c000)
+	libggml-base.so.1 => /srv/symbiont-bench/bin/vulkan/llama-b12359/libggml-base.so.1 (0x000075aef32ab000)
+	libgomp.so.1 => not found
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x000075aef3000000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x000075aef2f17000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x000075aef2ee9000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x000075aef2c00000)
+	/lib64/ld-linux-x86-64.so.2 (0x000075aef357e000)
+	libgomp.so.1 => not found
+/srv/symbiont-bench/bin/vulkan/llama-b12359/libggml-cpu-cascadelake.so:
+	linux-vdso.so.1 (0x00007b597654d000)
+	libggml-base.so.1 => /srv/symbiont-bench/bin/vulkan/llama-b12359/libggml-base.so.1 (0x00007b5976278000)
+	libgomp.so.1 => not found
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x00007b5975e00000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007b5976189000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007b597615b000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007b5975a00000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007b597654f000)
+	libgomp.so.1 => not found
+/srv/symbiont-bench/bin/vulkan/llama-b12359/libggml-cpu-cooperlake.so:
+	linux-vdso.so.1 (0x00007bcef4eac000)
+	libggml-base.so.1 => /srv/symbiont-bench/bin/vulkan/llama-b12359/libggml-base.so.1 (0x00007bcef4bd7000)
+	libgomp.so.1 => not found
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x00007bcef4800000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007bcef4ae8000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007bcef4aba000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007bcef4400000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007bcef4eae000)
+	libgomp.so.1 => not found
+/srv/symbiont-bench/bin/vulkan/llama-b12359/libggml-cpu-haswell.so:
+	linux-vdso.so.1 (0x00007f63767ec000)
+	libggml-base.so.1 => /srv/symbiont-bench/bin/vulkan/llama-b12359/libggml-base.so.1 (0x00007f6376541000)
+	libgomp.so.1 => not found
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x00007f6376200000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007f6376117000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007f637650d000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f6375e00000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007f63767ee000)
+	libgomp.so.1 => not found
+/srv/symbiont-bench/bin/vulkan/llama-b12359/libggml-cpu-icelake.so:
+	linux-vdso.so.1 (0x00007b9eb627b000)
+	libggml-base.so.1 => /srv/symbiont-bench/bin/vulkan/llama-b12359/libggml-base.so.1 (0x00007b9eb5fa6000)
+	libgomp.so.1 => not found
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x00007b9eb5c00000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007b9eb5eb7000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007b9eb5e89000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007b9eb5800000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007b9eb627d000)
+	libgomp.so.1 => not found
+/srv/symbiont-bench/bin/vulkan/llama-b12359/libggml-cpu-ivybridge.so:
+	linux-vdso.so.1 (0x000073be45b2f000)
+	libggml-base.so.1 => /srv/symbiont-bench/bin/vulkan/llama-b12359/libggml-base.so.1 (0x000073be45891000)
+	libgomp.so.1 => not found
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x000073be45600000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x000073be45517000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x000073be454e9000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x000073be45200000)
+	/lib64/ld-linux-x86-64.so.2 (0x000073be45b31000)
+	libgomp.so.1 => not found
+/srv/symbiont-bench/bin/vulkan/llama-b12359/libggml-cpu-piledriver.so:
+	linux-vdso.so.1 (0x00007f51bf2ef000)
+	libggml-base.so.1 => /srv/symbiont-bench/bin/vulkan/llama-b12359/libggml-base.so.1 (0x00007f51bf052000)
+	libgomp.so.1 => not found
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x00007f51bec00000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007f51bef63000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007f51bef35000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f51be800000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007f51bf2f1000)
+	libgomp.so.1 => not found
+/srv/symbiont-bench/bin/vulkan/llama-b12359/libggml-cpu-sandybridge.so:
+	linux-vdso.so.1 (0x00007b29f902b000)
+	libggml-base.so.1 => /srv/symbiont-bench/bin/vulkan/llama-b12359/libggml-base.so.1 (0x00007b29f8d94000)
+	libgomp.so.1 => not found
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x00007b29f8a00000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007b29f8ca5000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007b29f89d2000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007b29f8600000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007b29f902d000)
+	libgomp.so.1 => not found
+/srv/symbiont-bench/bin/vulkan/llama-b12359/libggml-cpu-sapphirerapids.so:
+	linux-vdso.so.1 (0x00007300acd77000)
+	libggml-base.so.1 => /srv/symbiont-bench/bin/vulkan/llama-b12359/libggml-base.so.1 (0x00007300acc9d000)
+	libgomp.so.1 => not found
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x00007300ac600000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007300ac917000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007300acc69000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007300ac200000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007300acd79000)
+	libgomp.so.1 => not found
+/srv/symbiont-bench/bin/vulkan/llama-b12359/libggml-cpu-skylakex.so:
+	linux-vdso.so.1 (0x000071b42f028000)
+	libggml-base.so.1 => /srv/symbiont-bench/bin/vulkan/llama-b12359/libggml-base.so.1 (0x000071b42ed57000)
+	libgomp.so.1 => not found
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x000071b42ea00000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x000071b42e917000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x000071b42ed23000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x000071b42e600000)
+	/lib64/ld-linux-x86-64.so.2 (0x000071b42f02a000)
+	libgomp.so.1 => not found
+/srv/symbiont-bench/bin/vulkan/llama-b12359/libggml-cpu-sse42.so:
+	linux-vdso.so.1 (0x000071e51dbfd000)
+	libggml-base.so.1 => /srv/symbiont-bench/bin/vulkan/llama-b12359/libggml-base.so.1 (0x000071e51d9c0000)
+	libgomp.so.1 => not found
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x000071e51d600000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x000071e51d8d1000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x000071e51d8a3000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x000071e51d200000)
+	/lib64/ld-linux-x86-64.so.2 (0x000071e51dbff000)
+	libgomp.so.1 => not found
+/srv/symbiont-bench/bin/vulkan/llama-b12359/libggml-cpu-x64.so:
+	linux-vdso.so.1 (0x000075923a0eb000)
+	libggml-base.so.1 => /srv/symbiont-bench/bin/vulkan/llama-b12359/libggml-base.so.1 (0x0000759239eaf000)
+	libgomp.so.1 => not found
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x0000759239c00000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x0000759239b17000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x0000759239ae9000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x0000759239800000)
+	/lib64/ld-linux-x86-64.so.2 (0x000075923a0ed000)
+	libgomp.so.1 => not found
+/srv/symbiont-bench/bin/vulkan/llama-b12359/libggml-cpu-zen4.so:
+	linux-vdso.so.1 (0x000070c2f861d000)
+	libggml-base.so.1 => /srv/symbiont-bench/bin/vulkan/llama-b12359/libggml-base.so.1 (0x000070c2f8348000)
+	libgomp.so.1 => not found
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x000070c2f8000000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x000070c2f7f17000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x000070c2f8314000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x000070c2f7c00000)
+	/lib64/ld-linux-x86-64.so.2 (0x000070c2f861f000)
+	libgomp.so.1 => not found
+/srv/symbiont-bench/bin/vulkan/llama-b12359/libggml-rpc.so:
+	linux-vdso.so.1 (0x000075f30397e000)
+	libggml-base.so.1 => /srv/symbiont-bench/bin/vulkan/llama-b12359/libggml-base.so.1 (0x000075f303864000)
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x000075f303400000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x000075f303830000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x000075f303000000)
+	/lib64/ld-linux-x86-64.so.2 (0x000075f303980000)
+	libgomp.so.1 => not found
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x000075f303745000)
+/srv/symbiont-bench/bin/vulkan/llama-b12359/libggml.so:
+	linux-vdso.so.1 (0x000074866e50c000)
+	libggml-base.so.1 => /srv/symbiont-bench/bin/vulkan/llama-b12359/libggml-base.so.1 (0x000074866e426000)
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x000074866e000000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x000074866e3f2000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x000074866dc00000)
+	libgomp.so.1 => not found
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x000074866e307000)
+	/lib64/ld-linux-x86-64.so.2 (0x000074866e50e000)
+/srv/symbiont-bench/bin/vulkan/llama-b12359/libggml-vulkan.so:
+	linux-vdso.so.1 (0x00007b3bbf178000)
+	libggml-base.so.1 => /srv/symbiont-bench/bin/vulkan/llama-b12359/libggml-base.so.1 (0x00007b3bbc92e000)
+	libvulkan.so.1 => /lib/x86_64-linux-gnu/libvulkan.so.1 (0x00007b3bbc8b0000)
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x00007b3bbc600000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007b3bbc517000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007b3bbf13c000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007b3bbc200000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007b3bbf17a000)
+	libgomp.so.1 => not found
+/srv/symbiont-bench/bin/vulkan/llama-b12359/libllama-batched-bench-impl.so:
+	linux-vdso.so.1 (0x0000739216e45000)
+	libllama-common.so.1 => /srv/symbiont-bench/bin/vulkan/llama-b12359/libllama-common.so.1 (0x0000739216800000)
+	libllama.so.1 => /srv/symbiont-bench/bin/vulkan/llama-b12359/libllama.so.1 (0x0000739216200000)
+	libggml-base.so.1 => /srv/symbiont-bench/bin/vulkan/llama-b12359/libggml-base.so.1 (0x000073921672e000)
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x0000739215e00000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x0000739216dfd000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x0000739215a00000)
+	libssl.so.3 => /lib/x86_64-linux-gnu/libssl.so.3 (0x0000739216684000)
+	libcrypto.so.3 => /lib/x86_64-linux-gnu/libcrypto.so.3 (0x0000739215400000)
+	libggml.so.1 => /srv/symbiont-bench/bin/vulkan/llama-b12359/libggml.so.1 (0x0000739216def000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x0000739216117000)
+	/lib64/ld-linux-x86-64.so.2 (0x0000739216e47000)
+	libgomp.so.1 => not found
+/srv/symbiont-bench/bin/vulkan/llama-b12359/libllama-bench-impl.so:
+	linux-vdso.so.1 (0x00007323381b5000)
+	libllama-common.so.1 => /srv/symbiont-bench/bin/vulkan/llama-b12359/libllama-common.so.1 (0x0000732337a00000)
+	libllama.so.1 => /srv/symbiont-bench/bin/vulkan/llama-b12359/libllama.so.1 (0x0000732337400000)
+	libggml.so.1 => /srv/symbiont-bench/bin/vulkan/llama-b12359/libggml.so.1 (0x0000732338138000)
+	libggml-base.so.1 => /srv/symbiont-bench/bin/vulkan/llama-b12359/libggml-base.so.1 (0x0000732338066000)
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x0000732337000000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x0000732337f75000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007323379d2000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x0000732336c00000)
+	libssl.so.3 => /lib/x86_64-linux-gnu/libssl.so.3 (0x0000732337928000)
+	libcrypto.so.3 => /lib/x86_64-linux-gnu/libcrypto.so.3 (0x0000732336600000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007323381b7000)
+	libgomp.so.1 => not found
+/srv/symbiont-bench/bin/vulkan/llama-b12359/libllama-cli-impl.so:
+	linux-vdso.so.1 (0x00007efa5af7b000)
+	libllama-server-impl.so => /srv/symbiont-bench/bin/vulkan/llama-b12359/libllama-server-impl.so (0x00007efa5a600000)
+	libllama-common.so.1 => /srv/symbiont-bench/bin/vulkan/llama-b12359/libllama-common.so.1 (0x00007efa5a000000)
+	libllama.so.1 => /srv/symbiont-bench/bin/vulkan/llama-b12359/libllama.so.1 (0x00007efa59a00000)
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x00007efa59600000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007efa5af03000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007efa59200000)
+	libmtmd.so.1 => /srv/symbiont-bench/bin/vulkan/llama-b12359/libmtmd.so.1 (0x00007efa58e00000)
+	libggml.so.1 => /srv/symbiont-bench/bin/vulkan/llama-b12359/libggml.so.1 (0x00007efa5aef5000)
+	libggml-base.so.1 => /srv/symbiont-bench/bin/vulkan/llama-b12359/libggml-base.so.1 (0x00007efa5ae23000)
+	libssl.so.3 => /lib/x86_64-linux-gnu/libssl.so.3 (0x00007efa5ad79000)
+	libcrypto.so.3 => /lib/x86_64-linux-gnu/libcrypto.so.3 (0x00007efa58800000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007efa59f17000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007efa5af7d000)
+	libgomp.so.1 => not found
+/srv/symbiont-bench/bin/vulkan/llama-b12359/libllama-common.so:
+	linux-vdso.so.1 (0x00007334e7e2d000)
+	libllama.so.1 => /srv/symbiont-bench/bin/vulkan/llama-b12359/libllama.so.1 (0x00007334e7200000)
+	libssl.so.3 => /lib/x86_64-linux-gnu/libssl.so.3 (0x00007334e7d75000)
+	libcrypto.so.3 => /lib/x86_64-linux-gnu/libcrypto.so.3 (0x00007334e6c00000)
+	libggml.so.1 => /srv/symbiont-bench/bin/vulkan/llama-b12359/libggml.so.1 (0x00007334e7d69000)
+	libggml-base.so.1 => /srv/symbiont-bench/bin/vulkan/llama-b12359/libggml-base.so.1 (0x00007334e772e000)
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x00007334e6800000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007334e7117000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007334e7700000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007334e6400000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007334e7e2f000)
+	libgomp.so.1 => not found
+/srv/symbiont-bench/bin/vulkan/llama-b12359/libllama-completion-impl.so:
+	linux-vdso.so.1 (0x00007cea3aaad000)
+	libllama-common.so.1 => /srv/symbiont-bench/bin/vulkan/llama-b12359/libllama-common.so.1 (0x00007cea3a400000)
+	libllama.so.1 => /srv/symbiont-bench/bin/vulkan/llama-b12359/libllama.so.1 (0x00007cea39e00000)
+	libggml-base.so.1 => /srv/symbiont-bench/bin/vulkan/llama-b12359/libggml-base.so.1 (0x00007cea3a9b6000)
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x00007cea39a00000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007cea3a982000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007cea39600000)
+	libssl.so.3 => /lib/x86_64-linux-gnu/libssl.so.3 (0x00007cea3a356000)
+	libcrypto.so.3 => /lib/x86_64-linux-gnu/libcrypto.so.3 (0x00007cea39000000)
+	libggml.so.1 => /srv/symbiont-bench/bin/vulkan/llama-b12359/libggml.so.1 (0x00007cea3a974000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007cea39d17000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007cea3aaaf000)
+	libgomp.so.1 => not found
+/srv/symbiont-bench/bin/vulkan/llama-b12359/libllama-fit-params-impl.so:
+	linux-vdso.so.1 (0x00007940cf26d000)
+	libllama-common.so.1 => /srv/symbiont-bench/bin/vulkan/llama-b12359/libllama-common.so.1 (0x00007940cec00000)
+	libllama.so.1 => /srv/symbiont-bench/bin/vulkan/llama-b12359/libllama.so.1 (0x00007940ce600000)
+	libggml-base.so.1 => /srv/symbiont-bench/bin/vulkan/llama-b12359/libggml-base.so.1 (0x00007940cf188000)
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x00007940ce200000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007940cebd2000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007940cde00000)
+	libssl.so.3 => /lib/x86_64-linux-gnu/libssl.so.3 (0x00007940ceb28000)
+	libcrypto.so.3 => /lib/x86_64-linux-gnu/libcrypto.so.3 (0x00007940cd800000)
+	libggml.so.1 => /srv/symbiont-bench/bin/vulkan/llama-b12359/libggml.so.1 (0x00007940cf174000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007940ce517000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007940cf26f000)
+	libgomp.so.1 => not found
+/srv/symbiont-bench/bin/vulkan/llama-b12359/libllama-perplexity-impl.so:
+	linux-vdso.so.1 (0x000076eba139a000)
+	libllama-common.so.1 => /srv/symbiont-bench/bin/vulkan/llama-b12359/libllama-common.so.1 (0x000076eba0e00000)
+	libllama.so.1 => /srv/symbiont-bench/bin/vulkan/llama-b12359/libllama.so.1 (0x000076eba0800000)
+	libggml-base.so.1 => /srv/symbiont-bench/bin/vulkan/llama-b12359/libggml-base.so.1 (0x000076eba0d2e000)
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x000076eba0400000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x000076eba0717000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x000076eba0d00000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x000076eba0000000)
+	libssl.so.3 => /lib/x86_64-linux-gnu/libssl.so.3 (0x000076eba0356000)
+	libcrypto.so.3 => /lib/x86_64-linux-gnu/libcrypto.so.3 (0x000076eb9fa00000)
+	libggml.so.1 => /srv/symbiont-bench/bin/vulkan/llama-b12359/libggml.so.1 (0x000076eba0cf4000)
+	/lib64/ld-linux-x86-64.so.2 (0x000076eba139c000)
+	libgomp.so.1 => not found
+/srv/symbiont-bench/bin/vulkan/llama-b12359/libllama-quantize-impl.so:
+	linux-vdso.so.1 (0x0000734c8ae15000)
+	libllama-common.so.1 => /srv/symbiont-bench/bin/vulkan/llama-b12359/libllama-common.so.1 (0x0000734c8a800000)
+	libllama.so.1 => /srv/symbiont-bench/bin/vulkan/llama-b12359/libllama.so.1 (0x0000734c8a200000)
+	libggml-base.so.1 => /srv/symbiont-bench/bin/vulkan/llama-b12359/libggml-base.so.1 (0x0000734c8a72e000)
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x0000734c89e00000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x0000734c8adc6000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x0000734c89a00000)
+	libssl.so.3 => /lib/x86_64-linux-gnu/libssl.so.3 (0x0000734c8a684000)
+	libcrypto.so.3 => /lib/x86_64-linux-gnu/libcrypto.so.3 (0x0000734c89400000)
+	libggml.so.1 => /srv/symbiont-bench/bin/vulkan/llama-b12359/libggml.so.1 (0x0000734c8adb8000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x0000734c8a117000)
+	/lib64/ld-linux-x86-64.so.2 (0x0000734c8ae17000)
+	libgomp.so.1 => not found
+/srv/symbiont-bench/bin/vulkan/llama-b12359/libllama-server-impl.so:
+	linux-vdso.so.1 (0x000076edbdc26000)
+	libllama-common.so.1 => /srv/symbiont-bench/bin/vulkan/llama-b12359/libllama-common.so.1 (0x000076edbce00000)
+	libmtmd.so.1 => /srv/symbiont-bench/bin/vulkan/llama-b12359/libmtmd.so.1 (0x000076edbca00000)
+	libllama.so.1 => /srv/symbiont-bench/bin/vulkan/llama-b12359/libllama.so.1 (0x000076edbc400000)
+	libggml.so.1 => /srv/symbiont-bench/bin/vulkan/llama-b12359/libggml.so.1 (0x000076edbdc12000)
+	libggml-base.so.1 => /srv/symbiont-bench/bin/vulkan/llama-b12359/libggml-base.so.1 (0x000076edbcd2e000)
+	libssl.so.3 => /lib/x86_64-linux-gnu/libssl.so.3 (0x000076edbdb60000)
+	libcrypto.so.3 => /lib/x86_64-linux-gnu/libcrypto.so.3 (0x000076edbbe00000)
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x000076edbba00000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x000076edbcc45000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x000076edbd3d2000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x000076edbb600000)
+	/lib64/ld-linux-x86-64.so.2 (0x000076edbdc28000)
+	libgomp.so.1 => not found
+/srv/symbiont-bench/bin/vulkan/llama-b12359/libllama.so:
+	linux-vdso.so.1 (0x00007892401d4000)
+	libggml.so.1 => /srv/symbiont-bench/bin/vulkan/llama-b12359/libggml.so.1 (0x00007892401c0000)
+	libggml-base.so.1 => /srv/symbiont-bench/bin/vulkan/llama-b12359/libggml-base.so.1 (0x00007892400ee000)
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x000078923f800000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x000078923fb17000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007892400ba000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x000078923f400000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007892401d6000)
+	libgomp.so.1 => not found
+/srv/symbiont-bench/bin/vulkan/llama-b12359/libmtmd.so:
+	linux-vdso.so.1 (0x00007ba8fc15e000)
+	libllama.so.1 => /srv/symbiont-bench/bin/vulkan/llama-b12359/libllama.so.1 (0x00007ba8fb800000)
+	libggml.so.1 => /srv/symbiont-bench/bin/vulkan/llama-b12359/libggml.so.1 (0x00007ba8fc14a000)
+	libggml-base.so.1 => /srv/symbiont-bench/bin/vulkan/llama-b12359/libggml-base.so.1 (0x00007ba8fc078000)
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x00007ba8fb400000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007ba8fbd17000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007ba8fc042000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007ba8fb000000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007ba8fc160000)
+	libgomp.so.1 => not found

@@ -1,0 +1,129 @@
+{
+ "answers": [
+  {
+   "content": "Paris",
+   "elapsed_s": 3.628,
+   "id": 1,
+   "pass": true,
+   "raw": {
+    "choices": [
+     {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+       "content": "Paris",
+       "role": "assistant"
+      }
+     }
+    ],
+    "created": 1795071553,
+    "id": "chatcmpl-rIGjhvwfRAXzPsz3KwEps2pVPklLhMoO",
+    "model": "/srv/symbiont-bench/models/Qwen3.8-27B-Q4_K_M.gguf",
+    "object": "chat.completion",
+    "system_fingerprint": "b12359-b1b770d90",
+    "timings": {
+     "cache_n": 0,
+     "predicted_ms": 398.384,
+     "predicted_n": 2,
+     "predicted_per_second": 2.510140969516848,
+     "predicted_per_token_ms": 398.384,
+     "prompt_ms": 3225.996,
+     "prompt_n": 26,
+     "prompt_per_second": 8.05952642222743,
+     "prompt_per_token_ms": 124.07676923076923
+    },
+    "usage": {
+     "completion_tokens": 2,
+     "prompt_tokens": 26,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "total_tokens": 28
+    }
+   },
+   "reasoning_chars": 0,
+   "status": 200,
+   "timings": {
+    "cache_n": 0,
+    "predicted_ms": 398.384,
+    "predicted_n": 2,
+    "predicted_per_second": 2.510140969516848,
+    "prompt_ms": 3225.996,
+    "prompt_n": 26,
+    "prompt_per_second": 8.05952642222743
+   },
+   "why": "pass"
+  }
+ ],
+ "ctx": 8192,
+ "devices": [
+  {
+   "device": "Vulkan0",
+   "free_mib": "64873",
+   "id": "0000:00:02.0",
+   "name": "Intel(R) Arc(tm) Graphics (MTL)"
+  }
+ ],
+ "memory": {
+  "after_answers": {
+   "MemAvailable": 77947920384,
+   "MemTotal": 100777136128,
+   "Shmem": 21003096064,
+   "SwapFree": 8567263232
+  },
+  "after_load": {
+   "MemAvailable": 78192570368,
+   "MemTotal": 100777136128,
+   "Shmem": 20985917440,
+   "SwapFree": 8567263232
+  },
+  "before": {
+   "MemAvailable": 99180711936,
+   "MemTotal": 100777136128,
+   "Shmem": 91512832,
+   "SwapFree": 8567263232
+  },
+  "server": {
+   "VmHWM": 391659520,
+   "VmRSS": 391659520
+  }
+ },
+ "model": "Qwen3.8-27B-Q4_K_M.gguf",
+ "starts": [
+  {
+   "cache_bytes_after": 5045021,
+   "first_answer": "Paris",
+   "health_to_first_token_s": 3.293,
+   "health_to_second_token_s": 3.231,
+   "kind": "single",
+   "memory_after_load": {
+    "MemAvailable": 78192570368,
+    "MemTotal": 100777136128,
+    "Shmem": 20985917440,
+    "SwapFree": 8567263232
+   },
+   "memory_before": {
+    "MemAvailable": 99180711936,
+    "MemTotal": 100777136128,
+    "Shmem": 91512832,
+    "SwapFree": 8567263232
+   },
+   "residency_before": {
+    "method": "mincore",
+    "res": 0,
+    "share": 0.0,
+    "size": 19403684480
+   },
+   "server_after_load": {
+    "VmHWM": 207482880,
+    "VmRSS": 207482880
+   },
+   "start_to_first_token_s": 16.846,
+   "start_to_health_s": 13.552
+  }
+ ],
+ "summary": {
+  "pass": 1,
+  "total": 1
+ }
+}

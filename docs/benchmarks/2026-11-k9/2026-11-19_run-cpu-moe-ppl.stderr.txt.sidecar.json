@@ -1,0 +1,43 @@
+{
+ "attempt": 1,
+ "background": {
+  "journal": {
+   "maintenance": [],
+   "other": [
+    "session-868.scope",
+    "session-869.scope",
+    "session-870.scope",
+    "session-872.scope",
+    "session-874.scope",
+    "session-877.scope",
+    "session-879.scope",
+    "symbiont-bench-run-cpu-moe-ppl-a1.service",
+    "user-runtime-dir@1000.service",
+    "user@1000.service"
+   ],
+   "readable": true
+  },
+  "known": "the orchestrator's poll, one ssh login per minute",
+  "loadavg_max": 3.97,
+  "loadavg_min": 1.9,
+  "processes": [],
+  "units": []
+ },
+ "bytes": 1212,
+ "command": "sudo -n systemd-run --quiet --collect --unit=symbiont-bench-run-cpu-moe-ppl-a1 --uid=@USER@ --gid=@USER@ -p SupplementaryGroups=render -p SupplementaryGroups=video -p WorkingDirectory=/srv/symbiont-bench -E HOME=/srv/symbiont-bench/home -E XDG_CACHE_HOME=/srv/symbiont-bench/home/.cache -E LC_ALL=C /usr/bin/python3 -I /srv/symbiont-bench/driver/bench_engine.py box exec --run /srv/symbiont-bench/runs/run-cpu-moe-ppl/1 -- /srv/symbiont-bench/bin/cpu/llama-b12359/llama-perplexity -m /srv/symbiont-bench/models/gpt-oss-120b-MXFP4.gguf -f /srv/symbiont-bench/data/wikitext-2-raw/wiki.test.raw -c 512 --chunks 16",
+ "commit": "b1b770d90d94cad9e9ea5b993bdbc383a522fb28",
+ "date": "2026-11-19",
+ "exit": 0,
+ "fetched_original": "run-cpu-moe-ppl/1/stderr",
+ "file": "2026-11-19_run-cpu-moe-ppl.stderr.txt",
+ "finished": "2026-11-19T04:36:34+00:00",
+ "llama_cpp_version": "v1.0.0, release build b12359",
+ "machine": "reference_box",
+ "mark": "writing:bench",
+ "redactions": {},
+ "rerun": "none",
+ "sha256": "4e2a88950358196014e9804be6400cff7d97de70ff749f80326607474e3062a6",
+ "started": "2026-11-19T04:31:03+00:00",
+ "step": "run/cpu/moe/ppl",
+ "via": "unit"
+}
