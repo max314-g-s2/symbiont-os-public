@@ -1,0 +1,6 @@
+total 0
+drwxr-xr-x 2 root root         80 Nov 18 23:22 by-path
+crw-rw---- 1 root video  226,   1 Nov 19 05:10 card1
+crw-rw---- 1 root render 226, 128 Nov 18 23:22 renderD128
+render:x:993:
+video:x:44:

@@ -1,0 +1,4 @@
+enp170s0:
+  dhcp4: true
+enp171s0:
+  dhcp4: true

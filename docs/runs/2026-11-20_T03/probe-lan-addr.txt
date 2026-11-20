@@ -1,0 +1,7 @@
+enp170s0         UP             10.10.10.1/24 <ipv6> 
+IDX LINK     TYPE     OPERATIONAL SETUP
+  1 lo       loopback carrier     unmanaged
+  2 enp170s0 ether    routable    configured
+  3 enp171s0 ether    routable    configured
+
+3 links listed.

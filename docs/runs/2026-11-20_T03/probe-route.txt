@@ -1,0 +1,1 @@
+default via <ipv4> dev enp171s0 proto dhcp src <ipv4> metric 100 

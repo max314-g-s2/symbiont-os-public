@@ -26,13 +26,11 @@ class K9DetectTest(unittest.TestCase):
         self.assertEqual(report["cpu"]["virt_flag"], "vmx")
         self.assertTrue(report["cpu"]["kvm_device"])
         self.assertEqual(report["cpu"]["iommu"], {"acpi_table": "DMAR", "active_units": 2})
-        self.assertEqual(report["memory"]["total_bytes"], 100494970880)
+        self.assertEqual(report["memory"]["total_bytes"], 100777136128)
         self.assertTrue(report["storage"]["root"]["luks"])
         self.assertEqual(report["storage"]["volume_groups"][0]["name"], "ubuntu-vg")
         self.assertEqual(report["storage"]["root_free_bytes"], 85 * 1000**3)
-        self.assertEqual(
-            [d["path"] for d in report["storage"]["disks"]], ["/dev/sda", "/dev/nvme0n1"]
-        )
+        self.assertEqual([d["path"] for d in report["storage"]["disks"]], ["/dev/nvme0n1"])
         self.assertEqual(report["default_route_iface"], "enp171s0")
         self.assertEqual(
             report["tpm"], {"present": True, "version_major": 2, "resource_manager": True}
@@ -40,7 +38,8 @@ class K9DetectTest(unittest.TestCase):
         self.assertTrue(all(p["reachable"] for p in report["internet"]))
 
     def test_nics_physical_virtual_and_wireless(self) -> None:
-        nics = {n["name"]: n for n in hw.detect_nics(build_k9_host(self.root))}
+        # The synthetic files: the real box has no bridge and no Wi-Fi adapter plugged in.
+        nics = {n["name"]: n for n in hw.detect_nics(build_k9_host(self.root, nics="synthetic"))}
         self.assertEqual(
             sorted(nics), ["docker0", "enp170s0", "enp171s0", "lo", "virbr0", "wlx00005e005303"]
         )
@@ -60,6 +59,22 @@ class K9DetectTest(unittest.TestCase):
             self.assertFalse(nics[name]["physical"], name)
         wired = [n["name"] for n in hw.wired_nics(nics.values())]
         self.assertEqual(wired, ["enp170s0", "enp171s0"])
+
+    def test_real_ports_carry_r8169_and_are_up(self) -> None:
+        nics = {n["name"]: n for n in hw.detect_nics(build_k9_host(self.root))}
+        self.assertEqual(sorted(nics), ["enp170s0", "enp171s0", "lo"])
+        for name in ("enp170s0", "enp171s0"):
+            nic = nics[name]
+            self.assertEqual((nic["driver"], nic["bus"], nic["admin_up"]), ("r8169", "pci", True))
+
+    def test_administrative_state_from_flags(self) -> None:
+        host = build_k9_host(
+            self.root, nic_attrs={"enp170s0": {"flags": "0x1002"}, "enp171s0": {"flags": "0x1003"}}
+        )
+        nics = {n["name"]: n for n in hw.detect_nics(host)}
+        self.assertIs(nics["enp170s0"]["admin_up"], False)
+        self.assertIs(nics["enp171s0"]["admin_up"], True)
+        self.assertIs(nics["lo"]["admin_up"], True)  # lo is up (flags 0x9 in the capture)
 
     def test_graphics(self) -> None:
         graphics = hw.detect_gpus(build_k9_host(self.root))
@@ -89,7 +104,7 @@ class K9DetectTest(unittest.TestCase):
         self.assertEqual(
             seen,
             [
-                "http://archive.ubuntu.com/ubuntu/",
+                "http://us.archive.ubuntu.com/ubuntu/",
                 "http://security.ubuntu.com/ubuntu/",
                 "https://github.com",
                 "https://huggingface.co",

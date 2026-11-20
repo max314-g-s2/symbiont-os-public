@@ -27,6 +27,7 @@ import platform
 import re
 import shlex
 import shutil
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -61,6 +62,7 @@ GPU_VENDORS = {"8086": "intel", "10de": "nvidia", "1002": "amd"}
 # VGA compatible controller, 3D controller, Display controller.
 GPU_CLASSES = ("0300", "0302", "0380")
 ARPHRD_ETHER = 1  # /sys/class/net/<if>/type for Ethernet and Wi-Fi
+IFF_UP = 0x1  # /sys/class/net/<if>/flags: the administrative state
 
 
 class ParseError(ValueError):
@@ -111,9 +113,19 @@ class Host:
     environ: Mapping[str, str] = field(default_factory=lambda: dict(os.environ))
     machine: str = field(default_factory=platform.machine)
     kernel: str = field(default_factory=platform.release)
+    # Phases 01 to 03 read and write configuration files under fs_root, and wait with these two.
+    fs_root: Path = Path("/")
+    sleep: Callable[[float], None] = time.sleep
+    monotonic: Callable[[], float] = time.monotonic
 
     def sys(self, rel: str) -> Path:
         return self.sys_root / rel
+
+    def path(self, absolute: str) -> Path:
+        """An absolute path of the box, under ``fs_root`` (which tests point at a scratch tree)."""
+        if not absolute.startswith("/"):
+            raise ValueError(f"not an absolute path: {absolute!r}")
+        return self.fs_root / absolute.lstrip("/")
 
     def read(self, path: Path) -> str | None:
         """Text of a sysfs/procfs/etc file, stripped; None if it cannot be read.
@@ -353,6 +365,24 @@ def parse_vulkaninfo_summary(text: str) -> dict[str, Any]:
     return {"instance_version": instance, "devices": devices}
 
 
+def parse_default_routes(text: str) -> list[tuple[int, str]]:
+    """/proc/net/route: every default route that is up, as (metric, interface), lowest first."""
+    routes: list[tuple[int, str]] = []
+    for line in text.splitlines()[1:]:
+        fields = line.split()
+        if len(fields) < 8:
+            continue
+        iface, dest, _gw, flags, _ref, _use, metric, mask = fields[:8]
+        try:
+            up = int(flags, 16) & 0x1
+            metric_value = int(metric)
+        except ValueError:
+            continue
+        if dest == "00000000" and mask == "00000000" and up:
+            routes.append((metric_value, iface))
+    return sorted(routes)
+
+
 def parse_proc_net_route(text: str) -> str | None:
     """/proc/net/route: the interface of the default route with the lowest metric."""
     best: tuple[int, str] | None = None
@@ -468,6 +498,16 @@ def _link_name(path: Path) -> str | None:
         return None
 
 
+def _admin_up(flags: str | None) -> bool | None:
+    """IFF_UP of the ``flags`` attribute (a hex number such as ``0x1003``); None if unreadable."""
+    if not flags:
+        return None
+    try:
+        return bool(int(flags, 16) & IFF_UP)
+    except ValueError:
+        return None
+
+
 def detect_nics(host: Host) -> list[dict[str, Any]]:
     """Network interfaces from /sys/class/net. Virtual ones live under /sys/devices/virtual."""
     net = host.sys("class/net")
@@ -488,6 +528,7 @@ def detect_nics(host: Host) -> list[dict[str, Any]]:
         type_text = host.read(entry / "type")
         carrier = host.read(entry / "carrier")
         speed = host.read(entry / "speed")
+        flags = host.read(entry / "flags")
         nics.append(
             {
                 "name": entry.name,
@@ -499,6 +540,7 @@ def detect_nics(host: Host) -> list[dict[str, Any]]:
                 "pci_slot": _link_name(device) if bus == "pci" else None,
                 "wireless": (entry / "wireless").exists() or (entry / "phy80211").exists(),
                 "operstate": host.read(entry / "operstate"),
+                "admin_up": _admin_up(flags),
                 "carrier": None if carrier is None else carrier == "1",
                 "speed_mbps": int(speed) if speed and speed.isdigit() else None,
             }
@@ -514,6 +556,11 @@ def wired_nics(nics: Iterable[dict[str, Any]]) -> list[dict[str, Any]]:
 def detect_default_route(host: Host) -> str | None:
     text = host.read(host.proc_root / "net/route")
     return parse_proc_net_route(text) if text else None
+
+
+def detect_default_routes(host: Host) -> list[tuple[int, str]]:
+    text = host.read(host.proc_root / "net/route")
+    return parse_default_routes(text) if text else []
 
 
 def detect_gpus(host: Host) -> dict[str, Any]:

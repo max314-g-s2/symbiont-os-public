@@ -17,6 +17,9 @@ Conventions:
 - Values are never machine literals: they come from `config.json`, detection (`hardware.json`) or
   `defaults.py`. Secrets are rendered only into files with mode 600.
 
-Planned template families: `netplan/`, `systemd-networkd/`, `dnsmasq/`, `unbound/`, `nftables/`,
-`systemd/` (units), `compose/` (Vault, Studio), `cloud-init/`, `libvirt/` (networks and domain
-XML), `nginx/`, `searxng/`.
+Families of phases 01 to 03 (T03): `sysctl/`, `tmpfiles/`, `apt/` (phase 01); `netplan/`,
+`systemd-networkd/`, `systemd/`, `dnsmasq/`, `unbound/`, `resolv/`, `nftables/`, `cloud-init/`
+(phase 02); `dropbear/`, `initramfs/`, `cryptsetup/` (phase 03). Each is rendered and checked in
+`installer/tests/test_t03_templates.py`; the tools' own checks run on the box before a file is
+activated. Planned for later phases: `compose/` (Vault, Studio), `cloud-init/` (VMs), `libvirt/`
+(networks and domain XML), `nginx/`, `searxng/`.

@@ -1,0 +1,14 @@
+# Phase 02: the LAN, facing the user's computer. The box holds the first host address of
+# lan_subnet and no gateway (the LAN is not an uplink). optional: true keeps the boot from waiting
+# for this port (T03 plan review, R2); the networkd drop-in symbiont-carrier.conf gives it its
+# address without a cable (G13). IPv6 link-local stays on (D31).
+network:
+  version: 2
+  renderer: networkd
+  ethernets:
+    {{ lan.iface }}:
+      dhcp4: false
+      dhcp6: false
+      addresses:
+        - "{{ lan.cidr }}"
+      optional: true

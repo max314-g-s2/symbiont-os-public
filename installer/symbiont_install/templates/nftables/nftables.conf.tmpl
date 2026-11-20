@@ -1,0 +1,33 @@
+#!/usr/sbin/nft -f
+# Phase 02: the base ruleset, the reference build's without the parts of later phases. The table
+# is declared, deleted and defined again, so loading it twice gives the same rules and leaves
+# other tables alone. Interfaces are named with iifname and oifname (lo excepted): the ruleset
+# loads before the network is up and before a Wi-Fi adapter carries its stable name (R4).
+table inet {{ table }}
+delete table inet {{ table }}
+table inet {{ table }} {
+	chain input {
+		type filter hook input priority filter; policy drop;
+		ct state established,related accept
+		ct state invalid drop
+		iif "lo" accept
+		meta l4proto { icmp, ipv6-icmp } accept
+		iifname "{{ lan.iface }}" accept
+		# DHCP replies to the box's own client on the WAN.
+		iifname "{{ wan.iface }}" udp dport 68 accept
+		# SSH from the router's side, as in the reference build (O11 decides the release).
+		iifname "{{ wan.iface }}" tcp dport {{ ssh_port }} accept
+	}
+
+	chain forward {
+		type filter hook forward priority filter; policy drop;
+		ct state established,related accept
+		ct state invalid drop
+		iifname "{{ lan.iface }}" oifname "{{ wan.iface }}" accept
+	}
+
+	chain postrouting {
+		type nat hook postrouting priority srcnat; policy accept;
+		oifname "{{ wan.iface }}" ip saddr {{ lan.subnet }} masquerade
+	}
+}

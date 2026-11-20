@@ -33,7 +33,8 @@ PORT_ENGINE_EMBEDDINGS = 8082
 # --- Instances and VMs (Plan Section 6) ------------------------------------------------------
 
 INSTANCE_NAMES = {"vault": "Vault", "studio": "Studio"}
-VM_RAM_GB = 16
+# D54: two VMs of 12 GiB beside the Deep MoE model loaded alone fit a box of the 96 GB class.
+VM_RAM_GB = 12
 
 # --- Paths on the box ------------------------------------------------------------------------
 
@@ -52,18 +53,72 @@ SECRETS_DIR = "/etc/symbiont/secrets"
 # /etc/os-release ID -> accepted VERSION_ID values (D4: Ubuntu Server 24.04.x).
 SUPPORTED_OS = {"ubuntu": ("24.04",)}
 
-# PROVISIONAL floors: the plan defines no thresholds. RAM: Section 10's smallest tier is a
-# 32 GB box, minus slack because MemTotal is lower than the installed RAM (firmware and iGPU
-# reservations). Disk: an estimate from the Fast tier, embeddings, reranker and recogniser,
-# two VM disks and the container images.
-# TODO(S2): set both from the engine benchmark and the frozen model manifest.
-MIN_RAM_BYTES = 30 * 1024**3
+# Floors (D54). RAM: v0.1 requires a box of the 96 GB class; 89 GiB are two VMs of 12 GiB,
+# 61 GiB for the Deep MoE model loaded alone, 2 GiB for the embedding and reranker models and
+# 2 GiB for the host. Disk: still PROVISIONAL (D54): the model part of the lineup is known, the
+# VM disks, the images and the Library are measured in T05 and T06.
+MIN_RAM_BYTES = 89 * 1024**3
 MIN_FREE_DISK_BYTES = 200 * 1000**3
 
 # Hosts the later phases download from (llama.cpp releases, models). The Ubuntu archive mirrors
 # are read from the box's apt sources at run time.
 INTERNET_PROBE_URLS = ("https://github.com", "https://huggingface.co")
 INTERNET_PROBE_TIMEOUT_S = 10.0
+
+# --- Phases 01 to 03 (D60: each value named in the T03 plan and approved by its thread) ------
+
+# Phase 01, base. The CPU governor of every core (the reference build's choice).
+CPU_GOVERNOR = "performance"
+# The engine's account (spec 4.1) and the groups of the render node (T02 ran its GPU steps so).
+ENGINE_USER = "symbiont-llm"
+ENGINE_GROUPS = ("render", "video")
+# How long dpkg and apt wait for a lock held by Ubuntu's own apt services. An assumption.
+APT_LOCK_TIMEOUT_S = 600
+
+SYSCTL_CONF = "/etc/sysctl.d/60-symbiont.conf"
+GOVERNOR_TMPFILES = "/etc/tmpfiles.d/symbiont-governor.conf"
+APT_PIN = "/etc/apt/preferences.d/symbiont-no-snapd"
+
+# Phase 02, network. The DHCP pool as host offsets inside lan_subnet, and its lease time
+# (the reference build's range in its /24).
+DHCP_POOL_OFFSETS = (50, 150)
+DHCP_LEASE_TIME = "24h"
+# Local names live under .lan, never .local (G11).
+LOCAL_DOMAIN = "lan"
+# Unbound listens on loopback only, on this port; dnsmasq forwards to it.
+RESOLVER_PORT = 5353
+# The stable name a USB Wi-Fi adapter gets before netplan runs (G8); outside the kernel's own
+# names, which systemd.link(5) warns against.
+WIFI_IFACE_NAME = "symwifi0"
+# OpenSSH on the box, accepted on the WAN side as in the reference build (O11 is open).
+SSH_PORT = 22
+# SymbiontOS's own nftables table.
+NFT_TABLE = "symbiont"
+# How long phase 02 waits after an apply for the LAN address, the default route, a Wi-Fi lease.
+# An assumption.
+NETWORK_SETTLE_TIMEOUT_S = 90
+
+NETWORK_FILE = "network.json"  # in STATE_DIR: the resolved cable roles
+NETWORK_BACKUP_DIR = "/var/lib/symbiont/network-backup"
+NETPLAN_DIR = "/etc/netplan"
+NETPLAN_LAN = "60-symbiont-lan.yaml"
+NETPLAN_WAN = "60-symbiont-wan.yaml"
+NETWORKD_DIR = "/etc/systemd/network"
+WIFI_LINK = "10-symbiont-wifi.link"
+LAN_CARRIER_DROPIN = "symbiont-carrier.conf"
+DNSMASQ_CONF = "/etc/dnsmasq.d/symbiont.conf"
+DNSMASQ_DROPIN = "/etc/systemd/system/dnsmasq.service.d/symbiont-lan.conf"
+UNBOUND_CONF = "/etc/unbound/unbound.conf.d/symbiont.conf"
+RESOLV_CONF = "/etc/resolv.conf"
+NFTABLES_CONF = "/etc/nftables.conf"
+CLOUD_INIT_NET_CFG = "/etc/cloud/cloud.cfg.d/99-symbiont-network.cfg"
+
+# Phase 03, disk unlock at boot. dropbear in the initramfs answers here (spec 4.3, 5b).
+UNLOCK_SSH_PORT = 22
+UNLOCK_FILE = "unlock.json"  # in STATE_DIR: the initramfs host keys for the install report
+DROPBEAR_DIR = "/etc/dropbear/initramfs"
+INITRAMFS_UNLOCK_CONF = "/etc/initramfs-tools/conf.d/symbiont-unlock"
+INITRAMFS_NETPLAN_SCRIPT = "/etc/initramfs-tools/scripts/init-bottom/symbiont-netplan"
 
 # --- Progress and state ----------------------------------------------------------------------
 

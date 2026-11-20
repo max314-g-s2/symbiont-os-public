@@ -1,0 +1,9 @@
+# Phase 02 (G10, T03 plan review R3): dnsmasq binds the LAN address, so at boot it starts only
+# once networkd has configured the LAN, with or without a cable; a restart covers the rest.
+[Unit]
+Wants=systemd-networkd-wait-online@{{ lan.iface }}:no-carrier.service
+After=systemd-networkd-wait-online@{{ lan.iface }}:no-carrier.service
+
+[Service]
+Restart=on-failure
+RestartSec=5

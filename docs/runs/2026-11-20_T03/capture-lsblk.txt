@@ -1,0 +1,92 @@
+{
+   "blockdevices": [
+      {
+         "name": "nvme0n1",
+         "path": "/dev/nvme0n1",
+         "type": "disk",
+         "size": 1000204886016,
+         "fstype": null,
+         "mountpoints": [
+             null
+         ],
+         "model": "Samsung SSD 990 PRO 1TB",
+         "tran": "nvme",
+         "rm": false,
+         "ro": false,
+         "children": [
+            {
+               "name": "nvme0n1p1",
+               "path": "/dev/nvme0n1p1",
+               "type": "part",
+               "size": 1127219200,
+               "fstype": "vfat",
+               "mountpoints": [
+                   "/boot/efi"
+               ],
+               "model": null,
+               "tran": "nvme",
+               "rm": false,
+               "ro": false
+            },{
+               "name": "nvme0n1p2",
+               "path": "/dev/nvme0n1p2",
+               "type": "part",
+               "size": 2147483648,
+               "fstype": "ext4",
+               "mountpoints": [
+                   "/boot"
+               ],
+               "model": null,
+               "tran": "nvme",
+               "rm": false,
+               "ro": false
+            },{
+               "name": "nvme0n1p3",
+               "path": "/dev/nvme0n1p3",
+               "type": "part",
+               "size": 996927340544,
+               "fstype": "crypto_LUKS",
+               "mountpoints": [
+                   null
+               ],
+               "model": null,
+               "tran": "nvme",
+               "rm": false,
+               "ro": false,
+               "children": [
+                  {
+                     "name": "dm_crypt-0",
+                     "path": "/dev/mapper/dm_crypt-0",
+                     "type": "crypt",
+                     "size": 996910563328,
+                     "fstype": "LVM2_member",
+                     "mountpoints": [
+                         null
+                     ],
+                     "model": null,
+                     "tran": null,
+                     "rm": false,
+                     "ro": false,
+                     "children": [
+                        {
+                           "name": "ubuntu--vg-ubuntu--lv",
+                           "path": "/dev/mapper/ubuntu--vg-ubuntu--lv",
+                           "type": "lvm",
+                           "size": 107374182400,
+                           "fstype": "ext4",
+                           "mountpoints": [
+                               "/"
+                           ],
+                           "model": null,
+                           "tran": null,
+                           "rm": false,
+                           "ro": false
+                        }
+                     ]
+                  }
+               ]
+            }
+         ]
+      }
+   ]
+}

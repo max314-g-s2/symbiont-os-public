@@ -1,0 +1,4 @@
+total 0
+lrwxrwxrwx 1 root root 0 Nov 19 14:11 enp170s0 -> ../../devices/pci0000:00/0000:00:1c.0/0000:aa:00.0/net/enp170s0
+lrwxrwxrwx 1 root root 0 Nov 19 14:11 enp171s0 -> ../../devices/pci0000:00/0000:00:1c.5/0000:ab:00.0/net/enp171s0
+lrwxrwxrwx 1 root root 0 Nov 19 04:40 lo -> ../../devices/virtual/net/lo

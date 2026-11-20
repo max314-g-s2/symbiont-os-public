@@ -1,0 +1,20 @@
+{"ts":"2026-11-20T04:08:08.589Z","phase":"02_network","step":null,"status":"running","pct":null,"msg":"Network"}
+{"ts":"2026-11-20T04:08:08.602Z","phase":"02_network","step":"roles","status":"running","pct":5,"msg":"finding the cable roles by function (D55)"}
+{"ts":"2026-11-20T04:08:08.603Z","phase":"02_network","step":"roles","status":"done","pct":5,"msg":""}
+{"ts":"2026-11-20T04:08:08.603Z","phase":"02_network","step":"packages","status":"running","pct":15,"msg":"dnsmasq, unbound, nftables"}
+{"ts":"2026-11-20T04:08:14.182Z","phase":"02_network","step":"packages","status":"done","pct":15,"msg":""}
+{"ts":"2026-11-20T04:08:14.183Z","phase":"02_network","step":"checks","status":"running","pct":25,"msg":"each file checked by its own tool"}
+{"ts":"2026-11-20T04:08:14.764Z","phase":"02_network","step":"checks","status":"done","pct":25,"msg":""}
+{"ts":"2026-11-20T04:08:14.764Z","phase":"02_network","step":"firewall","status":"running","pct":35,"msg":"the base ruleset"}
+{"ts":"2026-11-20T04:08:14.935Z","phase":"02_network","step":"firewall","status":"done","pct":35,"msg":""}
+{"ts":"2026-11-20T04:08:14.935Z","phase":"02_network","step":"wifi-link","status":"running","pct":45,"msg":"the Wi-Fi adapter's stable name (G8)"}
+{"ts":"2026-11-20T04:08:14.935Z","phase":"02_network","step":"wifi-link","status":"done","pct":45,"msg":""}
+{"ts":"2026-11-20T04:08:14.935Z","phase":"02_network","step":"netplan","status":"running","pct":55,"msg":"netplan for the LAN and the WAN"}
+{"ts":"2026-11-20T04:08:17.315Z","phase":"02_network","step":"netplan","status":"done","pct":55,"msg":""}
+{"ts":"2026-11-20T04:08:17.316Z","phase":"02_network","step":"resolver","status":"running","pct":70,"msg":"Unbound on loopback; resolv.conf locked (G12)"}
+{"ts":"2026-11-20T04:08:18.071Z","phase":"02_network","step":"resolver","status":"done","pct":70,"msg":""}
+{"ts":"2026-11-20T04:08:18.071Z","phase":"02_network","step":"dnsmasq","status":"running","pct":85,"msg":"DHCP and DNS on the LAN"}
+{"ts":"2026-11-20T04:08:18.648Z","phase":"02_network","step":"dnsmasq","status":"done","pct":85,"msg":""}
+{"ts":"2026-11-20T04:08:18.648Z","phase":"02_network","step":"roles-file","status":"running","pct":95,"msg":"the roles kept for the later phases"}
+{"ts":"2026-11-20T04:08:18.659Z","phase":"02_network","step":"roles-file","status":"done","pct":95,"msg":""}
+{"ts":"2026-11-20T04:08:18.989Z","phase":"02_network","step":null,"status":"done","pct":100,"msg":"","data":{"roles":{"lan":"enp170s0","wan":"enp171s0","wan_kind":"ethernet","adapter":null,"adapter_mac":null,"decided_by":"default route","notice":null},"lan":{"address":"10.10.10.1/24","pool":["10.10.10.50","10.10.10.150"]},"changed":["/etc/nftables.conf","/etc/netplan/60-symbiont-lan.yaml","/etc/netplan/60-symbiont-wan.yaml","/etc/systemd/network/10-netplan-enp170s0.network.d/symbiont-carrier.conf","/etc/cloud/cloud.cfg.d/99-symbiont-network.cfg","/etc/unbound/unbound.conf.d/symbiont.conf","/etc/resolv.conf","/etc/dnsmasq.d/symbiont.conf","/etc/systemd/system/dnsmasq.service.d/symbiont-lan.conf"],"backed_up":["/etc/netplan/50-cloud-init.yaml"],"packages":{"installed":[["dnsmasq-base","2.91-0ubuntu0.24.04.2"],["dnsmasq","2.91-0ubuntu0.24.04.2"],["libevent-2.1-7t64","2.1.12-stable-9ubuntu2.2"],["libhiredis1.1.0","1.2.0-6ubuntu3"],["unbound","1.19.2-1ubuntu3.12"],["dns-root-data","2024071801~ubuntu0.24.04.1"]]}}}

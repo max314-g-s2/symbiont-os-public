@@ -1,0 +1,2 @@
+DHCPDISCOVER(enp170s0) <mac>
+DHCPOFFER(enp170s0) 10.10.10.120 <mac>

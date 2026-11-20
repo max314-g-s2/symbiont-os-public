@@ -1,0 +1,2 @@
+total 4
+-rw------- 1 root root 99 Nov 18 06:30 50-cloud-init.yaml

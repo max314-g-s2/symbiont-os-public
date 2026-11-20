@@ -1,0 +1,21 @@
+Started symbiont-install-02-wifi-2.service - /opt/symbiont/tree/bootstrap.sh --config /opt/symbiont/config.json --phase 02.
+{"ts":"2026-11-20T06:17:43.311Z","phase":"02_network","step":null,"status":"running","pct":null,"msg":"Network"}
+{"ts":"2026-11-20T06:17:43.334Z","phase":"02_network","step":"roles","status":"running","pct":5,"msg":"finding the cable roles by function (D55)"}
+{"ts":"2026-11-20T06:17:43.336Z","phase":"02_network","step":"roles","status":"done","pct":5,"msg":""}
+{"ts":"2026-11-20T06:17:43.336Z","phase":"02_network","step":"packages","status":"running","pct":15,"msg":"dnsmasq, unbound, nftables"}
+{"ts":"2026-11-20T06:17:43.668Z","phase":"02_network","step":"packages","status":"done","pct":15,"msg":""}
+{"ts":"2026-11-20T06:17:43.668Z","phase":"02_network","step":"checks","status":"running","pct":25,"msg":"each file checked by its own tool"}
+{"ts":"2026-11-20T06:17:44.139Z","phase":"02_network","step":"checks","status":"done","pct":25,"msg":""}
+{"ts":"2026-11-20T06:17:44.139Z","phase":"02_network","step":"firewall","status":"running","pct":35,"msg":"the base ruleset"}
+{"ts":"2026-11-20T06:17:44.271Z","phase":"02_network","step":"firewall","status":"done","pct":35,"msg":""}
+{"ts":"2026-11-20T06:17:44.271Z","phase":"02_network","step":"wifi-link","status":"running","pct":45,"msg":"the Wi-Fi adapter's stable name (G8)"}
+{"ts":"2026-11-20T06:17:44.295Z","phase":"02_network","step":"wifi-link","status":"done","pct":45,"msg":""}
+{"ts":"2026-11-20T06:17:44.295Z","phase":"02_network","step":"netplan","status":"running","pct":55,"msg":"netplan for the LAN and the WAN"}
+{"ts":"2026-11-20T06:17:53.189Z","phase":"02_network","step":"netplan","status":"done","pct":55,"msg":""}
+{"ts":"2026-11-20T06:17:53.190Z","phase":"02_network","step":"resolver","status":"running","pct":70,"msg":"Unbound on loopback; resolv.conf locked (G12)"}
+{"ts":"2026-11-20T06:17:53.716Z","phase":"02_network","step":"resolver","status":"done","pct":70,"msg":""}
+{"ts":"2026-11-20T06:17:53.716Z","phase":"02_network","step":"dnsmasq","status":"running","pct":85,"msg":"DHCP and DNS on the LAN"}
+{"ts":"2026-11-20T06:17:54.293Z","phase":"02_network","step":"dnsmasq","status":"done","pct":85,"msg":""}
+{"ts":"2026-11-20T06:17:54.294Z","phase":"02_network","step":"roles-file","status":"running","pct":95,"msg":"the roles kept for the later phases"}
+{"ts":"2026-11-20T06:17:54.310Z","phase":"02_network","step":"roles-file","status":"done","pct":95,"msg":""}
+{"ts":"2026-11-20T06:17:55.782Z","phase":"02_network","step":null,"status":"done","pct":100,"msg":"","data":{"roles":{"lan":"enp170s0","wan":"symwifi0","wan_kind":"wifi","adapter":"wlx<mac>","adapter_mac":"<mac>","decided_by":"wifi key","notice":null},"lan":{"address":"10.10.10.1/24","pool":["10.10.10.50","10.10.10.150"]},"changed":["/etc/netplan/60-symbiont-wan.yaml","/etc/dnsmasq.d/symbiont.conf"],"backed_up":[],"packages":{"installed":[]}}}

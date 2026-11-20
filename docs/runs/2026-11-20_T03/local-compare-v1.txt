@@ -1,0 +1,33 @@
+V1: hardware.json of the real preflight (the dry run's report) against Session 0's fixtures
+
+format:
+  only in the real report: $.graphics.vulkan.devices (list)
+  only in the real report: $.graphics.vulkan.devices[] (object)
+  only in the real report: $.graphics.vulkan.devices[].apiVersion (str)
+  only in the real report: $.graphics.vulkan.devices[].conformanceVersion (str)
+  only in the real report: $.graphics.vulkan.devices[].deviceID (str)
+  only in the real report: $.graphics.vulkan.devices[].deviceName (str)
+  only in the real report: $.graphics.vulkan.devices[].deviceType (str)
+  only in the real report: $.graphics.vulkan.devices[].deviceUUID (str)
+  only in the real report: $.graphics.vulkan.devices[].driverID (str)
+  only in the real report: $.graphics.vulkan.devices[].driverInfo (str)
+  only in the real report: $.graphics.vulkan.devices[].driverName (str)
+  only in the real report: $.graphics.vulkan.devices[].driverUUID (str)
+  only in the real report: $.graphics.vulkan.devices[].driverVersion (str)
+  only in the real report: $.graphics.vulkan.devices[].index (str)
+  only in the real report: $.graphics.vulkan.devices[].vendorID (str)
+  only in the real report: $.graphics.vulkan.instance_version (str)
+  no key only in the fixtures' report
+  no type differs
+
+values as measured (hardware description only):
+  memory total: differs: real 100777136128; fixtures 100494970880
+  CPU: same: real 'Intel(R) Core(TM) Ultra 5 125H'; fixtures 'Intel(R) Core(TM) Ultra 5 125H'
+  logical CPUs: differs: real 18; fixtures 2
+  root on LUKS: same: real True; fixtures True
+  disk models: differs: real ['Samsung SSD 990 PRO 1TB']; fixtures ['USB Flash Disk', 'Samsung SSD 970 EVO Plus 2TB']
+  volume groups: differs: real [('ubuntu-vg', 996906369024, 889532186624)]; fixtures [('ubuntu-vg', 1997101170688, 1889726988288)]
+  wired ports: differs: real [('enp170s0', 'r8169', 'pci'), ('enp171s0', 'r8169', 'pci')]; fixtures [('enp170s0', 'igc', 'pci'), ('enp171s0', 'igc', 'pci')]
+  GPUs: same: real [('8086', '7d55', 'i915')]; fixtures [('8086', '7d55', 'i915')]
+  Vulkan devices: differs: real ['Intel(R) Arc(tm) Graphics (MTL)', 'llvmpipe (LLVM 20.1.2, 256 bits)']; fixtures []
+  TPM: same: real {'present': True, 'version_major': 2, 'resource_manager': True}; fixtures {'present': True, 'version_major': 2, 'resource_manager': True}

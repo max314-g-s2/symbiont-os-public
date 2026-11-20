@@ -42,30 +42,86 @@ the lock.
 ### 00 preflight
 Detects the hardware and checks the prerequisites, then writes `hardware.json`:
 
-- OS Ubuntu 24.04.x, root, UEFI x86_64, VT-x, RAM, disk, NICs, GPU, LUKS on root, TPM,
-  internet.
+- OS Ubuntu 24.04.x, root, UEFI x86_64, VT-x, RAM (at least 89 GiB, D54), disk, NICs, GPU, LUKS
+  on root, TPM, internet.
+- The `nics` check names every wired port that is administratively down (the `flags` attribute,
+  `admin_up` in `hardware.json`) as a warning inside a passing check: phase 02 configures both
+  ports, and until then the box cannot be found over a cable in such a port (D31, C7).
 - Runs without a config for the Companion's connection test; the report is also emitted as the
   final progress event.
 - Verify: every required check passes or is waived in `preflight_waivers`.
 - Gotchas: 14, 36, 37.
 
 ### 01 base
-Packages, HWE stack, snapd purge, sysctl, CPU governor, groups, `symbiont-*` users.
-Verify: `dpkg -l` and sysctl readback. Gotchas: 17, 36.
+In this order, every package operation after a simulation that may remove only what the phase
+names (`apt.py`):
+
+1. `dpkg --configure -a` (G36), `apt-get update`; dpkg and apt wait up to
+   `APT_LOCK_TIMEOUT_S` for a lock held by Ubuntu's own apt services.
+2. `apt-get upgrade --with-new-pkgs`: the installed packages up to date, new dependencies
+   allowed, nothing removed, Ubuntu's phasing respected.
+3. The HWE kernel (`linux-generic-hwe-24.04` with its recommends, D4, D42), the Vulkan driver,
+   loader and tools (D42) and `wpasupplicant` (D40).
+4. snapd purged; `ubuntu-server-minimal`, a metapackage that depends on it, is the only other
+   removal allowed; a pin keeps snapd away.
+5. `/etc/sysctl.d/60-symbiont.conf`: IPv4 forwarding (the gateway role), no ICMP redirects,
+   strict reverse-path filtering. IPv6 stays on (D31).
+6. The CPU governor (`CPU_GOVERNOR`) of every core through `/etc/tmpfiles.d/`.
+7. The engine's account `symbiont-llm` with the groups of the render node (render, video).
+8. The logical volume of `/` into all free space of its volume group, then `resize2fs`; checked in
+   the same step: the filesystem's block count times its block size equals the volume (D29).
+
+`check()` needs no network. The final progress event carries the packages installed, upgraded
+and removed with their versions and whether a reboot is pending; the phase does not reboot.
+Verify: `dpkg-query`, the sysctl and governor readbacks, the account, the volume. Gotchas: 15, 17, 36.
 
 ### 02 network
-- netplan from the confirmed LAN and WAN interfaces, plus the networkd carrier override;
-- dnsmasq (`bind-interfaces`, `.lan`), Unbound with logging, resolv.conf lock, nftables base;
-- a Wi-Fi rename rule if a USB adapter is present.
+- Cable roles found by function (`network.py`, D55, D40): the WAN carries the default route (the
+  lowest metric, never the LAN), a wired port or, where none carries it, the USB Wi-Fi adapter;
+  the LAN is the kept LAN or the wired port that is not the WAN, the one with a cable among
+  several. Undecidable cases stop and name the ports. The roles are kept in
+  `/var/lib/symbiont/network.json`; a run after the uplink changed (cable to Wi-Fi, or back)
+  takes the new WAN and keeps the LAN.
+- Packages: dnsmasq, unbound, nftables.
+- Every file is checked by its tool before anything changes, in a root-only scratch directory
+  that is removed afterwards (`netplan generate --root-dir`, the LAN file alone first;
+  `dnsmasq --test`; `unbound-checkconf`; `nft -c -f`).
+- Then, in this order: the nftables base ruleset (`table inet symbiont`: input dropped but for
+  loopback, established, ICMP, the LAN, DHCP replies and SSH on the WAN (O11); forwarding from the
+  LAN to the WAN; masquerading of `lan_subnet` on the WAN; interfaces by name only); the Wi-Fi
+  adapter's stable name from `10-symbiont-wifi.link` (G8), applied at once with the adapter down,
+  `udevadm control --reload` (udevd would otherwise handle the event with the link files it had
+  loaded, as on the K9 in T03) and `udevadm trigger --action=add` on its device; netplan: the
+  Ubuntu installer's files moved to `/var/lib/symbiont/network-backup/`, `60-symbiont-lan.yaml`
+  (the first host of `lan_subnet`, no gateway) and exactly one `60-symbiont-wan.yaml`, Ethernet or Wi-Fi (D40), every
+  stanza optional so no boot waits for a cable, the LAN's networkd drop-in with
+  `ConfigureWithoutCarrier=yes` (G13), cloud-init's network rendering off; Unbound on
+  `127.0.0.1:RESOLVER_PORT` with query logging to the journal; systemd-resolved masked;
+  `/etc/resolv.conf` on loopback and immutable, the flag cleared before a rewrite (G12); dnsmasq
+  on the LAN and loopback with `bind-interfaces` (G9), the pool, `.lan` (G11), held back at boot
+  by a drop-in until networkd has configured the LAN (G10).
+- The SSID and the Wi-Fi password are masked in every output of the installer.
 
-Verify: DHCP lease to the host, DNS resolves, nftables loaded. Gotchas: 8, 9, 10, 11, 12, 13, 14.
+Verify: the LAN address and its drop-in, dnsmasq and Unbound active, a name resolves through the
+local resolver, the ruleset loaded, the default route with the lowest metric on the WAN. The DHCP
+lease of a host is not verified by the phase (no client). Gotchas: 8, 9, 10, 11, 12, 13, 14.
 
 ### 03 encryption
-- `dropbear-initramfs` with a static LAN address in the initramfs, the Companion's unlock key
-  and a pinned host key;
-- optional TPM2 enrolment (D16).
+- Root not on LUKS: done, nothing installed.
+- `luks_unlock: ssh`: `dropbear-initramfs` on port `UNLOCK_SSH_PORT`; `authorized_keys` with the
+  key of `features.unlock_pubkey` (D59) as its only entry, restricted to `cryptroot-unlock`, no
+  forwarding; the LAN address static in the initramfs (`IP=` in
+  `/etc/initramfs-tools/conf.d/symbiont-unlock`, the LAN role of phase 02; C6); the boot script
+  `scripts/init-bottom/symbiont-netplan`, which removes the netplan file initramfs-tools writes for
+  the unlock's network (gateway 0.0.0.0) before `/run` moves into the system; the host keys'
+  fingerprints in `/var/lib/symbiont/unlock.json` and the final progress event;
+  `update-initramfs -u -k all`.
+- `luks_unlock: tpm` (D16): the crypttab line is rendered; the phase stops at `tpm-enrol`, because
+  the enrolment needs the disk passphrase and v0.1 has no channel for it (O10).
 
-Verify: reboot and unlock from the Companion without a keyboard.
+Verify, without a reboot: every initramfs lists dropbear, the key file, the address, the boot
+script, `cryptroot-unlock` and the udev naming rules. The reboot and the unlock from the Companion
+(or a terminal) prove the rest.
 
 ### 04 engine
 - the llama.cpp release binary for the backend, the `symbiont-llm` user;

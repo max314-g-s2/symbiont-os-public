@@ -1,0 +1,3 @@
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+enp170s0         UP             <ipv6> 
+enp171s0         UP             <ipv4>/24 metric 100 <ipv6> <ipv6> <ipv6> 

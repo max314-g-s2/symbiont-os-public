@@ -95,7 +95,9 @@ def main(
         _err("--config is required (only '--phase preflight' runs without it)")
         return EXIT_USAGE
 
-    redactor = Redactor(config.secrets() if config else ())
+    redactor = Redactor(
+        config.secrets() if config else (), words=config.redacted_words() if config else ()
+    )
     log_tail = LogTail(redactor=redactor)
     runner = Runner(log_tail=log_tail, redactor=redactor)
     host = host or Host(runner=runner)

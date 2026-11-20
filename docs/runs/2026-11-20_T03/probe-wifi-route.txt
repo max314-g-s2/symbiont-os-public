@@ -1,0 +1,1 @@
+default via <ipv4> dev symwifi0 proto dhcp src <ipv4> metric 600 

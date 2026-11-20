@@ -124,6 +124,23 @@ class EvaluateChecksTest(unittest.TestCase):
         self.assertEqual(check.status, "fail")
         self.assertIn("found 1", check.detail)
 
+    def test_administratively_down_port_is_a_warning_inside_a_passing_check(self) -> None:
+        # D31, C7: a port the Ubuntu installer left unconfigured stays down; phase 02 fixes it.
+        report = self.report()
+        for nic in report["nics"]:
+            if nic["name"] == "enp170s0":
+                nic["admin_up"] = False
+        check = by_id(evaluate_checks(report, None))["nics"]
+        self.assertEqual(check.status, "pass")
+        self.assertIn("warning: administratively down: enp170s0", check.detail)
+        self.assertIn("phase 02 configures both wired ports", check.detail)
+
+    def test_ports_that_are_up_give_no_warning(self) -> None:
+        report = self.report()
+        for nic in report["nics"]:
+            nic["admin_up"] = True
+        self.assertNotIn("warning", by_id(evaluate_checks(report, None))["nics"].detail)
+
     def test_configured_interface_must_exist(self) -> None:
         checks = by_id(evaluate_checks(self.report(), config(lan_iface="eth7")))
         self.assertEqual(checks["nics"].status, "fail")

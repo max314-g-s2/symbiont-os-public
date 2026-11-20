@@ -1,0 +1,13 @@
+Started symbiont-install-03-1.service - /opt/symbiont/tree/bootstrap.sh --config /opt/symbiont/config.json --phase 03.
+{"ts":"2026-11-20T05:19:24.784Z","phase":"03_encryption","step":null,"status":"running","pct":null,"msg":"Disk unlock at boot"}
+{"ts":"2026-11-20T05:19:24.837Z","phase":"03_encryption","step":"packages","status":"running","pct":10,"msg":"dropbear in the initramfs"}
+{"ts":"2026-11-20T05:19:33.837Z","phase":"03_encryption","step":"packages","status":"done","pct":10,"msg":""}
+{"ts":"2026-11-20T05:19:33.838Z","phase":"03_encryption","step":"config","status":"running","pct":30,"msg":"the unlock key, restricted to the unlock"}
+{"ts":"2026-11-20T05:19:33.860Z","phase":"03_encryption","step":"config","status":"done","pct":30,"msg":""}
+{"ts":"2026-11-20T05:19:33.861Z","phase":"03_encryption","step":"initramfs-ip","status":"running","pct":45,"msg":"the LAN address in the initramfs (C6)"}
+{"ts":"2026-11-20T05:19:33.882Z","phase":"03_encryption","step":"initramfs-ip","status":"done","pct":45,"msg":""}
+{"ts":"2026-11-20T05:19:33.882Z","phase":"03_encryption","step":"host-key","status":"running","pct":60,"msg":"the initramfs host keys, for the install report"}
+{"ts":"2026-11-20T05:19:33.904Z","phase":"03_encryption","step":"host-key","status":"done","pct":60,"msg":""}
+{"ts":"2026-11-20T05:19:33.904Z","phase":"03_encryption","step":"initramfs","status":"running","pct":75,"msg":"rebuilding the initramfs of every kernel"}
+{"ts":"2026-11-20T05:19:44.745Z","phase":"03_encryption","step":"initramfs","status":"done","pct":75,"msg":""}
+{"ts":"2026-11-20T05:20:03.102Z","phase":"03_encryption","step":null,"status":"done","pct":100,"msg":"","data":{"address":"10.10.10.1","interface":"enp170s0","port":22,"kernels":["6.8.0-149-generic","6.8.0-151-generic","7.0.0-43-generic"],"host_keys":[{"type":"ssh-rsa","fingerprint":"SHA256:eFV3uYcfcxWzKN9g0jHrE2fV32Ixq3IR8JbFYrmTNm8"},{"type":"ecdsa-sha2-nistp256","fingerprint":"SHA256:9lfCOvHbZ2Zbl9UWagz5wBV+Kr3W1P0CTdH+YCyLnqE"},{"type":"ssh-ed25519","fingerprint":"SHA256:ArYKNDB82XifaXyr7YNudSLwbZbDpU7uEBKY4U0l18Q"}]}}

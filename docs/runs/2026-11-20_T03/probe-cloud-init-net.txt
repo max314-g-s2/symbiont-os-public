@@ -1,0 +1,8 @@
+total 28
+-rw-r--r-- 1 root root 2071 Feb 27  2026 05_logging.cfg
+-rw-r--r-- 1 root root   28 Nov 18 06:24 20-disable-cc-dpkg-grub.cfg
+-rw-r--r-- 1 root root  343 Sep  9 06:37 90_dpkg.cfg
+-rw------- 1 root root  151 Nov 18 06:21 90-installer-network.cfg
+-rw------- 1 root root  573 Nov 18 06:24 99-installer.cfg
+-rw-r--r-- 1 root root   35 Nov 18 06:20 curtin-preserve-sources.cfg
+-rw-r--r-- 1 root root  167 Feb 27  2026 README

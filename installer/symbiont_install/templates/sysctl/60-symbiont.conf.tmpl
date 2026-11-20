@@ -1,0 +1,18 @@
+# Phase 01 (base). Each setting with its reason; the reference build's other settings are not
+# ported: disable_ipv6 (D31 needs IPv6 link-local on the LAN port) and the inotify watches (the
+# file watcher runs inside the VMs in SymbiontOS).
+
+# The gateway role (D17): the host on the LAN reaches the internet through the box; phase 02
+# masquerades the LAN on the WAN.
+net.ipv4.ip_forward = 1
+
+# A gateway neither takes nor sends ICMP redirects.
+net.ipv4.conf.all.accept_redirects = 0
+net.ipv4.conf.default.accept_redirects = 0
+net.ipv4.conf.all.send_redirects = 0
+net.ipv4.conf.default.send_redirects = 0
+
+# Strict reverse-path filtering against spoofed sources on a two-interface gateway (Ubuntu
+# ships the loose mode, 2).
+net.ipv4.conf.all.rp_filter = 1
+net.ipv4.conf.default.rp_filter = 1

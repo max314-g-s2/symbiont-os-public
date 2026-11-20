@@ -1,0 +1,14 @@
+Started symbiont-install-02-wifi-1.service - /opt/symbiont/tree/bootstrap.sh --config /opt/symbiont/config.json --phase 02.
+{"ts":"2026-11-20T06:11:38.407Z","phase":"02_network","step":null,"status":"running","pct":null,"msg":"Network"}
+{"ts":"2026-11-20T06:11:38.429Z","phase":"02_network","step":"roles","status":"running","pct":5,"msg":"finding the cable roles by function (D55)"}
+{"ts":"2026-11-20T06:11:38.431Z","phase":"02_network","step":"roles","status":"done","pct":5,"msg":""}
+{"ts":"2026-11-20T06:11:38.431Z","phase":"02_network","step":"packages","status":"running","pct":15,"msg":"dnsmasq, unbound, nftables"}
+{"ts":"2026-11-20T06:11:38.775Z","phase":"02_network","step":"packages","status":"done","pct":15,"msg":""}
+{"ts":"2026-11-20T06:11:38.775Z","phase":"02_network","step":"checks","status":"running","pct":25,"msg":"each file checked by its own tool"}
+{"ts":"2026-11-20T06:11:39.272Z","phase":"02_network","step":"checks","status":"done","pct":25,"msg":""}
+{"ts":"2026-11-20T06:11:39.272Z","phase":"02_network","step":"firewall","status":"running","pct":35,"msg":"the base ruleset"}
+{"ts":"2026-11-20T06:11:39.415Z","phase":"02_network","step":"firewall","status":"done","pct":35,"msg":""}
+{"ts":"2026-11-20T06:11:39.415Z","phase":"02_network","step":"wifi-link","status":"running","pct":45,"msg":"the Wi-Fi adapter's stable name (G8)"}
+{"ts":"2026-11-20T06:13:09.461Z","phase":"02_network","step":"wifi-link","status":"failed","pct":null,"msg":"the adapter did not become symwifi0"}
+symbiont-install-02-wifi-1.service: Main process exited, code=exited, status=1/FAILURE
+symbiont-install-02-wifi-1.service: Failed with result 'exit-code'.

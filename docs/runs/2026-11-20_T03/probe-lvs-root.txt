@@ -1,0 +1,9 @@
+  {
+      "report": [
+          {
+              "lv": [
+                  {"vg_name":"ubuntu-vg", "lv_name":"ubuntu-lv", "lv_size":"107374182400"}
+              ]
+          }
+      ]
+  }

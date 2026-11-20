@@ -1,0 +1,9 @@
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+enp170s0         UP             <mac> <BROADCAST,MULTICAST,UP,LOWER_UP> 
+enp171s0         DOWN           <mac> <NO-CARRIER,BROADCAST,MULTICAST,UP> 
+wlx<mac>  DOWN           <mac> <BROADCAST,MULTICAST> 
+total 0
+lrwxrwxrwx 1 root root 0 Nov 20 05:23 enp170s0 -> ../../devices/pci0000:00/0000:00:1c.0/0000:aa:00.0/net/enp170s0
+lrwxrwxrwx 1 root root 0 Nov 20 05:34 enp171s0 -> ../../devices/pci0000:00/0000:00:1c.5/0000:ab:00.0/net/enp171s0
+lrwxrwxrwx 1 root root 0 Nov 20 05:23 lo -> ../../devices/virtual/net/lo
+lrwxrwxrwx 1 root root 0 Nov 20 06:10 wlx<mac> -> ../../devices/pci0000:00/0000:00:0d.0/usb2/2-4/2-4:1.0/net/wlx<mac>

@@ -1,0 +1,27 @@
+# Phase 02: the recursive resolver, on loopback only, with query logging to the journal for the
+# DNS monitoring of phase 09. dnsmasq forwards to it and does not cache.
+server:
+    interface: 127.0.0.1
+    port: {{ resolver.port }}
+    do-ip4: yes
+    do-ip6: no
+    do-udp: yes
+    do-tcp: yes
+    access-control: 127.0.0.0/8 allow
+    access-control: 0.0.0.0/0 refuse
+    hide-identity: yes
+    hide-version: yes
+    harden-glue: yes
+    harden-dnssec-stripped: yes
+    harden-algo-downgrade: yes
+    use-caps-for-id: yes
+    private-address: 10.0.0.0/8
+    private-address: 172.16.0.0/12
+    private-address: 192.168.0.0/16
+    private-address: 169.254.0.0/16
+    verbosity: 1
+    log-queries: yes
+    log-replies: yes
+    log-tag-queryreply: yes
+    log-local-actions: yes
+    use-syslog: yes

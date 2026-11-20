@@ -1,0 +1,5 @@
+/etc/netplan:
+60-symbiont-lan.yaml
+60-symbiont-wan.yaml
+
+/run/netplan:

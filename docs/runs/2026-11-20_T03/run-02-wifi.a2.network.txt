@@ -1,0 +1,10 @@
+{
+  "adapter": "wlx<mac>",
+  "adapter_mac": "<mac>",
+  "decided_by": "wifi key",
+  "lan": "enp170s0",
+  "notice": null,
+  "schema_version": 1,
+  "wan": "symwifi0",
+  "wan_kind": "wifi"
+}

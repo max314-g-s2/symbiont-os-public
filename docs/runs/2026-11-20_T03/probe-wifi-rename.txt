@@ -1,0 +1,18 @@
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+enp170s0         UP             <mac> <BROADCAST,MULTICAST,UP,LOWER_UP> 
+enp171s0         DOWN           <mac> <NO-CARRIER,BROADCAST,MULTICAST,UP> 
+wlx<mac>  DOWN           <mac> <BROADCAST,MULTICAST> 
+enp170s0 assign=4 flags=0x1003 drv=r8169
+enp171s0 assign=4 flags=0x1003 drv=r8169
+lo assign=2 flags=0x9 drv=
+wlx<mac> assign=4 flags=0x1002 drv=mt7921u
+INTERFACE=wlx<mac>
+ID_NET_DRIVER=mt7921u
+ID_NET_LINK_FILE=/usr/lib/systemd/network/73-usb-net-by-mac.link
+ID_NET_NAME=wlx<mac>
+r8169 0000:aa:00.0 enp170s0: renamed from eth0
+r8169 0000:ab:00.0 enp171s0: renamed from eth1
+mt7921u 2-4:1.0 wlx<mac>: renamed from wlan0
+Starting systemd-udevd.service - Rule-based Manager for Device Events and Files...
+Using default interface naming scheme 'v255'.
+Started systemd-udevd.service - Rule-based Manager for Device Events and Files.

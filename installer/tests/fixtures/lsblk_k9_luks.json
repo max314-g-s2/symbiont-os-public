@@ -1,70 +1,15 @@
 {
    "blockdevices": [
       {
-         "name": "loop0",
-         "path": "/dev/loop0",
-         "type": "loop",
-         "size": 77524992,
-         "fstype": "squashfs",
-         "mountpoints": [
-             "/snap/core22/2045"
-         ],
-         "model": null,
-         "tran": null,
-         "rm": false,
-         "ro": true
-      },{
-         "name": "sda",
-         "path": "/dev/sda",
-         "type": "disk",
-         "size": 31914983424,
-         "fstype": "iso9660",
-         "mountpoints": [
-             null
-         ],
-         "model": "USB Flash Disk  ",
-         "tran": "usb",
-         "rm": true,
-         "ro": false,
-         "children": [
-            {
-               "name": "sda1",
-               "path": "/dev/sda1",
-               "type": "part",
-               "size": 3121610752,
-               "fstype": "iso9660",
-               "mountpoints": [
-                   null
-               ],
-               "model": null,
-               "tran": null,
-               "rm": true,
-               "ro": false
-            },{
-               "name": "sda2",
-               "path": "/dev/sda2",
-               "type": "part",
-               "size": 5242880,
-               "fstype": "vfat",
-               "mountpoints": [
-                   null
-               ],
-               "model": null,
-               "tran": null,
-               "rm": true,
-               "ro": false
-            }
-         ]
-      },{
          "name": "nvme0n1",
          "path": "/dev/nvme0n1",
          "type": "disk",
-         "size": 2000398934016,
+         "size": 1000204886016,
          "fstype": null,
          "mountpoints": [
              null
          ],
-         "model": "Samsung SSD 970 EVO Plus 2TB",
+         "model": "Samsung SSD 990 PRO 1TB",
          "tran": "nvme",
          "rm": false,
          "ro": false,
@@ -79,7 +24,7 @@
                    "/boot/efi"
                ],
                "model": null,
-               "tran": null,
+               "tran": "nvme",
                "rm": false,
                "ro": false
             },{
@@ -92,20 +37,20 @@
                    "/boot"
                ],
                "model": null,
-               "tran": null,
+               "tran": "nvme",
                "rm": false,
                "ro": false
             },{
                "name": "nvme0n1p3",
                "path": "/dev/nvme0n1p3",
                "type": "part",
-               "size": 1997122142208,
+               "size": 996927340544,
                "fstype": "crypto_LUKS",
                "mountpoints": [
                    null
                ],
                "model": null,
-               "tran": null,
+               "tran": "nvme",
                "rm": false,
                "ro": false,
                "children": [
@@ -113,7 +58,7 @@
                      "name": "dm_crypt-0",
                      "path": "/dev/mapper/dm_crypt-0",
                      "type": "crypt",
-                     "size": 1997105364992,
+                     "size": 996910563328,
                      "fstype": "LVM2_member",
                      "mountpoints": [
                          null

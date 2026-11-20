@@ -54,3 +54,8 @@ All notable changes to SymbiontOS are recorded here. The format follows
 - Quick-add of T02: the test that checks the name of a fetched benchmark output gets a fixed
   clock; it had passed on the UTC dates 2026-11-10 to 2026-11-19 only. A test takes a date it
   needs as an input (D62).
+- Installer phases 01 to 03 of T03 (base, network, disk unlock at boot) with their templates and
+  tests, the RAM floor and VM default of D54, the defaults of D60, the config key
+  `features.unlock_pubkey` (D59), the K9 fixtures from captures, and the dev driver
+  `scripts/dev_install.py`; run on the K9 cabled, after a reboot unlocked over SSH, and with Wi-Fi
+  as the only uplink (D40), recorded under `docs/runs/2026-11-20_T03/`.

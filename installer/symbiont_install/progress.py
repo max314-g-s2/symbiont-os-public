@@ -32,6 +32,7 @@ from __future__ import annotations
 import collections
 import json
 import os
+import re
 import sys
 from collections.abc import Callable, Iterable
 from datetime import UTC, datetime
@@ -50,14 +51,22 @@ def utc_timestamp(now: datetime | None = None) -> str:
 
 
 class Redactor:
-    """Masks known secret values (passwords, keys) in text before it is logged or emitted."""
+    """Masks known secret values (passwords, keys) in text before it is logged or emitted.
+
+    ``secrets`` are masked wherever they occur. ``words`` (names such as a Wi-Fi network's) are
+    masked as whole words only, because a short name can occur inside a longer word.
+    """
 
     MASK = "[redacted]"
 
-    def __init__(self, secrets: Iterable[str] = ()) -> None:
+    def __init__(self, secrets: Iterable[str] = (), words: Iterable[str] = ()) -> None:
         self._secrets: list[str] = []
+        self._words: list[str] = []
+        self._word_re: re.Pattern[str] | None = None
         for secret in secrets:
             self.add(secret)
+        for word in words:
+            self.add_word(word)
 
     def add(self, secret: str) -> None:
         if secret and secret not in self._secrets:
@@ -65,9 +74,18 @@ class Redactor:
             # Longest first, so a secret that contains another is masked whole.
             self._secrets.sort(key=len, reverse=True)
 
+    def add_word(self, word: str) -> None:
+        if word and word not in self._words:
+            self._words.append(word)
+            self._words.sort(key=len, reverse=True)
+            alternatives = "|".join(re.escape(w) for w in self._words)
+            self._word_re = re.compile(rf"(?<![0-9A-Za-z_])(?:{alternatives})(?![0-9A-Za-z_])")
+
     def __call__(self, text: str) -> str:
         for secret in self._secrets:
             text = text.replace(secret, self.MASK)
+        if self._word_re is not None:
+            text = self._word_re.sub(self.MASK, text)
         return text
 
     def redact_obj(self, obj: Any) -> Any:
@@ -119,6 +137,10 @@ class Emitter:
             fd = os.open(tee_path, os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o600)
             self._tee = os.fdopen(fd, "a", encoding="ascii")
         self.stdout_lost = False
+
+    def redact(self, text: str) -> str:
+        """The emitter's redaction, for text that is stored elsewhere (``state.json``)."""
+        return self._redact(text)
 
     def emit(
         self,

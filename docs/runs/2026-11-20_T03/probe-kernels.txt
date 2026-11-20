@@ -1,0 +1,15 @@
+config-6.8.0-149-generic
+config-7.0.0-43-generic
+efi
+grub
+initrd.img
+initrd.img-6.8.0-149-generic
+initrd.img-7.0.0-43-generic
+initrd.img.old
+lost+found
+System.map-6.8.0-149-generic
+System.map-7.0.0-43-generic
+vmlinuz
+vmlinuz-6.8.0-149-generic
+vmlinuz-7.0.0-43-generic
+vmlinuz.old

@@ -1,0 +1,21 @@
+NOTE: This is only a simulation!
+      apt-get needs root privileges for real execution.
+      Keep also in mind that locking is deactivated,
+      so don't depend on the relevance to the real current situation!
+Reading package lists...
+Building dependency tree...
+Reading state information...
+The following packages will be REMOVED:
+  linux-headers-6.8.0-149 linux-headers-6.8.0-149-generic
+  linux-image-6.8.0-149-generic linux-modules-6.8.0-149-generic
+  linux-modules-extra-6.8.0-149-generic linux-tools-6.8.0-149
+  linux-tools-6.8.0-149-generic squashfs-tools
+0 upgraded, 0 newly installed, 8 to remove and 11 not upgraded.
+Remv linux-headers-6.8.0-149-generic [6.8.0-149.149]
+Remv linux-headers-6.8.0-149 [6.8.0-149.149]
+Remv linux-image-6.8.0-149-generic [6.8.0-149.149]
+Remv linux-modules-extra-6.8.0-149-generic [6.8.0-149.149]
+Remv linux-modules-6.8.0-149-generic [6.8.0-149.149]
+Remv linux-tools-6.8.0-149-generic [6.8.0-149.149]
+Remv linux-tools-6.8.0-149 [6.8.0-149.149]
+Remv squashfs-tools [1:4.6.1-1build1]

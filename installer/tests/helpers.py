@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import base64
 import json
 import os
+import struct
 from collections import namedtuple
 from collections.abc import Callable, Mapping
 from pathlib import Path
@@ -21,6 +23,20 @@ from symbiont_install.proc import CommandNotFound, CommandResult
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
 DiskUsage = namedtuple("DiskUsage", "total used free")
+
+
+def ssh_key_body(key_type: str, payload: bytes = bytes(32)) -> str:
+    """A structurally valid public-key body: the type as SSH string, then a zero-filled payload.
+
+    No real key: it only has the shape the loader checks (D59).
+    """
+    kt = key_type.encode("ascii")
+    blob = struct.pack(">I", len(kt)) + kt + struct.pack(">I", len(payload)) + payload
+    return base64.b64encode(blob).decode("ascii")
+
+
+# The unlock key every test config carries (D59): an ed25519 line of zeros with a comment.
+TEST_UNLOCK_PUBKEY = f"ssh-ed25519 {ssh_key_body('ssh-ed25519')} test-key"
 
 
 def fixture(name: str) -> str:
@@ -84,7 +100,7 @@ def build_sysfs_net(sys_root: Path, listing: str, attrs: Mapping[str, Mapping[st
         iface_dir.mkdir(parents=True, exist_ok=True)
         os.symlink(target, net / name)
         info = attrs.get(name, {})
-        for key in ("type", "address", "operstate", "carrier", "speed"):
+        for key in ("type", "address", "operstate", "carrier", "speed", "flags"):
             if info.get(key) is not None:
                 (iface_dir / key).write_text(f"{info[key]}\n")
         if info.get("wireless"):
@@ -109,12 +125,22 @@ def build_k9_host(
     kvm: bool = True,
     root_free: int = 85 * 1000**3,
     probe: Callable[[str, float], ProbeResult] | None = None,
+    nic_attrs: Mapping[str, Mapping[str, Any]] | None = None,
+    nics: str = "k9",
 ) -> Host:
-    """A fake K9 right after a fresh Ubuntu Server install, in a temporary directory."""
+    """A fake K9 right after a fresh Ubuntu Server install, in a temporary directory.
+
+    ``nic_attrs`` overrides attribute files per interface (e.g. ``{"enp170s0": {"flags":
+    "0x1002"}}``). ``nics="synthetic"`` builds the interfaces of the Session 0 files, which hold a
+    Docker bridge, a libvirt bridge and a USB Wi-Fi adapter the real box does not have.
+    """
     sys_root, proc, dev, etc = root / "sys", root / "proc", root / "dev", root / "etc"
-    attrs = json.loads(fixture("sys_class_net_k9_attrs.json"))
+    listing = {"k9": "sys_class_net_k9", "synthetic": "sys_class_net_synthetic"}[nics]
+    attrs = json.loads(fixture(f"{listing}_attrs.json"))
     attrs.pop("_comment")
-    build_sysfs_net(sys_root, fixture("sys_class_net_k9.txt"), attrs)
+    for name, values in (nic_attrs or {}).items():
+        attrs.setdefault(name, {}).update(values)
+    build_sysfs_net(sys_root, fixture(f"{listing}.txt"), attrs)
     (sys_root / "firmware" / "efi").mkdir(parents=True)
     (sys_root / "firmware" / "acpi" / "tables").mkdir(parents=True)
     (sys_root / "firmware" / "acpi" / "tables" / "DMAR").write_text("")
@@ -157,3 +183,166 @@ def build_k9_host(
         machine="x86_64",
         kernel="7.0.0-15-generic",
     )
+
+
+# --- phases 01 to 03: a context against a fake runner and a scratch tree ----------------------
+
+
+class CallRecorder:
+    """Base of the fake boxes of the phase tests: argv in, CommandResult out, every call kept."""
+
+    def __init__(self) -> None:
+        self.calls: list[tuple[str, ...]] = []
+        self.inputs: list[str | None] = []
+
+    def which(self, program: str) -> str | None:
+        return f"/usr/bin/{program}"
+
+    def result(self, argv, code: int = 0, out: str = "", err: str = "", ok=(0,)) -> CommandResult:
+        return CommandResult(argv=tuple(argv), returncode=code, stdout=out, stderr=err, ok_codes=ok)
+
+    def run(self, argv, **kwargs) -> CommandResult:
+        argv = tuple(str(a) for a in argv)
+        self.calls.append(argv)
+        self.inputs.append(kwargs.get("input_text"))
+        ok = tuple(kwargs.get("ok_codes", (0,)))
+        out = self.handle(argv, kwargs)
+        if isinstance(out, CommandResult):
+            return CommandResult(out.argv, out.returncode, out.stdout, out.stderr, ok)
+        return self.result(argv, 0, out or "", "", ok)
+
+    def handle(self, argv: tuple[str, ...], kwargs) -> str | CommandResult:
+        raise NotImplementedError(argv)
+
+    def ran(self, *prefix: str) -> list[tuple[str, ...]]:
+        return [c for c in self.calls if c[: len(prefix)] == prefix]
+
+
+class FakeClock:
+    """monotonic() and sleep() for a host: sleeping moves the clock, nothing waits (D62)."""
+
+    def __init__(self) -> None:
+        self.now = 1000.0
+        self.slept: list[float] = []
+
+    def monotonic(self) -> float:
+        return self.now
+
+    def sleep(self, seconds: float) -> None:
+        self.slept.append(seconds)
+        self.now += seconds
+
+
+def phase_host(root: Path, runner, clock: FakeClock | None = None) -> Host:
+    """A Host whose every root is under ``root`` and whose runner is ``runner``."""
+    clock = clock or FakeClock()
+    for sub in ("sys", "proc", "dev", "etc", "run"):
+        (root / sub).mkdir(parents=True, exist_ok=True)
+    return Host(
+        runner=runner,
+        sys_root=root / "sys",
+        proc_root=root / "proc",
+        dev_root=root / "dev",
+        etc_root=root / "etc",
+        disk_usage=lambda path: DiskUsage(107 * 1000**3, 7 * 1000**3, 100 * 1000**3),
+        url_probe=lambda url, timeout: ProbeResult(url, True, status=200),
+        euid=0,
+        environ={"SUDO_USER": "installer"},
+        machine="x86_64",
+        kernel="7.0.0-43-generic",
+        fs_root=root,
+        sleep=clock.sleep,
+        monotonic=clock.monotonic,
+    )
+
+
+def phase_context(root: Path, runner, *, config=None, dry_run: bool = False, clock=None):
+    """(Context, output stream) for running a phase against ``runner`` in ``root``."""
+    import io
+
+    from symbiont_install.phases.base import Context
+    from symbiont_install.progress import Emitter, LogTail
+    from symbiont_install.state import StateStore
+
+    out = io.StringIO()
+    tail = LogTail()
+    state_dir = root / "var" / "lib" / "symbiont"
+    state = StateStore(state_dir)
+    if not dry_run:
+        state.ensure_dir()
+    ctx = Context(
+        emitter=Emitter(stream=out, log_tail=tail),
+        runner=runner,
+        host=phase_host(root, runner, clock),
+        log_tail=tail,
+        state_dir=state_dir,
+        state=None if dry_run else state,
+        config=config,
+        dry_run=dry_run,
+    )
+    return ctx, out
+
+
+def events(out) -> list[dict[str, Any]]:
+    return [json.loads(line) for line in out.getvalue().splitlines()]
+
+
+def parse_yaml_subset(text: str) -> Any:
+    """The YAML the netplan templates use: block mappings and sequences indented with spaces;
+    scalars double-quoted (JSON syntax, valid YAML), true and false, integers or plain words.
+    Duplicate keys and bad indentation are errors. Comments and blank lines are skipped."""
+    rows = []
+    for raw in text.splitlines():
+        if not raw.strip() or raw.lstrip().startswith("#"):
+            continue
+        if "\t" in raw[: len(raw) - len(raw.lstrip())]:
+            raise ValueError("tab in indentation")
+        rows.append((len(raw) - len(raw.lstrip(" ")), raw.strip()))
+
+    def scalar(s: str) -> Any:
+        if s.startswith('"'):
+            return json.loads(s)
+        if s in ("true", "false"):
+            return s == "true"
+        if s.isdigit():
+            return int(s)
+        if s.startswith(("{", "[", "'")):
+            raise ValueError(f"not in the subset: {s}")
+        return s
+
+    def split_key(s: str) -> tuple[Any, str]:
+        if s.startswith('"'):
+            key, end = json.JSONDecoder().raw_decode(s)
+            rest = s[end:]
+        else:
+            key, sep, rest = s.partition(":")
+            rest = sep + rest
+        if not rest.startswith(":"):
+            raise ValueError(f"no colon after the key: {s}")
+        return key, rest[1:].strip()
+
+    def block(i: int, indent: int) -> tuple[Any, int]:
+        if rows[i][1].startswith("- "):
+            seq = []
+            while i < len(rows) and rows[i][0] == indent and rows[i][1].startswith("- "):
+                seq.append(scalar(rows[i][1][2:].strip()))
+                i += 1
+            return seq, i
+        mapping: dict[Any, Any] = {}
+        while i < len(rows) and rows[i][0] == indent:
+            key, value = split_key(rows[i][1])
+            if key in mapping:
+                raise ValueError(f"duplicate key {key!r}")
+            i += 1
+            if value:
+                mapping[key] = scalar(value)
+            elif i < len(rows) and rows[i][0] > indent:
+                mapping[key], i = block(i, rows[i][0])
+            else:
+                mapping[key] = None
+        return mapping, i
+
+    value, end = block(0, rows[0][0])
+    if end != len(rows):
+        raise ValueError(f"bad indentation at {rows[end][1]!r}")
+    return value

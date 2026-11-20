@@ -1,0 +1,6 @@
+Iface	Destination	Gateway 	Flags	RefCnt	Use	Metric	Mask		MTU	Window	IRTT                                                       
+enp171s0	00000000	<ipv4>	0003	0	0	100	00000000	0	0	0                                                                         
+enp171s0	<ipv4>	00000000	0001	0	0	100	00FFFFFF	0	0	0                                                                         
+enp171s0	<ipv4>	00000000	0005	0	0	100	FFFFFFFF	0	0	0                                                                         
+enp171s0	<ipv4>	<ipv4>	0007	0	0	100	FFFFFFFF	0	0	0                                                                         
+enp171s0	<ipv4>	<ipv4>	0007	0	0	100	FFFFFFFF	0	0	0                                                                         

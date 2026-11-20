@@ -78,6 +78,13 @@ class Phase:
     def verify(self) -> None:
         raise NotImplementedError
 
+    def final_data(self) -> dict | None:
+        """Data for the phase's final ``done`` event, on both paths (run, or already in place).
+
+        For example the packages a phase changed, a pending reboot or the initramfs host keys.
+        """
+        return None
+
     @contextlib.contextmanager
     def step(self, name: str, pct: int | None = None, msg: str = "") -> Iterator[None]:
         """Emit ``running`` for a step, and ``done`` when the block finishes without error."""
@@ -105,13 +112,19 @@ def run_phase(phase: Phase, ctx: Context) -> bool:
         state.mark_running(phase.id)
     try:
         if phase.check():
-            ctx.emitter.emit(phase.id, None, "done", pct=100, msg="already in place, nothing to do")
+            phase.current_step = "report"
+            data = phase.final_data()
+            ctx.emitter.emit(
+                phase.id, None, "done", pct=100, msg="already in place, nothing to do", data=data
+            )
             if state is not None:
                 state.mark_done(phase.id, "already in place")
             return True
         phase.run()
         phase.current_step = "verify"
         phase.verify()
+        phase.current_step = "report"
+        data = phase.final_data()
     except PhaseError as exc:
         step, message = exc.step or phase.current_step, str(exc)
     except NotImplementedError as exc:
@@ -125,7 +138,7 @@ def run_phase(phase: Phase, ctx: Context) -> bool:
         print(traceback.format_exc(), file=sys.stderr)
         step, message = phase.current_step, f"{type(exc).__name__}: {exc}"
     else:
-        ctx.emitter.emit(phase.id, None, "done", pct=100)
+        ctx.emitter.emit(phase.id, None, "done", pct=100, data=data)
         if state is not None:
             state.mark_done(phase.id)
         return True
@@ -138,4 +151,5 @@ def _record_failure(
 ) -> None:
     ctx.emitter.emit(phase_id, step, "failed", msg=message)
     if state is not None:
-        state.mark_failed(phase_id, step, message, ctx.log_tail.lines())
+        # The message can quote command output; state.json gets it masked like the events.
+        state.mark_failed(phase_id, step, ctx.emitter.redact(message), ctx.log_tail.lines())

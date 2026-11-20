@@ -1,9 +1,6 @@
 {
-  "_comment": "Attribute files per interface for the fake sysfs built in tests/helpers.py. carrier null = reading the file fails (EINVAL on a down interface). subsystem/driver become the device's links; omitted for virtual interfaces.",
-  "docker0": {"type": "1", "address": "00:00:5e:00:53:10", "operstate": "down", "carrier": null, "speed": null},
-  "enp170s0": {"type": "1", "address": "00:00:5e:00:53:01", "operstate": "down", "carrier": null, "speed": "-1", "subsystem": "pci", "driver": "igc"},
-  "enp171s0": {"type": "1", "address": "00:00:5e:00:53:02", "operstate": "up", "carrier": "1", "speed": "2500", "subsystem": "pci", "driver": "igc"},
-  "lo": {"type": "772", "address": "00:00:00:00:00:00", "operstate": "unknown", "carrier": "1", "speed": null},
-  "virbr0": {"type": "1", "address": "00:00:5e:00:53:11", "operstate": "down", "carrier": "0", "speed": null},
-  "wlx00005e005303": {"type": "1", "address": "00:00:5e:00:53:03", "operstate": "down", "carrier": null, "speed": null, "subsystem": "usb", "driver": "mt7921u", "wireless": true}
+  "_comment": "Captured on the K9 with the attrs loop of README.md (T03), converted: carrier and speed that the kernel refuses to read are null; addresses from the RFC 7042 documentation range, in sorted order (no address was read from the box); subsystem and driver become the device's links in tests/helpers.py, omitted for virtual interfaces.",
+  "enp170s0": {"type": "1", "address": "00:00:5e:00:53:01", "flags": "0x1003", "operstate": "up", "carrier": "1", "speed": "1000", "subsystem": "pci", "driver": "r8169"},
+  "enp171s0": {"type": "1", "address": "00:00:5e:00:53:02", "flags": "0x1003", "operstate": "up", "carrier": "1", "speed": "1000", "subsystem": "pci", "driver": "r8169"},
+  "lo": {"type": "772", "address": "00:00:00:00:00:00", "flags": "0x9", "operstate": "unknown", "carrier": "1", "speed": null}
 }

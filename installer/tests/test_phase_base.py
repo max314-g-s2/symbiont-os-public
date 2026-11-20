@@ -165,7 +165,8 @@ class RegistryTest(unittest.TestCase):
             phases.resolve("nonsense")
 
     def test_placeholders_name_their_session(self) -> None:
-        for phase in phases.all_phases()[1:]:
+        # Phases 01 to 03 are implemented since T03; 04 to 12 are placeholders.
+        for phase in phases.all_phases()[4:]:
             self.assertTrue(issubclass(phase, PlaceholderPhase), phase.id)
             self.assertRegex(phase.session, r"^S\d+$")
 

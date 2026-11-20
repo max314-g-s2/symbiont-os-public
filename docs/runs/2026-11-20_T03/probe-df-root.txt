@@ -1,0 +1,2 @@
+Filesystem                        Type    1B-blocks        Used   Available Use% Mounted on
+/dev/mapper/ubuntu--vg-ubuntu--lv ext4 105089261568 12616863744 87086911488  13% /

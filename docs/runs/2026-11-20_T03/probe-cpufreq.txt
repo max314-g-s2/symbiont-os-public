@@ -1,0 +1,3 @@
+intel_pstate
+powersave
+performance powersave

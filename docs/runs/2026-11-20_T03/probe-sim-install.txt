@@ -1,0 +1,47 @@
+NOTE: This is only a simulation!
+      apt-get needs root privileges for real execution.
+      Keep also in mind that locking is deactivated,
+      so don't depend on the relevance to the real current situation!
+Reading package lists...
+Building dependency tree...
+Reading state information...
+linux-generic-hwe-24.04 is already the newest version (7.0.0-43.43~24.04.1).
+mesa-vulkan-drivers is already the newest version (25.2.8-0ubuntu0.24.04.5).
+libvulkan1 is already the newest version (1.3.275.0-1build1).
+vulkan-tools is already the newest version (1.3.275.0+dfsg1-1).
+nftables is already the newest version (1.0.9-1ubuntu0.1).
+nftables set to manually installed.
+The following additional packages will be installed:
+  dns-root-data dnsmasq-base dropbear-bin libevent-2.1-7t64 libhiredis1.1.0
+  libpcsclite1 libtomcrypt1 libtommath1
+Suggested packages:
+  pcscd wpagui libengine-pkcs11-openssl
+The following NEW packages will be installed:
+  dns-root-data dnsmasq dnsmasq-base dropbear-bin dropbear-initramfs
+  libevent-2.1-7t64 libhiredis1.1.0 libpcsclite1 libtomcrypt1 libtommath1
+  unbound wpasupplicant
+0 upgraded, 12 newly installed, 0 to remove and 29 not upgraded.
+Inst dnsmasq-base (2.91-0ubuntu0.24.04.2 Ubuntu:24.04/noble-updates [amd64])
+Inst dnsmasq (2.91-0ubuntu0.24.04.2 Ubuntu:24.04/noble-updates [all])
+Inst libevent-2.1-7t64 (2.1.12-stable-9ubuntu2.2 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [amd64])
+Inst libhiredis1.1.0 (1.2.0-6ubuntu3 Ubuntu:24.04/noble [amd64])
+Inst unbound (1.19.2-1ubuntu3.12 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [amd64])
+Inst dns-root-data (2024071801~ubuntu0.24.04.1 Ubuntu:24.04/noble-updates [all])
+Inst libtommath1 (1.2.1-2build1 Ubuntu:24.04/noble [amd64])
+Inst libtomcrypt1 (1.18.2+dfsg-7build1 Ubuntu:24.04/noble [amd64])
+Inst dropbear-bin (2022.83-4 Ubuntu:24.04/noble [amd64])
+Inst dropbear-initramfs (2022.83-4 Ubuntu:24.04/noble [all])
+Inst libpcsclite1 (2.0.3-1build1 Ubuntu:24.04/noble [amd64])
+Inst wpasupplicant (2:2.10-21ubuntu0.4 Ubuntu:24.04/noble-updates [amd64])
+Conf dnsmasq-base (2.91-0ubuntu0.24.04.2 Ubuntu:24.04/noble-updates [amd64])
+Conf dnsmasq (2.91-0ubuntu0.24.04.2 Ubuntu:24.04/noble-updates [all])
+Conf libevent-2.1-7t64 (2.1.12-stable-9ubuntu2.2 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [amd64])
+Conf libhiredis1.1.0 (1.2.0-6ubuntu3 Ubuntu:24.04/noble [amd64])
+Conf unbound (1.19.2-1ubuntu3.12 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [amd64])
+Conf dns-root-data (2024071801~ubuntu0.24.04.1 Ubuntu:24.04/noble-updates [all])
+Conf libtommath1 (1.2.1-2build1 Ubuntu:24.04/noble [amd64])
+Conf libtomcrypt1 (1.18.2+dfsg-7build1 Ubuntu:24.04/noble [amd64])
+Conf dropbear-bin (2022.83-4 Ubuntu:24.04/noble [amd64])
+Conf dropbear-initramfs (2022.83-4 Ubuntu:24.04/noble [all])
+Conf libpcsclite1 (2.0.3-1build1 Ubuntu:24.04/noble [amd64])
+Conf wpasupplicant (2:2.10-21ubuntu0.4 Ubuntu:24.04/noble-updates [amd64])

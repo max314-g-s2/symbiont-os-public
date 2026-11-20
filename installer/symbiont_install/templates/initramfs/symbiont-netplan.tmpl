@@ -1,0 +1,17 @@
+#!/bin/sh
+# Phase 03 (T03 plan review, R1): initramfs-tools writes the unlock's network, gateway 0.0.0.0
+# included, as a netplan file in /run, and /run moves into the installed system. This script
+# removes that file before the move, so the LAN never gets a default route from it.
+PREREQ=""
+prereqs()
+{
+	echo "$PREREQ"
+}
+case "$1" in
+	prereqs)
+		prereqs
+		exit 0
+		;;
+esac
+rm -f "/run/netplan/{{ lan.iface }}.yaml"
+exit 0

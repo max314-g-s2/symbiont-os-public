@@ -1,0 +1,15 @@
+NOTE: This is only a simulation!
+      apt-get needs root privileges for real execution.
+      Keep also in mind that locking is deactivated,
+      so don't depend on the relevance to the real current situation!
+Reading package lists...
+Building dependency tree...
+Reading state information...
+The following package was automatically installed and is no longer required:
+  squashfs-tools
+Use 'apt autoremove' to remove it.
+The following packages will be REMOVED:
+  snapd* ubuntu-server-minimal*
+0 upgraded, 0 newly installed, 2 to remove and 28 not upgraded.
+Purg ubuntu-server-minimal [1.539.2]
+Purg snapd [2.76.3+ubuntu24.04]

@@ -1,0 +1,23 @@
+# Phase 02: DHCP and DNS for the LAN; DNS for the box itself on loopback. Names are forwarded
+# to Unbound, which resolves, caches and logs them.
+interface={{ lan.iface }}
+interface=lo
+# G9: bind-interfaces, never bind-dynamic; nothing listens on the WAN.
+bind-interfaces
+except-interface={{ wan.iface }}
+no-resolv
+server=127.0.0.1#{{ resolver.port }}
+strict-order
+cache-size=0
+no-negcache
+proxy-dnssec
+domain-needed
+bogus-priv
+# /etc/hosts maps the box's own name to a loopback address, which a LAN client cannot use.
+no-hosts
+# G11: local names under .lan, answered here and never forwarded.
+domain={{ domain }}
+local=/{{ domain }}/
+dhcp-range={{ pool.first }},{{ pool.last }},{{ lan.netmask }},{{ lease }}
+dhcp-option=option:router,{{ lan.address }}
+dhcp-option=option:dns-server,{{ lan.address }}

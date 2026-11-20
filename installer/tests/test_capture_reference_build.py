@@ -871,7 +871,9 @@ class CompareTest(unittest.TestCase):
                 )
 
     def test_attribute_loop_output_matches_the_attribute_fixture(self) -> None:
-        data = json.loads((FIXTURES / "sys_class_net_k9_attrs.json").read_text())
+        # T03: the Session 0 file under its synthetic name; the K9 capture adds flags and has no
+        # down port and no wireless interface, which this comparison needs.
+        data = json.loads((FIXTURES / "sys_class_net_synthetic_attrs.json").read_text())
         data.pop("_comment")
         lines = []
         for name, info in data.items():

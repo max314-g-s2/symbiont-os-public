@@ -216,6 +216,15 @@ def _nics(report: dict[str, Any], config: Config | None) -> tuple[str, bool, str
     wireless = [n["name"] for n in nics if n["physical"] and n["wireless"]]
     if wireless:
         detail += f"; wireless: {', '.join(wireless)}"
+    # D31, C7: a port the Ubuntu installer left unconfigured stays administratively down, so a
+    # cable in it carries no link-local address and the Companion cannot find the box there.
+    # Phase 02 configures both wired ports itself, so this is a warning, not a failure.
+    down = [n["name"] for n in hw.wired_nics(nics) if n.get("admin_up") is False]
+    if down:
+        detail += (
+            f"; warning: administratively down: {', '.join(down)}; phase 02 configures both "
+            "wired ports; until then the box cannot be found over a cable in such a port (D31)"
+        )
     return PASS, True, detail
 
 

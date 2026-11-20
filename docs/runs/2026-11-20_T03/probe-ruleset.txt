@@ -1,0 +1,24 @@
+table inet symbiont {
+	chain input {
+		type filter hook input priority filter; policy drop;
+		ct state established,related accept
+		ct state invalid drop
+		iif "lo" accept
+		meta l4proto { icmp, ipv6-icmp } accept
+		iifname "enp170s0" accept
+		iifname "enp171s0" udp dport 68 accept
+		iifname "enp171s0" tcp dport 22 accept
+	}
+
+	chain forward {
+		type filter hook forward priority filter; policy drop;
+		ct state established,related accept
+		ct state invalid drop
+		iifname "enp170s0" oifname "enp171s0" accept
+	}
+
+	chain postrouting {
+		type nat hook postrouting priority srcnat; policy accept;
+		oifname "enp171s0" ip saddr 10.10.10.0/24 masquerade
+	}
+}

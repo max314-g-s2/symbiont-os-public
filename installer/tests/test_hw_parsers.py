@@ -28,7 +28,7 @@ class CpuinfoTest(unittest.TestCase):
     def test_k9(self) -> None:
         cpu = hw.parse_cpuinfo(fixture("cpuinfo_k9.txt"))
         self.assertEqual(cpu["model"], "Intel(R) Core(TM) Ultra 5 125H")
-        self.assertEqual(cpu["logical_cpus"], 2)  # fixture trimmed to 2 of 18
+        self.assertEqual(cpu["logical_cpus"], 18)  # the full capture of the K9
         self.assertEqual(cpu["virt_flag"], "vmx")
 
     def test_vmx_flags_line_is_not_the_flags_line(self) -> None:
@@ -45,8 +45,8 @@ class FreeTest(unittest.TestCase):
         self.assertEqual(
             mem,
             {
-                "total_bytes": 100494970880,
-                "available_bytes": 97781129216,
+                "total_bytes": 100777136128,
+                "available_bytes": 99339268096,
                 "swap_total_bytes": 8589930496,
             },
         )
@@ -63,13 +63,14 @@ class LsblkTest(unittest.TestCase):
         root = hw.root_storage(devices)
         self.assertEqual(root["device"], "/dev/mapper/ubuntu--vg-ubuntu--lv")
         self.assertEqual(root["disk"], "/dev/nvme0n1")
-        self.assertEqual(root["disk_model"], "Samsung SSD 970 EVO Plus 2TB")
+        self.assertEqual(root["disk_model"], "Samsung SSD 990 PRO 1TB")
         self.assertTrue(root["luks"])
         self.assertTrue(root["lvm"])
         self.assertEqual(root["chain"], ["disk", "part", "crypt", "lvm"])
 
     def test_null_mountpoints_and_model_padding_are_normalized(self) -> None:
-        devices = hw.parse_lsblk(fixture("lsblk_k9_luks.json"))
+        # The synthetic file keeps Session 0's USB stick with its padded model name.
+        devices = hw.parse_lsblk(fixture("lsblk_synthetic_usb_stick.json"))
         usb = next(d for d in devices if d["name"] == "sda")
         self.assertEqual(usb["mountpoints"], [])
         self.assertEqual(usb["model"], "USB Flash Disk")
@@ -115,7 +116,7 @@ class VgsTest(unittest.TestCase):
     def test_k9(self) -> None:
         self.assertEqual(
             hw.parse_vgs(fixture("vgs_k9.json")),
-            [{"name": "ubuntu-vg", "size_bytes": 1997101170688, "free_bytes": 1889726988288}],
+            [{"name": "ubuntu-vg", "size_bytes": 996906369024, "free_bytes": 889532186624}],
         )
 
     def test_empty_and_suffixed(self) -> None:
@@ -127,7 +128,7 @@ class VgsTest(unittest.TestCase):
 class LspciTest(unittest.TestCase):
     def test_k9_gpu_and_nics(self) -> None:
         devices = hw.parse_lspci(fixture("lspci_nn_k9.txt"))
-        self.assertEqual(len(devices), 21)
+        self.assertEqual(len(devices), 27)
         gpus = hw.gpus_from_pci(devices)
         self.assertEqual(len(gpus), 1)
         gpu = gpus[0]
@@ -209,6 +210,19 @@ class RouteTest(unittest.TestCase):
         ]
         self.assertEqual(hw.parse_proc_net_route("\n".join([header, *rows])), "eth9")
 
+    def test_all_default_routes_with_metrics(self) -> None:
+        header = fixture("proc_net_route_k9.txt").splitlines()[0]
+        rows = [
+            "lan0\t00000000\t00000000\t0001\t0\t0\t0\t00000000\t0\t0\t0",
+            "wan0\t00000000\t010200C0\t0003\t0\t0\t100\t00000000\t0\t0\t0",
+            "down0\t00000000\t010200C0\t0002\t0\t0\t5\t00000000\t0\t0\t0",
+            "wan0\t000200C0\t00000000\t0001\t0\t0\t100\t00FFFFFF\t0\t0\t0",
+        ]
+        self.assertEqual(
+            hw.parse_default_routes("\n".join([header, *rows])), [(0, "lan0"), (100, "wan0")]
+        )
+        self.assertEqual(hw.parse_default_routes(header), [])
+
     def test_no_default_route(self) -> None:
         self.assertIsNone(hw.parse_proc_net_route(fixture("proc_net_route_k9.txt").splitlines()[0]))
 
@@ -223,7 +237,7 @@ class AptSourcesTest(unittest.TestCase):
         self.assertEqual(
             hw.parse_apt_sources(fixture("ubuntu_sources.txt"), legacy),
             [
-                "http://archive.ubuntu.com/ubuntu/",
+                "http://us.archive.ubuntu.com/ubuntu/",
                 "http://security.ubuntu.com/ubuntu/",
                 "http://mirror.example/ubuntu",
             ],

@@ -1,0 +1,11 @@
+default via <ipv4> dev enp171s0 proto dhcp src <ipv4> metric 100 
+<ipv4>    STREAM github.com
+<ipv4>    DGRAM  
+<ipv4>    RAW    
+enp170s0         UP             10.10.10.1/24 <ipv6> 
+IDX LINK     TYPE     OPERATIONAL SETUP
+  1 lo       loopback carrier     unmanaged
+  2 enp170s0 ether    routable    configured
+  3 enp171s0 ether    routable    configured
+
+3 links listed.

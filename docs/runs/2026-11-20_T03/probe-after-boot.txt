@@ -1,0 +1,80 @@
+7.0.0-43-generic
+Startup finished in 6.090s (firmware) + 1.638s (loader) + 11min 15.007s (kernel) + 2.094s (userspace) = 11min 24.830s 
+graphical.target reached after 2.075s in userspace.
+1.060s systemd-networkd.service
+1.008s systemd-binfmt.service
+ 988ms systemd-timesyncd.service
+ 369ms unbound.service
+ 347ms systemd-networkd-wait-online@enp170s0:no-carrier.service
+ 321ms proc-sys-fs-binfmt_misc.mount
+ 311ms systemd-journal-flush.service
+ 273ms thermald.service
+ 194ms dev-mapper-ubuntu\x2d\x2dvg\x2dubuntu\x2d\x2dlv.device
+ 146ms nftables.service
+  99ms apport.service
+  88ms user@1000.service
+  63ms dnsmasq.service
+  62ms systemd-udev-trigger.service
+  62ms rsyslog.service
+  59ms udisks2.service
+  48ms lvm2-monitor.service
+  44ms keyboard-setup.service
+  41ms upower.service
+  40ms apparmor.service
+  39ms systemd-journald.service
+  39ms dev-hugepages.mount
+  39ms ModemManager.service
+  39ms plymouth-quit.service
+  38ms polkit.service
+  38ms systemd-logind.service
+  38ms dev-mqueue.mount
+  37ms sys-kernel-debug.mount
+  36ms setvtrgb.service
+  36ms sys-kernel-tracing.mount
+  35ms systemd-udevd.service
+  35ms systemd-fsck@dev-disk-by\x2duuid-<id>.service
+  33ms multipathd.service
+  33ms systemd-remount-fs.service
+  32ms modprobe@loop.service
+  31ms systemd-fsck@dev-disk-by\x2duuid-<id>.service
+  28ms modprobe@efi_pstore.service
+  28ms kmod-static-nodes.service
+  27ms modprobe@dm_mod.service
+  26ms systemd-random-seed.service
+  25ms grub-common.service
+  25ms systemd-tmpfiles-clean.service
+  25ms modprobe@configfs.service
+  25ms modprobe@drm.service
+  24ms systemd-cryptsetup@dm_crypt\x2d0.service
+  23ms systemd-modules-load.service
+  22ms modprobe@fuse.service
+  20ms lxd-installer.socket
+  20ms grub-initrd-fallback.service
+  18ms ssh.service
+  17ms systemd-sysctl.service
+  16ms boot-efi.mount
+  16ms e2scrub_reap.service
+  16ms plymouth-read-write.service
+  16ms dbus.service
+  15ms systemd-tmpfiles-setup-dev-early.service
+  15ms bolt.service
+  14ms systemd-tmpfiles-setup.service
+  12ms user-runtime-dir@1000.service
+  10ms sysstat.service
+  10ms wpa_supplicant.service
+   9ms boot.mount
+   6ms swap.img.swap
+   6ms console-setup.service
+   6ms systemd-user-sessions.service
+   6ms systemd-tmpfiles-setup-dev.service
+   6ms finalrd.service
+   5ms sys-fs-fuse-connections.mount
+   5ms systemd-update-utmp.service
+   5ms sys-kernel-config.mount
+   4ms systemd-update-utmp-runlevel.service
+   3ms ufw.service
+   3ms plymouth-quit-wait.service
+  31us blk-availability.service
+Result=success
+ActiveState=inactive
+ConditionResult=no

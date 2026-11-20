@@ -9,13 +9,16 @@ from pathlib import Path
 
 from symbiont_install import defaults
 from symbiont_install.config import ConfigError, Secret, load_config, parse_config
+from tests.helpers import TEST_UNLOCK_PUBKEY, ssh_key_body
 
 # Test values only. Passwords contain spaces so that no secret scanner mistakes them for keys.
+# The unlock key is required with the default luks_unlock "ssh" (D59).
 MINIMAL = {
     "server_name": "Research Box",
     "admin_username": "researcher",
     "admin_password": "correct horse battery staple",
     "timezone": "Europe/Berlin",
+    "features": {"unlock_pubkey": TEST_UNLOCK_PUBKEY},
 }
 PNG_1PX = base64.b64encode(b"\x89PNG\r\n\x1a\n" + b"\x00" * 16).decode("ascii")
 
@@ -33,7 +36,7 @@ class ParseConfigTest(unittest.TestCase):
         self.assertEqual(c.wan_iface, "auto")
         self.assertEqual(c.lan_subnet, defaults.LAN_SUBNET)
         self.assertEqual(c.backend, "auto")
-        self.assertEqual(c.vm_ram_gb, 16)
+        self.assertEqual(c.vm_ram_gb, 12)  # D54
         self.assertTrue(c.features.deep_research)
         self.assertEqual(c.features.luks_unlock, "ssh")
         self.assertEqual(c.library.pdf_engine, "paddleocr-vl")
@@ -175,6 +178,49 @@ class ParseConfigTest(unittest.TestCase):
         self.assertEqual(c.models, ("fast-default",))
         self.assertEqual(c.preflight_waivers, ("tpm",))
         self.assertNotIn(PNG_1PX, repr(c))
+
+
+class UnlockPubkeyTest(unittest.TestCase):
+    """D59: features.unlock_pubkey, one OpenSSH public-key line, required with luks_unlock ssh."""
+
+    def features(self, **values):
+        return cfg(features=values)
+
+    def test_accepted_forms(self) -> None:
+        for key_type in ("ssh-ed25519", "ssh-rsa", "ecdsa-sha2-nistp256", "ecdsa-sha2-nistp521"):
+            for comment in ("", " box@lab", " a comment with spaces"):
+                line = f"{key_type} {ssh_key_body(key_type)}{comment}"
+                with self.subTest(key_type=key_type, comment=comment):
+                    c = parse_config(self.features(unlock_pubkey=line))
+                    self.assertEqual(c.features.unlock_pubkey, line)
+
+    def test_required_with_ssh_and_named_in_the_error(self) -> None:
+        for features in ({}, {"luks_unlock": "ssh"}):
+            with self.subTest(features=features), self.assertRaises(ConfigError) as ctx:
+                parse_config(cfg(features=features))
+            self.assertIn("features.unlock_pubkey: required", str(ctx.exception))
+
+    def test_not_needed_with_tpm(self) -> None:
+        c = parse_config(self.features(luks_unlock="tpm"))
+        self.assertIsNone(c.features.unlock_pubkey)
+
+    def test_malformed_lines_are_refused_without_echo(self) -> None:
+        body = ssh_key_body("ssh-ed25519")
+        bad = {
+            "no body": "ssh-ed25519",
+            "unknown type": f"ssh-dss {body}",
+            "options first": f'command="x" ssh-ed25519 {body}',
+            "not base64": "ssh-ed25519 %%%%notbase64%%%%",
+            "type differs": f"ssh-rsa {body}",
+            "two lines": f"ssh-ed25519 {body}\nssh-ed25519 {body}",
+            "fido": f"sk-ssh-ed25519@openssh.com {ssh_key_body('sk-ssh-ed25519@openssh.com')}",
+        }
+        for label, line in bad.items():
+            with self.subTest(label), self.assertRaises(ConfigError) as ctx:
+                parse_config(self.features(unlock_pubkey=line))
+            message = str(ctx.exception)
+            self.assertIn("features.unlock_pubkey", message)
+            self.assertNotIn(body, message)
 
 
 class LoadConfigTest(unittest.TestCase):

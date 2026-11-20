@@ -58,6 +58,7 @@ How SymbiontOS complies (Plan decision D5):
 | Unbound | BSD-3-Clause | <https://nlnetlabs.nl/projects/unbound/about/> | recursive resolver with query logging |
 | nftables | GPL-2.0 | <https://netfilter.org/projects/nftables/> | firewall, NAT, engine uid rules |
 | cryptsetup | GPL-2.0-or-later | <https://gitlab.com/cryptsetup/cryptsetup> | LUKS root encryption (chosen in the Ubuntu installer) |
+| wpa_supplicant (`wpasupplicant`) | BSD-3-Clause | <https://w1.fi/wpa_supplicant/> | Wi-Fi as the only uplink (D40), driven by netplan |
 | Dropbear SSH (`dropbear-initramfs`) | MIT-style (Dropbear license) | <https://matt.ucc.asn.au/dropbear/dropbear.html> | remote unlock at boot |
 | OpenSSH | BSD-style | <https://www.openssh.com> | Companion access to the box |
 | AppArmor | GPL-2.0 (libapparmor LGPL-2.1) | <https://apparmor.net> | confinement |

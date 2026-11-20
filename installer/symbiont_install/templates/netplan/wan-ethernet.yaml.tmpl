@@ -1,0 +1,10 @@
+# Phase 02: the WAN, the wired port that carries the internet (D55). Exactly one WAN file exists,
+# Ethernet or Wi-Fi, never both (D40). optional: true: no boot waits for an uplink (R2).
+network:
+  version: 2
+  renderer: networkd
+  ethernets:
+    {{ wan.iface }}:
+      dhcp4: true
+      dhcp6: false
+      optional: true

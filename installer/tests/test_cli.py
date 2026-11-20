@@ -55,21 +55,29 @@ class CliTest(unittest.TestCase):
         self.assertNotIn(MINIMAL["admin_password"], err)
 
     def test_placeholder_phase_fails_with_state_entry(self) -> None:
-        code, events, _ = self.run_cli("--config", str(self.config), "--phase", "01")
+        # Phase 04 is the first placeholder since T03 (phases 01 to 03 run real commands).
+        code, events, _ = self.run_cli("--config", str(self.config), "--phase", "04")
         self.assertEqual(code, cli.EXIT_PHASE_FAILED)
         self.assertEqual(events[-1]["status"], "failed")
-        self.assertIn("implemented in S3", events[-1]["msg"])
-        entry = StateStore(self.state_dir).phase("01_base")
+        self.assertIn("implemented in S4", events[-1]["msg"])
+        entry = StateStore(self.state_dir).phase("04_engine")
         self.assertEqual(entry["status"], "failed")
         progress = (self.state_dir / "progress.jsonl").read_text().splitlines()
         self.assertEqual([json.loads(line) for line in progress], events)
 
     def test_all_stops_at_the_first_failing_phase(self) -> None:
-        StateStore(self.state_dir).mark_done("00_preflight")
+        # 00 to 03 recorded as done, so no real phase runs on the test machine; 04 is the first
+        # placeholder and stops the run.
+        store = StateStore(self.state_dir)
+        done = ("00_preflight", "01_base", "02_network", "03_encryption")
+        for phase_id in done:
+            store.mark_done(phase_id)
         code, events, _ = self.run_cli("--config", str(self.config), "--resume")
         self.assertEqual(code, cli.EXIT_PHASE_FAILED)
-        self.assertEqual((events[0]["phase"], events[0]["status"]), ("00_preflight", "skipped"))
-        self.assertEqual({e["phase"] for e in events[1:]}, {"01_base"})
+        self.assertEqual(
+            [(e["phase"], e["status"]) for e in events[:4]], [(p, "skipped") for p in done]
+        )
+        self.assertEqual({e["phase"] for e in events[4:]}, {"04_engine"})
 
     def test_lock_held_by_another_run(self) -> None:
         store = StateStore(self.state_dir)
@@ -87,7 +95,7 @@ class CliTest(unittest.TestCase):
         self.assertIn("not valid JSON", err)
 
     def test_dry_run_writes_nothing(self) -> None:
-        code, events, _ = self.run_cli("--config", str(self.config), "--phase", "01", "--dry-run")
+        code, events, _ = self.run_cli("--config", str(self.config), "--phase", "04", "--dry-run")
         self.assertEqual(code, cli.EXIT_PHASE_FAILED)
         self.assertTrue(events)
         self.assertFalse(self.state_dir.exists())

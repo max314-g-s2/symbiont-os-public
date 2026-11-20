@@ -1,0 +1,41 @@
+{
+  "phases": {
+    "00_preflight": {
+      "attempts": 1,
+      "failed_step": null,
+      "finished": "2026-11-20T04:05:39.025Z",
+      "log_tail": [],
+      "message": null,
+      "started": "2026-11-20T04:05:37.706Z",
+      "status": "done"
+    },
+    "01_base": {
+      "attempts": 1,
+      "failed_step": null,
+      "finished": "2026-11-20T04:07:00.940Z",
+      "log_tail": [],
+      "message": null,
+      "started": "2026-11-20T04:06:06.550Z",
+      "status": "done"
+    },
+    "02_network": {
+      "attempts": 1,
+      "failed_step": null,
+      "finished": "2026-11-20T04:08:18.989Z",
+      "log_tail": [],
+      "message": null,
+      "started": "2026-11-20T04:08:08.589Z",
+      "status": "done"
+    },
+    "03_encryption": {
+      "attempts": 1,
+      "failed_step": null,
+      "finished": "2026-11-20T05:20:03.103Z",
+      "log_tail": [],
+      "message": null,
+      "started": "2026-11-20T05:19:24.784Z",
+      "status": "done"
+    }
+  },
+  "schema_version": 1
+}

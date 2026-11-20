@@ -27,7 +27,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from symbiont_install import defaults
+from symbiont_install import defaults, sshkey
 
 BACKENDS = ("auto", "vulkan", "sycl", "cuda", "cpu")
 LUKS_UNLOCK = ("ssh", "tpm")
@@ -88,6 +88,8 @@ class Features:
     sealing_pubkey: str | None = None
     deep_research: bool = True
     luks_unlock: str = "ssh"
+    # D59: the public key that may unlock the disk at boot (one OpenSSH line); required with ssh.
+    unlock_pubkey: str | None = None
 
 
 @dataclass(frozen=True)
@@ -124,10 +126,26 @@ class Config:
     preflight_waivers: tuple[str, ...] = ()
 
     def secrets(self) -> list[str]:
+        """Values masked wherever they occur: the admin password and the Wi-Fi password, the
+        latter also as the netplan file writes it (T03 plan review, R7 c)."""
         values = [self.admin_password.reveal()]
         if self.wifi is not None:
-            values.append(self.wifi.psk.reveal())
-        return values
+            psk = self.wifi.psk.reveal()
+            values += [psk, yaml_quoted(psk)[1:-1]]
+        return list(dict.fromkeys(values))
+
+    def redacted_words(self) -> list[str]:
+        """Names masked as whole words: the Wi-Fi network's, raw and as the YAML writes it."""
+        if self.wifi is None:
+            return []
+        return list(dict.fromkeys([self.wifi.ssid, yaml_quoted(self.wifi.ssid)[1:-1]]))
+
+
+def yaml_quoted(value: str) -> str:
+    """A YAML double-quoted scalar for any string: JSON's string syntax is valid YAML, and only
+    quotes, backslashes and control characters are escaped, so names keep their characters (G38).
+    """
+    return json.dumps(value, ensure_ascii=False)
 
 
 # --- loading ---------------------------------------------------------------------------------
@@ -307,12 +325,24 @@ def parse_config(data: Any) -> Config:
         vm_ram_gb = defaults.VM_RAM_GB
 
     f = c.obj(
-        top.get("features", {}), "features", {"sealing_pubkey", "deep_research", "luks_unlock"}
+        top.get("features", {}),
+        "features",
+        {"sealing_pubkey", "deep_research", "luks_unlock", "unlock_pubkey"},
     )
+    luks_unlock = c.choice(f, "luks_unlock", "features.", LUKS_UNLOCK, "ssh")
+    unlock_pubkey = c.string(f, "unlock_pubkey", "features.", required=luks_unlock == "ssh")
+    if unlock_pubkey is not None:
+        try:
+            sshkey.parse_public_key(unlock_pubkey)
+        except sshkey.PublicKeyError as exc:
+            # The error names the key, never the line (D59).
+            c.fail(f"features.unlock_pubkey: not an OpenSSH public key line: it {exc}")
+            unlock_pubkey = None
     features = Features(
         sealing_pubkey=c.string(f, "sealing_pubkey", "features.", required=False),
         deep_research=c.boolean(f, "deep_research", "features.", True),
-        luks_unlock=c.choice(f, "luks_unlock", "features.", LUKS_UNLOCK, "ssh"),
+        luks_unlock=luks_unlock,
+        unlock_pubkey=unlock_pubkey,
     )
 
     lib = c.obj(top.get("library", {}), "library", {"pdf_engine", "split_level", "ocr_default"})

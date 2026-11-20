@@ -1,0 +1,14 @@
+# Phase 02: the WAN over the USB Wi-Fi adapter, the only uplink (D40). The adapter has its stable
+# name from 10-symbiont-wifi.link; networkd refuses match: for wifis (G8). The access point uses
+# netplan's short form, the password directly under it (R8). Mode 600: it holds the password.
+network:
+  version: 2
+  renderer: networkd
+  wifis:
+    {{ wifi.iface }}:
+      dhcp4: true
+      dhcp6: false
+      optional: true
+      access-points:
+        {{ wifi.ssid_yaml }}:
+          password: {{ wifi.psk_yaml }}

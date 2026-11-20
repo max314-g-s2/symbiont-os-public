@@ -1,0 +1,13 @@
+active
+active
+active
+State  Recv-Q Send-Q                       Local Address:Port Peer Address:PortProcess                                     
+UNCONN 0      0                                127.0.0.1:53        0.0.0.0:*    users:(("dnsmasq",pid=28797,fd=8))         
+UNCONN 0      0                               10.10.10.1:53        0.0.0.0:*    users:(("dnsmasq",pid=28797,fd=6))         
+UNCONN 0      0                         0.0.0.0%enp170s0:67        0.0.0.0:*    users:(("dnsmasq",pid=28797,fd=4))         
+UNCONN 0      0                      <ipv4>%enp171s0:68        0.0.0.0:*    users:(("systemd-network",pid=28487,fd=26))
+UNCONN 0      0                                127.0.0.1:5353      0.0.0.0:*    users:(("unbound",pid=28759,fd=3))         
+UNCONN 0      0                                    [::1]:53           [::]:*    users:(("dnsmasq",pid=28797,fd=10))        
+UNCONN 0      0      <ipv6>%enp171s0:546          [::]:*    users:(("systemd-network",pid=28487,fd=25))
+performance
+net.ipv4.ip_forward = 1

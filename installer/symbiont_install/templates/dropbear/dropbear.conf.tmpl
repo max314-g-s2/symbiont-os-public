@@ -1,0 +1,4 @@
+# Phase 03: dropbear in the initramfs, for the disk unlock over SSH (D16). Its own script adds
+# -F -s (no password logins); -j and -k refuse port forwarding; -c runs only the unlock,
+# whatever the client asks.
+DROPBEAR_OPTIONS="-p {{ port }} -j -k -c {{ command }}"

@@ -1,0 +1,8 @@
+# Phase 02 (G8): the USB Wi-Fi adapter gets a stable name before netplan runs. Sorted before
+# Ubuntu's 73-usb-net-by-mac.link and 99-default.link.
+[Match]
+PermanentMACAddress={{ adapter.mac }}
+Type=wlan
+
+[Link]
+Name={{ wifi.iface }}
