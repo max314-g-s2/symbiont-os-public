@@ -18,6 +18,7 @@ Approve only if all are true in the plan as written:
 6. Any test or fixture it must change is named, with the reason; fixtures are replaced only by captured real outputs named in the handoff, never edited to pass.
 7. It stops on a value it needs that is not in the documents rather than assuming one.
 8. For a task that touches the box: every on-box command is listed, marked read-only or writing, with its expected output; nothing runs on the box before the plan is approved.
+9. Where the task judges a result by a tolerance, the plan or the handoff states the spread of the statistic the tolerance applies to (the tool's own error, a pilot or repeated runs); a tolerance within two standard errors of that statistic cannot decide and is named so (D61).
 Reject with the prompt line it contradicts; answer questions only from the documents; a value that is not in the documents is a stub, never a number. A verdict that needs changes is paste-ready revision text (R1 to Rn); answers are one paste-ready block (A1 to An).
 
 ## C. Reviewing a pull request before the merge
@@ -72,7 +73,7 @@ Then, item by item against the handoff's acceptance list: pass or fail, each fai
 - Read-only first: every capture, benchmark or inspection command is read-only unless the task row says otherwise; `sudo -n` only, never an interactive prompt; `BatchMode=yes` on every SSH call.
 - A command that changes the box is run only by a phase of `symbiont-install` (or by the task's named script), after the plan was approved, and its exact command and expected output stand in the pull request body.
 - Never `set -e` with pipelines in a shell wrapper; Python subprocess calls with explicit return-code handling.
-- Nothing from the box's filesystem is committed verbatim: hostnames, MACs, addresses, usernames and keys are redacted or parameterised; a captured real output enters `installer/tests/fixtures/` only after the review confirmed it carries no identifying value beyond the hardware description.
+- Nothing from the box's filesystem is committed verbatim: hostnames, MACs, addresses, usernames, disk identifiers and keys are redacted or parameterised, and a probe prints no identifier beyond what it is asked for (D61); a captured real output enters `installer/tests/fixtures/` only after the review confirmed it carries no identifying value beyond the hardware description.
 
 ## I. Secrets hygiene before every commit
 - `git diff main --name-only` contains no file from `~/symbiont-plan/`, no `*.pem`, `*.key`, `.env`, htpasswd or `secrets` file.

@@ -1,45 +1,50 @@
 # STATUS: SymbiontOS
 
-Updated 2026-11-19 (T02 code session on `task/T02`, PR #7 in review, the review's answers A14 and A15 applied, the manifest of A16 written). This file is rewritten at the end of every session, never appended to, and stays under 200 lines; history belongs to `docs/decision_log.md`. Section 6 is the timeline map (D35) and is rewritten with every update. Dates are UTC dates (D48).
+Updated 2026-11-19 (the T02 companion thread's closing packet: PR #7 merged, the backend, the manifest and the floors decided, the box cleaned; T03 is next). This file is rewritten at the end of every session, never appended to, and stays under 200 lines; history belongs to `docs/decision_log.md`. Section 6 is the timeline map (D35) and is rewritten with every update. Dates are UTC dates (D48).
 
 ## 1. Where things stand
 
-- `main` is at `9ecd06b`, the squash merge of PR #6 (the T01b quick-add). 215 tests green there.
-- T02 ran on the box from 2026-11-18 23:18 to 2026-11-19 07:01 UTC (`docs/benchmarks/2026-11-k9/commands.jsonl`) and is in review as PR #7 on `task/T02`. The plan was approved in round 4; the thread's answers A10 to A13 came during the run, each applied in its own commit before the step it governs. No split was taken.
-- The thread's review of PR #7 and its answer A14 (2026-11-19, confirmed by Max): the redaction fix for engine log times and `conformanceVersion` values with `--redact-again`, the report's perplexity files, the locator of row `t02_tps_cpu_fast_threads` (`875c200`); 39 new steps, reported only (`07d0bef`), run on the box from 2026-11-19 09:00 to 13:33 UTC, each with exit 0; the report's new sections and the KL-divergence fixture (`785f9af`), their raw files and the report (`1f8e298`).
-- The thread's answer A15 (2026-11-19, confirmed by Max): disk identifiers redacted in three forms, counted as `disk_id` (`785f9af`); the two commits of A14's runs and documents, not yet pushed, re-created on `07d0bef` so that no commit of the branch holds a value of them; two cells with the Vulkan archive's `llama-bench -dev none` (`7963e79`), run on the box from 14:09 to 14:17 UTC, each with exit 0.
-- The thread's answer A16 (2026-11-19, decided with Max): the manifest. `installer/symbiont_install/models.json` (`schema_version` 1) holds seven entries in this order: `fast`, `fast-vision`, `deep` (Qwen3.8-27B, the proposal's row deep-alt; Gemma 4 31B is not listed in v0.1), `deep-moe`, `embed`, `rerank` and `qwen3-32b` (`use` `optional`), each with name, file, url, sha256, size, min_ram, min_vram, use, licence and device. min_ram and min_vram are the thread's values in whole GiB, written as bytes, by the rule the decision log states (`null` for embed and rerank, not measured); `device` is keyed by backend, `{"vulkan": "gpu"}` for fast and deep and `{"vulkan": "cpu"}` for the others (on the Vulkan build a model marked `cpu` is served with `--device none`, phase 05 in T04). `installer/tests/test_models_manifest.py` checks the file's shape without network. Nothing else changed: no value in `defaults.py`, no phase, no step on the box. The decision numbers follow in the thread's closing packet.
-- On the box, all through the package manager after a simulation without upgrade or removal: the HWE stack, kernel `7.0.0-43-generic`; Mesa 25.2.8 with Vulkan; libgomp1 (A10); libze1, libze-intel-gpu1 and libigdgmm12 (A2). The scratch volume `symbiont-bench`, 300 GiB at `/srv/symbiont-bench` (D43), holds the engine builds, the models, the oneAPI wheels and the runs; it is not in `/etc/fstab` (`probe/fstab`); after a reboot `vol/mount` mounts it again. It also holds the four KL-divergence base files of A14e (about 2 GB each, never fetched); 186972872704 bytes used at the end. One reboot, no power cut.
-- Results (`docs/benchmarks/2026-11-k9.md`, every number beside its raw file):
-  - CPU and Vulkan on Fast (Qwen3.6-35B-A3B), Dense (Gemma 4 31B, Q4_0) and MoE (gpt-oss-120b), and the controls Qwen3-30B-A3B and Qwen3-32B on both.
-  - Correctness (D47): CPU passes on the three models. Vulkan passes on Fast, fails on MoE (perplexity -1.511 percent from CPU's) and is incomplete on Dense (its perplexity turns to nan from chunk 5). Every model answers 10 of 10 on both backends.
-  - SYCL did not run: `llama-bench --list-devices` crashes (exit -11) on noble's Level Zero loader 1.16.1, which lacks symbols the 2026.2 runtime calls (`zeInitDrivers` among them); the trace names no missing library (R13a).
-  - tg128 on Fast at depth 0: CPU 12.16 tok/s at 14 threads (10.81 at the default 4), Vulkan 13.52. pp512 on Fast: CPU 55.99, Vulkan 216.64.
-  - V2: both controls run below the reference build's rates on both backends.
-  - A14, reported only: Mean KLD of Vulkan against the CPU's log-probabilities 0.005355 on Fast, 0.014158 on Dense, 0.026350 on MoE, 0.001370 on Qwen3.8-27B, with Same top p 96.691, 96.569, 87.034 and 98.039 percent (the tool's default batch); every Vulkan cell on Dense is finite. The CPU at 14 threads: tg128 12.06 on MoE, 2.75 on Dense. Vulkan with its 16-bit floats off: pp512 149.04 on Fast against 214.06.
-  - A15, reported only: the Vulkan archive with `-dev none` at 14 threads gives tg128 12.07 on MoE and 12.16 on Fast, against 12.06 and 12.16 of the CPU archive.
-  - Router: one instance serves chat, embeddings and rerank; the router enforces the key; each instance's own port on 127.0.0.1 answers without it.
-- The proposal (decision log, session of 2026-11-19): the rule of spec §8 as coded has CPU as its only candidate and so proposes CPU; the manifest proposal lists Fast, Fast vision, Deep (Gemma 4 31B, Qwen3.8-27B as the other candidate), Deep MoE (gpt-oss-120b), embedding, reranker and Qwen3-32B as optional, with min_ram and min_vram by a stated rule. The proposal stays as written; the manifest is the thread's of A16.
+- `main` is at `4b78cc5`, the squash merge of PR #7 (T02: `scripts/bench_engine.py`, the benchmark's raw files and report, `installer/symbiont_install/models.json`), plus this docs pull request. 303 tests green.
+- T02 is done: the review 7 of 7 in three rounds, four findings fixed in the first, none after. What it measured on the K9 with the llama.cpp build `b12359` (`docs/benchmarks/2026-11-k9.md`, every number beside its raw file; rows `t02_*` of `docs/reference.md`):
+  - Generation at depth 0 in tok/s, the CPU at 14 threads and Vulkan: Fast (Qwen3.6-35B-A3B) 12.16 and 13.52; Deep (Qwen3.8-27B) 2.43 and 2.58; Deep MoE (gpt-oss-120b) 12.06 and 5.85; Gemma 4 31B 2.75 and 2.20; the reference build's models Qwen3 30B-A3B 17.15 and 15.59, Qwen3 32B 2.42 and 2.20. Vulkan processes prompts 3.3 to 5.1 times faster than the CPU on all six.
+  - Correctness (D49): the mean KL divergence of Vulkan against the CPU's log-probabilities, bound 0.01 nats per token: 0.005379 on the Fast model and 0.001320 on Qwen3.8-27B pass; 0.013933 on Gemma 4 31B and 0.026350 on gpt-oss-120b miss. Every model answers 10 of 10 known-answer prompts on both backends.
+  - SYCL did not run: its runtime does not start on the Level Zero loader of Ubuntu 24.04.
+  - Anchor V2 fails: both of the reference build's models generate slower on the new engine than on the reference build (18 to 22 and 3.0 to 3.5 tok/s).
+- Decided by the T02 thread with Max on 2026-11-19 (D49 to D61 in `docs/decision_log.md`):
+  - D49: correctness of a backend is the KL divergence against the CPU backend, at most 0.01; it replaces the perplexity bound of D47.
+  - D50: the backend is chosen per model. One Vulkan build serves the box; a model runs on the GPU only if Vulkan passes D49 on it and generates no slower than the CPU, otherwise on the CPU in the same binary (`--device none`). SYCL is not in v0.1.
+  - D51: the manifest is frozen with seven entries: fast, fast-vision, deep (Qwen3.8-27B), deep-moe (gpt-oss-120b), embed, rerank and the optional qwen3-32b. On the K9 fast and deep run on the GPU, the others on the CPU. Gemma 4 31B is not in v0.1.
+  - D52: phase 04 installs the release build `b12359` by pinned sha256 and `libgomp1`.
+  - D53: the rates are accepted for v0.1 and stated in the documentation as measured.
+  - D54: v0.1 requires a box of the 96 GB class; the preflight's RAM floor is 89 GiB and the default of `vm_ram_gb` 12. `defaults.py` still carries 30 GiB and 16; T03 applies both.
+  - D55: O8 is closed. Cable roles are found by function and confirmed as text; no port LED blinks in v0.1.
+  - D56 to D58: the scratch volume and the benchmark-only packages are removed; two unpushed commits were re-created before the push; Qwen3.8-27B ran as one more control.
+  - D59: the config key `features.unlock_pubkey` for phase 03. D60: T03 may add the product defaults its phases need, each named in its plan. D61: two lines join `docs/qc_checklist.md`.
+- The box as T03 meets it (row `k9_state_before_t03`): Ubuntu Server 24.04.5 on the HWE kernel `7.0.0-43-generic` with the Vulkan packages of D42; the volume group at 996906369024 bytes with 889532186624 free, the root volume not extended; no scratch volume; `libgomp1`, `libze1`, `libze-intel-gpu1` and `libigdgmm12` purged; 29 packages upgradable. It is reached as `ssh symbiont-box`.
+- Open from T02 for later tasks: O10 (how the TPM enrolment receives the disk passphrase), O11 (SSH on the WAN side at the release), O12 (the engine's instances answer on loopback without the key), C10 (a GPU run that went wrong without an error), and the list of inputs for T04 in status line 1 of the T02 thread's packet.
 
 ## 2. Next step (in order)
 
-1. Max: push `task/T02` (the commit of A16 at the head); the session then updates the body of PR #7 with its section on A16. Max and the T02 thread: review the commit of A16 (`installer/symbiont_install/models.json`, `installer/tests/test_models_manifest.py`, the documents).
-2. The T02 thread: the closing packet with the decision numbers of A16 and the backend; the floors of spec §8 from the frozen manifest (`MIN_RAM_BYTES` in `defaults.py` is still marked provisional); the manifest's field list in spec §5 (Inputs) and the model table of `THIRD_PARTY.md`, which A16 does not touch; whether SYCL stays in v0.1; the scratch volume's fate (D43), the base files of A14e on it included; O8 (the HWE kernel registers LED devices for both Ethernet ports, `probe/leds-hwe`); record row `k9_install_minutes` (A8) and correct row `ubuntu_24045_stack` (Mesa 25.2.8, F5); decide the status of the [traced] rows `t02_tps_*`.
-3. Max: merge PR #7; the thread writes the T03 handoff.
+1. Max: merge this docs pull request, then `git switch main && git pull`.
+2. Max: open the T03 companion thread with `docs/prompts/T03_companion.md`. It gives the blocks for the two SSH aliases and for the Wi-Fi file.
+3. Max: create `task/T03` from `main` and start the code session with `docs/prompts/T03_claude_code.md` (plan mode).
+4. The T03 thread: the plan review, the review of the pull request, O12 with Max, and the T04 handoff.
 
 ## 3. Blockers
 
-- None in the repository. T02 is not blocked; SYCL is a finding for the thread, not a blocker.
-- Hardware (C9): no power cut during T02's runs; the session's journal shows one boot, the planned reboot into the HWE kernel.
+- None in the repository.
+- Hardware (C9): no power cut during T02. A cut leaves the box at the passphrase prompt on its own screen until phase 03 is proven.
 
 ## 4. Inputs owed
 
 Facts and files that only a person can supply, each with its open question in `docs/decision_log.md` where it has one.
 
-- Row `k9_install_minutes`: Max ran block 9 of `docs/dev_link.md` on 2026-11-18 after the merge of PR #6; the thread records the row (A8).
-- The thread's decisions of section 2, item 2.
-- O8: how the wizard confirms cable roles; the HWE kernel's LED devices are a new input (the T02 thread with Max, for the T03 handoff).
-- O9: how the Companion learns the responders of its discovery in a Qubes qube (the T10 handoff thread with Max).
+- Before T03 starts, from Max with the T03 thread: the SSH aliases `symbiont-box-lan` and `symbiont-box-unlock`; the file with the Wi-Fi network's name and password, outside the clone; the security mode of that network.
+- During T03, from Max: the unlock after the reboot, from his own terminal; the WAN cable out and the Wi-Fi adapter in, and back; the push.
+- O12: how phase 04 keeps the engine's instances behind the key (the T03 thread with Max, for the T04 handoff).
+- O11: whether v0.1 accepts SSH from the router's side (the T07 handoff thread with Max).
+- O9 and O10: the Companion's discovery in a Qubes qube, and the TPM enrolment's passphrase (the T10 handoff thread with Max).
+- The unredacted originals of T02's raw files in the dev qube (`~/symbiont-archive/bench-2026-11-k9-fetched/`): Max keeps or deletes them; they hold the login, the host name and the box's disk identifiers and never enter the repository.
 - Exam and commencement dates when they are known (C1).
 - For T06b: the five Library test documents (one Physical Review two-column paper, one scanned textbook chapter, one born-digital textbook chapter, one arXiv `.tex` with custom macros, one EPUB), supplied outside git.
 - For T10: a fresh second Fedora AppVM for the Qubes-mode test.
@@ -48,11 +53,11 @@ Facts and files that only a person can supply, each with its open question in `d
 
 ## 5. Green tests
 
-`cd installer && ../.venv/bin/python -m pytest -q`: 303 passed (276 subtests) at the head of `task/T02`, measured by the T02 session in the dev qube under Python 3.12.16 on 2026-11-19: the 215 of `main` plus 87 in `installer/tests/test_bench_engine.py` and 1 in `installer/tests/test_models_manifest.py`. `ruff check .` and `ruff format --check .` clean (104 files). gitleaks is not installed in the dev qube; CI's job is the gate. CI runs 3.12.
+`cd installer && ../.venv/bin/python -m pytest -q`: 303 passed (276 subtests) at `4b78cc5`, measured by the T02 thread in its own clone under Python 3.12 on 2026-11-19 (at `192270a`, whose tree is the tree of `4b78cc5`, and again on this docs branch); CI on `4b78cc5` green (gitleaks over the full history; shellcheck, ruff, pytest, compose). `ruff check .` and `ruff format --check .` clean. The dev qube runs Python 3.12.16 (row `python_dev`).
 
 ## 6. Timeline map (D35; rewritten with every update)
 
-Projection, not measurement, except the rows of T01 and T01b: T01's session took 1.8 hours (row `session_hours_t01` of `docs/reference.md`) and T01b 1.5 hours by hand (row `session_hours_t01b`). T02's hours are the thread's to record; its runs on the box took from 2026-11-18 23:18 to 2026-11-19 07:01 UTC, A14's from 09:00 to 13:33 UTC and A15's from 14:09 to 14:17 UTC. Every other duration is the Master Plan's working assumption (2 to 4 hours of Claude Code per session) plus about one hour of companion-thread review, tagged [assumed] (row `session_hours_assumed`). Dates are UTC dates and shift as a block when a session slips; the gates are hard (D22) and close at the end of their UTC day (D48). The next step is marked with "<- next".
+Projection, not measurement, except the rows of T01, T01b and T02 (rows `session_hours_t01`, `session_hours_t01b` and `session_hours_t02` of `docs/reference.md`). Every other duration is the Master Plan's working assumption (2 to 4 hours of Claude Code per session) plus about one hour of companion-thread review, tagged [assumed] (row `session_hours_assumed`); T02 shows that a task with runs on the box takes a calendar day beside it. Dates are UTC dates and shift as a block when a session slips; the gates are hard (D22) and close at the end of their UTC day (D48). The next step is marked with "<- next".
 
 | step | what | who | projected effort | window (2026) | gate |
 |---|---|---|---|---|---|
@@ -60,13 +65,14 @@ Projection, not measurement, except the rows of T01 and T01b: T01's session took
 | docs PR | method documents, T01 handoff | planning thread + Max merge | done | 11-18 | |
 | T01 | reference-build capture, `docs/install.md` draft | Claude Code + review | done (PR #3): 1.8 h measured, 3 h were projected | 11-18 | |
 | docs PR | T01 closing packet, T01b handoff | T01 thread + Max merge | done (PR #4) | 11-18 | |
-| T01b | drive swap, the installer's Wi-Fi test, fresh Ubuntu install, measurements (C7, D29, O8), access for T02 | Max + thread, by hand | done: 1.5 h measured, 3 h were projected | 11-18 | |
+| T01b | drive swap, the installer's Wi-Fi test, fresh Ubuntu install, measurements, access for T02 | Max + thread, by hand | done: 1.5 h measured, 3 h were projected | 11-18 | |
 | docs PR | T01b closing packet, T02 handoff | T01b thread + Max merge | done (PR #5) | 11-18 | |
 | D39 | the dev venv on Python 3.12 | Max | done | 11-18 | |
 | docs PR | T01b quick-add: O6, D39, block 9 | T01b thread + Max merge | done (PR #6) | 11-18 | |
-| T02 | engine benchmark on the HWE stack, controls for V2, backend and manifest proposal | Claude Code + Max (passphrase, permission, push) + review 1 h | code session done, PR #7 in review, A14 and A15 applied, the manifest of A16 written; the box's runs 2026-11-18 23:18 to 2026-11-19 07:01 UTC, 2026-11-19 09:00 to 13:33 UTC (A14) and 14:09 to 14:17 UTC (A15) | 11-19 to 11-21 | <- next (review) |
-| T03 | phases 01 to 03, unlock over SSH, Wi-Fi as the only uplink (D40) | Claude Code 4 h + review 1 h | 5 h; the Wi-Fi run is not yet in the estimate | 11-21 to 11-23 | |
-| T04 | phases 04 and 05, engine and models | Claude Code 3 h + review 1 h | 4 h | 11-23 to 11-25 | G1 11-25 |
+| T02 | engine benchmark on the HWE stack, controls for V2, backend and manifest | Claude Code + Max (passphrase, permission, pushes) + review | done (PR #7): 10.1 h from the session's start to the pull request and 25.7 h to the merge, 11.2 h of them steps on the box; the row had projected a session of 2 to 4 h and 1 h of review beside 3 to 6 h of runs | 11-18 to 11-19 | |
+| docs PR | T02 closing packet, D49 to D61, T03 handoff | T02 thread + Max merge | this pull request | 11-19 to 11-20 | |
+| T03 | phases 01 to 03, unlock over SSH, Wi-Fi as the only uplink (D40) | Claude Code 6 h (two sittings possible) + Max 1.5 h (aliases, Wi-Fi file, one unlock, the cable twice, the push) + review 1.5 h | 9 h | 11-20 to 11-23 | <- next |
+| T04 | phases 04 and 05, engine and models | Claude Code 3 h + review 1 h; the models download in about 0.7 h | 4.7 h | 11-23 to 11-25 | G1 11-25 |
 | T05 | phase 06 KVM | Claude Code 4 h + review 1 h | 5 h | 11-27 to 11-28 | |
 | T06 | phase 07 stacks and login, phase 08 | Claude Code 4 h + review 1 h | 5 h | 11-28 to 11-29 | |
 | T06b | symbiont-ingest, Library gates | Claude Code 4 h + batch runs + review 1 h | 5 h plus machine time | 11-29 to 12-01 | |
@@ -81,4 +87,4 @@ Projection, not measurement, except the rows of T01 and T01b: T01's session took
 | T15 | release v0.1.0 | Claude Code 3 h + review 1 h + Max 1 h | 5 h | 12-12 to 12-13 | G4 12-13 |
 | buffer | slack for slips (the Plan's S16) | | | 12-14 to 12-17 | hard stop 12-17 |
 
-Remaining projection: 55 hours of Claude Code (T03 to T15), 14.5 hours of thread review (T02's included), about 6 hours of Max's hands-on work (the merges, the wiped-drive install at G2, the first-time user test at G3, the release), in the 24 days from 2026-11-19 to the release on 2026-12-13. Each code session has one companion thread. T02's code session ended inside its window; no date moves.
+Remaining projection: 57 hours of Claude Code (T03 to T15), 14 hours of thread review, about 8 hours of Max's hands-on work (T03's part, the merges, the wiped-drive install at G2, the first-time user test at G3, the release), in the 23 days from 2026-11-20 to the release on 2026-12-13. Each code session has one companion thread. T02 closed two days inside its window, so T03 can start a day early; no gate moves. The projection for T03 rose from 5 to 9 hours: the Wi-Fi run, the reboot with the unlock and the dev driver were not in the earlier figure.

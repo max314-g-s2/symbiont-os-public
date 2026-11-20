@@ -9,3 +9,4 @@ Late inputs, one addendum per input, from `docs/templates/sync_addendum.md` (the
 | 2026-11-18 | Max's inputs during T01: the answers to O1 to O5, the drive, the dev environment, the power socket | `python_dev`, `k9_drive_symbiont`, `gate_dates`, SECURITY.md | the T01 closing packet |
 | 2026-11-18 | Max's inputs during T01b: the mirror finding, the UTC convention, O7, the measurements of the fresh box, the decisions D42 to D48 | the rows `k9_fresh_*`, `k9_installer_wifi`, `python_box`, `k9_drive_symbiont`; spec §11 | the T01b closing packet |
 | 2026-11-18 | Max's inputs after the T01b packet: D39 applied, O6 closed, the power socket cleaned, the miss of block 9 | `python_dev`, `tests_at_main`, `fedora43_python312` | the T01b quick-add |
+| 2026-11-18 | Max's input at the start of T02: the output of block 9 of docs/dev_link.md with the T01b thread's reading, checked against the installer's source | `k9_install_minutes` | the T02 closing packet |

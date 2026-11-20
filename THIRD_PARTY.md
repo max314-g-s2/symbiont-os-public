@@ -71,7 +71,7 @@ How SymbiontOS complies (Plan decision D5):
 | util-linux (`lsblk`) | GPL-2.0-or-later (mixed) | <https://github.com/util-linux/util-linux> | hardware detection |
 | procps-ng (`free`) | GPL-2.0-or-later | <https://gitlab.com/procps-ng/procps> | hardware detection |
 | LVM2 (`vgs`) | GPL-2.0 / LGPL-2.1 | <https://sourceware.org/lvm2/> | disk space detection |
-| ethtool | GPL-2.0 | <https://www.kernel.org/pub/software/network/ethtool/> | port LED identification in the wizard |
+| ethtool | GPL-2.0 | <https://www.kernel.org/pub/software/network/ethtool/> | port LED identification in the wizard: not used in v0.1 (D55) |
 
 ## Engine and GPU stack
 
@@ -81,7 +81,7 @@ How SymbiontOS complies (Plan decision D5):
 | Mesa (`mesa-vulkan-drivers`) | MIT (some parts under other permissive licenses) | <https://mesa3d.org> | Vulkan driver (default backend, D3) |
 | Vulkan loader | Apache-2.0 | <https://github.com/KhronosGroup/Vulkan-Loader> | Vulkan runtime |
 | Vulkan-Tools (`vulkaninfo`) | Apache-2.0 | <https://github.com/KhronosGroup/Vulkan-Tools> | GPU detection |
-| Intel compute runtime | MIT | <https://github.com/intel/compute-runtime> | optional SYCL backend only; Intel's oneAPI runtime libraries needed by a SYCL build are under Intel's own license (*verify* in S2 if SYCL is selected) |
+| Intel compute runtime | MIT | <https://github.com/intel/compute-runtime> | SYCL backend only, which v0.1 does not offer (D50); Intel's oneAPI runtime libraries needed by a SYCL build are under Intel's own licenses (read in T02: `docs/benchmarks/2026-11-k9.md`, table "Downloads") |
 | NVIDIA open GPU kernel modules | MIT / GPL-2.0 (dual) | <https://github.com/NVIDIA/open-gpu-kernel-modules> | NVIDIA hosts only, installed with `ubuntu-drivers` |
 | NVIDIA user-space driver and CUDA runtime | NVIDIA proprietary licenses | <https://www.nvidia.com/drivers> | NVIDIA hosts only, installed from Ubuntu's or NVIDIA's packages; never redistributed by SymbiontOS |
 
@@ -126,19 +126,22 @@ offering the modified source to the users who interact with it over the network.
 
 ## Models (Hugging Face, downloaded at install)
 
-The model manifest (`installer/symbiont_install/models.json`) is frozen in S2. Only models under
-Apache-2.0 or MIT are default entries (Plan Section 10). Each entry's license is re-verified
-against its model card when the manifest is frozen.
+The model manifest (`installer/symbiont_install/models.json`) was frozen in T02 (D51). Only models
+under Apache-2.0 or MIT are entries (Plan Section 10). Each entry's license is the one its
+repository's card states, read by the T02 session when it downloaded the file
+(`docs/benchmarks/2026-11-k9.md`, table "Downloads"); the manifest names repository, revision,
+file and sha256 of each.
 
-| Model | License (per plan, *verify*) | Role |
-|-------|------------------------------|------|
-| Qwen3.6-35B-A3B | Apache-2.0 | Fast tier |
-| Gemma 4 26B MoE | Apache-2.0 | Fast vision tier |
-| Qwen3.8-27B or Gemma 4 31B | Apache-2.0 | Deep tier |
-| gpt-oss-120b or Qwen3.5-122B-A10B | Apache-2.0 | Deep MoE tier (one ships) |
-| Qwen3-Embedding-0.6B | Apache-2.0 | embeddings |
-| Qwen3-Reranker-0.6B | Apache-2.0 | reranking |
-| PaddleOCR-VL-1.6 (GGUF, with projector) | Apache-2.0 | Library recogniser |
+| Model (file format) | License | Role |
+|---------------------|---------|------|
+| Qwen3.6-35B-A3B (Q4_K_M) | Apache-2.0 (card, read in T02) | Fast tier |
+| Gemma 4 26B A4B (Q4_0) | Apache-2.0 (card, read in T02) | Fast vision tier (the projector file is not yet in the manifest) |
+| Qwen3.8-27B (Q4_K_M) | Apache-2.0 (card, read in T02) | Deep tier |
+| gpt-oss-120b (MXFP4) | Apache-2.0 (card, read in T02) | Deep MoE tier |
+| Qwen3-Embedding-0.6B (Q8_0) | Apache-2.0 (card, read in T02) | embeddings |
+| Qwen3-Reranker-0.6B (Q8_0) | Apache-2.0 (card, read in T02) | reranking |
+| Qwen3 32B (Q4_K_M) | Apache-2.0 (card, read in T02) | optional entry |
+| PaddleOCR-VL-1.6 (GGUF, with projector) | Apache-2.0 (per plan, *verify* in S6) | Library recogniser |
 
 ## Symbiont Console and Symbiont Companion (planned)
 

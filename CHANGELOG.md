@@ -46,3 +46,8 @@ All notable changes to SymbiontOS are recorded here. The format follows
 - The model manifest of T02 (answer A16): `installer/symbiont_install/models.json` with seven
   entries (fast, fast-vision, deep, deep-moe, embed, rerank, qwen3-32b), their minimum RAM and VRAM
   in bytes and their device per backend, and a test of its shape.
+- Closing packet of T02 (documents only): decisions D49 to D61 (correctness of a backend by KL
+  divergence, the backend chosen per model, the frozen manifest, the engine pin, the accepted
+  rates, the 96 GB requirement with its RAM floor, cable roles by function, the unlock key in the
+  config), the measured rows of the benchmark in `docs/reference.md`, and the T03 handoff with
+  its kick-off prompts.

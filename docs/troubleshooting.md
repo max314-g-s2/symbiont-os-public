@@ -126,8 +126,9 @@ Cite gotchas as `G<n>` in commits and code comments.
 - Reference build example: `/etc/systemd/network/10-enp170s0.network`.
 
 **G14. Interface names differ between chipsets.**
-- Rule: never hardcode interface names. Detect them (`hw.py`), let the user confirm the cable
-  roles in the wizard (LED blink), and keep them in `config.json`. A unit test fails if
+- Rule: never hardcode interface names. Detect them (`hw.py`), find the cable roles by function and
+  let the user confirm them in the wizard (D55; the LED blink of the Plan is refused by the
+  reference box's driver), and keep them in `config.json`. A unit test fails if
   interface-name or address literals appear in the installer source.
 - Disposition: design and test (S0: `hw.detect_nics`, `tests/test_literals.py`).
 - Phase: 00, 02, every template.
