@@ -233,8 +233,14 @@ class FakeClock:
         self.now += seconds
 
 
-def phase_host(root: Path, runner, clock: FakeClock | None = None) -> Host:
-    """A Host whose every root is under ``root`` and whose runner is ``runner``."""
+def phase_host(
+    root: Path, runner, clock: FakeClock | None = None, *, urlopen=None, connect=None
+) -> Host:
+    """A Host whose every root is under ``root`` and whose runner is ``runner``.
+
+    ``urlopen`` and ``connect`` default to fakes that refuse everything: no test reaches the
+    network (spec §12).
+    """
     clock = clock or FakeClock()
     for sub in ("sys", "proc", "dev", "etc", "run"):
         (root / sub).mkdir(parents=True, exist_ok=True)
@@ -253,27 +259,42 @@ def phase_host(root: Path, runner, clock: FakeClock | None = None) -> Host:
         fs_root=root,
         sleep=clock.sleep,
         monotonic=clock.monotonic,
+        urlopen=urlopen or FakeWeb(),
+        connect=connect or (lambda host, port, timeout: False),
     )
 
 
-def phase_context(root: Path, runner, *, config=None, dry_run: bool = False, clock=None):
-    """(Context, output stream) for running a phase against ``runner`` in ``root``."""
+def phase_context(
+    root: Path,
+    runner,
+    *,
+    config=None,
+    dry_run: bool = False,
+    clock=None,
+    urlopen=None,
+    connect=None,
+):
+    """(Context, output stream) for running a phase against ``runner`` in ``root``.
+
+    One redactor serves the emitter and the log tail, as in the CLI.
+    """
     import io
 
     from symbiont_install.phases.base import Context
-    from symbiont_install.progress import Emitter, LogTail
+    from symbiont_install.progress import Emitter, LogTail, Redactor
     from symbiont_install.state import StateStore
 
     out = io.StringIO()
-    tail = LogTail()
+    redactor = Redactor()
+    tail = LogTail(redactor=redactor)
     state_dir = root / "var" / "lib" / "symbiont"
     state = StateStore(state_dir)
     if not dry_run:
         state.ensure_dir()
     ctx = Context(
-        emitter=Emitter(stream=out, log_tail=tail),
+        emitter=Emitter(stream=out, log_tail=tail, redactor=redactor),
         runner=runner,
-        host=phase_host(root, runner, clock),
+        host=phase_host(root, runner, clock, urlopen=urlopen, connect=connect),
         log_tail=tail,
         state_dir=state_dir,
         state=None if dry_run else state,
@@ -346,3 +367,71 @@ def parse_yaml_subset(text: str) -> Any:
     if end != len(rows):
         raise ValueError(f"bad indentation at {rows[end][1]!r}")
     return value
+
+
+# --- phases 04 and 05: a web inside the test process (no socket, no network) ------------------
+
+
+class FakeResponse:
+    """What urllib's urlopen returns: status, headers, read(n); optionally a cut after ``cut``
+    bytes (``error`` is raised then, a stall or a reset)."""
+
+    def __init__(self, status: int, body: bytes = b"", headers=None, cut=None, error=None):
+        self.status = status
+        self.headers = dict(headers or {})
+        self._body = body
+        self._pos = 0
+        self._cut = cut
+        self._error = error or TimeoutError("timed out")
+
+    def read(self, n: int = -1) -> bytes:
+        if self._cut is not None and self._pos >= self._cut:
+            raise self._error
+        end = len(self._body) if n is None or n < 0 else self._pos + n
+        if self._cut is not None:
+            end = min(end, self._cut)
+        block = self._body[self._pos : end]
+        self._pos += len(block)
+        return block
+
+    def getcode(self) -> int:
+        return self.status
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc) -> None:
+        return None
+
+
+class FakeWeb:
+    """``urlopen`` for tests. ``routes`` maps a URL (or ``*``) to a function of the request that
+    returns a FakeResponse or raises; a status of 400 or more becomes urllib's HTTPError."""
+
+    def __init__(self, routes=None) -> None:
+        self.routes = dict(routes or {})
+        self.requests: list[dict[str, Any]] = []
+
+    def __call__(self, request, timeout=None):
+        import io
+        import urllib.error
+
+        url = request.full_url if hasattr(request, "full_url") else str(request)
+        headers = dict(request.header_items()) if hasattr(request, "header_items") else {}
+        entry = {
+            "url": url,
+            "method": request.get_method() if hasattr(request, "get_method") else "GET",
+            "headers": headers,
+            "data": getattr(request, "data", None),
+            "timeout": timeout,
+        }
+        self.requests.append(entry)
+        handler = self.routes.get(url) or self.routes.get("*")
+        if handler is None:
+            raise urllib.error.URLError("connection refused (fake)")
+        response = handler(entry)
+        if response.status >= 400:
+            raise urllib.error.HTTPError(
+                url, response.status, "fake", response.headers, io.BytesIO(response._body)
+            )
+        return response

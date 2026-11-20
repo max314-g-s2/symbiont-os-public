@@ -1,0 +1,6 @@
+# D74: two false positives of the rule generic-api-key in the record of the T04 run.
+# The flagged value is the sha256 of probe-key-before.txt and of probe-key-after.txt,
+# 33 bytes each (the stat line of the key file), beside the word "key" in the file name.
+# Form file:rule:line, which holds in every commit (gitleaks 8.24.3, detect/detect.go).
+docs/runs/2026-11-20_T04/commands.jsonl:generic-api-key:36
+docs/runs/2026-11-20_T04/commands.jsonl:generic-api-key:39

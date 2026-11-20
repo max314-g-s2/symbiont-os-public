@@ -230,7 +230,7 @@ def _nics(report: dict[str, Any], config: Config | None) -> tuple[str, bool, str
 
 def _gpu(report: dict[str, Any], config: Config | None) -> tuple[str, bool, str]:
     backend = config.backend if config is not None else "auto"
-    required = backend in ("vulkan", "sycl", "cuda")
+    required = backend in ("vulkan", "cuda")
     graphics = report.get("graphics")
     if not graphics:
         return (FAIL if required else WARN), required, "cannot list PCI devices (lspci)"
@@ -242,7 +242,7 @@ def _gpu(report: dict[str, Any], config: Config | None) -> tuple[str, bool, str]
         f"{g['vendor_id']}:{g['device_id']} {g['description']} (driver {g.get('driver') or 'none'})"
         for g in gpus
     )
-    needs = {"cuda": "nvidia", "sycl": "intel"}.get(backend)
+    needs = {"cuda": "nvidia"}.get(backend)
     if needs and needs not in vendors:
         return FAIL, True, f"backend {backend!r} needs an {needs} GPU; found {described}"
     if backend == "vulkan" and not graphics["render_nodes"]:

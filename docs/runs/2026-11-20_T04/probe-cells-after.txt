@@ -1,0 +1,14 @@
+inactive
+inactive
+inactive
+inactive
+inactive
+inactive
+     18 performance
+LISTEN 0      4096      0.0.0.0:22   0.0.0.0:*
+LISTEN 0      32      127.0.0.1:53   0.0.0.0:*
+LISTEN 0      256     127.0.0.1:5353 0.0.0.0:*
+LISTEN 0      32     10.10.10.1:53   0.0.0.0:*
+LISTEN 0      4096         [::]:22      [::]:*
+LISTEN 0      32          [::1]:53      [::]:*
+MemAvailable:   97007480 kB

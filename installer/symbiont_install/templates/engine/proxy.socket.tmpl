@@ -1,0 +1,10 @@
+# The listener in the host's namespace for the {{ what }} port (D68). A later phase adds a
+# socket unit of its own for a bridge's gateway address with Service= naming the same proxy.
+[Unit]
+Description=SymbiontOS engine: the host-side listener of the {{ what }} port
+
+[Socket]
+ListenStream=127.0.0.1:{{ port }}
+
+[Install]
+WantedBy=sockets.target

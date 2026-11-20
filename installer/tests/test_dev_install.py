@@ -131,6 +131,7 @@ class DriverCase(unittest.TestCase):
 
     def driver(self, **kwargs) -> object:
         return dev.Driver(
+            task="T03",
             host="symbiont-box",
             lan_host="symbiont-box-lan",
             unlock_host="symbiont-box-unlock",

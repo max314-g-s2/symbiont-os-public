@@ -120,6 +120,57 @@ DROPBEAR_DIR = "/etc/dropbear/initramfs"
 INITRAMFS_UNLOCK_CONF = "/etc/initramfs-tools/conf.d/symbiont-unlock"
 INITRAMFS_NETPLAN_SCRIPT = "/etc/initramfs-tools/scripts/init-bottom/symbiont-netplan"
 
+# --- Phases 04 and 05 (D70: each value named in the T04 plan and approved by its thread) -------
+
+# The engine's units (spec §11: symbiont-llm is the engine service): the router of the chat
+# models and the servers of the embedding and reranker models (D69 item 1), and per port the
+# proxy's .socket and .service (D68).
+ENGINE_UNIT = "symbiont-llm.service"
+ENGINE_EMBED_UNIT = "symbiont-llm-embed.service"
+ENGINE_RERANK_UNIT = "symbiont-llm-rerank.service"
+ENGINE_PROXIES = {
+    "chat": "symbiont-llm-proxy-chat",
+    "embed": "symbiont-llm-proxy-embed",
+    "rerank": "symbiont-llm-proxy-rerank",
+}
+# The reranker's port, after Session 0's two above; inside each engine namespace the engine
+# listens on the same number as its socket outside.
+PORT_ENGINE_RERANK = 8083
+
+# Binaries and the start helper (root, 0755; /opt/symbiont is root-only, D33), the checked
+# archive, the models (root 0755, files 0644), the preset, the key (SECRETS_DIR, root 600), the
+# shader cache (systemd's CacheDirectory=: writable, kept across restarts and boots).
+ENGINE_DIR = "/opt/symbiont-llm"
+ENGINE_ARCHIVE_DIR = "/opt/symbiont-llm/archives"
+ENGINE_HELPER = "/opt/symbiont-llm/wait-health"
+MODELS_DIR = "/srv/symbiont/models"
+ENGINE_CONF_DIR = "/etc/symbiont/engine"
+PRESET_FILE = "presets.ini"
+ENGINE_KEY_FILE = "engine-api-key"
+ENGINE_CACHE_DIR = "/var/cache/symbiont-llm"
+ENGINE_FILE = "engine.json"  # in STATE_DIR: the resolved backend, the build, the tree digest
+MODEL_FILES_FILE = "model-files.json"  # in STATE_DIR: the record of verified model files
+SYSTEMD_UNIT_DIR = "/etc/systemd/system"
+SOCKET_PROXYD = "/usr/lib/systemd/systemd-socket-proxyd"
+PYTHON3 = "/usr/bin/python3"
+
+# Flash attention of the models on the CPU, one state for all (D69 item 5). "on" for the first
+# run, then settled by T04's cells at depth 4096 (docs/runs/2026-11-20_T04/cells.txt): deep-moe
+# a tie, fast-vision with off ahead; two different verdicts give off by the handoff's rule.
+ENGINE_CPU_FLASH_ATTN = "off"
+
+# Limits in seconds. The start condition: 5 times T02's slowest start to health (60.10 s); a
+# known-answer request: twice (69.45 s, the slowest start to first token, plus 256 tokens at
+# 2.58 tok/s), 337 s, rounded up; other requests to a loaded server.
+ENGINE_START_TIMEOUT_S = 300
+KNOWN_ANSWER_TIMEOUT_S = 360
+ENGINE_REQUEST_TIMEOUT_S = 60
+# Downloads. Assumptions of the session: a minute without a byte is a stall; five failures in a
+# row without a new byte stop the phase; half a minute between attempts.
+DOWNLOAD_READ_TIMEOUT_S = 60
+DOWNLOAD_RETRIES = 5
+DOWNLOAD_RETRY_WAIT_S = 30
+
 # --- Progress and state ----------------------------------------------------------------------
 
 LOG_TAIL_LINES = 50  # Plan Section 6, rule 4

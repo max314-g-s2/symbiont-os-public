@@ -21,5 +21,10 @@ Families of phases 01 to 03 (T03): `sysctl/`, `tmpfiles/`, `apt/` (phase 01); `n
 `systemd-networkd/`, `systemd/`, `dnsmasq/`, `unbound/`, `resolv/`, `nftables/`, `cloud-init/`
 (phase 02); `dropbear/`, `initramfs/`, `cryptsetup/` (phase 03). Each is rendered and checked in
 `installer/tests/test_t03_templates.py`; the tools' own checks run on the box before a file is
-activated. Planned for later phases: `compose/` (Vault, Studio), `cloud-init/` (VMs), `libvirt/`
+activated. Family of phases 04 and 05 (T04): `engine/` (the router's unit, the plain server's
+unit for the embedding and reranker models, the proxy's socket and service, the start helper
+`wait-health`, the preset INI, the key file); each is rendered and checked in
+`installer/tests/test_t04_templates.py`, and phase 04 runs `systemd-analyze verify
+--recursive-errors=one` on the units in a scratch directory before it installs them. Planned for
+later phases: `compose/` (Vault, Studio), `cloud-init/` (VMs), `libvirt/`
 (networks and domain XML), `nginx/`, `searxng/`.

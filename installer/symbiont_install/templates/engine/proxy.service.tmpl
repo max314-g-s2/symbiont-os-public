@@ -1,0 +1,14 @@
+# systemd-socket-proxyd inside the engine's namespace (D68; systemd-socket-proxyd(8),
+# "Namespace Example"). It names no listening address: every socket that activates it hands it
+# its descriptors.
+[Unit]
+Description=SymbiontOS engine: the proxy of the {{ what }} port, inside its namespace
+Requires={{ engine_unit }}
+After={{ engine_unit }}
+JoinsNamespaceOf={{ engine_unit }}
+
+[Service]
+User={{ user }}
+Group={{ user }}
+ExecStart={{ proxyd }} 127.0.0.1:{{ port }}
+{{ sandbox }}

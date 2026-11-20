@@ -1,0 +1,342 @@
+2026-11-20T15:50:59.751000+00:00 <host> systemd[1]: Starting symbiont-llm.service - SymbiontOS engine: the chat router (symbiont-llm)...
+2026-11-20T15:50:59.780013+00:00 <host> llama-server[40117]: 0.00.003.451 I srv  llama_server: initializing ...
+2026-11-20T15:50:59.834434+00:00 <host> llama-server[40117]: 0.00.057.804 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+2026-11-20T15:50:59.834434+00:00 <host> llama-server[40117]: 0.00.057.809 I srv  server_run_r: starting server in router mode. models will be automatically loaded on-demand
+2026-11-20T15:50:59.834434+00:00 <host> llama-server[40117]: 0.00.057.895 I srv  init_listene: The UI is disabled
+2026-11-20T15:50:59.834434+00:00 <host> llama-server[40117]: 0.00.057.895 I srv  init_listene: Use --ui/--no-ui (or deprecated --webui/--no-webui) to enable/disable
+2026-11-20T15:50:59.835564+00:00 <host> llama-server[40117]: 0.00.058.999 I srv    operator(): Available models (0):
+2026-11-20T15:50:59.835564+00:00 <host> llama-server[40117]: 0.00.059.001 I srv    operator():   no models found on the system (visit https://llama.app/models for suggestions)
+2026-11-20T15:50:59.835564+00:00 <host> llama-server[40117]: 0.00.059.058 W srv  server_setup: security: router mode enabled - do not expose to untrusted environments
+2026-11-20T15:50:59.837081+00:00 <host> llama-server[40117]: 0.00.060.546 I srv  server_on_li: listening on http://127.0.0.1:8081
+2026-11-20T15:50:59.850035+00:00 <host> systemd[1]: Started symbiont-llm.service - SymbiontOS engine: the chat router (symbiont-llm).
+2026-11-20T15:50:59.875686+00:00 <host> systemd[1]: Started symbiont-llm-proxy-chat.service - SymbiontOS engine: the proxy of the chat router port, inside its namespace.
+2026-11-20T15:50:59.896641+00:00 <host> llama-server[40117]: 0.00.120.151 W srv    operator(): unauthorized: Invalid API Key
+2026-11-20T15:50:59.897313+00:00 <host> llama-server[40117]: 0.00.120.814 W srv    operator(): unauthorized: Invalid API Key
+2026-11-20T16:09:11.422039+00:00 <host> systemd[1]: Stopping symbiont-llm-proxy-chat.service - SymbiontOS engine: the proxy of the chat router port, inside its namespace...
+2026-11-20T16:09:11.423313+00:00 <host> systemd[1]: symbiont-llm-proxy-chat.service: Deactivated successfully.
+2026-11-20T16:09:11.423457+00:00 <host> systemd[1]: Stopped symbiont-llm-proxy-chat.service - SymbiontOS engine: the proxy of the chat router port, inside its namespace.
+2026-11-20T16:09:11.423795+00:00 <host> systemd[1]: Stopping symbiont-llm.service - SymbiontOS engine: the chat router (symbiont-llm)...
+2026-11-20T16:09:11.424264+00:00 <host> llama-server[40117]: 18.11.647.811 I srv    operator(): operator(): cleaning up before exit...
+2026-11-20T16:09:11.436607+00:00 <host> systemd[1]: symbiont-llm.service: Deactivated successfully.
+2026-11-20T16:09:11.436708+00:00 <host> systemd[1]: Stopped symbiont-llm.service - SymbiontOS engine: the chat router (symbiont-llm).
+2026-11-20T16:09:11.457603+00:00 <host> systemd[1]: Starting symbiont-llm.service - SymbiontOS engine: the chat router (symbiont-llm)...
+2026-11-20T16:09:11.484535+00:00 <host> llama-server[45603]: 0.00.002.117 I srv  llama_server: initializing ...
+2026-11-20T16:09:11.532481+00:00 <host> llama-server[45603]: 0.00.050.152 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+2026-11-20T16:09:11.532481+00:00 <host> llama-server[45603]: 0.00.050.158 I srv  server_run_r: starting server in router mode. models will be automatically loaded on-demand
+2026-11-20T16:09:11.532481+00:00 <host> llama-server[45603]: 0.00.050.249 I srv  init_listene: The UI is disabled
+2026-11-20T16:09:11.532481+00:00 <host> llama-server[45603]: 0.00.050.250 I srv  init_listene: Use --ui/--no-ui (or deprecated --webui/--no-webui) to enable/disable
+2026-11-20T16:09:11.738717+00:00 <host> llama-server[45603]: 0.00.256.094 I srv    operator(): Available models (4):
+2026-11-20T16:09:11.738717+00:00 <host> llama-server[45603]: 0.00.256.101 I srv    operator():   [    preset] deep
+2026-11-20T16:09:11.738717+00:00 <host> llama-server[45603]: 0.00.256.101 I srv    operator():   [    preset] deep-moe
+2026-11-20T16:09:11.738717+00:00 <host> llama-server[45603]: 0.00.256.102 I srv    operator():   [    preset] fast
+2026-11-20T16:09:11.738717+00:00 <host> llama-server[45603]: 0.00.256.102 I srv    operator():   [    preset] fast-vision
+2026-11-20T16:09:11.738717+00:00 <host> llama-server[45603]: 0.00.256.211 W srv  server_setup: security: router mode enabled - do not expose to untrusted environments
+2026-11-20T16:09:11.740146+00:00 <host> llama-server[45603]: 0.00.257.767 I srv  load_startup: (startup) loading model fast
+2026-11-20T16:09:11.740146+00:00 <host> llama-server[45603]: 0.00.257.823 I srv          load: spawning server instance with name=fast on port 44247
+2026-11-20T16:09:11.740146+00:00 <host> llama-server[45603]: 0.00.257.836 I srv          load: spawning server instance with args:
+2026-11-20T16:09:11.740146+00:00 <host> llama-server[45603]: 0.00.257.836 I srv          load:   /opt/symbiont-llm/vulkan/llama-b12359/llama-server
+2026-11-20T16:09:11.740146+00:00 <host> llama-server[45603]: 0.00.257.836 I srv          load:   --host
+2026-11-20T16:09:11.740146+00:00 <host> llama-server[45603]: 0.00.257.836 I srv          load:   127.0.0.1
+2026-11-20T16:09:11.740146+00:00 <host> llama-server[45603]: 0.00.257.836 I srv          load:   --log-colors
+2026-11-20T16:09:11.740146+00:00 <host> llama-server[45603]: 0.00.257.836 I srv          load:   off
+2026-11-20T16:09:11.740146+00:00 <host> llama-server[45603]: 0.00.257.836 I srv          load:   --port
+2026-11-20T16:09:11.740146+00:00 <host> llama-server[45603]: 0.00.257.836 I srv          load:   44247
+2026-11-20T16:09:11.740146+00:00 <host> llama-server[45603]: 0.00.257.837 I srv          load:   --no-webui
+2026-11-20T16:09:11.740146+00:00 <host> llama-server[45603]: 0.00.257.837 I srv          load:   --alias
+2026-11-20T16:09:11.740146+00:00 <host> llama-server[45603]: 0.00.257.837 I srv          load:   fast
+2026-11-20T16:09:11.740146+00:00 <host> llama-server[45603]: 0.00.257.837 I srv          load:   --ctx-size
+2026-11-20T16:09:11.740146+00:00 <host> llama-server[45603]: 0.00.257.837 I srv          load:   8192
+2026-11-20T16:09:11.740146+00:00 <host> llama-server[45603]: 0.00.257.837 I srv          load:   --cache-ram
+2026-11-20T16:09:11.740146+00:00 <host> llama-server[45603]: 0.00.257.837 I srv          load:   0
+2026-11-20T16:09:11.740146+00:00 <host> llama-server[45603]: 0.00.257.837 I srv          load:   --flash-attn
+2026-11-20T16:09:11.740146+00:00 <host> llama-server[45603]: 0.00.257.837 I srv          load:   off
+2026-11-20T16:09:11.740146+00:00 <host> llama-server[45603]: 0.00.257.837 I srv          load:   --model
+2026-11-20T16:09:11.740146+00:00 <host> llama-server[45603]: 0.00.257.837 I srv          load:   /srv/symbiont/models/Qwen3.6-35B-A3B-Q4_K_M.gguf
+2026-11-20T16:09:11.740146+00:00 <host> llama-server[45603]: 0.00.257.837 I srv          load:   --n-gpu-layers
+2026-11-20T16:09:11.740146+00:00 <host> llama-server[45603]: 0.00.257.838 I srv          load:   99
+2026-11-20T16:09:11.740631+00:00 <host> llama-server[45603]: 0.00.258.195 I srv  server_on_li: listening on http://127.0.0.1:8081
+2026-11-20T16:09:11.770303+00:00 <host> llama-server[45603]: [44247] 0.00.024.940 I srv  llama_server: initializing ...
+2026-11-20T16:09:11.770303+00:00 <host> llama-server[45603]: [44247] 0.00.024.981 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+2026-11-20T16:09:11.770445+00:00 <host> llama-server[45603]: [44247] 0.00.025.151 I srv  init_listene: The UI is disabled
+2026-11-20T16:09:11.770445+00:00 <host> llama-server[45603]: [44247] 0.00.025.153 I srv  init_listene: Use --ui/--no-ui (or deprecated --webui/--no-webui) to enable/disable
+2026-11-20T16:09:11.770445+00:00 <host> llama-server[45603]: [44247] 0.00.025.297 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+2026-11-20T16:09:11.773758+00:00 <host> llama-server[45603]: [44247] 0.00.028.314 I srv    load_model: loading model '/srv/symbiont/models/Qwen3.6-35B-A3B-Q4_K_M.gguf'
+2026-11-20T16:09:12.054114+00:00 <host> systemd[1]: Started symbiont-llm.service - SymbiontOS engine: the chat router (symbiont-llm).
+2026-11-20T16:09:12.070748+00:00 <host> systemd[1]: Started symbiont-llm-proxy-chat.service - SymbiontOS engine: the proxy of the chat router port, inside its namespace.
+2026-11-20T16:09:12.242957+00:00 <host> systemd[1]: Starting symbiont-llm-embed.service - SymbiontOS engine: the embedding server (symbiont-llm)...
+2026-11-20T16:09:12.277308+00:00 <host> llama-server[45770]: 0.00.001.854 I srv  llama_server: initializing ...
+2026-11-20T16:09:12.306952+00:00 <host> llama-server[45770]: 0.00.031.497 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+2026-11-20T16:09:12.306952+00:00 <host> llama-server[45770]: 0.00.031.503 W srv  server_prepa: embeddings enabled with n_batch (2048) > n_ubatch (512)
+2026-11-20T16:09:12.306952+00:00 <host> llama-server[45770]: 0.00.031.503 W srv  server_prepa: setting n_batch = n_ubatch = 512 to avoid assertion failure
+2026-11-20T16:09:12.307076+00:00 <host> llama-server[45770]: 0.00.031.598 I srv  init_listene: The UI is disabled
+2026-11-20T16:09:12.307076+00:00 <host> llama-server[45770]: 0.00.031.599 I srv  init_listene: Use --ui/--no-ui (or deprecated --webui/--no-webui) to enable/disable
+2026-11-20T16:09:12.308663+00:00 <host> llama-server[45770]: 0.00.033.234 I srv    load_model: loading model '/srv/symbiont/models/Qwen3-Embedding-0.6B-Q8_0.gguf'
+2026-11-20T16:09:12.586209+00:00 <host> llama-server[45770]: 0.00.310.584 W load: control-looking token: 128247 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+2026-11-20T16:09:12.943157+00:00 <host> llama-server[45770]: 0.00.667.482 I cmn          init: llama threadpool init, n_threads = 4
+2026-11-20T16:09:12.943157+00:00 <host> llama-server[45770]: 0.00.667.600 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+2026-11-20T16:09:13.147097+00:00 <host> llama-server[45770]: 0.00.871.479 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+2026-11-20T16:09:13.257104+00:00 <host> llama-server[45770]: 0.00.981.426 I srv    load_model: initializing, n_slots = 4, n_ctx_slot = 8192, kv_unified = 'true'
+2026-11-20T16:09:13.262335+00:00 <host> llama-server[45770]: 0.00.986.726 W srv          init: --cache-idle-slots requires --cache-ram, disabling
+2026-11-20T16:09:13.272579+00:00 <host> llama-server[45770]: 0.00.996.948 I srv  server_run_i: model loaded
+2026-11-20T16:09:13.272579+00:00 <host> llama-server[45770]: 0.00.996.959 I srv  server_on_li: listening on http://127.0.0.1:8082
+2026-11-20T16:09:13.356495+00:00 <host> systemd[1]: Started symbiont-llm-embed.service - SymbiontOS engine: the embedding server (symbiont-llm).
+2026-11-20T16:09:13.536910+00:00 <host> systemd[1]: Starting symbiont-llm-rerank.service - SymbiontOS engine: the reranker server (symbiont-llm)...
+2026-11-20T16:09:13.573591+00:00 <host> llama-server[45848]: 0.00.002.614 I srv  llama_server: initializing ...
+2026-11-20T16:09:13.608662+00:00 <host> llama-server[45848]: 0.00.037.760 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+2026-11-20T16:09:13.608662+00:00 <host> llama-server[45848]: 0.00.037.767 W srv  server_prepa: embeddings enabled with n_batch (2048) > n_ubatch (512)
+2026-11-20T16:09:13.608662+00:00 <host> llama-server[45848]: 0.00.037.767 W srv  server_prepa: setting n_batch = n_ubatch = 512 to avoid assertion failure
+2026-11-20T16:09:13.608856+00:00 <host> llama-server[45848]: 0.00.037.877 I srv  init_listene: The UI is disabled
+2026-11-20T16:09:13.608856+00:00 <host> llama-server[45848]: 0.00.037.879 I srv  init_listene: Use --ui/--no-ui (or deprecated --webui/--no-webui) to enable/disable
+2026-11-20T16:09:13.610444+00:00 <host> llama-server[45848]: 0.00.039.575 I srv    load_model: loading model '/srv/symbiont/models/qwen3-reranker-0.6b-q8_0.gguf'
+2026-11-20T16:09:13.903855+00:00 <host> llama-server[45848]: 0.00.332.816 W load: control-looking token: 128247 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+2026-11-20T16:09:14.249273+00:00 <host> llama-server[45848]: 0.00.678.145 I cmn          init: llama threadpool init, n_threads = 4
+2026-11-20T16:09:14.249273+00:00 <host> llama-server[45848]: 0.00.678.281 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+2026-11-20T16:09:14.444982+00:00 <host> llama-server[45848]: 0.00.873.874 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+2026-11-20T16:09:14.556266+00:00 <host> llama-server[45848]: 0.00.985.213 I srv    load_model: initializing, n_slots = 4, n_ctx_slot = 8192, kv_unified = 'true'
+2026-11-20T16:09:14.556266+00:00 <host> llama-server[45848]: 0.00.985.317 W srv          init: --cache-idle-slots requires --cache-ram, disabling
+2026-11-20T16:09:14.561761+00:00 <host> llama-server[45848]: 0.00.990.726 I srv  server_run_i: model loaded
+2026-11-20T16:09:14.561761+00:00 <host> llama-server[45848]: 0.00.990.737 I srv  server_on_li: listening on http://127.0.0.1:8083
+2026-11-20T16:09:14.678090+00:00 <host> systemd[1]: Started symbiont-llm-rerank.service - SymbiontOS engine: the reranker server (symbiont-llm).
+2026-11-20T16:09:14.685957+00:00 <host> llama-server[45603]: 0.03.203.617 I srv          join: request for name=fast-vision queued at position 1
+2026-11-20T16:09:14.685957+00:00 <host> llama-server[45603]: 0.03.203.624 I srv  ensure_model: waiting until model name=fast-vision is fully loaded...
+2026-11-20T16:09:24.156932+00:00 <host> llama-server[45603]: [44247] 0.12.411.519 I cmn          init: llama threadpool init, n_threads = 4
+2026-11-20T16:09:28.361886+00:00 <host> llama-server[45603]: [44247] 0.16.616.442 I srv    load_model: initializing, n_slots = 4, n_ctx_slot = 8192, kv_unified = 'true'
+2026-11-20T16:09:28.362228+00:00 <host> llama-server[45603]: [44247] 0.16.616.551 W srv          init: --cache-idle-slots requires --cache-ram, disabling
+2026-11-20T16:09:28.364870+00:00 <host> llama-server[45603]: [44247] 0.16.619.551 W srv          init: chat template supports preserving reasoning, it is enabled by default (may use more tokens, disable via --no-reasoning-preserve)
+2026-11-20T16:09:28.364870+00:00 <host> llama-server[45603]: [44247] 0.16.619.596 I srv  server_run_i: model loaded
+2026-11-20T16:09:28.364870+00:00 <host> llama-server[45603]: [44247] 0.16.619.600 I srv  server_on_li: listening on http://127.0.0.1:44247
+2026-11-20T16:09:28.365278+00:00 <host> llama-server[45603]: 0.16.882.863 I srv          tick: evicting idle LRU name=fast for a queued request
+2026-11-20T16:09:28.365278+00:00 <host> llama-server[45603]: [44247] 0.16.619.782 I srv    operator(): child server monitoring thread started, waiting for EOF on stdin...
+2026-11-20T16:09:28.365607+00:00 <host> llama-server[45603]: [44247] 0.16.620.109 I srv    operator(): exit command received, exiting...
+2026-11-20T16:09:28.365840+00:00 <host> llama-server[45603]: [44247] 0.16.620.453 I srv    operator(): operator(): cleaning up before exit...
+2026-11-20T16:09:28.519654+00:00 <host> llama-server[45603]: 0.17.037.192 I srv           run: instance name=fast exited with status 0
+2026-11-20T16:09:28.519654+00:00 <host> llama-server[45603]: 0.17.037.257 I srv  ensure_model: slot available, loading queued model name=fast-vision
+2026-11-20T16:09:28.519821+00:00 <host> llama-server[45603]: 0.17.037.357 I srv          load: spawning server instance with name=fast-vision on port 49755
+2026-11-20T16:09:28.519821+00:00 <host> llama-server[45603]: 0.17.037.377 I srv          load: spawning server instance with args:
+2026-11-20T16:09:28.519821+00:00 <host> llama-server[45603]: 0.17.037.377 I srv          load:   /opt/symbiont-llm/vulkan/llama-b12359/llama-server
+2026-11-20T16:09:28.519821+00:00 <host> llama-server[45603]: 0.17.037.377 I srv          load:   --host
+2026-11-20T16:09:28.519821+00:00 <host> llama-server[45603]: 0.17.037.377 I srv          load:   127.0.0.1
+2026-11-20T16:09:28.519821+00:00 <host> llama-server[45603]: 0.17.037.377 I srv          load:   --log-colors
+2026-11-20T16:09:28.519821+00:00 <host> llama-server[45603]: 0.17.037.378 I srv          load:   off
+2026-11-20T16:09:28.519821+00:00 <host> llama-server[45603]: 0.17.037.378 I srv          load:   --port
+2026-11-20T16:09:28.519821+00:00 <host> llama-server[45603]: 0.17.037.378 I srv          load:   49755
+2026-11-20T16:09:28.519821+00:00 <host> llama-server[45603]: 0.17.037.379 I srv          load:   --no-webui
+2026-11-20T16:09:28.519821+00:00 <host> llama-server[45603]: 0.17.037.379 I srv          load:   --alias
+2026-11-20T16:09:28.519821+00:00 <host> llama-server[45603]: 0.17.037.379 I srv          load:   fast-vision
+2026-11-20T16:09:28.519821+00:00 <host> llama-server[45603]: 0.17.037.379 I srv          load:   --ctx-size
+2026-11-20T16:09:28.519821+00:00 <host> llama-server[45603]: 0.17.037.379 I srv          load:   8192
+2026-11-20T16:09:28.519821+00:00 <host> llama-server[45603]: 0.17.037.379 I srv          load:   --cache-ram
+2026-11-20T16:09:28.519821+00:00 <host> llama-server[45603]: 0.17.037.379 I srv          load:   0
+2026-11-20T16:09:28.519821+00:00 <host> llama-server[45603]: 0.17.037.379 I srv          load:   --device
+2026-11-20T16:09:28.519821+00:00 <host> llama-server[45603]: 0.17.037.379 I srv          load:   none
+2026-11-20T16:09:28.519821+00:00 <host> llama-server[45603]: 0.17.037.380 I srv          load:   --flash-attn
+2026-11-20T16:09:28.519821+00:00 <host> llama-server[45603]: 0.17.037.380 I srv          load:   on
+2026-11-20T16:09:28.519821+00:00 <host> llama-server[45603]: 0.17.037.380 I srv          load:   --model
+2026-11-20T16:09:28.519821+00:00 <host> llama-server[45603]: 0.17.037.380 I srv          load:   /srv/symbiont/models/gemma-4-26B-A4B-it-Q4_0.gguf
+2026-11-20T16:09:28.519821+00:00 <host> llama-server[45603]: 0.17.037.381 I srv          load:   --threads
+2026-11-20T16:09:28.519821+00:00 <host> llama-server[45603]: 0.17.037.381 I srv          load:   14
+2026-11-20T16:09:28.525956+00:00 <host> llama-server[45603]: [49755] 0.00.001.188 I srv  llama_server: initializing ...
+2026-11-20T16:09:28.554755+00:00 <host> llama-server[45603]: [49755] 0.00.030.034 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+2026-11-20T16:09:28.554755+00:00 <host> llama-server[45603]: [49755] 0.00.030.108 I srv  init_listene: The UI is disabled
+2026-11-20T16:09:28.554755+00:00 <host> llama-server[45603]: [49755] 0.00.030.109 I srv  init_listene: Use --ui/--no-ui (or deprecated --webui/--no-webui) to enable/disable
+2026-11-20T16:09:28.554895+00:00 <host> llama-server[45603]: [49755] 0.00.030.165 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+2026-11-20T16:09:28.556427+00:00 <host> llama-server[45603]: [49755] 0.00.031.684 I srv    load_model: loading model '/srv/symbiont/models/gemma-4-26B-A4B-it-Q4_0.gguf'
+2026-11-20T16:09:29.230545+00:00 <host> llama-server[45603]: [49755] 0.00.705.601 W load: control-looking token:    212 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+2026-11-20T16:09:29.230545+00:00 <host> llama-server[45603]: [49755] 0.00.705.673 W load: control-looking token:     50 '<|tool_response>' was not control-type; this is probably a bug in the model. its type will be overridden
+2026-11-20T16:09:29.238373+00:00 <host> llama-server[45603]: [49755] 0.00.713.494 W load: '</s>' is a normal token here, removing it from EOG list
+2026-11-20T16:09:40.864426+00:00 <host> llama-server[45603]: [49755] 0.12.339.518 I cmn          init: llama threadpool init, n_threads = 14
+2026-11-20T16:09:41.305612+00:00 <host> llama-server[45603]: [49755] 0.12.780.955 I srv    load_model: initializing, n_slots = 4, n_ctx_slot = 8192, kv_unified = 'true'
+2026-11-20T16:09:41.305612+00:00 <host> llama-server[45603]: [49755] 0.12.781.033 W srv          init: --cache-idle-slots requires --cache-ram, disabling
+2026-11-20T16:09:41.311332+00:00 <host> llama-server[45603]: [49755] 0.12.786.745 I srv  server_run_i: model loaded
+2026-11-20T16:09:41.311332+00:00 <host> llama-server[45603]: [49755] 0.12.786.752 I srv  server_on_li: listening on http://127.0.0.1:49755
+2026-11-20T16:09:41.311451+00:00 <host> llama-server[45603]: [49755] 0.12.786.868 I srv    operator(): child server monitoring thread started, waiting for EOF on stdin...
+2026-11-20T16:09:41.319318+00:00 <host> llama-server[45603]: [49755] 0.12.794.724 I slot get_availabl: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+2026-11-20T16:09:41.319388+00:00 <host> llama-server[45603]: [49755] 0.12.794.783 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+2026-11-20T16:09:41.912333+00:00 <host> llama-server[45603]: [49755] 0.13.387.677 I slot print_timing: id  0 | task 0 | prompt eval time =     527.31 ms /    27 tokens (   19.53 ms per token,    51.20 tokens per second)
+2026-11-20T16:09:41.912333+00:00 <host> llama-server[45603]: [49755] 0.13.387.680 I slot print_timing: id  0 | task 0 |        eval time =      65.55 ms /     2 tokens (   65.55 ms per token,    15.26 tokens per second)
+2026-11-20T16:09:41.912333+00:00 <host> llama-server[45603]: [49755] 0.13.387.680 I slot print_timing: id  0 | task 0 |       total time =     592.86 ms /    29 tokens
+2026-11-20T16:09:41.912333+00:00 <host> llama-server[45603]: [49755] 0.13.387.686 I slot print_timing: id  0 | task 0 |    graphs reused =          1
+2026-11-20T16:09:41.912333+00:00 <host> llama-server[45603]: [49755] 0.13.387.687 I slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)
+2026-11-20T16:09:41.912333+00:00 <host> llama-server[45603]: [49755] 0.13.387.720 I slot      release: id  0 | task 0 | stop processing: n_tokens = 28, truncated = 0
+2026-11-20T16:09:41.926454+00:00 <host> llama-server[45603]: 0.30.444.203 I srv          join: request for name=deep queued at position 1
+2026-11-20T16:09:41.926454+00:00 <host> llama-server[45603]: 0.30.444.205 I srv          tick: evicting idle LRU name=fast-vision for a queued request
+2026-11-20T16:09:41.926454+00:00 <host> llama-server[45603]: 0.30.444.210 I srv  ensure_model: waiting until model name=deep is fully loaded...
+2026-11-20T16:09:41.926558+00:00 <host> llama-server[45603]: [49755] 0.13.401.920 I srv    operator(): exit command received, exiting...
+2026-11-20T16:09:41.926558+00:00 <host> llama-server[45603]: [49755] 0.13.401.957 I srv    operator(): operator(): cleaning up before exit...
+2026-11-20T16:09:42.393238+00:00 <host> llama-server[45603]: 0.30.910.957 I srv           run: instance name=fast-vision exited with status 0
+2026-11-20T16:09:42.393238+00:00 <host> llama-server[45603]: 0.30.910.972 I srv  ensure_model: slot available, loading queued model name=deep
+2026-11-20T16:09:42.393414+00:00 <host> llama-server[45603]: 0.30.911.044 I srv          load: spawning server instance with name=deep on port 55269
+2026-11-20T16:09:42.393414+00:00 <host> llama-server[45603]: 0.30.911.062 I srv          load: spawning server instance with args:
+2026-11-20T16:09:42.393414+00:00 <host> llama-server[45603]: 0.30.911.063 I srv          load:   /opt/symbiont-llm/vulkan/llama-b12359/llama-server
+2026-11-20T16:09:42.393414+00:00 <host> llama-server[45603]: 0.30.911.063 I srv          load:   --host
+2026-11-20T16:09:42.393414+00:00 <host> llama-server[45603]: 0.30.911.063 I srv          load:   127.0.0.1
+2026-11-20T16:09:42.393414+00:00 <host> llama-server[45603]: 0.30.911.063 I srv          load:   --log-colors
+2026-11-20T16:09:42.393414+00:00 <host> llama-server[45603]: 0.30.911.063 I srv          load:   off
+2026-11-20T16:09:42.393414+00:00 <host> llama-server[45603]: 0.30.911.063 I srv          load:   --port
+2026-11-20T16:09:42.393414+00:00 <host> llama-server[45603]: 0.30.911.063 I srv          load:   55269
+2026-11-20T16:09:42.393414+00:00 <host> llama-server[45603]: 0.30.911.064 I srv          load:   --no-webui
+2026-11-20T16:09:42.393414+00:00 <host> llama-server[45603]: 0.30.911.064 I srv          load:   --alias
+2026-11-20T16:09:42.393414+00:00 <host> llama-server[45603]: 0.30.911.064 I srv          load:   deep
+2026-11-20T16:09:42.393414+00:00 <host> llama-server[45603]: 0.30.911.064 I srv          load:   --ctx-size
+2026-11-20T16:09:42.393414+00:00 <host> llama-server[45603]: 0.30.911.064 I srv          load:   8192
+2026-11-20T16:09:42.393414+00:00 <host> llama-server[45603]: 0.30.911.064 I srv          load:   --cache-ram
+2026-11-20T16:09:42.393414+00:00 <host> llama-server[45603]: 0.30.911.065 I srv          load:   0
+2026-11-20T16:09:42.393414+00:00 <host> llama-server[45603]: 0.30.911.065 I srv          load:   --flash-attn
+2026-11-20T16:09:42.393414+00:00 <host> llama-server[45603]: 0.30.911.065 I srv          load:   off
+2026-11-20T16:09:42.393414+00:00 <host> llama-server[45603]: 0.30.911.066 I srv          load:   --model
+2026-11-20T16:09:42.393414+00:00 <host> llama-server[45603]: 0.30.911.066 I srv          load:   /srv/symbiont/models/Qwen3.8-27B-Q4_K_M.gguf
+2026-11-20T16:09:42.393414+00:00 <host> llama-server[45603]: 0.30.911.066 I srv          load:   --n-gpu-layers
+2026-11-20T16:09:42.393414+00:00 <host> llama-server[45603]: 0.30.911.066 I srv          load:   99
+2026-11-20T16:09:42.428213+00:00 <host> llama-server[45603]: [55269] 0.00.029.741 I srv  llama_server: initializing ...
+2026-11-20T16:09:42.428213+00:00 <host> llama-server[45603]: [55269] 0.00.029.774 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+2026-11-20T16:09:42.428359+00:00 <host> llama-server[45603]: [55269] 0.00.029.939 I srv  init_listene: The UI is disabled
+2026-11-20T16:09:42.428359+00:00 <host> llama-server[45603]: [55269] 0.00.029.941 I srv  init_listene: Use --ui/--no-ui (or deprecated --webui/--no-webui) to enable/disable
+2026-11-20T16:09:42.428516+00:00 <host> llama-server[45603]: [55269] 0.00.030.092 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+2026-11-20T16:09:42.430757+00:00 <host> llama-server[45603]: [55269] 0.00.032.283 I srv    load_model: loading model '/srv/symbiont/models/Qwen3.8-27B-Q4_K_M.gguf'
+2026-11-20T16:09:53.784382+00:00 <host> llama-server[45603]: [55269] 0.11.385.566 I cmn          init: llama threadpool init, n_threads = 4
+2026-11-20T16:09:54.934429+00:00 <host> llama-server[45603]: [55269] 0.12.535.714 I srv    load_model: initializing, n_slots = 4, n_ctx_slot = 8192, kv_unified = 'true'
+2026-11-20T16:09:54.934429+00:00 <host> llama-server[45603]: [55269] 0.12.535.794 W srv          init: --cache-idle-slots requires --cache-ram, disabling
+2026-11-20T16:09:54.938574+00:00 <host> llama-server[45603]: [55269] 0.12.539.799 W srv          init: chat template supports preserving reasoning, it is enabled by default (may use more tokens, disable via --no-reasoning-preserve)
+2026-11-20T16:09:54.938574+00:00 <host> llama-server[45603]: [55269] 0.12.539.843 I srv  server_run_i: model loaded
+2026-11-20T16:09:54.938574+00:00 <host> llama-server[45603]: [55269] 0.12.539.847 I srv  server_on_li: listening on http://127.0.0.1:55269
+2026-11-20T16:09:54.938776+00:00 <host> llama-server[45603]: [55269] 0.12.540.027 I srv    operator(): child server monitoring thread started, waiting for EOF on stdin...
+2026-11-20T16:09:54.940987+00:00 <host> llama-server[45603]: [55269] 0.12.542.265 I slot get_availabl: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+2026-11-20T16:09:54.940987+00:00 <host> llama-server[45603]: [55269] 0.12.542.320 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+2026-11-20T16:09:59.125055+00:00 <host> llama-server[45603]: [55269] 0.16.726.327 I slot print_timing: id  0 | task 0 | prompt eval time =    3761.64 ms /    26 tokens (  144.68 ms per token,     6.91 tokens per second)
+2026-11-20T16:09:59.125055+00:00 <host> llama-server[45603]: [55269] 0.16.726.330 I slot print_timing: id  0 | task 0 |        eval time =     422.33 ms /     2 tokens (  422.33 ms per token,     2.37 tokens per second)
+2026-11-20T16:09:59.125055+00:00 <host> llama-server[45603]: [55269] 0.16.726.330 I slot print_timing: id  0 | task 0 |       total time =    4183.98 ms /    28 tokens
+2026-11-20T16:09:59.125055+00:00 <host> llama-server[45603]: [55269] 0.16.726.335 I slot print_timing: id  0 | task 0 |    graphs reused =          1
+2026-11-20T16:09:59.125055+00:00 <host> llama-server[45603]: [55269] 0.16.726.335 I slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)
+2026-11-20T16:09:59.125055+00:00 <host> llama-server[45603]: [55269] 0.16.726.367 I slot      release: id  0 | task 0 | stop processing: n_tokens = 27, truncated = 0
+2026-11-20T16:09:59.132564+00:00 <host> llama-server[45603]: 0.47.650.307 I srv          join: request for name=deep-moe queued at position 1
+2026-11-20T16:09:59.132564+00:00 <host> llama-server[45603]: 0.47.650.311 I srv          tick: evicting idle LRU name=deep for a queued request
+2026-11-20T16:09:59.132564+00:00 <host> llama-server[45603]: 0.47.650.317 I srv  ensure_model: waiting until model name=deep-moe is fully loaded...
+2026-11-20T16:09:59.132775+00:00 <host> llama-server[45603]: [55269] 0.16.734.259 I srv    operator(): exit command received, exiting...
+2026-11-20T16:09:59.133031+00:00 <host> llama-server[45603]: [55269] 0.16.734.536 I srv    operator(): operator(): cleaning up before exit...
+2026-11-20T16:09:59.276159+00:00 <host> llama-server[45603]: 0.47.793.813 I srv           run: instance name=deep exited with status 0
+2026-11-20T16:09:59.276159+00:00 <host> llama-server[45603]: 0.47.793.861 I srv  ensure_model: slot available, loading queued model name=deep-moe
+2026-11-20T16:09:59.276351+00:00 <host> llama-server[45603]: 0.47.793.976 I srv          load: spawning server instance with name=deep-moe on port 55195
+2026-11-20T16:09:59.276351+00:00 <host> llama-server[45603]: 0.47.794.003 I srv          load: spawning server instance with args:
+2026-11-20T16:09:59.276351+00:00 <host> llama-server[45603]: 0.47.794.004 I srv          load:   /opt/symbiont-llm/vulkan/llama-b12359/llama-server
+2026-11-20T16:09:59.276351+00:00 <host> llama-server[45603]: 0.47.794.004 I srv          load:   --host
+2026-11-20T16:09:59.276351+00:00 <host> llama-server[45603]: 0.47.794.004 I srv          load:   127.0.0.1
+2026-11-20T16:09:59.276351+00:00 <host> llama-server[45603]: 0.47.794.004 I srv          load:   --log-colors
+2026-11-20T16:09:59.276351+00:00 <host> llama-server[45603]: 0.47.794.004 I srv          load:   off
+2026-11-20T16:09:59.276351+00:00 <host> llama-server[45603]: 0.47.794.004 I srv          load:   --port
+2026-11-20T16:09:59.276351+00:00 <host> llama-server[45603]: 0.47.794.005 I srv          load:   55195
+2026-11-20T16:09:59.276351+00:00 <host> llama-server[45603]: 0.47.794.005 I srv          load:   --no-webui
+2026-11-20T16:09:59.276351+00:00 <host> llama-server[45603]: 0.47.794.005 I srv          load:   --alias
+2026-11-20T16:09:59.276351+00:00 <host> llama-server[45603]: 0.47.794.005 I srv          load:   deep-moe
+2026-11-20T16:09:59.276351+00:00 <host> llama-server[45603]: 0.47.794.005 I srv          load:   --ctx-size
+2026-11-20T16:09:59.276351+00:00 <host> llama-server[45603]: 0.47.794.005 I srv          load:   8192
+2026-11-20T16:09:59.276351+00:00 <host> llama-server[45603]: 0.47.794.005 I srv          load:   --cache-ram
+2026-11-20T16:09:59.276351+00:00 <host> llama-server[45603]: 0.47.794.005 I srv          load:   0
+2026-11-20T16:09:59.276351+00:00 <host> llama-server[45603]: 0.47.794.006 I srv          load:   --device
+2026-11-20T16:09:59.276351+00:00 <host> llama-server[45603]: 0.47.794.006 I srv          load:   none
+2026-11-20T16:09:59.276351+00:00 <host> llama-server[45603]: 0.47.794.006 I srv          load:   --flash-attn
+2026-11-20T16:09:59.276351+00:00 <host> llama-server[45603]: 0.47.794.006 I srv          load:   on
+2026-11-20T16:09:59.276351+00:00 <host> llama-server[45603]: 0.47.794.006 I srv          load:   --model
+2026-11-20T16:09:59.276351+00:00 <host> llama-server[45603]: 0.47.794.006 I srv          load:   /srv/symbiont/models/gpt-oss-120b-MXFP4.gguf
+2026-11-20T16:09:59.276351+00:00 <host> llama-server[45603]: 0.47.794.006 I srv          load:   --threads
+2026-11-20T16:09:59.276351+00:00 <host> llama-server[45603]: 0.47.794.006 I srv          load:   14
+2026-11-20T16:09:59.283285+00:00 <host> llama-server[45603]: [55195] 0.00.001.426 I srv  llama_server: initializing ...
+2026-11-20T16:09:59.306097+00:00 <host> llama-server[45603]: [55195] 0.00.024.247 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+2026-11-20T16:09:59.306310+00:00 <host> llama-server[45603]: [55195] 0.00.024.324 I srv  init_listene: The UI is disabled
+2026-11-20T16:09:59.306310+00:00 <host> llama-server[45603]: [55195] 0.00.024.326 I srv  init_listene: Use --ui/--no-ui (or deprecated --webui/--no-webui) to enable/disable
+2026-11-20T16:09:59.306310+00:00 <host> llama-server[45603]: [55195] 0.00.024.383 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+2026-11-20T16:09:59.307787+00:00 <host> llama-server[45603]: [55195] 0.00.025.906 I srv    load_model: loading model '/srv/symbiont/models/gpt-oss-120b-MXFP4.gguf'
+2026-11-20T16:09:59.815365+00:00 <host> llama-server[45603]: [55195] 0.00.533.312 W load: setting token '<|channel|>' (200005) attribute to USER_DEFINED (16), old attributes: 8
+2026-11-20T16:09:59.815815+00:00 <host> llama-server[45603]: [55195] 0.00.533.824 W load: setting token '<|message|>' (200008) attribute to USER_DEFINED (16), old attributes: 8
+2026-11-20T16:09:59.815815+00:00 <host> llama-server[45603]: [55195] 0.00.533.918 W load: setting token '<|constrain|>' (200003) attribute to USER_DEFINED (16), old attributes: 8
+2026-11-20T16:09:59.820057+00:00 <host> llama-server[45603]: [55195] 0.00.538.053 W load: setting token '<|start|>' (200006) attribute to USER_DEFINED (16), old attributes: 8
+2026-11-20T16:09:59.821172+00:00 <host> llama-server[45603]: [55195] 0.00.539.170 W load: special_eog_ids contains both '<|return|>' and '<|call|>', or '<|calls|>' and '<|flush|>' tokens, removing '<|end|>' token from EOG list
+2026-11-20T16:10:54.517470+00:00 <host> llama-server[45603]: [55195] 0.55.235.407 I cmn          init: llama threadpool init, n_threads = 14
+2026-11-20T16:10:56.051370+00:00 <host> llama-server[45603]: [55195] 0.56.769.467 I srv    load_model: initializing, n_slots = 4, n_ctx_slot = 8192, kv_unified = 'true'
+2026-11-20T16:10:56.052793+00:00 <host> llama-server[45603]: [55195] 0.56.771.054 W srv          init: --cache-idle-slots requires --cache-ram, disabling
+2026-11-20T16:10:56.064826+00:00 <host> llama-server[45603]: [55195] 0.56.783.079 I srv  server_run_i: model loaded
+2026-11-20T16:10:56.065071+00:00 <host> llama-server[45603]: [55195] 0.56.783.231 I srv  server_on_li: listening on http://127.0.0.1:55195
+2026-11-20T16:10:56.065071+00:00 <host> llama-server[45603]: [55195] 0.56.783.323 I srv    operator(): child server monitoring thread started, waiting for EOF on stdin...
+2026-11-20T16:10:56.131776+00:00 <host> llama-server[45603]: [55195] 0.56.850.001 I slot get_availabl: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+2026-11-20T16:10:56.132571+00:00 <host> llama-server[45603]: [55195] 0.56.850.841 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+2026-11-20T16:10:59.825548+00:00 <host> llama-server[45603]: [55195] 1.00.543.739 I slot print_timing: id  0 | task 0 | prompt processing, n_tokens =     61, progress = 0.75, t =   3.69 s / 16.52 tokens per second
+2026-11-20T16:11:00.549912+00:00 <host> llama-server[45603]: [55195] 1.01.268.133 I slot print_timing: id  0 | task 0 | prompt processing, n_tokens =     77, progress = 0.95, t =   4.42 s / 17.43 tokens per second
+2026-11-20T16:11:01.629256+00:00 <host> llama-server[45603]: [55195] 1.02.347.409 I slot print_timing: id  0 | task 0 | prompt eval time =    4615.30 ms /    81 tokens (   56.98 ms per token,    17.55 tokens per second)
+2026-11-20T16:11:01.629256+00:00 <host> llama-server[45603]: [55195] 1.02.347.420 I slot print_timing: id  0 | task 0 |        eval time =     881.21 ms /    11 tokens (   88.12 ms per token,    11.35 tokens per second)
+2026-11-20T16:11:01.629256+00:00 <host> llama-server[45603]: [55195] 1.02.347.421 I slot print_timing: id  0 | task 0 |       total time =    5496.51 ms /    92 tokens
+2026-11-20T16:11:01.629256+00:00 <host> llama-server[45603]: [55195] 1.02.347.431 I slot print_timing: id  0 | task 0 |    graphs reused =         10
+2026-11-20T16:11:01.629256+00:00 <host> llama-server[45603]: [55195] 1.02.347.432 I slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)
+2026-11-20T16:11:01.633229+00:00 <host> llama-server[45603]: [55195] 1.02.351.486 I slot      release: id  0 | task 0 | stop processing: n_tokens = 91, truncated = 0
+2026-11-20T16:11:01.704358+00:00 <host> llama-server[45603]: <ipv4> I srv          join: request for name=fast queued at position 1
+2026-11-20T16:11:01.704358+00:00 <host> llama-server[45603]: <ipv4> I srv          tick: evicting idle LRU name=deep-moe for a queued request
+2026-11-20T16:11:01.704358+00:00 <host> llama-server[45603]: <ipv4> I srv  ensure_model: waiting until model name=fast is fully loaded...
+2026-11-20T16:11:01.704482+00:00 <host> llama-server[45603]: [55195] 1.02.422.680 I srv    operator(): exit command received, exiting...
+2026-11-20T16:11:01.704572+00:00 <host> llama-server[45603]: [55195] 1.02.422.833 I srv    operator(): operator(): cleaning up before exit...
+2026-11-20T16:11:03.738620+00:00 <host> llama-server[45603]: 1.52.256.350 I srv           run: instance name=deep-moe exited with status 0
+2026-11-20T16:11:03.738620+00:00 <host> llama-server[45603]: 1.52.256.355 I srv  ensure_model: slot available, loading queued model name=fast
+2026-11-20T16:11:03.738905+00:00 <host> llama-server[45603]: 1.52.256.442 I srv          load: spawning server instance with name=fast on port 41373
+2026-11-20T16:11:03.739042+00:00 <host> llama-server[45603]: 1.52.256.681 I srv          load: spawning server instance with args:
+2026-11-20T16:11:03.739042+00:00 <host> llama-server[45603]: 1.52.256.683 I srv          load:   /opt/symbiont-llm/vulkan/llama-b12359/llama-server
+2026-11-20T16:11:03.739042+00:00 <host> llama-server[45603]: 1.52.256.683 I srv          load:   --host
+2026-11-20T16:11:03.739042+00:00 <host> llama-server[45603]: 1.52.256.683 I srv          load:   127.0.0.1
+2026-11-20T16:11:03.739042+00:00 <host> llama-server[45603]: 1.52.256.683 I srv          load:   --log-colors
+2026-11-20T16:11:03.739042+00:00 <host> llama-server[45603]: 1.52.256.683 I srv          load:   off
+2026-11-20T16:11:03.739042+00:00 <host> llama-server[45603]: 1.52.256.683 I srv          load:   --port
+2026-11-20T16:11:03.739042+00:00 <host> llama-server[45603]: 1.52.256.684 I srv          load:   41373
+2026-11-20T16:11:03.739042+00:00 <host> llama-server[45603]: 1.52.256.684 I srv          load:   --no-webui
+2026-11-20T16:11:03.739042+00:00 <host> llama-server[45603]: 1.52.256.684 I srv          load:   --alias
+2026-11-20T16:11:03.739042+00:00 <host> llama-server[45603]: 1.52.256.687 I srv          load:   fast
+2026-11-20T16:11:03.739042+00:00 <host> llama-server[45603]: 1.52.256.687 I srv          load:   --ctx-size
+2026-11-20T16:11:03.739042+00:00 <host> llama-server[45603]: 1.52.256.687 I srv          load:   8192
+2026-11-20T16:11:03.739042+00:00 <host> llama-server[45603]: 1.52.256.688 I srv          load:   --cache-ram
+2026-11-20T16:11:03.739042+00:00 <host> llama-server[45603]: 1.52.256.688 I srv          load:   0
+2026-11-20T16:11:03.739042+00:00 <host> llama-server[45603]: 1.52.256.688 I srv          load:   --flash-attn
+2026-11-20T16:11:03.739042+00:00 <host> llama-server[45603]: 1.52.256.688 I srv          load:   off
+2026-11-20T16:11:03.739042+00:00 <host> llama-server[45603]: 1.52.256.688 I srv          load:   --model
+2026-11-20T16:11:03.739042+00:00 <host> llama-server[45603]: 1.52.256.688 I srv          load:   /srv/symbiont/models/Qwen3.6-35B-A3B-Q4_K_M.gguf
+2026-11-20T16:11:03.739042+00:00 <host> llama-server[45603]: 1.52.256.688 I srv          load:   --n-gpu-layers
+2026-11-20T16:11:03.739042+00:00 <host> llama-server[45603]: 1.52.256.688 I srv          load:   99
+2026-11-20T16:11:03.898353+00:00 <host> llama-server[45603]: [41373] 0.00.150.862 I srv  llama_server: initializing ...
+2026-11-20T16:11:03.898353+00:00 <host> llama-server[45603]: [41373] 0.00.150.897 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+2026-11-20T16:11:03.899324+00:00 <host> llama-server[45603]: [41373] 0.00.151.821 I srv  init_listene: The UI is disabled
+2026-11-20T16:11:03.899324+00:00 <host> llama-server[45603]: [41373] 0.00.151.828 I srv  init_listene: Use --ui/--no-ui (or deprecated --webui/--no-webui) to enable/disable
+2026-11-20T16:11:03.899463+00:00 <host> llama-server[45603]: [41373] 0.00.151.991 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+2026-11-20T16:11:03.901745+00:00 <host> llama-server[45603]: [41373] 0.00.154.320 I srv    load_model: loading model '/srv/symbiont/models/Qwen3.6-35B-A3B-Q4_K_M.gguf'
+2026-11-20T16:11:15.971704+00:00 <host> llama-server[45603]: [41373] 0.12.224.320 I cmn          init: llama threadpool init, n_threads = 4
+2026-11-20T16:11:16.353787+00:00 <host> llama-server[45603]: [41373] 0.12.606.201 I srv    load_model: initializing, n_slots = 4, n_ctx_slot = 8192, kv_unified = 'true'
+2026-11-20T16:11:16.353787+00:00 <host> llama-server[45603]: [41373] 0.12.606.283 W srv          init: --cache-idle-slots requires --cache-ram, disabling
+2026-11-20T16:11:16.364845+00:00 <host> llama-server[45603]: [41373] 0.12.617.297 W srv          init: chat template supports preserving reasoning, it is enabled by default (may use more tokens, disable via --no-reasoning-preserve)
+2026-11-20T16:11:16.364845+00:00 <host> llama-server[45603]: [41373] 0.12.617.361 I srv  server_run_i: model loaded
+2026-11-20T16:11:16.364845+00:00 <host> llama-server[45603]: [41373] 0.12.617.365 I srv  server_on_li: listening on http://127.0.0.1:41373
+2026-11-20T16:11:16.365315+00:00 <host> llama-server[45603]: [41373] 0.12.617.578 I srv    operator(): child server monitoring thread started, waiting for EOF on stdin...
+2026-11-20T16:11:16.367264+00:00 <host> llama-server[45603]: [41373] 0.12.619.775 I slot get_availabl: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+2026-11-20T16:11:16.367264+00:00 <host> llama-server[45603]: [41373] 0.12.619.841 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+2026-11-20T16:11:17.990927+00:00 <host> llama-server[45603]: [41373] 0.14.243.302 I slot print_timing: id  0 | task 0 | prompt eval time =    1490.63 ms /    26 tokens (   57.33 ms per token,    17.44 tokens per second)
+2026-11-20T16:11:17.990927+00:00 <host> llama-server[45603]: [41373] 0.14.243.306 I slot print_timing: id  0 | task 0 |        eval time =     132.79 ms /     2 tokens (  132.79 ms per token,     7.53 tokens per second)
+2026-11-20T16:11:17.990927+00:00 <host> llama-server[45603]: [41373] 0.14.243.306 I slot print_timing: id  0 | task 0 |       total time =    1623.43 ms /    28 tokens
+2026-11-20T16:11:17.990927+00:00 <host> llama-server[45603]: [41373] 0.14.243.311 I slot print_timing: id  0 | task 0 |    graphs reused =          1
+2026-11-20T16:11:17.990927+00:00 <host> llama-server[45603]: [41373] 0.14.243.312 I slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)
+2026-11-20T16:11:17.990927+00:00 <host> llama-server[45603]: [41373] 0.14.243.342 I slot      release: id  0 | task 0 | stop processing: n_tokens = 27, truncated = 0
+2026-11-20T16:11:18.022525+00:00 <host> systemd[1]: Started symbiont-llm-proxy-embed.service - SymbiontOS engine: the proxy of the embedding port, inside its namespace.
+2026-11-20T16:11:18.043809+00:00 <host> llama-server[45770]: 2.05.768.345 W srv    operator(): unauthorized: Invalid API Key
+2026-11-20T16:11:18.048516+00:00 <host> llama-server[45770]: 2.05.773.081 W srv    operator(): unauthorized: Invalid API Key
+2026-11-20T16:11:18.053296+00:00 <host> llama-server[45770]: 2.05.777.864 I slot get_availabl: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+2026-11-20T16:11:18.053472+00:00 <host> llama-server[45770]: 2.05.778.044 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+2026-11-20T16:11:18.256602+00:00 <host> llama-server[45770]: 2.05.980.896 I slot      release: id  0 | task 0 | stop processing: n_tokens = 5, truncated = 0
+2026-11-20T16:11:18.273613+00:00 <host> systemd[1]: Started symbiont-llm-proxy-rerank.service - SymbiontOS engine: the proxy of the reranker port, inside its namespace.
+2026-11-20T16:11:18.294124+00:00 <host> llama-server[45848]: 2.04.722.979 W srv    operator(): unauthorized: Invalid API Key
+2026-11-20T16:11:18.295455+00:00 <host> llama-server[45848]: 2.04.724.532 W srv    operator(): unauthorized: Invalid API Key
+2026-11-20T16:11:18.348824+00:00 <host> llama-server[45848]: 2.04.777.877 I slot get_availabl: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+2026-11-20T16:11:18.348824+00:00 <host> llama-server[45848]: 2.04.777.959 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+2026-11-20T16:11:18.348897+00:00 <host> llama-server[45848]: 2.04.777.961 I slot get_availabl: id  1 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+2026-11-20T16:11:18.348897+00:00 <host> llama-server[45848]: 2.04.777.963 I slot launch_slot_: id  1 | task 1 | processing task, is_child = 0
+2026-11-20T16:11:18.348897+00:00 <host> llama-server[45848]: 2.04.777.964 I slot get_availabl: id  2 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+2026-11-20T16:11:18.348897+00:00 <host> llama-server[45848]: 2.04.777.965 I slot launch_slot_: id  2 | task 2 | processing task, is_child = 0
+2026-11-20T16:11:19.306015+00:00 <host> llama-server[45848]: 2.05.735.030 I slot      release: id  0 | task 0 | stop processing: n_tokens = 85, truncated = 0
+2026-11-20T16:11:19.306015+00:00 <host> llama-server[45848]: 2.05.735.060 I slot      release: id  1 | task 1 | stop processing: n_tokens = 85, truncated = 0
+2026-11-20T16:11:19.306015+00:00 <host> llama-server[45848]: 2.05.735.075 I slot      release: id  2 | task 2 | stop processing: n_tokens = 83, truncated = 0
+2026-11-20T16:12:15.084858+00:00 <host> llama-server[45603]: 3.03.602.533 W srv    operator(): unauthorized: Invalid API Key
+2026-11-20T16:12:15.085827+00:00 <host> llama-server[45603]: 3.03.603.514 W srv    operator(): unauthorized: Invalid API Key
+2026-11-20T16:12:15.089205+00:00 <host> llama-server[45770]: 3.02.813.765 W srv    operator(): unauthorized: Invalid API Key
+2026-11-20T16:12:15.089911+00:00 <host> llama-server[45770]: 3.02.814.475 W srv    operator(): unauthorized: Invalid API Key
+2026-11-20T16:12:15.093022+00:00 <host> llama-server[45848]: 3.01.522.080 W srv    operator(): unauthorized: Invalid API Key
+2026-11-20T16:12:15.093978+00:00 <host> llama-server[45848]: 3.01.523.104 W srv    operator(): unauthorized: Invalid API Key

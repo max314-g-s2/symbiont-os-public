@@ -1,0 +1,59 @@
+total 116435796
+-rw-r--r-- 1 root root   639150592 1795190944 Qwen3-Embedding-0.6B-Q8_0.gguf
+-rw-r--r-- 1 root root 20542732576 1795190051 Qwen3.6-35B-A3B-Q4_K_M.gguf
+-rw-r--r-- 1 root root 19403684480 1795190358 Qwen3.8-27B-Q4_K_M.gguf
+-rw-r--r-- 1 root root 14618145824 1795190181 gemma-4-26B-A4B-it-Q4_0.gguf
+-rw-r--r-- 1 root root 63387346208 1795190937 gpt-oss-120b-MXFP4.gguf
+-rw-r--r-- 1 root root   639153184 1795190951 qwen3-reranker-0.6b-q8_0.gguf
+{
+  "files": {
+    "Qwen3-Embedding-0.6B-Q8_0.gguf": {
+      "inode": 786440,
+      "mtime_ns": 1795190944409209859,
+      "sha256": "06507c7b42688469c4e7298b0a1e16deff06caf291cf0a5b278c308249c3e439",
+      "size": 639150592
+    },
+    "Qwen3.6-35B-A3B-Q4_K_M.gguf": {
+      "inode": 786436,
+      "mtime_ns": 1795190051538195197,
+      "sha256": "f4ffe03c9139e6a905a5d346f77d9fabdd179367c3280dfd005d1e75ca5ed8c8",
+      "size": 20542732576
+    },
+    "Qwen3.8-27B-Q4_K_M.gguf": {
+      "inode": 786438,
+      "mtime_ns": 1795190358584534830,
+      "sha256": "d15d4b6de55f662ac40e867702d31afe738d032fa06b829b2b1a21a49d4a48ee",
+      "size": 19403684480
+    },
+    "gemma-4-26B-A4B-it-Q4_0.gguf": {
+      "inode": 786437,
+      "mtime_ns": 1795190181610016810,
+      "sha256": "d208665ab1cd3a69f7a9a4bc59430e8448c8093d9b06334f566ac59d6d504a03",
+      "size": 14618145824
+    },
+    "gpt-oss-120b-MXFP4.gguf": {
+      "inode": 786439,
+      "mtime_ns": 1795190937196259830,
+      "sha256": "582bd40f6886200101f4c4ed9f25f3fe80cc14c86e9e2b37746cd8904a0c622d",
+      "size": 63387346208
+    },
+    "qwen3-reranker-0.6b-q8_0.gguf": {
+      "inode": 786441,
+      "mtime_ns": 1795190951253162493,
+      "sha256": "22c9979ce4fbcdc5acdc310c6641c32797eff1aa980b8f7a2db8a8ea23429a48",
+      "size": 639153184
+    }
+  },
+  "schema_version": 1,
+  "verified": {
+    "preset_sha256": "dd4567b2560393f5431c1035292efe805280a40125402cb9c45c76ba39cf8f8f",
+    "selected": [
+      "fast",
+      "fast-vision",
+      "deep",
+      "deep-moe",
+      "embed",
+      "rerank"
+    ]
+  }
+}

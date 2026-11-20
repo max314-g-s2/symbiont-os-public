@@ -30,6 +30,23 @@ class CpuinfoTest(unittest.TestCase):
         self.assertEqual(cpu["model"], "Intel(R) Core(TM) Ultra 5 125H")
         self.assertEqual(cpu["logical_cpus"], 18)  # the full capture of the K9
         self.assertEqual(cpu["virt_flag"], "vmx")
+        # T04: 18 logical CPUs on 14 cores (6 with two threads, 8 with one); D50 uses the cores.
+        self.assertEqual(cpu["physical_cores"], 14)
+        self.assertEqual(cpu["physical_cores_counted"], "core ids")
+
+    def test_without_core_ids_the_logical_count_stands_in_and_says_so(self) -> None:
+        text = "processor\t: 0\nflags\t\t: fpu vmx\n\nprocessor\t: 1\nflags\t\t: fpu vmx\n"
+        cpu = hw.parse_cpuinfo(text)
+        self.assertEqual((cpu["logical_cpus"], cpu["physical_cores"]), (2, 2))
+        self.assertEqual(cpu["physical_cores_counted"], "logical count")
+
+    def test_two_sockets_count_their_cores_apart(self) -> None:
+        blocks = [
+            f"processor\t: {i}\nphysical id\t: {sock}\ncore id\t\t: {core}\n"
+            for i, (sock, core) in enumerate([(0, 0), (0, 1), (1, 0), (1, 1), (1, 1)])
+        ]
+        cpu = hw.parse_cpuinfo("\n".join(blocks))
+        self.assertEqual((cpu["logical_cpus"], cpu["physical_cores"]), (5, 4))
 
     def test_vmx_flags_line_is_not_the_flags_line(self) -> None:
         text = "processor\t: 0\nvmx flags\t: ept vpid\nflags\t\t: fpu sse2\n"

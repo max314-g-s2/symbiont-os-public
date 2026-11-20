@@ -160,7 +160,7 @@ class EvaluateChecksTest(unittest.TestCase):
             by_id(evaluate_checks(self.report(), config(backend="cuda")))["gpu"].status, "fail"
         )
         self.assertEqual(
-            by_id(evaluate_checks(self.report(), config(backend="sycl")))["gpu"].status, "pass"
+            by_id(evaluate_checks(self.report(), config(backend="vulkan")))["gpu"].status, "pass"
         )
         self.assertEqual(
             by_id(evaluate_checks(report, config(backend="cpu")))["gpu"].status, "warn"

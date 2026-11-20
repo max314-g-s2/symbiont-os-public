@@ -1,0 +1,71 @@
+{
+  "phases": {
+    "00_preflight": {
+      "attempts": 7,
+      "failed_step": null,
+      "finished": "2026-11-20T16:13:24.552Z",
+      "log_tail": [],
+      "message": null,
+      "started": "2026-11-20T16:13:22.659Z",
+      "status": "done"
+    },
+    "01_base": {
+      "attempts": 7,
+      "failed_step": null,
+      "finished": "2026-11-20T16:13:25.103Z",
+      "log_tail": [],
+      "message": "already in place",
+      "started": "2026-11-20T16:13:24.570Z",
+      "status": "done"
+    },
+    "02_network": {
+      "attempts": 10,
+      "failed_step": null,
+      "finished": "2026-11-20T16:13:25.158Z",
+      "log_tail": [],
+      "message": "already in place",
+      "started": "2026-11-20T16:13:25.118Z",
+      "status": "done"
+    },
+    "03_encryption": {
+      "attempts": 7,
+      "failed_step": null,
+      "finished": "2026-11-20T16:13:37.758Z",
+      "log_tail": [],
+      "message": "already in place",
+      "started": "2026-11-20T16:13:25.173Z",
+      "status": "done"
+    },
+    "04_engine": {
+      "attempts": 6,
+      "failed_step": null,
+      "finished": "2026-11-20T16:13:38.072Z",
+      "log_tail": [],
+      "message": "already in place",
+      "started": "2026-11-20T16:13:37.775Z",
+      "status": "done"
+    },
+    "05_models": {
+      "attempts": 2,
+      "failed_step": null,
+      "finished": "2026-11-20T16:13:38.135Z",
+      "log_tail": [],
+      "message": "already in place",
+      "started": "2026-11-20T16:13:38.088Z",
+      "status": "done"
+    },
+    "06_kvm": {
+      "attempts": 2,
+      "failed_step": null,
+      "finished": "2026-11-20T16:13:38.165Z",
+      "log_tail": [
+        "2026-11-20T16:13:38.150Z [06_kvm] running: KVM and libvirt",
+        "2026-11-20T16:13:38.165Z [06_kvm] failed: not implemented yet (phase 06_kvm is implemented in S5)"
+      ],
+      "message": "not implemented yet (phase 06_kvm is implemented in S5)",
+      "started": "2026-11-20T16:13:38.150Z",
+      "status": "failed"
+    }
+  },
+  "schema_version": 1
+}

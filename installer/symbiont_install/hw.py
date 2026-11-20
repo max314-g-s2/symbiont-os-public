@@ -27,6 +27,7 @@ import platform
 import re
 import shlex
 import shutil
+import socket
 import time
 import urllib.error
 import urllib.parse
@@ -95,6 +96,15 @@ def probe_url(url: str, timeout: float) -> ProbeResult:
         return ProbeResult(url, False, error=str(reason))
 
 
+def tcp_accepts(host: str, port: int, timeout: float) -> bool:
+    """True if a TCP connection to ``host``:``port`` is accepted (it is closed at once)."""
+    try:
+        with socket.create_connection((host, port), timeout=timeout):
+            return True
+    except OSError:
+        return False
+
+
 # --- the host --------------------------------------------------------------------------------
 
 
@@ -117,6 +127,10 @@ class Host:
     fs_root: Path = Path("/")
     sleep: Callable[[float], None] = time.sleep
     monotonic: Callable[[], float] = time.monotonic
+    # Phases 04 and 05: HTTP(S) requests (the release archive, the models, the engine on
+    # loopback) and a TCP connect test from the host's namespace (the namespace probe, D68).
+    urlopen: Callable[..., Any] = urllib.request.urlopen
+    connect: Callable[[str, int, float], bool] = tcp_accepts
 
     def sys(self, rel: str) -> Path:
         return self.sys_root / rel
@@ -158,10 +172,18 @@ def parse_os_release(text: str) -> dict[str, str]:
 
 
 def parse_cpuinfo(text: str) -> dict[str, Any]:
-    """/proc/cpuinfo: model name, logical CPU count, virtualization flag (vmx or svm)."""
+    """/proc/cpuinfo: model name, logical CPU count, physical cores, virtualization flag.
+
+    The physical cores are the distinct (``physical id``, ``core id``) pairs; the engine runs a
+    model on the CPU with one thread per physical core (D50). Where a processor block carries no
+    ``core id``, the logical count stands in, and ``physical_cores_counted`` says so.
+    """
     model = None
     count = 0
     flags: set[str] = set()
+    cores: set[tuple[str, str]] = set()
+    block: dict[str, str] = {}
+    blocks: list[dict[str, str]] = []
     for line in text.splitlines():
         key, sep, value = line.partition(":")
         if not sep:
@@ -169,12 +191,27 @@ def parse_cpuinfo(text: str) -> dict[str, Any]:
         key = key.strip()
         if key == "processor":
             count += 1
-        elif key == "model name" and model is None:
+            block = {}
+            blocks.append(block)
+        elif key in ("physical id", "core id"):
+            block[key] = value.strip()
+        if key == "model name" and model is None:
             model = value.strip()
         elif key == "flags" and not flags:  # not "vmx flags", which newer kernels also print
             flags = set(value.split())
     virt = "vmx" if "vmx" in flags else "svm" if "svm" in flags else None
-    return {"model": model, "logical_cpus": count, "virt_flag": virt}
+    if blocks and all("core id" in b for b in blocks):
+        cores = {(b.get("physical id", "0"), b["core id"]) for b in blocks}
+        physical, counted = len(cores), "core ids"
+    else:
+        physical, counted = count, "logical count"
+    return {
+        "model": model,
+        "logical_cpus": count,
+        "physical_cores": physical,
+        "physical_cores_counted": counted,
+        "virt_flag": virt,
+    }
 
 
 def parse_free_bytes(text: str) -> dict[str, int]:

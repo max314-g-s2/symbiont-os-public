@@ -165,7 +165,7 @@ class ParseConfigTest(unittest.TestCase):
                 lan_iface="eth0",
                 wan_iface="eth1",
                 backend="vulkan",
-                models=["fast-default"],
+                models=["fast"],
                 features={"luks_unlock": "tpm", "deep_research": False},
                 instance_names={"vault": "Tresor"},
                 preflight_waivers=["tpm"],
@@ -175,9 +175,42 @@ class ParseConfigTest(unittest.TestCase):
         self.assertFalse(c.features.deep_research)
         self.assertEqual(c.instance_names.vault, "Tresor")
         self.assertEqual(c.instance_names.studio, "Studio")
-        self.assertEqual(c.models, ("fast-default",))
+        self.assertEqual(c.models, ("fast",))
         self.assertEqual(c.preflight_waivers, ("tpm",))
         self.assertNotIn(PNG_1PX, repr(c))
+
+
+class BackendAndModelsTest(unittest.TestCase):
+    """T04: sycl leaves the backends (D50); the models rule (D71)."""
+
+    def test_sycl_is_refused_with_its_message(self) -> None:
+        with self.assertRaises(ConfigError) as ctx:
+            parse_config(cfg(backend="sycl"))
+        self.assertEqual(
+            ctx.exception.errors,
+            ["backend: 'sycl' is not available: this version has no SYCL backend (D50)"],
+        )
+
+    def test_the_four_backends_load(self) -> None:
+        for backend in ("auto", "vulkan", "cuda", "cpu"):
+            with self.subTest(backend=backend):
+                self.assertEqual(parse_config(cfg(backend=backend)).backend, backend)
+
+    def test_absent_and_empty_models_are_the_empty_selection(self) -> None:
+        self.assertEqual(parse_config(MINIMAL).models, ())
+        self.assertEqual(parse_config(cfg(models=[])).models, ())
+
+    def test_a_name_the_manifest_does_not_hold_is_a_config_error(self) -> None:
+        with self.assertRaises(ConfigError) as ctx:
+            parse_config(cfg(models=["fast", "llama-70b"]))
+        self.assertEqual(len(ctx.exception.errors), 1)
+        message = str(ctx.exception)
+        self.assertIn("models: 'llama-70b' is not an entry of the model manifest", message)
+        self.assertIn("fast, fast-vision, deep, deep-moe, embed, rerank, qwen3-32b", message)
+
+    def test_a_repeated_name_loads(self) -> None:
+        # A4: no further rule enters the loader; select() takes the entry once.
+        self.assertEqual(parse_config(cfg(models=["deep", "deep"])).models, ("deep", "deep"))
 
 
 class UnlockPubkeyTest(unittest.TestCase):

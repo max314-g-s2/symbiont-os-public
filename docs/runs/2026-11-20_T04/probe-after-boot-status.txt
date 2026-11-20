@@ -1,0 +1,48 @@
+{
+ "ok": true,
+ "ports": [
+  {
+   "health": 200,
+   "key": 200,
+   "models": [
+    {
+     "id": "deep",
+     "status": "unloaded"
+    },
+    {
+     "id": "deep-moe",
+     "status": "unloaded"
+    },
+    {
+     "id": "fast",
+     "status": "loaded"
+    },
+    {
+     "id": "fast-vision",
+     "status": "unloaded"
+    }
+   ],
+   "models_status": 200,
+   "no_key": 401,
+   "port": 8081,
+   "role": "chat",
+   "wrong_key": 401
+  },
+  {
+   "health": 200,
+   "key": 200,
+   "no_key": 401,
+   "port": 8082,
+   "role": "embed",
+   "wrong_key": 401
+  },
+  {
+   "health": 200,
+   "key": 200,
+   "no_key": 401,
+   "port": 8083,
+   "role": "rerank",
+   "wrong_key": 401
+  }
+ ]
+}

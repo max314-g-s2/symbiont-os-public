@@ -142,6 +142,11 @@ class Emitter:
         """The emitter's redaction, for text that is stored elsewhere (``state.json``)."""
         return self._redact(text)
 
+    def add_secret(self, secret: str) -> None:
+        """Mask a secret learnt during the run (the engine's key, T04) from now on. The CLI hands
+        the same redactor to the runner and the log tail, so they mask it too."""
+        self._redact.add(secret)
+
     def emit(
         self,
         phase: str,

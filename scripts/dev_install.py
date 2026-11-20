@@ -2,15 +2,21 @@
 # ruff: noqa: E501
 # The step table below reproduces the approved T03 plan's `--list` line for line, so its lines keep
 # their length; everything else in this file follows the 100-column rule by hand.
-"""The dev driver of T03: symbiont-install phases 00 to 03 on the K9, over SSH from the dev qube.
+"""The dev driver of T03 and T04: symbiont-install on the K9, over SSH from the dev qube.
 
 Developer tool, standard library only (Python 3.12), built like ``scripts/bench_engine.py``:
 
-- In the dev qube (the default role) it runs the committed step list (``STEP_TABLE``, printed by
-  ``--list``), one ``ssh -o BatchMode=yes`` per step, with explicit return codes, and writes every
-  fetched output, redacted, under ``docs/runs/<UTC date of the first step>_T03/`` with the command
-  record ``commands.jsonl``. It never runs a command that is not a step of the list or one of the
-  forms of the list's header. Originals stay outside the clone (``--fetched``).
+- In the dev qube (the default role) it runs a task's committed step list (``--task T03`` or
+  ``--task T04``; ``--list`` prints every task's list), one ``ssh -o BatchMode=yes`` per step, with
+  explicit return codes, and writes every fetched output, redacted, under
+  ``docs/runs/<UTC date of the first step>_<task>/`` with the command record ``commands.jsonl``
+  (D64). It never runs a command that is not a step of the list or one of the forms of the list's
+  header. Originals stay outside the clone (``--fetched``, by default
+  ``~/symbiont-archive/<task>-fetched``).
+- T04 (phases 04 and 05): the engine's key never leaves the box: every output after the key
+  exists comes through the box side, which masks it, and no command reads the key file but
+  ``stat``. The box side's ``engine`` commands make the authenticated requests with the key read
+  as root and print status codes and judged answers.
 - On the box, uploaded with the installer to ``/opt/symbiont/tree``, it is the box side
   (``box ...``): the digest of the tree, the dev ``config.json`` (mode 600, the appliance password
   generated on the box, never printed or fetched), the Wi-Fi merge, and ``show``/``run``, which
@@ -55,15 +61,16 @@ from typing import IO, Any, Protocol
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "installer"))
 
-from symbiont_install import defaults  # noqa: E402
+from symbiont_install import defaults, engine  # noqa: E402
 
 TREE = "/opt/symbiont/tree"
 CONFIG = "/opt/symbiont/config.json"
 REDACT_FILE = "/opt/symbiont/dev-redact.json"
 STATE = defaults.STATE_DIR
-FETCHED = "~/symbiont-archive/t03-fetched"
+FETCHED = "~/symbiont-archive/{task}-fetched"
 RUNS = REPO / "docs" / "runs"
 UPLOADED = ("bootstrap.sh", "installer", "scripts/dev_install.py")
+LONG_RUN_LIMIT_S = 3 * 3600.0  # T04's run/all: 4.4 times the 41 minutes of the download
 
 SSH_OPTIONS = (
     "-o",
@@ -308,6 +315,10 @@ MARKS = (
     "writing:install",
     "writing:reboot",
     "writing:repo",
+    # T04
+    "writing:engine",
+    "writing:cells",
+    "writing:diag",
 )
 HOWS = ("router", "lan", "unlock", "local", "max", "ask")
 SPLIT_MARKER = "split point"
@@ -324,9 +335,23 @@ CODES: dict[str, tuple[int, ...]] = {
     "wait/unlock": (255,),
     "config/merge-wifi": (0,),
 }
+CODES_T04: dict[str, tuple[int, ...]] = {
+    "probe/packages": (0, 1),
+    "probe/router-side": (0, 255),
+    "probe/engine-absent": (0, 2),
+    "box/reboot": (0, 255),
+    "wait/unlock": (255,),
+}
+
+
+def codes_for(st: Step) -> tuple[int, ...]:
+    return (CODES if st.task == "T03" else CODES_T04).get(st.label, (0,))
+
+
 ALL_RUN = re.compile(r"^run/all")
 STDIN_STEPS = {
     "upload/tree": "archive",
+    "upload/tree-2": "archive",
     "config/write": "unlock key",
     "config/merge-wifi": "wifi file",
 }
@@ -341,6 +366,7 @@ class Step:
     expect: str
     section: str
     index: int
+    task: str = "T03"
 
     @property
     def slug(self) -> str:
@@ -352,8 +378,14 @@ class Step:
         m = re.fullmatch(r"start (\S+)", self.command)
         return m.group(1) if m else None
 
+    @property
+    def cell(self) -> tuple[int, str] | None:
+        """The number and the llama-bench arguments of a ``cell`` step (T04)."""
+        m = re.fullmatch(r"cell (\d+) (.+)", self.command)
+        return (int(m.group(1)), m.group(2)) if m else None
 
-def parse_table(text: str) -> tuple[Step, ...]:
+
+def parse_table(text: str, task: str = "T03") -> tuple[Step, ...]:
     steps: list[Step] = []
     section = ""
     pending: list[str] | None = None
@@ -367,7 +399,7 @@ def parse_table(text: str) -> tuple[Step, ...]:
             if pending is None:
                 raise ValueError(f"expect line without a step: {line!r}")
             label, mark, how, command = pending
-            steps.append(Step(label, mark, how, command, line[12:], section, len(steps)))
+            steps.append(Step(label, mark, how, command, line[12:], section, len(steps), task))
             pending = None
             continue
         fields = line.split(None, 3)
@@ -382,19 +414,247 @@ def parse_table(text: str) -> tuple[Step, ...]:
 STEPS = parse_table(STEP_TABLE)
 STEP_BY_LABEL = {s.label: s for s in STEPS}
 
+# --- T04: phases 04 and 05, the eight cells, the reboot ----------------------------------------
 
-def list_lines() -> list[str]:
-    return LIST_HEADER.rstrip("\n").split("\n") + STEP_TABLE.rstrip("\n").split("\n")
+ENGINE_UNITS = " ".join(engine.ROLES[r].unit for r in ("chat", "embed", "rerank"))
+ENGINE_SOCKETS = " ".join(engine.ROLES[r].socket for r in ("chat", "embed", "rerank"))
+ENGINE_PROXIES = " ".join(engine.ROLES[r].proxy_service for r in ("chat", "embed", "rerank"))
+CELLS_DIR = f"{STATE}/t04-cells"
+BACKGROUND_UNITS = (
+    "apt-daily.service",
+    "apt-daily-upgrade.service",
+    "fwupd-refresh.service",
+    "man-db.service",
+    "logrotate.service",
+    "e2scrub_all.service",
+    "dpkg-db-backup.service",
+    "motd-news.service",
+    "update-notifier-download.service",
+)
+
+LIST_HEADER_T04 = """\
+dev_install.py: the T04 step list (phases 04 and 05, the eight cells, the reboot). Every command reaches the box as
+  ssh -o BatchMode=yes -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=4 <alias> '<command>'
+aliases: router = --host (symbiont-box, probed once), lan = --lan-host (symbiont-box-lan, every other step), unlock = --unlock-host (symbiont-box-unlock)
+placeholders: @T@, @C@, @S@, @B@, @COMMIT@ as in T03; @K@=/etc/symbiont/secrets/engine-api-key (only stat touches it); @M@=/srv/symbiont/models
+              @L@=/opt/symbiont-llm/<the backend of phase 04's final data>/llama-b12359   @CORES@ = threads of phase 05's final data
+              @UNITS@=symbiont-llm.service symbiont-llm-embed.service symbiont-llm-rerank.service
+              @SOCKETS@ and @PROXIES@ = symbiont-llm-proxy-chat, -embed, -rerank .socket and .service
+              @RUNSTART@ = the UTC time run/all started   @UNIT@=symbiont-install-t04-<slug>-<attempt>
+start <p>: as in T03 (sudo -n systemd-run --quiet --unit=@UNIT@ -p RemainAfterExit=yes @T@/bootstrap.sh --config @C@ --phase <p>, polled every
+           15 s, then @B@ show progress --from <count>, show state, show network, run -- journalctl -u @UNIT@), plus @B@ show engine;
+           --resume re-attaches to the unit of the last attempt while it runs; run/all has a limit of 3 h from its start (exit 3, the unit
+           is left running); neither alias answering for 600 s is the stop "the box is lost" (exit 3)
+cell <n> <args>: sudo -n systemd-run --quiet --unit=symbiont-t04-cell-<n>-<attempt> -p RemainAfterExit=yes --uid=symbiont-llm --gid=symbiont-llm
+           -p SupplementaryGroups=render -p SupplementaryGroups=video -p StandardOutput=file:@S@/t04-cells/cell-<n>-<attempt>.json
+           -p StandardError=file:@S@/t04-cells/cell-<n>-<attempt>.stderr -E XDG_CACHE_HOME=/var/cache/symbiont-llm -E LC_ALL=C @L@/llama-bench <args>;
+           before and after it the background check; polls as start; after it sudo -n cat of the two files; a cell with a background
+           service active or activating before or after it runs once more (attempt + 1), both are recorded and the second counts
+background: @B@ run -- sh -c 'systemctl is-active apt-daily.service apt-daily-upgrade.service fwupd-refresh.service man-db.service
+           logrotate.service e2scrub_all.service dpkg-db-backup.service motd-news.service update-notifier-download.service; cat /proc/loadavg'
+hows: router, lan, unlock (as in T03: ssh -v ... PreferredAuthentications=none, every 10 s up to 600 s), local (dev qube)
+marks: read-only; writing:upload (/opt/symbiont/tree only); writing:install (a phase of symbiont-install, with the changes the T04 plan names);
+       writing:engine (systemctl stop and start of the engine's units); writing:cells (@S@/t04-cells and the cells' transient units);
+       writing:diag (the transient units of diag/sandbox, nothing lasting); writing:reboot; writing:repo (files in the clone)
+conditions: diag/sandbox runs only when local/known-answers finds a GPU entry whose weights are not on the device (the plan's 3.5);
+       upload/tree-2, probe/tree-2 and run/05 only when local/cells changed the CPU presets' flash-attention state
+the key: every output after the key exists comes through @B@, which masks the key on the box; no command reads the key file but stat
+redaction on fetch: as in T03
+"""
+
+STEP_TABLE_T04 = """\
+
+label                       mark             how     command
+== part 1: the starting state (read-only) ==
+probe/connect               read-only        lan     true
+    expect: exit 0; 255 = the box does not answer (exit 1)
+probe/id                    read-only        lan     id
+    expect: uid=<n>(<login>) ... sudo among the groups; fills the login for redaction
+probe/hostname              read-only        lan     hostname
+    expect: one line; fills the host name for redaction; never written under the run folder
+probe/router-side           read-only        router  true
+    expect: exit 0 (SSH on the WAN side, O11) or 255; reported once
+probe/uname                 read-only        lan     uname -r
+    expect: 7.0.0-43-generic (row k9_state_before_t04)
+probe/packages              read-only        lan     dpkg-query -W -f='${Package} ${Version} ${db:Status-Abbrev}\\n' libgomp1 linux-generic-hwe-24.04 mesa-vulkan-drivers libvulkan1 vulkan-tools systemd util-linux python3
+    expect: libgomp1 not ii (D56); the others ii; exit 0 or 1
+probe/sim-gomp              read-only        lan     apt-get -s install libgomp1
+    expect: Inst libgomp1 (14.2.0-4ubuntu2~24.04.1 or newer), "0 to remove"; a Remv stops (exit 3)
+probe/sim-upgrade           read-only        lan     apt-get -s upgrade --with-new-pkgs
+    expect: what phase 01's check would find (Ubuntu's updates since T03), "0 to remove"; reported; a Remv stops (exit 3)
+probe/df                    read-only        lan     df -B1 -T /
+    expect: ext4, about 926576893952 available; under 119230212864 stops (exit 3)
+probe/meminfo               read-only        lan     grep -E '^(MemTotal|MemAvailable):' /proc/meminfo
+    expect: MemTotal 100777136128 (row k9_mem_total); MemAvailable reported: the memory before the engine starts
+probe/governor              read-only        lan     cat /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor | sort | uniq -c
+    expect: 18 performance (D65)
+probe/listening             read-only        lan     sudo -n ss -tlnpH
+    expect: sshd on 22, dnsmasq on 53, unbound on 5353; nothing on 8081, 8082, 8083; addresses redacted
+probe/services              read-only        lan     systemctl is-active dnsmasq unbound nftables
+    expect: active three times
+probe/timers                read-only        lan     systemctl list-timers --all --no-pager
+    expect: apt-daily, apt-daily-upgrade, fwupd-refresh, man-db among them; reported (for the cells)
+probe/vulkan-engine         read-only        lan     sudo -n runuser -u symbiont-llm -- vulkaninfo --summary
+    expect: GPU0 Intel(R) Arc(tm) Graphics (MTL), PHYSICAL_DEVICE_TYPE_INTEGRATED_GPU, as the engine's account; UUIDs redacted
+probe/dev-config            read-only        lan     sudo -n stat -c '%a %U:%G %s' /opt/symbiont/config.json
+    expect: 600 root:root <bytes>; the file is never printed
+probe/engine-absent         read-only        lan     ls -d /opt/symbiont-llm /srv/symbiont /etc/symbiont /var/cache/symbiont-llm
+    expect: "No such file or directory" for each; exit 2
+probe/state                 read-only        lan     @B@ show state
+    expect: 00 to 03 done (T03's state.json); messages masked
+== part 2: the tree and the long run ==
+upload/tree                 writing:upload   lan     sudo -n sh -c 'install -d -m 0700 /opt/symbiont && rm -rf /opt/symbiont/tree.new && install -d -m 0700 /opt/symbiont/tree.new && tar -x --no-same-owner -C /opt/symbiont/tree.new -f - && rm -rf /opt/symbiont/tree && mv /opt/symbiont/tree.new /opt/symbiont/tree'
+    expect: exit 0 (stdin: git archive of @COMMIT@ with bootstrap.sh, installer, scripts/dev_install.py)
+probe/tree                  read-only        lan     @B@ tree-digest
+    expect: the digest the driver computes from the same archive
+dry/preflight               read-only        lan     sudo -n @T@/bootstrap.sh --config @C@ --phase preflight --dry-run
+    expect: JSON lines; every required check passes; the dev config loads under the new loader (backend auto, no models key: the default lineup); exit 0
+run/all                     writing:install  lan     start all
+    expect: exit 1: 00 done; 01 to 03 already in place (01 may apply what probe/sim-upgrade listed, its own step, reported); 04 done (vulkan from auto, libgomp1, the archive checked, build 12359 at b1b770d90, the key made, the units verified, the router and its socket active, 200, 401, 401, 200, the namespace check); 05 done (six files, 119230212864 bytes, the preset, the two servers; known-answers pass for fast-vision, deep, deep-moe, fast; the vector finite; the reranker's top index 0); 06 "not implemented yet"; limit 3 h
+local/known-answers         writing:repo     local   known-answers
+    expect: known-answers.txt in the run folder from run/all's progress; sets the condition of diag/sandbox (the plan's 3.5)
+== part 3: after the run (read-only; every output through @B@) ==
+probe/stack                 read-only        lan     @B@ run -- sh -c "dpkg-query -W -f='\\${Package} \\${Version}\\n' mesa-vulkan-drivers libvulkan1 systemd linux-generic-hwe-24.04 libgomp1; uname -r"
+    expect: the versions the run and the cells measure on, beside T02's (mesa-vulkan-drivers 25.2.8-0ubuntu0.24.04.5, kernel 7.0.0-43-generic); a difference is reported, not a stop (R4)
+probe/units                 read-only        lan     @B@ run -- sh -c 'systemctl is-active @UNITS@ @SOCKETS@ @PROXIES@; systemctl is-enabled @UNITS@ @SOCKETS@'
+    expect: active nine times, enabled six times; any other line stops (exit 3)
+probe/unit-files            read-only        lan     @B@ run -- systemctl cat @UNITS@ @SOCKETS@ @PROXIES@
+    expect: the rendered units with their provenance headers; the key appears only as a credential path
+probe/host-listeners        read-only        lan     @B@ run -- ss -tlnpH
+    expect: of the engine's ports only 127.0.0.1:8081, 8082 and 8083, held by systemd (pid 1); addresses redacted
+probe/engine-ns             read-only        lan     @B@ engine probe
+    expect: per unit its listeners inside its namespace; from the host's namespace each refused but the three proxy ports, addresses as scope and count; the instance's port inside without the key 200; three engine namespaces, each equal to its proxy's, none the host's (R6); exit 3 on any other accepted connection
+probe/status                read-only        lan     @B@ engine status
+    expect: 8081: /health 200, /v1/models 401, 401, 200 (ids fast, fast-vision, deep, deep-moe); 8082 and 8083 the same codes; /models with each model's status (a memory field is not expected, R8); exit 1 on a differing code
+probe/models                read-only        lan     @B@ run -- sh -c 'ls -l --time-style=+%s /srv/symbiont/models; cat @S@/model-files.json'
+    expect: six files with the manifest's sizes, no .part file; six records with the manifest's sha256
+probe/preset                read-only        lan     @B@ run -- cat /etc/symbiont/engine/presets.ini
+    expect: the table of the plan's 3.3: [*] with c 8192 and cache-ram 0; fast, fast-vision, deep, deep-moe
+probe/memory                read-only        lan     @B@ engine memory
+    expect: MemAvailable with fast loaded; VmRSS and VmHWM of the router, the fast instance, the two servers; DRM keys where the driver reports them; reported
+probe/engine-journal        read-only        lan     @B@ run -- journalctl -u symbiont-llm.service -u symbiont-llm-embed.service -u symbiont-llm-rerank.service -u symbiont-llm-proxy-chat.service -u symbiont-llm-proxy-embed.service -u symbiont-llm-proxy-rerank.service --since '@RUNSTART@' -o short-iso-precise --no-pager
+    expect: the six units' lines since run/all started; masked for the key; reported
+diag/sandbox                writing:diag     lan     @B@ engine diag-sandbox
+    expect: (only on the condition of the plan's 3.5) per variant whether llama-server --list-devices names the Arc device; then the stop (exit 3)
+== split point (fallback of the handoff): everything below moves to a second session ==
+== part 4: the second invocation ==
+probe/key-before            read-only        lan     sudo -n stat -c '%i %Y %a %U:%G' @K@
+    expect: <inode> <mtime> 600 root:root; never the content
+run/all-again               writing:install  lan     start all
+    expect: exit 1: 00 done; 04 and 05 "already in place, nothing to do", 0 bytes fetched, the archive not fetched; 01 to 03 already in place, or 01 done with its upgrade step (reported, R5); 06 not implemented
+probe/key-after             read-only        lan     sudo -n stat -c '%i %Y %a %U:%G' @K@
+    expect: the line of probe/key-before (else a stop, exit 3)
+probe/models-again          read-only        lan     ls -l --time-style=+%s /srv/symbiont/models
+    expect: the sizes and mtimes of probe/models
+== part 5: the eight cells ==
+cells/stop                  writing:engine   lan     sudo -n systemctl stop @SOCKETS@ @PROXIES@ @UNITS@
+    expect: exit 0
+probe/cells-before          read-only        lan     @B@ run -- sh -c 'systemctl is-active @UNITS@ @SOCKETS@; cat /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor | sort | uniq -c; ss -tlnH; grep MemAvailable /proc/meminfo'
+    expect: inactive six times; 18 performance; nothing on 8081 to 8083; an "active" line stops (exit 3)
+cells/dir                   writing:cells    lan     sudo -n install -d -m 0700 @S@/t04-cells
+    expect: exit 0
+cell/1                      writing:cells    lan     cell 1 -m @M@/Qwen3.6-35B-A3B-Q4_K_M.gguf -p 512 -n 128 -r 3 -o json -ngl 99 -fa 0 -d 0,4096
+    expect: four results, build 12359, commit a prefix of the pin; valid only with backends Vulkan, gpu_info the Arc iGPU, devices auto and n_gpu_layers 99 (R7), else a stop
+cell/2                      writing:cells    lan     cell 2 -m @M@/Qwen3.8-27B-Q4_K_M.gguf -p 512 -n 128 -r 3 -o json -ngl 99 -fa 0 -d 0
+    expect: two results; valid as cell/1
+cell/3                      writing:cells    lan     cell 3 -m @M@/gpt-oss-120b-MXFP4.gguf -p 512 -n 128 -r 3 -o json -dev none -t @CORES@ -fa 1 -d 0,4096
+    expect: four results; devices none, n_threads @CORES@
+cell/4                      writing:cells    lan     cell 4 -m @M@/gpt-oss-120b-MXFP4.gguf -p 512 -n 128 -r 3 -o json -dev none -t @CORES@ -fa 0 -d 0,4096
+    expect: as cell/3
+cell/5                      writing:cells    lan     cell 5 -m @M@/gemma-4-26B-A4B-it-Q4_0.gguf -p 512 -n 128 -r 3 -o json -dev none -t @CORES@ -fa 1 -d 0,4096
+    expect: as cell/3
+cell/6                      writing:cells    lan     cell 6 -m @M@/gemma-4-26B-A4B-it-Q4_0.gguf -p 512 -n 128 -r 3 -o json -dev none -t @CORES@ -fa 0 -d 0,4096
+    expect: as cell/3
+cell/7                      writing:cells    lan     cell 7 -m @M@/Qwen3.6-35B-A3B-Q4_K_M.gguf -p 512 -n 128 -r 3 -o json -dev none -t @CORES@ -fa 1 -d 0
+    expect: two results; devices none
+cell/8                      writing:cells    lan     cell 8 -m @M@/Qwen3.8-27B-Q4_K_M.gguf -p 512 -n 128 -r 3 -o json -dev none -t @CORES@ -fa 1 -d 0
+    expect: two results; devices none
+cells/clean                 writing:cells    lan     sudo -n rm -r @S@/t04-cells
+    expect: exit 0 (every file fetched before)
+probe/cells-after           read-only        lan     @B@ run -- sh -c 'systemctl is-active @UNITS@ @SOCKETS@; cat /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor | sort | uniq -c; ss -tlnH; grep MemAvailable /proc/meminfo'
+    expect: as probe/cells-before; 18 performance
+cells/start                 writing:engine   lan     sudo -n systemctl start @SOCKETS@ @UNITS@
+    expect: exit 0 (the proxies start with the first connection)
+probe/status-after-cells    read-only        lan     @B@ engine status
+    expect: as probe/status
+local/cells                 writing:repo     local   cells
+    expect: cells.txt: the eight cells with pp512 beside tg128 at each depth (R7), T02's values beside cells 1, 2, 3, 7, 8 read from T02's committed raw files, the flash-attention rule, D50 read again; when the rule gives off: exit 4, the session commits the new default with its test, then --resume
+upload/tree-2               writing:upload   lan     sudo -n sh -c 'install -d -m 0700 /opt/symbiont && rm -rf /opt/symbiont/tree.new && install -d -m 0700 /opt/symbiont/tree.new && tar -x --no-same-owner -C /opt/symbiont/tree.new -f - && rm -rf /opt/symbiont/tree && mv /opt/symbiont/tree.new /opt/symbiont/tree'
+    expect: (only after a changed default) exit 0 (stdin: git archive of @COMMIT@ with bootstrap.sh, installer, scripts/dev_install.py)
+probe/tree-2                read-only        lan     @B@ tree-digest
+    expect: (only then) the digest of the new archive
+run/05                      writing:install  lan     start 05
+    expect: (only then) exit 0; 05 done, the preset changed and nothing else; 0 bytes fetched; the known-answers pass, the CPU entries among them
+== part 6: the reboot ==
+box/reboot                  writing:reboot   lan     sudo -n systemctl reboot
+    expect: sent once, whatever ssh returns
+wait/unlock                 read-only        unlock  true
+    expect: "Server host key: <type> SHA256:<fp>", exit 255; equal to phase 03's fingerprint (from run/all's progress), else a stop (C6); then exit 4: Max unlocks from his own terminal (block 11 of docs/dev_link.md), then --resume
+wait/lan                    read-only        lan     true
+    expect: exit 0 (every 10 s, up to 600 s after --resume)
+probe/after-boot-units      read-only        lan     @B@ run -- sh -c 'systemctl is-active @UNITS@ @SOCKETS@; systemctl is-enabled @UNITS@ @SOCKETS@'
+    expect: active six times, enabled six times, without a step of the installer
+probe/after-boot-status     read-only        lan     @B@ engine status
+    expect: 200 with the key, 401 without and with a wrong key (acceptance 8)
+probe/after-boot-first      read-only        lan     @B@ engine first-answer
+    expect: fast's known-answer passes; seconds from the router's start to the reply (they include the wait for the unlock); the times of the router's lines "(startup) loading model fast", "spawning server instance with name=fast" and "model loaded" of this boot (R3)
+probe/after-boot-memory     read-only        lan     @B@ engine memory
+    expect: as probe/memory; the rule of the plan's 3.5 applies (R3)
+probe/after-boot-blame      read-only        lan     @B@ run -- sh -c 'systemd-analyze; systemd-analyze blame --no-pager'
+    expect: the boot's times; the engine's lines (symbiont-llm) reported; disk ids masked
+probe/after-boot-ns         read-only        lan     @B@ engine probe
+    expect: as probe/engine-ns
+== part 7: the state for T05 ==
+probe/final-state           read-only        lan     @B@ run -- sh -c "dpkg-query -W -f='\\${Package} \\${Version}\\n' mesa-vulkan-drivers libvulkan1 systemd linux-generic-hwe-24.04 libgomp1; uname -r; df -B1 -T /; du -sb /opt/symbiont-llm /srv/symbiont/models /var/cache/symbiont-llm; systemctl is-active @UNITS@ @SOCKETS@"
+    expect: the versions and the kernel after the reboot (R4), the free space, the sizes, active six times; reported
+local/record                writing:repo     local   record
+    expect: commands.jsonl (label, mark, how, command as sent with placeholders, exit code, duration, UTC time, sha256 of each output)
+"""
+
+STEPS_T04 = parse_table(STEP_TABLE_T04, "T04")
+TASKS: dict[str, tuple[str, str, tuple[Step, ...]]] = {
+    "T03": (LIST_HEADER, STEP_TABLE, STEPS),
+    "T04": (LIST_HEADER_T04, STEP_TABLE_T04, STEPS_T04),
+}
+# T04: steps that run only on a condition the driver records (values[<name>] == "1").
+CONDITIONAL = {
+    "diag/sandbox": "DIAG",
+    "upload/tree-2": "FA_CHANGED",
+    "probe/tree-2": "FA_CHANGED",
+    "run/05": "FA_CHANGED",
+}
+
+
+def list_lines(task: str | None = None) -> list[str]:
+    """One task's header and table, or every task's in order (T03's first, unchanged)."""
+    lines: list[str] = []
+    for name, (header, table, _steps) in TASKS.items():
+        if task in (None, name):
+            lines += header.rstrip("\n").split("\n") + table.rstrip("\n").split("\n")
+    return lines
 
 
 BOX = f"sudo -n python3 -I {TREE}/scripts/dev_install.py box"
-PLACEHOLDERS = {"@T@": TREE, "@C@": CONFIG, "@S@": STATE, "@B@": BOX}
+BACKGROUND_COMMAND = (
+    f"{BOX} run -- sh -c 'systemctl is-active {' '.join(BACKGROUND_UNITS)}; cat /proc/loadavg'"
+)
+PLACEHOLDERS = {
+    "@T@": TREE,
+    "@C@": CONFIG,
+    "@S@": STATE,
+    "@B@": BOX,
+    "@K@": engine.key_path(),
+    "@M@": defaults.MODELS_DIR,
+    "@UNITS@": ENGINE_UNITS,
+    "@SOCKETS@": ENGINE_SOCKETS,
+    "@PROXIES@": ENGINE_PROXIES,
+}
 
 
 def fill(command: str, values: dict[str, str]) -> str:
     for key, value in PLACEHOLDERS.items():
         command = command.replace(key, value)
-    for key in ("LAN", "WAN", "UNIT", "SINCE"):
+    for key in ("LAN", "WAN", "UNIT", "SINCE", "L", "CORES", "RUNSTART"):
         if f"@{key}@" in command:
             if key not in values:
                 raise KeyError(f"@{key}@ has no value yet")
@@ -413,13 +673,16 @@ def poll_command(unit: str) -> str:
     return f"systemctl show -p ActiveState -p SubState -p ExecMainStatus {unit}"
 
 
-def fetch_commands(unit: str, since: int) -> dict[str, str]:
-    return {
+def fetch_commands(unit: str, since: int, task: str = "T03") -> dict[str, str]:
+    commands = {
         "progress": f"{BOX} show progress --from {since}",
         "state": f"{BOX} show state",
         "network": f"{BOX} show network",
         "journal": f"{BOX} run -- journalctl -u {unit} -o cat --no-pager",
     }
+    if task == "T04":
+        commands["engine"] = f"{BOX} show engine"
+    return commands
 
 
 COUNT_COMMAND = f"{BOX} show progress --count"
@@ -666,6 +929,7 @@ class Driver:
     def __init__(
         self,
         *,
+        task: str,
         host: str,
         lan_host: str,
         unlock_host: str,
@@ -681,12 +945,17 @@ class Driver:
         home: str | None = None,
         repo: Path = REPO,
     ) -> None:
+        if task not in TASKS:
+            raise ValueError(f"unknown task {task!r}")
+        self.task = task
+        self.steps = TASKS[task][2]
+        self.by_label = {s.label: s for s in self.steps}
         self.aliases = {"router": host, "lan": lan_host, "unlock": unlock_host}
         self.runner = runner
         self.unlock_key = unlock_key
         self.wifi_file = wifi_file
         self.out_root = out_root
-        self.fetched = fetched or Path(FETCHED).expanduser()
+        self.fetched = fetched or Path(FETCHED.format(task=task.lower())).expanduser()
         self.clock = clock
         self.sleep = sleep
         self.monotonic = monotonic
@@ -694,7 +963,13 @@ class Driver:
         self.home = home if home is not None else str(Path.home())
         self.repo = repo
         self.state_path = self.fetched / "state.json"
-        self.state: dict[str, Any] = {"done": [], "attempts": {}, "values": {}, "path": "router"}
+        self.state: dict[str, Any] = {
+            "done": [],
+            "attempts": {},
+            "values": {},
+            "path": "router",
+            "units": {},
+        }
         if self.state_path.exists():
             self.state.update(json.loads(self.state_path.read_text()))
 
@@ -716,7 +991,7 @@ class Driver:
     def out(self) -> Path:
         if "DATE" not in self.values:
             self.values["DATE"] = self.clock().strftime("%Y-%m-%d")
-        return self.out_root / f"{self.values['DATE']}_T03"
+        return self.out_root / f"{self.values['DATE']}_{self.task}"
 
     def record(
         self,
@@ -753,7 +1028,14 @@ class Driver:
         }
 
     def write(
-        self, st: Step, attempt: int, part: str, data: bytes, *, progress: bool = False
+        self,
+        st: Step,
+        attempt: int,
+        part: str,
+        data: bytes,
+        *,
+        progress: bool = False,
+        extension: str = "txt",
     ) -> dict[str, str]:
         """Keep the original outside the clone; write the redacted form under the run folder."""
         if st.label in NO_OUTPUT or not data:
@@ -768,7 +1050,10 @@ class Driver:
             redact_progress(text, **self.names()) if progress else redact_text(text, **self.names())
         )
         suffix = "" if attempt == 1 else f".a{attempt}"
-        name = f"{st.slug}{suffix}.{part}.txt" if part != "stdout" else f"{st.slug}{suffix}.txt"
+        if part == "stdout" or extension != "txt":
+            name = f"{st.slug}{suffix}.{extension}"
+        else:
+            name = f"{st.slug}{suffix}.{part}.txt"
         path = self.out / name
         self.out.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8")
@@ -793,26 +1078,26 @@ class Driver:
         if (
             st.how == "router"
             and self.state["path"] == "lan"
-            and st.label != "probe/router-after-02"
+            and st.label not in ("probe/router-after-02", "probe/router-side")
         ):
             return "lan"
         return st.how
 
     def steps_from(self, resume: bool) -> list[Step]:
         if not resume:
-            return list(STEPS)
+            return list(self.steps)
         done = set(self.state["done"])
-        return [s for s in STEPS if s.label not in done]
+        return [s for s in self.steps if s.label not in done]
 
     def run(
         self, *, resume: bool = False, through: str | None = None, only: str | None = None
     ) -> int:
         for name, label in (("--through", through), ("--only", only)):
-            if label is not None and label not in STEP_BY_LABEL:
+            if label is not None and label not in self.by_label:
                 self.say(f"{name}: unknown step {label}")
                 return 2
         # --only runs one step of the list again (after a fix: upload/tree with the new commit).
-        steps = [STEP_BY_LABEL[only]] if only else self.steps_from(resume)
+        steps = [self.by_label[only]] if only else self.steps_from(resume)
         try:
             for st in steps:
                 self.step(st)
@@ -832,6 +1117,11 @@ class Driver:
         return 0
 
     def step(self, st: Step) -> None:
+        condition = CONDITIONAL.get(st.label) if st.task == "T04" else None
+        if condition is not None and self.values.get(condition) != "1":
+            self.record(st, 0, st.command, None, 0.0, {}, f"skipped: {condition} not set")
+            self.say(f"-- {st.label} skipped ({condition} not set)")
+            return
         attempt = self.state["attempts"].get(st.label, 0) + 1
         self.state["attempts"][st.label] = attempt
         self.say(f"-> {st.label} ({st.mark})")
@@ -856,6 +1146,9 @@ class Driver:
         if st.phase is not None:
             self.run_phase(st, attempt)
             return
+        if st.cell is not None:
+            self.run_cell(st, attempt)
+            return
         try:
             command = fill(st.command, self.values)
         except KeyError as exc:
@@ -869,7 +1162,7 @@ class Driver:
         self.learn(st, result)  # the login and the host name before anything is written
         outputs = self.write(st, attempt, "stdout", result.stdout)
         outputs |= self.write(st, attempt, "stderr", result.stderr)
-        codes = CODES.get(st.label, (0,))
+        codes = codes_for(st)
         status = "done" if result.returncode in codes else "failed"
         if st.label in STDIN_STEPS:  # what went on stdin, never its content
             note = STDIN_STEPS[st.label]
@@ -879,7 +1172,7 @@ class Driver:
         self.record(st, attempt, command, result.returncode, result.duration, outputs, status)
         if result.returncode == 255 and 255 not in codes:
             if st.label == "probe/connect":
-                raise Stop("the box does not answer over " + self.aliases["router"], 1)
+                raise Stop("the box does not answer over " + self.aliases[self.how(st)], 1)
             raise Stop(f"{st.label}: the connection was lost; run --resume", 5)
         if status != "done":
             raise Stop(f"{st.label} exited {result.returncode}; expected {codes}")
@@ -961,36 +1254,92 @@ class Driver:
                 h for h in hosts if not (h == "ubuntu.com" or h.endswith(".ubuntu.com"))
             )
             self.values["FOREIGN_MIRRORS"] = ",".join(others)
+        elif st.task == "T04":
+            self.after_t04(st, text)
+
+    def after_t04(self, st: Step, text: str) -> None:
+        lines = [line.strip() for line in text.splitlines() if line.strip()]
+        if st.label == "probe/sim-gomp":
+            removals = sim_removals(text)
+            if removals:
+                raise Stop(f"{st.label}: the simulation would remove {', '.join(removals)}")
+        elif st.label == "probe/tree-2":
+            if text.strip() != self.archive()[1]:
+                raise Stop("the tree on the box differs from the archive of the commit")
+        elif st.label == "probe/df":
+            available = df_available(text)
+            if available is None or available < manifest_default_bytes():
+                raise Stop(f"{st.label}: {available} bytes available, the lineup needs more")
+        elif st.label in ("probe/units", "probe/after-boot-units"):
+            odd = [line for line in lines if line not in ("active", "enabled")]
+            if odd:
+                raise Stop(f"{st.label}: not every unit is active and enabled: {odd}")
+        elif st.label in ("probe/cells-before", "probe/cells-after"):
+            if "active" in lines:
+                raise Stop(f"{st.label}: an engine unit is active during the cells")
+        elif st.label == "probe/key-before":
+            self.values["KEY_STAT"] = text.strip()
+        elif st.label == "probe/key-after" and text.strip() != self.values.get("KEY_STAT"):
+            raise Stop("the key file changed between the two invocations (inode or mtime)")
 
     # -- phases --
 
-    def run_phase(self, st: Step, attempt: int) -> None:
-        unit = f"symbiont-install-{st.slug.removeprefix('run-')}-{attempt}"
-        self.values["UNIT"] = unit
-        how = self.how(st)
-        count = self.ssh(how, COUNT_COMMAND)
-        if count.returncode != 0:
-            raise Stop(
-                f"{st.label}: cannot read the progress file's length (exit {count.returncode})", 5
-            )
-        since = int(count.stdout.decode().strip() or "0")
-        command = start_command(st.phase, unit)
-        started = self.ssh(how, command)
-        self.record(
-            st,
-            attempt,
-            command,
-            started.returncode,
-            started.duration,
-            {},
-            "started" if started.returncode == 0 else "failed",
+    def unit_fields(self, how: str, unit: str) -> dict[str, str] | None:
+        res = self.ssh(how, poll_command(unit), timeout=60)
+        if res.returncode != 0:
+            return None
+        return dict(line.split("=", 1) for line in res.stdout.decode().splitlines() if "=" in line)
+
+    @staticmethod
+    def still_running(fields: dict[str, str] | None) -> bool:
+        return bool(fields) and (
+            fields.get("SubState") in ("running", "start")
+            or fields.get("ActiveState") in ("activating", "reloading")
         )
-        if started.returncode != 0:
-            raise Stop(f"{st.label}: the unit did not start (exit {started.returncode})")
-        status = self.poll(st, unit, how)
+
+    def run_phase(self, st: Step, attempt: int) -> None:
+        how = self.how(st)
+        prior = self.state.setdefault("units", {}).get(st.label)
+        if prior and self.still_running(self.unit_fields(how, prior["unit"])):
+            # --resume after a lost connection: the run goes on on the box; poll it again.
+            unit, since, attempt = prior["unit"], prior["since"], prior["attempt"]
+            self.state["attempts"][st.label] = attempt
+            self.values["UNIT"] = unit
+            self.say(f"re-attached to {unit}, which still runs")
+        else:
+            prefix = "t04-" if st.task == "T04" else ""
+            unit = f"symbiont-install-{prefix}{st.slug.removeprefix('run-')}-{attempt}"
+            self.values["UNIT"] = unit
+            count = self.ssh(how, COUNT_COMMAND)
+            if count.returncode != 0:
+                raise Stop(
+                    f"{st.label}: cannot read the progress file's length (exit {count.returncode})",
+                    5,
+                )
+            since = int(count.stdout.decode().strip() or "0")
+            if st.task == "T04" and st.label == "run/all":
+                self.values["RUNSTART"] = self.clock().strftime("%Y-%m-%d %H:%M:%S UTC")
+            command = start_command(st.phase, unit)
+            started = self.ssh(how, command)
+            self.record(
+                st,
+                attempt,
+                command,
+                started.returncode,
+                started.duration,
+                {},
+                "started" if started.returncode == 0 else "failed",
+            )
+            if started.returncode != 0:
+                raise Stop(f"{st.label}: the unit did not start (exit {started.returncode})")
+            if st.task == "T04":
+                self.state["units"][st.label] = {"unit": unit, "since": since, "attempt": attempt}
+                self.save()
+        limit = LONG_RUN_LIMIT_S if st.task == "T04" else None
+        status = self.poll(st, unit, how, limit=limit)
         outputs: dict[str, str] = {}
         fetched = {}
-        for part, cmd in fetch_commands(unit, since).items():
+        for part, cmd in fetch_commands(unit, since, st.task).items():
             res = self.ssh(self.state["path"] if how == "router" else how, cmd)
             fetched[part] = res
             outputs |= self.write(st, attempt, part, res.stdout, progress=part == "progress")
@@ -1014,10 +1363,16 @@ class Driver:
         if verdict is not None:
             raise Stop(f"{st.label}: {verdict}")
 
-    def poll(self, st: Step, unit: str, how: str) -> dict[str, str]:
+    def poll(self, st: Step, unit: str, how: str, limit: float | None = None) -> dict[str, str]:
         cmd = poll_command(unit)
         silent_since: float | None = None
+        deadline = self.monotonic() + limit if limit is not None else None
         while True:
+            if deadline is not None and self.monotonic() >= deadline:
+                raise Stop(
+                    f"{st.label}: {unit} did not finish within {limit:.0f} s; it is left running, "
+                    "--resume re-attaches to it"
+                )
             paths = (
                 ["lan", "router"]
                 if st.label == "run/02" and self.state["path"] == "router"
@@ -1070,6 +1425,132 @@ class Driver:
                 keys = event["data"].get("host_keys") or []
                 if keys:
                     self.state["fingerprints"] = {k["type"]: k["fingerprint"] for k in keys}
+            if event.get("step") is None and event.get("status") == "done" and event.get("data"):
+                data = event["data"]
+                if event.get("phase") == "04_engine" and data.get("backend"):
+                    self.values["BACKEND"] = data["backend"]
+                    self.values["L"] = engine.server_dir(data["backend"])
+                if event.get("phase") == "05_models" and data.get("threads"):
+                    self.values["CORES"] = str(data["threads"])
+
+    # -- T04: the cells --
+
+    def run_cell(self, st: Step, attempt: int) -> None:
+        number, args = st.cell
+        try:
+            filled = fill(args, self.values)
+        except KeyError as exc:
+            raise Stop(f"{st.label}: {exc.args[0]}") from None
+        for rerun in (False, True):
+            unit = f"symbiont-t04-cell-{number}-{attempt}"
+            base = f"{CELLS_DIR}/cell-{number}-{attempt}"
+            before = self.background(st, attempt, "background-before")
+            command = cell_command(number, attempt, self.values["L"], filled)
+            started = self.ssh("lan", command)
+            self.record(
+                st,
+                attempt,
+                command,
+                started.returncode,
+                started.duration,
+                {},
+                "started" if started.returncode == 0 else "failed",
+            )
+            if started.returncode != 0:
+                raise Stop(f"{st.label}: the cell's unit did not start (exit {started.returncode})")
+            status = self.poll(st, unit, "lan")
+            code = int(status.get("ExecMainStatus", "-1") or -1)
+            result = self.ssh("lan", f"sudo -n cat {base}.json")
+            errors = self.ssh("lan", f"sudo -n cat {base}.stderr")
+            outputs = self.write(st, attempt, "json", result.stdout, extension="json")
+            outputs |= self.write(st, attempt, "stderr", errors.stdout)
+            after = self.background(st, attempt, "background-after")
+            why = cell_validity(result.stdout, args, self.values.get("CORES"))
+            ok = code == 0 and why is None
+            self.record(
+                st, attempt, poll_command(unit), code, 0.0, outputs, "done" if ok else "failed"
+            )
+            if not ok:
+                raise Stop(f"{st.label}: exit {code}; {why or 'the cell failed'}")
+            self.values[f"CELL{number}"] = str(attempt)
+            if not rerun and (disturbed(before) or disturbed(after)):
+                self.say(f"{st.label}: a background service ran; the cell runs once more")
+                attempt += 1
+                self.state["attempts"][st.label] = attempt
+                self.save()
+                continue
+            return
+
+    def background(self, st: Step, attempt: int, part: str) -> str:
+        res = self.ssh("lan", BACKGROUND_COMMAND)
+        outputs = self.write(st, attempt, part, res.stdout)
+        self.record(st, attempt, BACKGROUND_COMMAND, res.returncode, res.duration, outputs, "done")
+        return res.stdout.decode("utf-8", "replace")
+
+    # -- T04: local steps --
+
+    def fetched_text(self, label: str, part: str = "stdout", attempt: int | None = None) -> str:
+        st = self.by_label[label]
+        n = attempt if attempt is not None else self.state["attempts"].get(label, 1)
+        path = self.fetched / st.slug / str(n) / part
+        return path.read_text(encoding="utf-8") if path.exists() else ""
+
+    def local_known_answers(self, st: Step, attempt: int) -> None:
+        events = [
+            json.loads(line)
+            for line in self.fetched_text("run/all", "progress").splitlines()
+            if line.strip()
+        ]
+        final = next(
+            (
+                e
+                for e in reversed(events)
+                if e.get("phase") == "05_models" and e.get("step") is None and e.get("data")
+            ),
+            None,
+        )
+        if final is None:
+            self.record(st, attempt, "known-answers", 1, 0.0, {}, "failed")
+            raise Stop("run/all's progress carries no final event of phase 05")
+        lines, diag = known_answer_table(final["data"], engine_sizes())
+        self.values["DIAG"] = "1" if diag else "0"
+        outputs = self.write_local(st, attempt, "known-answers.txt", lines)
+        self.record(st, attempt, "known-answers", 0, 0.0, outputs, "done")
+        if diag:
+            self.say(
+                "a GPU entry's weights are not on the device (the plan's 3.5): diag/sandbox runs"
+            )
+
+    def local_cells(self, st: Step, attempt: int) -> None:
+        cells = {}
+        for n in range(1, 9):
+            label = f"cell/{n}"
+            counted = int(self.values.get(f"CELL{n}", "0") or 0)
+            text = self.fetched_text(label, "json", counted) if counted else ""
+            cells[n] = json.loads(text) if text.strip() else []
+        t02 = {n: json.loads((REPO / path).read_text()) for n, path in T02_CELLS.items()}
+        lines, state, findings = cells_report(cells, t02)
+        changed = state != defaults.ENGINE_CPU_FLASH_ATTN
+        self.values["FA_CHANGED"] = "1" if changed else "0"
+        self.values["FA_STATE"] = state
+        outputs = self.write_local(st, attempt, "cells.txt", lines)
+        self.record(st, attempt, "cells", 0, 0.0, outputs, "done")
+        for finding in findings:
+            self.say(f"finding for the thread: {finding}")
+        if changed:
+            self.state["done"].append(st.label)
+            self.save()
+            raise Stop(
+                f"the rule sets the CPU presets' flash attention to {state!r}; commit the new "
+                "default of ENGINE_CPU_FLASH_ATTN with its test, then --resume",
+                4,
+            )
+
+    def write_local(self, st: Step, attempt: int, name: str, lines: list[str]) -> dict[str, str]:
+        self.out.mkdir(parents=True, exist_ok=True)
+        path = self.out / name
+        path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        return {name: hashlib.sha256(path.read_bytes()).hexdigest()}
 
     # -- the reboot --
 
@@ -1148,7 +1629,7 @@ class Driver:
         captured = {
             label: (
                 self.fetched
-                / STEP_BY_LABEL[label].slug
+                / self.by_label[label].slug
                 / str(self.state["attempts"].get(label, 1))
                 / "stdout"
             ).read_text()
@@ -1163,7 +1644,7 @@ class Driver:
     def redact_again(self, label: str) -> list[str]:
         """Write a step's outputs again from the originals with the current rules, and the new
         sha256 into its record lines (a redaction fixed before anything was committed)."""
-        st = STEP_BY_LABEL[label]
+        st = self.by_label[label]
         names = []
         for attempt_dir in sorted((self.fetched / st.slug).glob("*")):
             attempt = int(attempt_dir.name)
@@ -1202,6 +1683,215 @@ class Driver:
             raise Stop("outputs differ from their record: " + ", ".join(missing))
 
 
+# --- T04: the cells, the known-answer table and the evidence of the plan's 3.5 ------------------
+
+# T02's raw files beside cells 1, 2, 3, 7 and 8 (the T04 handoff's table).
+T02_CELLS = {
+    1: "docs/benchmarks/2026-11-k9/2026-11-19_run-vulkan-fast-bench-fa0.json",
+    2: "docs/benchmarks/2026-11-k9/2026-11-19_run-vulkan-deep-alt-bench-fa0.json",
+    3: "docs/benchmarks/2026-11-k9/2026-11-19_run-vulkan-moe-bench-devnone.json",
+    7: "docs/benchmarks/2026-11-k9/2026-11-19_run-vulkan-fast-bench-devnone.a2.json",
+    8: "docs/benchmarks/2026-11-k9/2026-11-19_run-cpu-deep-alt-bench-t14.json",
+}
+CELL_NAMES = {
+    1: ("fast", "GPU, all layers, off"),
+    2: ("deep", "GPU, all layers, off"),
+    3: ("deep-moe", "no device, one thread per physical core, on"),
+    4: ("deep-moe", "no device, one thread per physical core, off"),
+    5: ("fast-vision", "no device, one thread per physical core, on"),
+    6: ("fast-vision", "no device, one thread per physical core, off"),
+    7: ("fast", "no device, one thread per physical core, on"),
+    8: ("deep", "no device, one thread per physical core, on"),
+}
+
+
+def cell_command(number: int, attempt: int, server_dir: str, args: str) -> str:
+    base = f"{CELLS_DIR}/cell-{number}-{attempt}"
+    return (
+        f"sudo -n systemd-run --quiet --unit=symbiont-t04-cell-{number}-{attempt} "
+        f"-p RemainAfterExit=yes --uid={defaults.ENGINE_USER} --gid={defaults.ENGINE_USER} "
+        "-p SupplementaryGroups=render -p SupplementaryGroups=video "
+        f"-p StandardOutput=file:{base}.json -p StandardError=file:{base}.stderr "
+        f"-E XDG_CACHE_HOME={defaults.ENGINE_CACHE_DIR} -E LC_ALL=C {server_dir}/llama-bench {args}"
+    )
+
+
+def disturbed(background: str) -> bool:
+    """A background service active or activating (the last line is /proc/loadavg)."""
+    return any(line.strip() in ("active", "activating") for line in background.splitlines())
+
+
+def cell_validity(raw: bytes, args: str, cores: str | None) -> str | None:
+    """None for a valid cell, else the reason (R7: a GPU row is told by devices and layers)."""
+    try:
+        rows = json.loads(raw.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        return "no JSON from llama-bench"
+    depths = re.search(r"-d (\S+)", args)
+    expected = 2 * len(depths.group(1).split(",")) if depths else 2
+    if not isinstance(rows, list) or len(rows) != expected:
+        return f"{len(rows) if isinstance(rows, list) else 'no'} results, {expected} expected"
+    gpu = "-ngl 99" in args
+    for row in rows:
+        if row.get("build_number") != engine.BUILD or not engine.COMMIT.startswith(
+            str(row.get("build_commit", "x"))
+        ):
+            return "a result of another build"
+        if gpu:
+            if not (
+                "Vulkan" in str(row.get("backends"))
+                and "Arc" in str(row.get("gpu_info"))
+                and row.get("devices") == "auto"
+                and row.get("n_gpu_layers") == 99
+            ):
+                return "a GPU row that names no GPU device (R7)"
+        elif row.get("devices") != "none" or (cores and str(row.get("n_threads")) != cores):
+            return "a CPU row with a device or another thread count"
+    return None
+
+
+def cell_rows(rows: list[dict[str, Any]]) -> dict[tuple[str, int], tuple[float, float]]:
+    """(test, depth) -> (mean, sd) of tokens per second; test pp512 or tg128."""
+    out = {}
+    for row in rows:
+        test = f"pp{row['n_prompt']}" if row.get("n_prompt") else f"tg{row['n_gen']}"
+        out[(test, int(row.get("n_depth", 0)))] = (float(row["avg_ts"]), float(row["stddev_ts"]))
+    return out
+
+
+def winner(on: tuple[float, float] | None, off: tuple[float, float] | None) -> str:
+    """The state with the higher tg128; a difference under the sum of the two sds is a tie."""
+    if on is None or off is None:
+        return "missing"
+    if abs(on[0] - off[0]) < on[1] + off[1]:
+        return "tie"
+    return "on" if on[0] > off[0] else "off"
+
+
+def flash_attention_rule(cells: dict[int, list[dict[str, Any]]]) -> tuple[str, dict[str, str]]:
+    """The handoff's rule at depth 4096: both entries name the same winner, else off."""
+    verdicts = {}
+    for name, on, off in (("deep-moe", 3, 4), ("fast-vision", 5, 6)):
+        a = cell_rows(cells.get(on, [])).get(("tg128", 4096))
+        b = cell_rows(cells.get(off, [])).get(("tg128", 4096))
+        verdicts[name] = winner(a, b)
+    values = set(verdicts.values())
+    state = values.pop() if len(values) == 1 and values <= {"on", "off"} else "off"
+    return state, verdicts
+
+
+def fmt(value: tuple[float, float] | None) -> str:
+    return "n/a" if value is None else f"{value[0]:.2f} ± {value[1]:.2f}"
+
+
+def cells_report(
+    cells: dict[int, list[dict[str, Any]]], t02: dict[int, list[dict[str, Any]]]
+) -> tuple[list[str], str, list[str]]:
+    lines = [
+        "T04: the eight cells (llama-bench of the installed build, tok/s mean ± sd over 3)",
+        "",
+        "cell entry device and flash attention: depth pp512 tg128 devices n_gpu_layers n_threads",
+    ]
+    for n in range(1, 9):
+        name, how = CELL_NAMES[n]
+        rows = cell_rows(cells.get(n, []))
+        first = (cells.get(n) or [{}])[0]
+        for depth in sorted({d for _t, d in rows}):
+            lines.append(
+                f"{n} {name} {how}: {depth} {fmt(rows.get(('pp512', depth)))} "
+                f"{fmt(rows.get(('tg128', depth)))} {first.get('devices')} "
+                f"{first.get('n_gpu_layers')} {first.get('n_threads')}"
+            )
+    lines += ["", "beside T02's (under powersave), tg128 and pp512 at depth 0:"]
+    for n, rows in sorted(t02.items()):
+        mine, theirs = cell_rows(cells.get(n, [])), cell_rows(rows)
+        lines.append(
+            f"{n} {CELL_NAMES[n][0]}: T04 tg128 {fmt(mine.get(('tg128', 0)))}, pp512 "
+            f"{fmt(mine.get(('pp512', 0)))}; T02 tg128 {fmt(theirs.get(('tg128', 0)))}, pp512 "
+            f"{fmt(theirs.get(('pp512', 0)))}"
+        )
+    state, verdicts = flash_attention_rule(cells)
+    lines += [
+        "",
+        "flash attention of the CPU presets (depth 4096; a difference under sd1 + sd2 is a tie,",
+        "about 1.7 to 2.4 standard errors of the difference at three repetitions):",
+        *(f"  {name}: {verdict}" for name, verdict in verdicts.items()),
+        f"  the CPU presets take: {state} (the default was {defaults.ENGINE_CPU_FLASH_ATTN})",
+    ]
+    moe_cell = 3 if state == "on" else 4
+    lines.append(
+        f"  the lineup's rate of deep-moe: cell {moe_cell}, tg128 at depth 0 "
+        f"{fmt(cell_rows(cells.get(moe_cell, [])).get(('tg128', 0)))}"
+    )
+    findings = []
+    lines += ["", "D50 read again under the shipped governor (tg128 at depth 0):"]
+    for name, gpu, cpu in (("fast", 1, 7), ("deep", 2, 8)):
+        g = cell_rows(cells.get(gpu, [])).get(("tg128", 0))
+        c = cell_rows(cells.get(cpu, [])).get(("tg128", 0))
+        if g is None or c is None:
+            lines.append(f"  {name}: a cell is missing")
+            continue
+        lower = c[0] - g[0] > g[1] + c[1]
+        note = "GPU below the CPU by more than sd1 + sd2: a finding" if lower else "no finding"
+        lines.append(f"  {name}: GPU {fmt(g)}, CPU {fmt(c)}: {note}")
+        if lower:
+            findings.append(f"D50: {name} GPU {fmt(g)} below CPU {fmt(c)}")
+    return lines, state, findings
+
+
+def engine_sizes() -> dict[str, int]:
+    from symbiont_install import manifest
+
+    return {e.name: e.size for e in manifest.load()}
+
+
+def manifest_default_bytes() -> int:
+    from symbiont_install import manifest
+
+    return manifest.total_bytes(manifest.select(manifest.load(), []))
+
+
+def gpu_evidence_missing(answer: dict[str, Any], size: int) -> bool:
+    """The plan's 3.5: a GPU entry whose VmRSS exceeds half its file size and whose DRM keys name
+    no memory counts as not loaded on the device."""
+    instance = answer.get("instance") or {}
+    rss = instance.get("VmRSS")
+    drm = [k for keys in instance.get("drm") or [] for k in keys if k.startswith("drm-total")]
+    return rss is not None and rss > size / 2 and not drm
+
+
+def known_answer_table(data: dict[str, Any], sizes: dict[str, int]) -> tuple[list[str], bool]:
+    lines = ["T04: the known-answer requests of phase 05 (run/all), in the order asked", ""]
+    lines.append("entry place status pass why elapsed_s VmRSS VmHWM drm reply")
+    diag = False
+    for a in data.get("known_answers") or []:
+        inst = a.get("instance") or {}
+        lines.append(
+            f"{a['entry']} {a['place']} {a['status']} {a['pass']} {a['why']} {a['elapsed_s']} "
+            f"{inst.get('VmRSS')} {inst.get('VmHWM')} {inst.get('drm')} {a['content']!r}"
+        )
+        if a.get("place") == "gpu" and gpu_evidence_missing(a, sizes.get(a["entry"], 0)):
+            diag = True
+            lines.append(f"  {a['entry']}: the weights are not on the device by the plan's 3.5")
+    for key in ("embedding", "rerank"):
+        lines.append(f"{key}: {json.dumps(data.get(key), sort_keys=True)}")
+    lines.append(f"threads: {data.get('threads')} ({data.get('threads_counted')})")
+    lines.append(f"fetched bytes: {data.get('fetched_bytes')}")
+    return lines, diag
+
+
+def df_available(text: str) -> int | None:
+    """The Available column of ``df -B1 -T /``."""
+    rows = [line.split() for line in text.splitlines() if line.strip()]
+    if len(rows) < 2 or "Available" not in rows[0]:
+        return None
+    column = rows[0].index("Available")
+    try:
+        return int(rows[1][column])
+    except (IndexError, ValueError):
+        return None
+
+
 def sim_removals(text: str) -> list[str]:
     names = []
     for line in text.splitlines():
@@ -1223,6 +1913,42 @@ def host_key_line(stderr: str) -> str | None:
     return f"Server host key: {m.group(1)} {m.group(2)}" if m else None
 
 
+IN_PLACE = "already in place, nothing to do"
+PHASES_T04 = ("00_preflight", "01_base", "02_network", "03_encryption", "04_engine", "05_models")
+
+
+def phase_verdict_t04(st: Step, code: int, finals: dict[str, dict[str, Any]]) -> str | None:
+    """T04: run/all and run/all-again end at phase 06; run/05 runs phase 05 alone."""
+
+    def status(phase: str) -> str | None:
+        return finals.get(phase, {}).get("status")
+
+    def msg(phase: str) -> str:
+        return finals.get(phase, {}).get("msg", "") or ""
+
+    if st.phase == "05":
+        if code != 0 or status("05_models") != "done":
+            return f"exit {code}: {msg('05_models') or 'no final event'}"
+        return None
+    bad = [p for p in PHASES_T04 if status(p) != "done"]
+    kvm = msg("06_kvm")
+    if code != 1 or bad or "not implemented yet" not in kvm:
+        detail = "; ".join(f"{p}: {msg(p)}" for p in bad) or "none"
+        return f"exit {code}; not done: {detail}; phase 06: {kvm}"
+    if st.label == "run/all-again":
+        for phase in ("02_network", "03_encryption", "04_engine", "05_models"):
+            if msg(phase) != IN_PLACE:
+                return f"{phase} ran again: {msg(phase) or 'done'}"
+        data04 = finals["04_engine"].get("data") or {}
+        data05 = finals["05_models"].get("data") or {}
+        if data04.get("archive_fetched"):
+            return "phase 04 fetched the archive again"
+        if data05.get("fetched_bytes"):
+            return f"phase 05 fetched {data05['fetched_bytes']} bytes"
+        # 01 may be "done" with its upgrade step where Ubuntu published upgrades (R5): reported
+    return None
+
+
 def phase_verdict(st: Step, code: int, events: list[dict[str, Any]]) -> str | None:
     """None when a run gave what the list expects, else the reason."""
     finals = {
@@ -1230,6 +1956,8 @@ def phase_verdict(st: Step, code: int, events: list[dict[str, Any]]) -> str | No
         for e in events
         if e.get("step") is None and e.get("status") in ("done", "failed")
     }
+    if st.task == "T04":
+        return phase_verdict_t04(st, code, finals)
     if ALL_RUN.match(st.label):
         bad = [
             p
@@ -1505,8 +2233,20 @@ def write_fixtures(
 # --- the box side ------------------------------------------------------------------------------
 
 
+KEY_FILE = engine.key_path()
+
+
+def _engine_key() -> str | None:
+    """The engine's key, read as root on the box; it is masked, never printed (T04)."""
+    try:
+        return engine.read_key(Path(KEY_FILE).read_text(encoding="utf-8"))
+    except OSError:
+        return None
+
+
 def _box_redactor() -> Callable[[str], str]:
-    """The installer's Redactor with the values of config.json (and the kept network name)."""
+    """The installer's Redactor with the values of config.json (and the kept network name) and,
+    from T04 on, the engine's key."""
     from symbiont_install.config import load_config
     from symbiont_install.progress import Redactor
 
@@ -1519,7 +2259,228 @@ def _box_redactor() -> Callable[[str], str]:
 
         ssid = json.loads(Path(REDACT_FILE).read_text())["ssid"]
         words += [ssid, yaml_quoted(ssid)[1:-1]]
+    key = _engine_key()
+    if key:
+        secrets_ = [*secrets_, key]
     return Redactor(secrets_, words=words)
+
+
+def _lan_subnet() -> str:
+    from symbiont_install.config import load_config
+
+    with contextlib.suppress(Exception):
+        return load_config(CONFIG).lan_subnet
+    return defaults.LAN_SUBNET
+
+
+def _box_host(runner=None, urlopen=None):
+    from symbiont_install.hw import Host
+    from symbiont_install.proc import Runner as InstallerRunner
+
+    kwargs = {"runner": runner or InstallerRunner()}
+    if urlopen is not None:
+        kwargs["urlopen"] = urlopen
+    return Host(**kwargs)
+
+
+def _active_roles(runner) -> list[str]:
+    roles = []
+    for name, role in engine.ROLES.items():
+        res = runner.run(["systemctl", "is-active", role.unit], timeout=30, ok_codes=(0, 3))
+        if res.stdout.strip() == "active":
+            roles.append(name)
+    return roles
+
+
+def engine_status(host, runner, key: str) -> tuple[dict[str, Any], bool]:
+    """/health and the three status codes of /v1/models per active port; GET /models."""
+    out: dict[str, Any] = {"ports": []}
+    ok = True
+    for name in _active_roles(runner):
+        health = engine.request(host.urlopen, "GET", engine.url(name, "/health"))[0]
+        codes = engine.key_codes(host.urlopen, name, key)
+        good = health == 200 and codes == engine.KEY_CODES_OK
+        ok = ok and good
+        row = {"role": name, "port": engine.ROLES[name].port, "health": health, **codes}
+        if name == "chat":
+            status, body = engine.request(
+                host.urlopen, "GET", engine.url("chat", "/models"), key=key
+            )
+            try:
+                items = json.loads(body.decode()).get("data", [])
+            except (UnicodeDecodeError, json.JSONDecodeError, AttributeError):
+                items = []
+            row["models"] = [
+                {
+                    "id": m.get("id"),
+                    "status": (m.get("status") or {}).get("value")
+                    if isinstance(m.get("status"), dict)
+                    else m.get("status"),
+                    **({"memory": m["memory"]} if "memory" in m else {}),
+                }
+                for m in items
+                if isinstance(m, dict)
+            ]
+            row["models_status"] = status
+        out["ports"].append(row)
+    out["ok"] = ok
+    return out, ok
+
+
+def engine_probe(host, runner) -> tuple[dict[str, Any], bool]:
+    """The namespace probe of the plan's 3.4, plus one request inside the router's namespace to
+    each instance's port without the key (expected 200: the reason the namespace exists)."""
+    report = engine.probe(host, runner, _active_roles(runner), _lan_subnet())
+    router = engine.main_pid(runner, engine.ROLES["chat"].unit)
+    inside = []
+    for port in engine.instance_ports(host, runner) if router else []:
+        res = runner.run(
+            [
+                "nsenter",
+                "--target",
+                str(router),
+                "--net",
+                "--",
+                defaults.PYTHON3,
+                "-I",
+                defaults.ENGINE_HELPER,
+                "--status",
+                f"http://{engine.LOOPBACK}:{port}/v1/models",
+            ],
+            timeout=30,
+            ok_codes=(0, 1, 2),
+        )
+        inside.append({"port": port, "no_key_status": res.stdout.strip() or None})
+    report["inside_router_namespace"] = inside
+    return report, bool(report["ok"])
+
+
+def engine_memory(host, runner) -> dict[str, Any]:
+    out: dict[str, Any] = {"MemAvailable": engine.mem_available(host), "units": []}
+    for role in engine.ROLES.values():
+        main = engine.main_pid(runner, role.unit)
+        procs = []
+        for pid in engine.unit_pids(host, runner, role.unit):
+            args = engine.cmdline(host, pid)
+            alias = next((args[i + 1] for i, a in enumerate(args[:-1]) if a == "--alias"), None)
+            procs.append(
+                {
+                    "process": "main" if pid == main else f"instance {alias or '?'}",
+                    **engine.process_memory(host, pid),
+                    "drm": engine.drm_keys(host, pid),
+                }
+            )
+        out["units"].append({"unit": role.unit, "processes": procs})
+    return out
+
+
+JOURNAL_MARKS = (
+    "(startup) loading model fast",
+    "spawning server instance with name=fast",
+    engine.MODEL_LOADED_LINE,
+)
+
+
+def first_answer(host, runner, key: str) -> dict[str, Any]:
+    """The known-answer of fast after the boot, timed from the router's start (CLOCK_MONOTONIC,
+    the base of systemd's monotonic timestamps), and the router's lines of this boot."""
+    unit = engine.ROLES["chat"].unit
+    raw = runner.run(
+        ["systemctl", "show", "-p", "ExecMainStartTimestampMonotonic", "--value", unit], timeout=30
+    ).stdout.strip()
+    started = int(raw) / 1e6 if raw.isdigit() else None
+    status, body = engine.request(
+        host.urlopen,
+        "POST",
+        engine.url("chat", "/v1/chat/completions"),
+        engine.chat_body("fast"),
+        key=key,
+        timeout=defaults.KNOWN_ANSWER_TIMEOUT_S,
+    )
+    replied = time.monotonic()
+    content = engine.chat_content(body) if status == 200 else None
+    ok, why = engine.judge(content) if status == 200 else (False, f"status {status}")
+    journal = runner.run(
+        ["journalctl", "-u", unit, "-b", "-o", "short-monotonic", "--no-pager"], timeout=60
+    ).stdout
+    marks = []
+    for line in journal.splitlines():
+        m = re.match(r"\[\s*(\d+\.\d+)\]", line)
+        if m and any(mark in line for mark in JOURNAL_MARKS):
+            at = float(m.group(1))
+            marks.append(
+                {
+                    "since_router_start_s": round(at - started, 3) if started else None,
+                    "line": line[m.end() :].strip()[:200],
+                }
+            )
+    return {
+        "status": status,
+        "content": (content or "")[: engine.ANSWER_MAX_CHARS],
+        "pass": ok,
+        "why": why,
+        "reply_since_router_start_s": round(replied - started, 3) if started else None,
+        "router_lines": marks,
+    }
+
+
+def diag_sandbox(runner) -> dict[str, Any]:
+    """The plan's 3.2: llama-server --list-devices as transient units with the engine's sandbox,
+    then without one group at a time; PrivateNetwork=yes in every variant."""
+    state = engine.read_state(Path(STATE)) or {}
+    server = state.get("server") or engine.server_path(state.get("backend", "vulkan"))
+    out = {}
+    for name, directives in engine.diag_variants(state.get("render_nodes") or []).items():
+        argv = [
+            "systemd-run",
+            "--wait",
+            "--pipe",
+            "--quiet",
+            "--collect",
+            f"--uid={defaults.ENGINE_USER}",
+            f"--gid={defaults.ENGINE_USER}",
+            *(f"--property={d.key}={d.value}" for d in directives),
+            "--setenv=LC_ALL=C",
+            f"--setenv=XDG_CACHE_HOME={defaults.ENGINE_CACHE_DIR}",
+            server,
+            "--list-devices",
+        ]
+        res = runner.run(argv, timeout=300, ok_codes=(0, 1))
+        text = res.stdout + res.stderr
+        out[name] = {
+            "exit": res.returncode,
+            "arc_device": "Arc" in text,
+            "vulkan0": "Vulkan0" in text,
+        }
+    return out
+
+
+def box_engine(what: str, *, runner=None, urlopen=None, out=None) -> int:
+    """``box engine status|probe|memory|first-answer|diag-sandbox``: JSON, masked for the key."""
+    out = out or sys.stdout
+    redact = _box_redactor()
+    host = _box_host(runner, urlopen)
+    runner = host.runner
+    key = _engine_key()
+    if what in ("status", "first-answer") and key is None:
+        print("the engine's key file holds no key", file=sys.stderr)
+        return 1
+    code = 0
+    if what == "status":
+        data, ok = engine_status(host, runner, key)
+        code = 0 if ok else 1
+    elif what == "probe":
+        data, ok = engine_probe(host, runner)
+        code = 0 if ok else 3
+    elif what == "memory":
+        data = engine_memory(host, runner)
+    elif what == "first-answer":
+        data = first_answer(host, runner, key)
+        code = 0 if data["pass"] else 1
+    else:
+        data = diag_sandbox(runner)
+    out.write(redact(json.dumps(data, indent=1, sort_keys=True, default=str)) + "\n")
+    return code
 
 
 def _write_config(data: dict[str, Any]) -> None:
@@ -1547,11 +2508,13 @@ def box_main(argv: list[str]) -> int:
     sub.add_parser("merge-wifi")
     sub.add_parser("drop-wifi")
     show = sub.add_parser("show")
-    show.add_argument("what", choices=("progress", "state", "network", "unlock"))
+    show.add_argument("what", choices=("progress", "state", "network", "unlock", "engine"))
     show.add_argument("--from", dest="start", type=int, default=0)
     show.add_argument("--count", action="store_true")
     run = sub.add_parser("run")
     run.add_argument("argv", nargs=argparse.REMAINDER)
+    eng = sub.add_parser("engine")
+    eng.add_argument("what", choices=("status", "probe", "memory", "first-answer", "diag-sandbox"))
     args = parser.parse_args(argv)
     try:
         return _box(args)
@@ -1603,6 +2566,8 @@ def _box(args: argparse.Namespace) -> int:
         _write_config(data)
         print("wifi key removed")
         return 0
+    if args.cmd == "engine":
+        return box_engine(args.what)
     redact = _box_redactor()
     if args.cmd == "show":
         name = {
@@ -1610,6 +2575,7 @@ def _box(args: argparse.Namespace) -> int:
             "state": defaults.STATE_FILE,
             "network": defaults.NETWORK_FILE,
             "unlock": defaults.UNLOCK_FILE,
+            "engine": defaults.ENGINE_FILE,
         }[args.what]
         path = Path(STATE) / name
         text = path.read_text(encoding="utf-8") if path.exists() else ""
@@ -1621,8 +2587,13 @@ def _box(args: argparse.Namespace) -> int:
         sys.stdout.write(redact(text))
         return 0
     command = args.argv[1:] if args.argv[:1] == ["--"] else args.argv
+    return box_run(command, redact)
+
+
+def box_run(command: list[str], redact: Callable[[str], str], run=subprocess.run) -> int:
+    """``box run -- <argv>``: the command's output masked before it leaves the box."""
     env = dict(os.environ, LC_ALL="C")
-    proc = subprocess.run(command, capture_output=True, env=env, check=False)
+    proc = run(command, capture_output=True, env=env, check=False)
     sys.stdout.write(redact(proc.stdout.decode("utf-8", "replace")))
     sys.stderr.write(redact(proc.stderr.decode("utf-8", "replace")))
     return proc.returncode
@@ -1715,8 +2686,9 @@ def main(argv: list[str] | None = None, runner: Runner | None = None) -> int:
         p = argparse.ArgumentParser(prog="dev_install.py qube dhcp-discover")
         p.add_argument("--iface", required=True)
         return qube_discover(p.parse_args(argv[2:]).iface)
-    parser = argparse.ArgumentParser(description="The T03 dev driver (see --list).")
-    parser.add_argument("--list", action="store_true", help="print the committed step list")
+    parser = argparse.ArgumentParser(description="The dev driver of T03 and T04 (see --list).")
+    parser.add_argument("--list", action="store_true", help="print the committed step lists")
+    parser.add_argument("--task", choices=tuple(TASKS), help="the task whose list runs")
     parser.add_argument("--host")
     parser.add_argument("--lan-host")
     parser.add_argument("--unlock-host")
@@ -1731,11 +2703,14 @@ def main(argv: list[str] | None = None, runner: Runner | None = None) -> int:
     )
     args = parser.parse_args(argv)
     if args.list:
-        print("\n".join(list_lines()))
+        print("\n".join(list_lines(args.task)))
         return 0
+    if not args.task:
+        parser.error("--task is required (no default)")
     if not (args.host and args.lan_host and args.unlock_host):
         parser.error("--host, --lan-host and --unlock-host are required (no defaults)")
     driver = Driver(
+        task=args.task,
         host=args.host,
         lan_host=args.lan_host,
         unlock_host=args.unlock_host,

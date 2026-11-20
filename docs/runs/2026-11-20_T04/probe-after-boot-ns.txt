@@ -1,0 +1,109 @@
+{
+ "accepted": [],
+ "host_netns": "net:[4026531833]",
+ "inside_router_namespace": [
+  {
+   "no_key_status": "200",
+   "port": 60523
+  }
+ ],
+ "namespaces_ok": true,
+ "ok": true,
+ "units": [
+  {
+   "engine_netns": "net:[4026532813]",
+   "listeners": [
+    {
+     "bound": "loopback",
+     "comm": "llama-server",
+     "from_host": {
+      "lan": {
+       "refused": 1
+      },
+      "loopback": {
+       "refused": 1,
+       "through the proxy": 1
+      },
+      "other": {
+       "refused": 2
+      }
+     },
+     "listener": "own",
+     "port": 8081
+    },
+    {
+     "bound": "loopback",
+     "comm": "llama-server",
+     "from_host": {
+      "lan": {
+       "refused": 1
+      },
+      "loopback": {
+       "refused": 2
+      },
+      "other": {
+       "refused": 2
+      }
+     },
+     "listener": "instance",
+     "port": 60523
+    }
+   ],
+   "netns_ok": true,
+   "proxy_netns": "net:[4026532813]",
+   "unit": "symbiont-llm.service"
+  },
+  {
+   "engine_netns": "net:[4026532759]",
+   "listeners": [
+    {
+     "bound": "loopback",
+     "comm": "llama-server",
+     "from_host": {
+      "lan": {
+       "refused": 1
+      },
+      "loopback": {
+       "refused": 1,
+       "through the proxy": 1
+      },
+      "other": {
+       "refused": 2
+      }
+     },
+     "listener": "own",
+     "port": 8082
+    }
+   ],
+   "netns_ok": true,
+   "proxy_netns": "net:[4026532759]",
+   "unit": "symbiont-llm-embed.service"
+  },
+  {
+   "engine_netns": "net:[4026532724]",
+   "listeners": [
+    {
+     "bound": "loopback",
+     "comm": "llama-server",
+     "from_host": {
+      "lan": {
+       "refused": 1
+      },
+      "loopback": {
+       "refused": 1,
+       "through the proxy": 1
+      },
+      "other": {
+       "refused": 2
+      }
+     },
+     "listener": "own",
+     "port": 8083
+    }
+   ],
+   "netns_ok": true,
+   "proxy_netns": "net:[4026532724]",
+   "unit": "symbiont-llm-rerank.service"
+  }
+ ]
+}

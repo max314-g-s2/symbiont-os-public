@@ -1,0 +1,7 @@
+total 116435796
+-rw-r--r-- 1 root root 14618145824 1795190181 gemma-4-26B-A4B-it-Q4_0.gguf
+-rw-r--r-- 1 root root 63387346208 1795190937 gpt-oss-120b-MXFP4.gguf
+-rw-r--r-- 1 root root 20542732576 1795190051 Qwen3.6-35B-A3B-Q4_K_M.gguf
+-rw-r--r-- 1 root root 19403684480 1795190358 Qwen3.8-27B-Q4_K_M.gguf
+-rw-r--r-- 1 root root   639150592 1795190944 Qwen3-Embedding-0.6B-Q8_0.gguf
+-rw-r--r-- 1 root root   639153184 1795190951 qwen3-reranker-0.6b-q8_0.gguf

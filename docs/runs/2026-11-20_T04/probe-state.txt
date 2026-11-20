@@ -1,0 +1,53 @@
+{
+  "phases": {
+    "00_preflight": {
+      "attempts": 5,
+      "failed_step": null,
+      "finished": "2026-11-20T06:30:26.325Z",
+      "log_tail": [],
+      "message": null,
+      "started": "2026-11-20T06:30:24.355Z",
+      "status": "done"
+    },
+    "01_base": {
+      "attempts": 5,
+      "failed_step": null,
+      "finished": "2026-11-20T06:30:26.759Z",
+      "log_tail": [],
+      "message": "already in place",
+      "started": "2026-11-20T06:30:26.337Z",
+      "status": "done"
+    },
+    "02_network": {
+      "attempts": 8,
+      "failed_step": null,
+      "finished": "2026-11-20T06:30:26.809Z",
+      "log_tail": [],
+      "message": "already in place",
+      "started": "2026-11-20T06:30:26.771Z",
+      "status": "done"
+    },
+    "03_encryption": {
+      "attempts": 5,
+      "failed_step": null,
+      "finished": "2026-11-20T06:30:39.351Z",
+      "log_tail": [],
+      "message": "already in place",
+      "started": "2026-11-20T06:30:26.820Z",
+      "status": "done"
+    },
+    "04_engine": {
+      "attempts": 4,
+      "failed_step": null,
+      "finished": "2026-11-20T06:30:39.373Z",
+      "log_tail": [
+        "2026-11-20T06:30:39.363Z [04_engine] running: Engine (symbiont-llm)",
+        "2026-11-20T06:30:39.373Z [04_engine] failed: not implemented yet (phase 04_engine is implemented in S4)"
+      ],
+      "message": "not implemented yet (phase 04_engine is implemented in S4)",
+      "started": "2026-11-20T06:30:39.363Z",
+      "status": "failed"
+    }
+  },
+  "schema_version": 1
+}

@@ -1,0 +1,4 @@
+ls: cannot access '/opt/symbiont-llm': No such file or directory
+ls: cannot access '/srv/symbiont': No such file or directory
+ls: cannot access '/etc/symbiont': No such file or directory
+ls: cannot access '/var/cache/symbiont-llm': No such file or directory

@@ -27,9 +27,11 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from symbiont_install import defaults, sshkey
+from symbiont_install import defaults, manifest, sshkey
 
-BACKENDS = ("auto", "vulkan", "sycl", "cuda", "cpu")
+# D50: SYCL is not in v0.1; the loader refuses it as it refuses network_mode: server.
+BACKENDS = ("auto", "vulkan", "cuda", "cpu")
+REFUSED_BACKENDS = {"sycl": "this version has no SYCL backend (D50)"}
 LUKS_UNLOCK = ("ssh", "tpm")
 PDF_ENGINES = ("paddleocr-vl", "docling")
 SPLIT_LEVELS = ("h1", "h2", "h3", "h4", "h5", "h6")
@@ -316,8 +318,14 @@ def parse_config(data: Any) -> Config:
         if ssid is not None and psk is not None:
             wifi = Wifi(ssid=ssid, psk=Secret(psk))
 
-    backend = c.choice(top, "backend", "", BACKENDS, "auto")
+    backend = top.get("backend", "auto")
+    if isinstance(backend, str) and backend in REFUSED_BACKENDS:
+        c.fail(f"backend: {backend!r} is not available: {REFUSED_BACKENDS[backend]}")
+        backend = "auto"
+    else:
+        backend = c.choice(top, "backend", "", BACKENDS, "auto")
     models = c.str_list(top, "models", "")
+    _check_models(c, models)
 
     vm_ram_gb = top.get("vm_ram_gb", defaults.VM_RAM_GB)
     if isinstance(vm_ram_gb, bool) or not isinstance(vm_ram_gb, int) or vm_ram_gb < 1:
@@ -387,6 +395,23 @@ def parse_config(data: Any) -> Config:
         network_mode=network_mode,
         preflight_waivers=waivers,
     )
+
+
+def _check_models(c: _Checker, models: tuple[str, ...]) -> None:
+    """D71: every name must be an entry of the manifest; an empty list is the default lineup and
+    a name given twice selects its entry once (``manifest.select``)."""
+    if not models:
+        return
+    try:
+        entries = manifest.load()
+    except manifest.ManifestError as exc:
+        c.fail(f"models: {exc}")
+        return
+    for name in manifest.unknown(entries, models):
+        c.fail(
+            f"models: {name!r} is not an entry of the model manifest "
+            f"(entries: {', '.join(manifest.names(entries))})"
+        )
 
 
 def _check_lan_subnet(c: _Checker, value: str) -> None:

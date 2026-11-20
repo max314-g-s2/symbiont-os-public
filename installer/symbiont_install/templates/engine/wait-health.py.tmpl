@@ -1,0 +1,48 @@
+#!/usr/bin/python3 -I
+"""The start condition of the engine's units (D68): the server gives systemd no start
+notification, so a unit counts as started only when its own /health answers 200.
+
+  --wait <url> <seconds>   exit 0 once the url answers 200, exit 1 after the limit
+  --status <url>           print the status of one GET (no key; the namespace probe)
+"""
+
+import sys
+import time
+import urllib.error
+import urllib.request
+
+NO_PROXY = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+
+
+def status(url, timeout, opener=NO_PROXY):
+    try:
+        with opener.open(url, timeout=timeout) as response:
+            return response.status
+    except urllib.error.HTTPError as exc:
+        return exc.code
+    except (urllib.error.URLError, OSError, ValueError):
+        return None
+
+
+def wait(url, limit, opener=NO_PROXY, sleep=time.sleep, monotonic=time.monotonic):
+    end = monotonic() + limit
+    while True:
+        if status(url, 5, opener) == 200:
+            return 0
+        if monotonic() >= end:
+            return 1
+        sleep(0.5)
+
+
+def main(argv, opener=NO_PROXY, out=sys.stdout):
+    if len(argv) == 4 and argv[1] == "--wait":
+        return wait(argv[2], float(argv[3]), opener)
+    if len(argv) == 3 and argv[1] == "--status":
+        print(status(argv[2], 10, opener), file=out)
+        return 0
+    print("usage: wait-health --wait <url> <seconds> | --status <url>", file=sys.stderr)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

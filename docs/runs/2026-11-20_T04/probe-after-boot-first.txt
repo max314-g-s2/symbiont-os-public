@@ -1,0 +1,21 @@
+{
+ "content": "Paris",
+ "pass": true,
+ "reply_since_router_start_s": 61.624,
+ "router_lines": [
+  {
+   "line": "<host> llama-server[1204]: 0.00.431.071 I srv  load_startup: (startup) loading model fast",
+   "since_router_start_s": 0.489
+  },
+  {
+   "line": "<host> llama-server[1204]: 0.00.431.251 I srv          load: spawning server instance with name=fast on port 60523",
+   "since_router_start_s": 0.489
+  },
+  {
+   "line": "<host> llama-server[1204]: [60523] 0.12.701.953 I srv  server_run_i: model loaded",
+   "since_router_start_s": 13.196
+  }
+ ],
+ "status": 200,
+ "why": "pass"
+}

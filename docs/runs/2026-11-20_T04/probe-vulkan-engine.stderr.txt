@@ -1,0 +1,4 @@
+'DISPLAY' environment variable not set... skipping surface info
+error: XDG_RUNTIME_DIR is invalid or not set in the environment.
+Failed to create /nonexistent for shader cache (Permission denied)---disabling.
+Failed to create /nonexistent for shader cache (Permission denied)---disabling.

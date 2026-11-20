@@ -65,3 +65,10 @@ All notable changes to SymbiontOS are recorded here. The format follows
   measured rows of T03 in `docs/reference.md`, the thread's own measurements under
   `docs/runs/2026-11-20_T03/thread/`, the unlock blocks of `docs/dev_link.md`, and the T04
   handoff with its kick-off prompts.
+- Installer phases 04 and 05 of T04 (engine, models): the pinned llama.cpp release archive by
+  sha256, the router, the embeddings server and the reranker each in a network namespace of its
+  own behind `systemd-socket-proxyd` (D68), the per-install key as a systemd credential, the
+  sandbox, the six default models by sha256 with resumable downloads, the preset INI of D69, the
+  known-answer checks, the defaults of D70, and the dev driver's T04 list; run on the K9, the
+  eight `llama-bench` cells under the shipped governor and one reboot unlocked over SSH, recorded
+  under `docs/runs/2026-11-20_T04/`; the loader refuses `backend: sycl` (D50).

@@ -79,6 +79,7 @@ How SymbiontOS complies (Plan decision D5):
 | Component | License | URL | Use |
 |-----------|---------|-----|-----|
 | llama.cpp (`llama-server`) | MIT | <https://github.com/ggml-org/llama.cpp> | `symbiont-llm` engine; official release binary per backend, checksum-verified |
+| GNU OpenMP runtime (`libgomp1`) | GPL-3.0-or-later with the GCC Runtime Library Exception | <https://gcc.gnu.org/onlinedocs/libgomp/> | needed by both pinned llama.cpp archives (D52); installed by phase 04 from the Ubuntu archive |
 | Mesa (`mesa-vulkan-drivers`) | MIT (some parts under other permissive licenses) | <https://mesa3d.org> | Vulkan driver (default backend, D3) |
 | Vulkan loader | Apache-2.0 | <https://github.com/KhronosGroup/Vulkan-Loader> | Vulkan runtime |
 | Vulkan-Tools (`vulkaninfo`) | Apache-2.0 | <https://github.com/KhronosGroup/Vulkan-Tools> | GPU detection |
