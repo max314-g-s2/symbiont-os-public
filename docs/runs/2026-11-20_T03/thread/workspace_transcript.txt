@@ -1,0 +1,244 @@
+# T03 companion thread: checks before the plan review
+# 2026-11-20T01:40:16Z, the thread's workspace: Ubuntu 24.04.5 LTS, kernel 6.18.44-fc-v726
+# packages: dnsmasq-base 2.91-0ubuntu0.24.04.2; iproute2 6.1.0-1ubuntu6.4; klibc-utils 2.0.13-4ubuntu0.2; netplan.io 1.1.2-8ubuntu1~24.04.3; openssh-client 1:9.6p1-3ubuntu13.20; systemd 255.4-1ubuntu8.19; 
+# read, not installed: cryptsetup-initramfs_2%3a2.7.0-1ubuntu4.2_all.deb dropbear-bin_2022.83-4_amd64.deb dropbear-initramfs_2022.83-4_all.deb initramfs-tools-core_0.142ubuntu25.8_all.deb initramfs-tools_0.142ubuntu25.8_all.deb 
+
+## 1. static address in the initramfs, no carrier, no gateway
+IP-Config: t03tap0 hardware address <mac> mtu 1500
+IP-Config: t03tap0 guessed broadcast address 10.10.10.255
+IP-Config: t03tap0 complete:
+ address: 10.10.10.1       broadcast: 10.10.10.255     netmask: 255.255.255.0   
+ gateway: 0.0.0.0          dns0     : 0.0.0.0          dns1   : 0.0.0.0         
+ rootserver: 0.0.0.0 rootpath: 
+ filename  : 
+ipconfig exit=0 after 0.04 s
+t03tap0          DOWN           10.10.10.1/24 
+--- /run/net-t03tap0.conf
+DEVICE='t03tap0'
+PROTO='none'
+IPV4ADDR='10.10.10.1'
+IPV4NETMASK='255.255.255.0'
+IPV4GATEWAY='0.0.0.0'
+--- /tmp/t03exp/out2/t03tap0.yaml
+network:
+  version: 2
+  ethernets:
+    t03tap0:
+      addresses:
+        - "10.10.10.1/24"
+      gateway4: "0.0.0.0"
+
+## 2. netplan generate, the LAN stanza merged with that file (rootA) and without it (rootB), wait-online per variant
+=== rootD: network: version: 2 ethernets: lan0: dhcp4: true wan0: dhcp4: true 
+    symlink network-online.target.wants: 
+    | [Unit]
+    | ConditionPathIsSymbolicLink=/run/systemd/generator/network-online.target.wants/systemd-networkd-wait-online.service
+    | 
+    | [Service]
+    | ExecStart=
+    | ExecStart=/lib/systemd/systemd-networkd-wait-online -i wan0:degraded -i lan0:degraded
+    | ExecStart=/lib/systemd/systemd-networkd-wait-online --any -o routable -i wan0 -i lan0
+=== rootB: network: version: 2 ethernets: lan0: addresses: [10.10.10.1/24] optional: true wan0: dhcp4: true 
+    symlink network-online.target.wants: 
+    | [Unit]
+    | ConditionPathIsSymbolicLink=/run/systemd/generator/network-online.target.wants/systemd-networkd-wait-online.service
+    | 
+    | [Service]
+    | ExecStart=
+    | ExecStart=/lib/systemd/systemd-networkd-wait-online -i wan0:degraded
+    | ExecStart=/lib/systemd/systemd-networkd-wait-online --any -o routable -i wan0
+=== rootC: network: version: 2 ethernets: lan0: addresses: [10.10.10.1/24] optional: true wan0: dhcp4: true optional: true 
+    symlink network-online.target.wants: 
+    | [Unit]
+    | ConditionPathIsSymbolicLink=/run/systemd/generator/network-online.target.wants/systemd-networkd-wait-online.service
+=== rootA: network: version: 2 ethernets: lan0: addresses: [10.10.10.1/24] optional: true wan0: dhcp4: true 
+    symlink network-online.target.wants: 
+    | [Unit]
+    | ConditionPathIsSymbolicLink=/run/systemd/generator/network-online.target.wants/systemd-networkd-wait-online.service
+    | 
+    | [Service]
+    | ExecStart=
+    | ExecStart=/lib/systemd/systemd-networkd-wait-online -i wan0:degraded
+    | ExecStart=/lib/systemd/systemd-networkd-wait-online --any -o routable -i wan0
+--- rootA 10-netplan-lan0.network
+[Match]
+Name=lan0
+
+[Network]
+LinkLocalAddressing=ipv6
+Address=10.10.10.1/24
+Gateway=0.0.0.0
+
+## 3. networkd on both
+### rootA
+--- addresses
+lan0@lanpeer     UP             10.10.10.1/24 
+wan0@wanpeer     UP             198.51.100.59/24 metric 100 
+--- ip route
+default dev lan0 proto static scope link 
+default via 198.51.100.1 dev wan0 proto dhcp src 198.51.100.59 metric 100 
+10.10.10.0/24 dev lan0 proto kernel scope link src 10.10.10.1 
+198.51.100.0/24 dev wanpeer proto kernel scope link src 198.51.100.1 
+198.51.100.0/24 dev wan0 proto kernel scope link src 198.51.100.59 metric 100 
+198.51.100.1 dev wan0 proto dhcp scope link src 198.51.100.59 metric 100 
+--- route get 203.0.113.9 (an address outside both networks)
+203.0.113.9 dev lan0 src 10.10.10.1 uid 0 
+### rootB
+--- addresses
+lan0@lanpeer     UP             10.10.10.1/24 
+wan0@wanpeer     UP             198.51.100.52/24 metric 100 
+--- ip route
+default via 198.51.100.1 dev wan0 proto dhcp src 198.51.100.52 metric 100 
+10.10.10.0/24 dev lan0 proto kernel scope link src 10.10.10.1 
+198.51.100.0/24 dev wanpeer proto kernel scope link src 198.51.100.1 
+198.51.100.0/24 dev wan0 proto kernel scope link src 198.51.100.52 metric 100 
+198.51.100.1 dev wan0 proto dhcp scope link src 198.51.100.52 metric 100 
+--- route get 203.0.113.9 (an address outside both networks)
+203.0.113.9 via 198.51.100.1 dev wan0 src 198.51.100.52 uid 0 
+
+## 4. Wi-Fi access point with a password, dummy values
+ctrl_interface=/run/wpa_supplicant
+
+network={
+  ssid=P"example-network"
+  key_mgmt=WPA-PSK WPA-PSK-SHA256 SAE
+  ieee80211w=1
+  psk="example-not-a-secret"
+}
+RouteMetric=600
+
+## 5. netplan's message on a value that breaks the YAML, dummy values (2026-11-20T01:57:08Z)
+=== password: example-not: a-secret
+/tmp/t03exp/rootV/etc/netplan/60-test.yaml:8:32: Invalid YAML: inconsistent indentation:
+          password: example-not: a-secret
+                               ^
+=== password: "example-not-a-secret" trailing
+/tmp/t03exp/rootV/etc/netplan/60-test.yaml:8:44: Invalid YAML: inconsistent indentation:
+      optional: true
+                                           ^
+=== password: [example-not-a-secret]
+/tmp/t03exp/rootV/etc/netplan/60-test.yaml:8:21: Error in network definition: expected scalar
+          password: [example-not-a-secret]
+                    ^
+
+## 6. key management per way of writing the access point, dummy values (2026-11-20T02:20:57Z)
+=== shorthand
+  key_mgmt=WPA-PSK WPA-PSK-SHA256 SAE
+  ieee80211w=1
+=== explicit-psk
+  key_mgmt=WPA-PSK
+=== explicit-sae
+  key_mgmt=SAE
+  ieee80211w=2
+
+## 7. Round 2 of the plan review: systemd-networkd-wait-online -i <lan>:no-carrier (2026-11-20T03:22:47Z; systemd 255.4-1ubuntu8.19, netplan.io 1.1.2-8ubuntu1~24.04.3; isolated namespace, not the box)
+template unit: ExecStart=/usr/lib/systemd/systemd-networkd-wait-online -i %i
+--- case nocarrier-with-dropin: wait-online -i lan0:no-carrier exit 0 after 26 ms
+lan0@lanpeer     LOWERLAYERDOWN <mac> <NO-CARRIER,BROADCAST,MULTICAST,UP,M-DOWN> 
+lan0@lanpeer     LOWERLAYERDOWN 10.10.10.1/24 
+ADMIN_STATE=configured OPER_STATE=no-carrier CARRIER_STATE=no-carrier ADDRESS_STATE=routable IPV4_ADDRESS_STATE=routable 
+Timeout occurred while waiting for network connectivity.
+--- case nocarrier-without-dropin: wait-online -i lan0:no-carrier exit 1 after 12247 ms
+lan0@lanpeer     LOWERLAYERDOWN <mac> <NO-CARRIER,BROADCAST,MULTICAST,UP,M-DOWN> 
+lan0@lanpeer     LOWERLAYERDOWN 
+ADMIN_STATE=configuring OPER_STATE=no-carrier CARRIER_STATE=no-carrier ADDRESS_STATE=off IPV4_ADDRESS_STATE=off 
+--- case carrier-with-dropin: wait-online -i lan0:no-carrier exit 0 after 27 ms
+lan0@lanpeer     UP             <mac> <BROADCAST,MULTICAST,UP,LOWER_UP> 
+lan0@lanpeer     UP             10.10.10.1/24 
+ADMIN_STATE=configured OPER_STATE=routable CARRIER_STATE=carrier ADDRESS_STATE=routable IPV4_ADDRESS_STATE=routable 
+--- case carrier-without-dropin: wait-online -i lan0:no-carrier exit 0 after 21 ms
+lan0@lanpeer     UP             <mac> <BROADCAST,MULTICAST,UP,LOWER_UP> 
+lan0@lanpeer     UP             10.10.10.1/24 
+ADMIN_STATE=configured OPER_STATE=routable CARRIER_STATE=carrier ADDRESS_STATE=routable IPV4_ADDRESS_STATE=routable 
+
+## 8. Round 2: dnsmasq started before the LAN has its address (dnsmasq-base 2.91-0ubuntu0.24.04.2; isolated namespace without IPv6, not the box)
+--- case address-first: addresses before the start
+--- dnsmasq start: exit 0
+udp 0.0.0.0%lan0:67
+udp 10.10.10.1:53
+udp 127.0.0.1:53
+tcp 10.10.10.1:53
+tcp 127.0.0.1:53
+--- case no-address: addresses before the start
+dnsmasq: unknown interface lan0
+--- dnsmasq start: exit 2
+
+## 9. Round 2: order of independent boot scripts (coreutils 9.4-3ubuntu6.3)
+dropbear symbiont-netplan udev 
+
+## 10. For O12 (2026-11-20T07:20Z; systemd 255.4-1ubuntu8.19; the thread's workspace, plain processes, no systemd units, not the box)
+A Python HTTP server on 127.0.0.1:8080 inside a network namespace made with unshare -n.
+from the outer namespace, curl http://127.0.0.1:8080/        -> no connection (curl exit 7, http 000)
+inside the namespace (nsenter -n), the same request          -> http 200
+systemd-socket-activate -l 127.0.0.1:18081 nsenter -t <pid> -n /usr/lib/systemd/systemd-socket-proxyd 127.0.0.1:8080
+from the outer namespace, curl http://127.0.0.1:18081/index.html -> the page, http 200
+
+## 11. For O12, as systemd units (2026-11-20T07:39Z to 07:42Z; systemd 255.4-1ubuntu8.19; the thread's workspace, not the box, not llama-server)
+A private systemd system instance (own PID, mount and network namespaces, an overlay root; o12/run_private_systemd.sh) with
+three units (o12/units/): engine.service (a stand-in: a "router" on 127.0.0.1:8081 that checks a key, and an "instance" on a
+port the kernel picks that checks nothing; PrivateNetwork=yes), engine-proxy.socket (ListenStream=127.0.0.1:18081 and
+ListenStream=192.168.100.1:18081, FreeBind=yes), engine-proxy.service (Requires= and After=engine.service,
+JoinsNamespaceOf=engine.service, PrivateNetwork=yes, ExecStart=systemd-socket-proxyd 127.0.0.1:8081).
+systemd-analyze verify of the three files: exit 0, no message.
+before any connection: engine.service inactive, engine-proxy.service inactive, engine-proxy.socket active
+listeners in the manager's namespace: 127.0.0.1:18081 192.168.100.1:18081 (the second address is on no interface)
+(a) the engine listens 3 s after its start, the unit has no start condition:
+    first request through the socket, with the key   -> curl exit 56, no answer;
+    systemd-socket-proxyd: "Failed to connect to remote host: Connection refused"
+    the same request 4 s later                       -> 200
+(b) the same engine with ExecStartPost= that waits for its port (o12/wait_port.py 8081 60):
+    first request through the socket, with the key   -> 200 after 3.26 s
+    without the key -> 401; with a wrong key -> 401; /health without the key -> 200
+(c) network namespaces: manager net:[4026532267], engine net:[4026532265], proxy net:[4026532265]
+    links inside the engine's namespace: lo; listeners inside: 127.0.0.1:42019 and 127.0.0.1:8081
+    inside, the instance port without a key          -> 200
+(d) from the manager's namespace, straight to 127.0.0.1:8081   -> no connection (curl exit 7)
+    straight to the instance port                    -> no connection (curl exit 7)
+    listeners in the manager's namespace: 127.0.0.1:18081 192.168.100.1:18081
+(e) the address of the pre-bound socket appears (192.168.100.1/32 added to lo; the workspace kernel offers no dummy device, and a bridge was used only in section 12):
+    with the key on http://192.168.100.1:18081       -> 200; without the key -> 401
+(f) systemctl restart engine.service while the proxy runs: engine pid 223 -> 297, proxy pid 228 -> 304, both in a new
+    namespace net:[4026532368]; a request through the socket -> 200
+(g) systemctl stop engine.service: engine and proxy inactive, the socket active; a new request -> 200, both active again
+(h) Restart=on-failure, RestartSec=1; the engine killed with SIGKILL while the proxy runs:
+    right after the kill: engine.service activating, engine-proxy.service active
+    a request during the restart                     -> curl exit 56, no answer
+    after: engine pid 372 -> 399, proxy pid 378 -> 404, both in net:[4026532265]; NRestarts=1; a request -> 200
+Not in the pinned server sources (tools/server, common at b1b770d): sd_notify, NOTIFY_SOCKET, LISTEN_FDS (grep, 0 files).
+Side note on the workspace: a first attempt without the overlay root ran the instance's boot units on the workspace's own
+filesystem and emptied its /tmp (the unpacked package sources of sections 1 to 9 among it); nothing of the repository
+or of the thread's records was touched.
+
+## 12. For D68 and the T05 thread: a bridge's gateway address seen from the LAN (2026-11-20T07:58Z; the thread's workspace, plain processes in two network namespaces, no nftables, not the box)
+Namespace "box": lan0 with 10.10.10.1/24 (veth to the other namespace), a bridge virbr1 with 192.168.100.1/24 and no port.
+Namespace "lanhost": 10.10.10.50/24, default route via 10.10.10.1. Script: o12/lan_reaches_bridge_address.sh.
+rp_filter all=0 lan0=0; ip_forward=0
+from the box itself, a socket on 192.168.100.1:18081 (not bound to a device)   -> 200
+from the LAN host, the same socket through the box as its gateway              -> 200
+from the box itself, a socket on 192.168.100.1:18082 bound to the device virbr1 (SO_BINDTODEVICE) -> 200
+from the LAN host, the socket bound to virbr1                                  -> no connection (curl exit 7)
+with strict reverse-path filtering on all and lan0 (as phase 01 sets it), LAN host to :18081 -> 200
+
+## 13. For the T04 handoff: the pinned engine archives fetched by their release URL (2026-11-20T08:04Z; the thread's workspace; fetched and hashed, not run)
+curl -sS -L https://github.com/ggml-org/llama.cpp/releases/download/b12359/<asset>   (a HEAD request answers 302 to release-assets.githubusercontent.com)
+llama-b12359-bin-ubuntu-vulkan-x64.tar.gz: http 200, 36153377 bytes, 0.461494 s
+llama-b12359-bin-ubuntu-x64.tar.gz: http 200, 23311084 bytes, 0.305313 s
+sha256sum:
+19b60f00395a3f4954e46a5037695bc1d843404fc9d3124f82a612ecd8fbe9f0  llama-b12359-bin-ubuntu-vulkan-x64.tar.gz
+0bc1f091e8916102b6d8f2cf944233a620e90a0f856c72d0ce41150c65c2e72e  llama-b12359-bin-ubuntu-x64.tar.gz
+Both equal D52 (row llama_cpp_pin). A HEAD request for llama-b12359-bin-ubuntu-cuda-13.5-x64.tar.gz on the same release also answers 302:
+the release carries CUDA archives for Ubuntu (.github/workflows/release.yml at b1b770d, job ubuntu-cuda, line 330 and following).
+The binaries were not run: the workspace's permission system refused the execution of the unpacked llama-server.
+
+## 14. For the T04 expectations: the headers of the two small models (2026-11-20T08:09Z; the thread's workspace; a range request for the first 12000000 bytes of each file at the manifest's revision, parsed by read_gguf_meta.py; nothing executed)
+Qwen3-Embedding-0.6B-Q8_0.gguf (revision 370f27d7550e0def9b39c1f16d3fbaa13aa67728): http 206, content-range bytes 0-11999999/639150592
+  gguf version 3, 310 tensors, 36 metadata pairs; general.architecture qwen3; qwen3.block_count 28; qwen3.context_length 32768;
+  qwen3.embedding_length 1024; qwen3.attention.head_count 16; qwen3.attention.head_count_kv 8; qwen3.attention.key_length 128;
+  qwen3.attention.value_length 128; qwen3.pooling_type 3; general.license apache-2.0; general.file_type 7
+qwen3-reranker-0.6b-q8_0.gguf (revision a02f48bb4f057028298c21fa033da2b30d7742d5): http 206, content-range bytes 0-11999999/639153184
+  gguf version 3, 311 tensors, 37 metadata pairs; qwen3.block_count 28; qwen3.context_length 40960; qwen3.embedding_length 1024;
+  qwen3.attention.head_count 16; qwen3.attention.head_count_kv 8; key_length 128; value_length 128; qwen3.pooling_type 4;
+  qwen3.classifier.output_labels (an array of 2); general.file_type 7
+Computed from the headers: (8*128 + 8*128) values per token and layer, 2 bytes each at 16-bit floats, 28 layers = 114688 bytes per token;
+  8192 tokens -> 939524096 bytes = 896 MiB; 32768 tokens -> 3584 MiB; 40960 tokens -> 4480 MiB.
+Both sizes in the content-range lines equal the manifest's. The server answered the range requests with 206.

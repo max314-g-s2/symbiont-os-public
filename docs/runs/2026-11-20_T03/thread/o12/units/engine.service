@@ -1,0 +1,6 @@
+[Unit]
+Description=O12 experiment: the engine's stand-in in a private network namespace
+
+[Service]
+ExecStart=/usr/bin/python3 -I /home/claude/t03-thread/experiments/o12/engine_standin.py /home/claude/t03-thread/experiments/o12/key 3
+PrivateNetwork=yes

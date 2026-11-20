@@ -1,0 +1,9 @@
+[Unit]
+Description=O12 experiment: the proxy that joins the engine's namespace
+Requires=engine.service
+After=engine.service
+JoinsNamespaceOf=engine.service
+
+[Service]
+ExecStart=/usr/lib/systemd/systemd-socket-proxyd 127.0.0.1:8081
+PrivateNetwork=yes

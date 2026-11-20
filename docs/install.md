@@ -213,3 +213,14 @@ This section is a record for the developers and leaves the guide with T12. T01b 
 | 15 | "Featured server snaps" | the same | not recorded |
 | 16 | "Installing system", then "Installation complete!" | the same, with "Updating system" in between | not recorded |
 | 19 | the prompt "Please unlock disk" | not part of the installer's source | not recorded |
+
+## Findings of T03 (2026-11-20): items for T10 and T12
+
+A record for the developers, like the section above. T03 ran phases 01 to 03 on the reference box and rebooted it once; Max unlocked the disk over SSH from the dev qube (`docs/sync_addenda/2026-11-20_T03_max_inputs.md`).
+
+1. **Section 19, the slow first boots end with phase 02.** After phases 02 and 03 the boot no longer waits for the network: 2.094 s of userspace where the fresh box had 2 min 7.3 s (rows `t03_boot_after_02` and `k9_fresh_boot_wait`). T12: stumble 2 of the section above applies to the boots before the Companion's install only.
+2. **The passphrase over SSH.** The prompt reads `Please unlock disk dm_crypt-0:` and shows nothing while typing; the answer to the right passphrase is `cryptsetup: dm_crypt-0 set up successfully`. The wording of the prompt on the box's own screen is still not recorded (stumble 12).
+3. **Three wrong entries close the connection, not the door.** After the third wrong passphrase the connection ends with `maximum number of tries exceeded`; a new connection gets a new prompt (row `cryptroot_unlock_tries`). T10: the unlock dialog reconnects and says so. T12: one sentence in the guide.
+4. **One address, two host keys.** Before the unlock the initramfs answers on the LAN address and port 22 with its own host key, afterwards the installed system with another. An SSH client that knows one of them warns of a changed host on the other. T10: the Companion pins both and tells the two states apart by the key (spec §7.1 feature 4.3, 5b). T12: the guide never sends the user to a terminal for this.
+5. **What made three entries fail is not reported.** Max's first three entries of the passphrase over SSH were refused and the fourth, on a new connection, was accepted. Whether the cause was the keyboard layout of the terminal or a typing error is not known; if it was the layout, the guide and the dialog need a sentence. Open with Max.
+6. **The Wi-Fi branch (D40).** The network of the test is of the mode WPA/WPA2-Personal; the Ubuntu installer joined it in T01b and phase 02 in T03 (rows `k9_installer_wifi` and `t03_wifi_uplink`). A boot with Wi-Fi as the only uplink was not run.

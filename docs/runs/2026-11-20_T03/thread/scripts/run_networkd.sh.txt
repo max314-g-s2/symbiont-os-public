@@ -1,0 +1,39 @@
+#!/bin/bash
+# Experiment in an isolated network and mount namespace: what does networkd (systemd 255.4, noble)
+# do with netplan's output for a LAN stanza that carries "gateway4: 0.0.0.0" beside a DHCP WAN?
+# $1 = netplan root with the generated files (rootA with the initramfs's runtime file, rootB without)
+root="$1"
+mount -t tmpfs tmpfs /run
+# read-only sysfs: networkd then does not wait for a udev that is not running here
+mount -t sysfs -o ro sysfs /sys
+mkdir -p /run/systemd/network /run/systemd/netif/links /run/systemd/netif/leases /run/systemd/netif/lldp
+chown -R systemd-network:systemd-network /run/systemd/netif
+cp "$root"/run/systemd/network/*.network /run/systemd/network/
+# networkd drops to its own user; netplan gives these files to that group, a plain copy does not
+chmod 644 /run/systemd/network/*.network
+ip link set lo up
+ip link add lan0 type veth peer name lanpeer
+ip link add wan0 type veth peer name wanpeer
+ip link set lanpeer up
+ip link set wanpeer up
+ip addr add 198.51.100.1/24 dev wanpeer
+dnsmasq --conf-file=/dev/null --interface=wanpeer --bind-interfaces --port=0 \
+  --dhcp-range=198.51.100.50,198.51.100.60,1h --dhcp-option=3,198.51.100.1 \
+  --dhcp-leasefile=/run/dnsmasq.leases --pid-file=/run/dnsmasq.pid --log-facility=/run/dnsmasq.log
+# no udev runs here: give every link a database entry, which is what networkd reads as "initialized"
+mkdir -p /run/udev/data
+for i in /sys/class/net/*; do printf 'I:1\n' > "/run/udev/data/n$(cat "$i/ifindex")"; done
+SYSTEMD_LOG_LEVEL=info /usr/lib/systemd/systemd-networkd >/run/networkd.log 2>&1 &
+npid=$!
+sleep 10
+echo "--- addresses"
+ip -br addr show lan0
+ip -br addr show wan0
+echo "--- ip route"
+ip route
+echo "--- route get 203.0.113.9 (an address outside both networks)"
+ip route get 203.0.113.9
+echo "--- networkd log, first lines"
+grep -v "state file" /run/networkd.log | head -16
+kill "$npid" 2>/dev/null
+kill "$(cat /run/dnsmasq.pid 2>/dev/null)" 2>/dev/null

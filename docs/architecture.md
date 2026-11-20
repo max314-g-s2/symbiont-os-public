@@ -10,8 +10,9 @@ The box runs Ubuntu Server 24.04.x with LUKS on the root filesystem. It is the g
 the user's Fedora host (LAN cable) and the router (WAN cable): `appliance` network mode (D17).
 
 - **Engine:** `symbiont-llm` (llama.cpp `llama-server`) runs natively under systemd with an
-  API key, a systemd sandbox and nftables rules keyed on its uid. It is reachable only from
-  loopback and the two VM bridges.
+  API key and a systemd sandbox, in a network namespace of its own (D68). Its key-checking ports
+  are carried out by `systemd-socket-proxyd` and are reachable only from loopback and the two VM
+  bridges; nothing else of the engine can be reached from the host.
 - **Vault:** a KVM VM on an isolated libvirt network that has no forward element, ever.
 - **Studio:** a KVM VM on a NAT libvirt network, which the air-gap toggle removes.
 - **VM stacks:** both VMs run nginx (login and trusted header), Open WebUI, Docling and
@@ -85,7 +86,9 @@ Verify: `dpkg-query`, the sysctl and governor readbacks, the account, the volume
 - Packages: dnsmasq, unbound, nftables.
 - Every file is checked by its tool before anything changes, in a root-only scratch directory
   that is removed afterwards (`netplan generate --root-dir`, the LAN file alone first;
-  `dnsmasq --test`; `unbound-checkconf`; `nft -c -f`).
+  `dnsmasq --test`; `unbound-checkconf`; `nft -c -f`). A side effect on the running system:
+  `netplan generate` reloads udevd and systemd after it wrote its files, with `--root-dir` as
+  well (row `netplan_generate_reloads_udev` of `reference.md`).
 - Then, in this order: the nftables base ruleset (`table inet symbiont`: input dropped but for
   loopback, established, ICMP, the LAN, DHCP replies and SSH on the WAN (O11); forwarding from the
   LAN to the WAN; masquerading of `lan_subnet` on the WAN; interfaces by name only); the Wi-Fi
@@ -124,14 +127,21 @@ script, `cryptroot-unlock` and the udev naming rules. The reboot and the unlock 
 (or a terminal) prove the rest.
 
 ### 04 engine
-- the llama.cpp release binary for the backend, the `symbiont-llm` user;
-- router, embeddings and optional reranker units;
-- `--api-key-file`, sandbox, nftables uid rules.
+Not built yet (T04); the design as decided:
 
-Verify: `/v1/models` answers with the key and refuses without it. Gotchas: 3, 4, 5, 28.
+- the llama.cpp release binary for the backend by its pinned sha256 (D52);
+- three units in a network namespace of their own (D68): the router for the chat models, the
+  embeddings server and the reranker, each with `--api-key-file` and a key made per install;
+- `systemd-socket-proxyd` carries the key-checking ports to sockets on the host's loopback; the
+  phase that creates the bridges adds the sockets on their gateway addresses;
+- systemd sandbox; the layout and presets of D69.
+
+Verify: `/v1/models` answers with the key and refuses without it; no other port of the engine
+answers from the host's namespace. Gotchas: 3, 4, 5, 28.
 
 ### 05 models
-Manifest download with sha256, resumable, per tier; preset INI.
+Not built yet (T04): manifest download with sha256, resumable, for the selected entries (D71);
+preset INI (D69).
 Verify: each default model answers a known-answer prompt. Gotcha: 5.
 
 ### 06 kvm

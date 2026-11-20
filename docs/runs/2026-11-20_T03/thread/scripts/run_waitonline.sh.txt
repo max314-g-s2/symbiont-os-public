@@ -1,0 +1,53 @@
+#!/bin/bash
+# Round 2 of the T03 plan review: does "systemd-networkd-wait-online -i <lan>:no-carrier" return once
+# networkd has given a static LAN its address, with and without a carrier? (systemd 255.4, noble userland;
+# an isolated network and mount namespace, not the box)
+# $1 = nocarrier-with-dropin | nocarrier-without-dropin | carrier-with-dropin | carrier-without-dropin
+case_name="$1"
+mount -t tmpfs tmpfs /run
+mount -t sysfs -o ro sysfs /sys
+mkdir -p /run/systemd/network /run/systemd/netif/links /run/systemd/netif/leases /run/systemd/netif/lldp
+chown -R systemd-network:systemd-network /run/systemd/netif
+root=$(mktemp -d /tmp/t03wo.XXXXXX)
+mkdir -p "$root/etc/netplan"
+cat > "$root/etc/netplan/60-symbiont-lan.yaml" <<'YAML'
+network:
+  version: 2
+  ethernets:
+    lan0:
+      addresses: [10.10.10.1/24]
+      dhcp4: false
+      optional: true
+YAML
+chmod 600 "$root/etc/netplan/60-symbiont-lan.yaml"
+netplan generate --root-dir "$root" || { echo "netplan generate failed"; exit 9; }
+cp "$root"/run/systemd/network/*.network /run/systemd/network/
+chmod 644 /run/systemd/network/*.network
+echo "--- netplan's file for the LAN:"
+cat /run/systemd/network/10-netplan-lan0.network
+case "$case_name" in
+  *-with-dropin)
+    mkdir -p /run/systemd/network/10-netplan-lan0.network.d
+    printf '[Network]\nConfigureWithoutCarrier=yes\n' > /run/systemd/network/10-netplan-lan0.network.d/symbiont-carrier.conf
+    chmod 755 /run/systemd/network/10-netplan-lan0.network.d
+    chmod 644 /run/systemd/network/10-netplan-lan0.network.d/symbiont-carrier.conf ;;
+esac
+ip link set lo up
+ip link add lan0 type veth peer name lanpeer
+case "$case_name" in carrier-*) ip link set lanpeer up ;; esac
+mkdir -p /run/udev/data
+for i in /sys/class/net/*; do printf 'I:1\n' > "/run/udev/data/n$(cat "$i/ifindex")"; done
+SYSTEMD_LOG_LEVEL=info /usr/lib/systemd/systemd-networkd >/run/networkd.log 2>&1 &
+npid=$!
+t0=$(date +%s%N)
+/usr/lib/systemd/systemd-networkd-wait-online -i lan0:no-carrier --timeout=12
+rc=$?
+t1=$(date +%s%N)
+echo "--- case $case_name: wait-online -i lan0:no-carrier exit $rc after $(( (t1 - t0) / 1000000 )) ms"
+echo "--- link at that moment:"
+ip -br link show lan0
+ip -br addr show lan0
+grep -E '^(ADMIN_STATE|OPER_STATE|CARRIER_STATE|ADDRESS_STATE|IPV4_ADDRESS_STATE)=' "/run/systemd/netif/links/$(cat /sys/class/net/lan0/ifindex)" 2>/dev/null | tr '\n' ' '
+echo
+kill "$npid" 2>/dev/null
+rm -rf "$root"

@@ -59,3 +59,9 @@ All notable changes to SymbiontOS are recorded here. The format follows
   `features.unlock_pubkey` (D59), the K9 fixtures from captures, and the dev driver
   `scripts/dev_install.py`; run on the K9 cabled, after a reboot unlocked over SSH, and with Wi-Fi
   as the only uplink (D40), recorded under `docs/runs/2026-11-20_T03/`.
+- Closing packet of T03 (documents only): decisions D63 to D73 (no boot waits for an uplink, the
+  run folder, the governor, the unlock key's types, the engine in a network namespace of its own
+  behind `systemd-socket-proxyd`, the engine's layout and presets, the default lineup), the
+  measured rows of T03 in `docs/reference.md`, the thread's own measurements under
+  `docs/runs/2026-11-20_T03/thread/`, the unlock blocks of `docs/dev_link.md`, and the T04
+  handoff with its kick-off prompts.

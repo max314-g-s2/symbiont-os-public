@@ -237,7 +237,9 @@ Cite gotchas as `G<n>` in commits and code comments.
 **G28. An unauthenticated inference API was exposed.**
 - Rule: nothing unauthenticated listens beyond loopback. The engine requires its per-install API key
   (`--api-key-file`), and nftables admits only loopback and the two VM bridges. Phase 04's verify
-  step checks that a request without the key is refused.
+  step checks that a request without the key is refused. The pinned engine's router starts its
+  model instances on loopback ports that answer without the key, so the engine runs in a network
+  namespace of its own and only its key-checking ports are carried out of it (D68).
 - Disposition: superseded in mechanism (D2); design and test.
 - Phase: 04, 09.
 - Reference build example: Ollama on port 11434, protected only by its loopback binding.

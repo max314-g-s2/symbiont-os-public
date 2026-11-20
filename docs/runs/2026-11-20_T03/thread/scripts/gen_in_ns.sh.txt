@@ -1,0 +1,13 @@
+#!/bin/bash
+# netplan generate with interfaces lan0 and wan0 present, so that the wait-online drop-in is complete
+mount -t tmpfs tmpfs /run
+mount -t sysfs sysfs /sys
+ip link add lan0 type veth peer name lanpeer
+ip link add wan0 type veth peer name wanpeer
+for r in rootD rootB rootC rootA; do
+  rm -rf "/tmp/t03exp/$r/run/systemd"
+  netplan generate --root-dir "/tmp/t03exp/$r" >/dev/null 2>&1
+  echo "=== $r: $(tr '\n' ' ' < /tmp/t03exp/$r/etc/netplan/*.yaml | tr -s ' ')"
+  echo "    symlink network-online.target.wants: $(ls /tmp/t03exp/$r/run/systemd/generator/network-online.target.wants/ 2>/dev/null | tr '\n' ' ')"
+  sed 's/^/    | /' "/tmp/t03exp/$r/run/systemd/system/systemd-networkd-wait-online.service.d/10-netplan.conf"
+done

@@ -148,6 +148,47 @@ The pattern follows the installer's server at tag `24.04.5`: it sends its events
 
 A first version of this block, merged with the T01b closing packet, searched the server's debug log and found nothing there on 2026-11-18: erratum E-h in the quick-add section of the T01b thread in `docs/decision_log.md`.
 
+## Since T03: the LAN address and the unlock
+
+Phase 02 gives the box the first host address of the LAN subnet on its LAN port, and phase 03 puts dropbear into the initramfs on the same address. The qube's SSH configuration holds two more entries for it; `<ssh user>`, `<box address>` and `<dev-link key>` are the values of the blocks above, given by the thread in the chat.
+
+```
+Host symbiont-box-lan
+    HostName 10.10.10.1
+    User <ssh user>
+    IdentityFile <dev-link key>
+    IdentitiesOnly yes
+    HostKeyAlias <box address>
+
+Host symbiont-box-unlock
+    HostName 10.10.10.1
+    Port 22
+    User root
+    IdentityFile <dev-link key>
+    IdentitiesOnly yes
+    HostKeyAlias symbiont-box-unlock
+```
+
+`HostKeyAlias` of the first entry names the entry under which the qube already knows the box's host key, so the same key is accepted on the new address. The second entry has a name of its own, because the initramfs answers on the same address and port with another host key.
+
+10. Qube: the box over its LAN address.
+
+```bash
+ssh -o BatchMode=yes -o ConnectTimeout=5 symbiont-box-lan 'sudo -n true && echo SUDO_OK; uname -r'
+```
+
+Expected: `SUDO_OK` and the kernel's version. No connection: block 1 first; then the box may be waiting for its passphrase (block 11).
+
+11. Qube: unlock the disk after a reboot or a power cut. The passphrase is typed in this terminal and nowhere else.
+
+```bash
+ssh -t symbiont-box-unlock cryptroot-unlock
+```
+
+Expected: at the first connection ssh shows the initramfs's host key; its fingerprint is the one phase 03 reported (`docs/runs/2026-11-20_T03/wait-unlock.txt` for this install). Then `Please unlock disk dm_crypt-0:`; nothing is shown while typing. After the right passphrase: `cryptsetup: dm_crypt-0 set up successfully`, and the connection closes by itself. After three wrong entries the connection closes with `maximum number of tries exceeded`; connect again, the prompt comes back (row `cryptroot_unlock_tries` of `docs/reference.md`). `PTY allocation request failed`: press Ctrl-C and type nothing, the passphrase would be shown. About a minute later block 10 answers.
+
+12. What a connection to `symbiont-box-unlock` shows once the system is up: `WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED!`. That is the installed system's sshd answering on the same address and port; nothing is wrong and nothing needs removing. Use `symbiont-box-lan`.
+
 ## Limits
 
 - After a restart of the qube the adapter has to be attached from dom0 (block 2). Qubes R4.3 can attach an assigned device by itself; that was not tried here.

@@ -1,0 +1,13 @@
+#!/bin/bash
+# What the initramfs of Ubuntu 24.04 leaves behind after a static address without gateway.
+# Runs in an isolated network and mount namespace: unshare -n -m ./static_ip_in_initramfs.sh <functions file> <out dir>
+functions="$1"; out="$2"
+mount -t tmpfs tmpfs /run
+ip tuntap add dev t03tap0 mode tap            # a port without carrier
+s=$(date +%s.%N)
+/usr/lib/klibc/bin/ipconfig -t 5 -d 10.10.10.1:::255.255.255.0::t03tap0:off
+echo "ipconfig exit=$? after $(python3 -c "import time,sys; print(round(time.time()-float(sys.argv[1]),3))" "$s") s"
+ip -br addr show t03tap0
+echo "--- /run/net-t03tap0.conf"; grep -E '^(DEVICE|PROTO|IPV4ADDR|IPV4NETMASK|IPV4GATEWAY)=' /run/net-t03tap0.conf
+sh -c ". '$functions'; netinfo_to_netplan '$out' /run/net-t03tap0.conf"
+echo "--- $out/t03tap0.yaml"; cat "$out/t03tap0.yaml"

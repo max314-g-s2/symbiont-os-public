@@ -1,0 +1,40 @@
+#!/bin/bash
+# For D68 and the T05 thread: can a host on the LAN reach a socket bound to a bridge's gateway address
+# of the box, when the box is its gateway? And does binding the socket to the bridge device stop that?
+# Two network namespaces, "box" (this one) and "lanhost"; plain processes; not the box, no nftables.
+set -u
+ip link set lo up
+ip link add lan0 type veth peer name hostend
+ip netns add lanhost 2>/dev/null || { mkdir -p /run/netns; ip netns add lanhost; }
+ip link set hostend netns lanhost
+ip addr add 10.10.10.1/24 dev lan0; ip link set lan0 up
+ip link add virbr1 type bridge; ip addr add 192.168.100.1/24 dev virbr1; ip link set virbr1 up
+ip netns exec lanhost sh -c 'ip link set lo up; ip addr add 10.10.10.50/24 dev hostend; ip link set hostend up; ip route add default via 10.10.10.1'
+sleep 1
+serve() {  # $1 = port, $2 = "" or a device to bind to
+python3 -I - "$1" "$2" <<'PY' &
+import http.server, socket, sys
+port, dev = int(sys.argv[1]), sys.argv[2]
+class H(http.server.BaseHTTPRequestHandler):
+    def do_GET(self):
+        self.send_response(200); self.send_header("Content-Length", "3"); self.end_headers(); self.wfile.write(b"ok\n")
+    def log_message(self, *a): pass
+class S(http.server.HTTPServer):
+    def server_bind(self):
+        if dev:
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_BINDTODEVICE, dev.encode())
+        super().server_bind()
+S(("192.168.100.1", port), H).serve_forever()
+PY
+}
+serve 18081 ""; p1=$!
+serve 18082 virbr1; p2=$!
+sleep 1
+echo "rp_filter all=$(cat /proc/sys/net/ipv4/conf/all/rp_filter) lan0=$(cat /proc/sys/net/ipv4/conf/lan0/rp_filter); ip_forward=$(cat /proc/sys/net/ipv4/ip_forward)"
+echo "from the box itself, socket on 192.168.100.1:18081 (not bound to a device):     $(curl -s -o /dev/null -w '%{http_code} exit %{exitcode}' --max-time 3 http://192.168.100.1:18081/)"
+echo "from the LAN host, the same socket through the box as its gateway:                $(ip netns exec lanhost curl -s -o /dev/null -w '%{http_code} exit %{exitcode}' --max-time 3 http://192.168.100.1:18081/)"
+echo "from the box itself, socket on 192.168.100.1:18082 bound to the device virbr1:    $(curl -s -o /dev/null -w '%{http_code} exit %{exitcode}' --max-time 3 http://192.168.100.1:18082/)"
+echo "from the LAN host, the socket bound to virbr1:                                    $(ip netns exec lanhost curl -s -o /dev/null -w '%{http_code} exit %{exitcode}' --max-time 3 http://192.168.100.1:18082/)"
+sysctl -q -w net.ipv4.conf.all.rp_filter=1 net.ipv4.conf.lan0.rp_filter=1 2>/dev/null
+echo "with strict reverse-path filtering (as phase 01 sets it), LAN host to :18081:   $(ip netns exec lanhost curl -s -o /dev/null -w '%{http_code} exit %{exitcode}' --max-time 3 http://192.168.100.1:18081/)"
+kill $p1 $p2 2>/dev/null; ip netns del lanhost 2>/dev/null

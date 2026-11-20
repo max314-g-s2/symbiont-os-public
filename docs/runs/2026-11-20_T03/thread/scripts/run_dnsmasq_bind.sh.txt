@@ -1,0 +1,51 @@
+#!/bin/bash
+# Round 2 of the T03 plan review: what does dnsmasq (bind-interfaces, interface=<lan>, interface=lo) do when it
+# starts before the LAN has its IPv4 address? (dnsmasq as installed in this workspace; an isolated network and
+# mount namespace, not the box)
+# $1 = linklocal-only (LAN up with carrier and its IPv6 link-local address, no IPv4 address yet)
+#      no-address     (LAN up without carrier: no address at all)
+#      address-first  (LAN has its IPv4 address before dnsmasq starts)
+case_name="$1"
+mount -t tmpfs tmpfs /run
+ip link set lo up
+ip link add lan0 type veth peer name lanpeer
+case "$case_name" in
+  linklocal-only) ip link set lanpeer up; ip link set lan0 up; sleep 3 ;;
+  no-address)     ip link set lan0 up ;;
+  address-first)  ip link set lanpeer up; ip link set lan0 up; ip addr add 10.10.10.1/24 dev lan0; sleep 3 ;;
+esac
+cat > /run/dnsmasq-test.conf <<'CONF'
+bind-interfaces
+interface=lan0
+interface=lo
+no-hosts
+no-resolv
+server=127.0.0.1#5353
+domain=lan
+local=/lan/
+dhcp-range=10.10.10.50,10.10.10.150,255.255.255.0,24h
+dhcp-option=option:router,10.10.10.1
+dhcp-option=option:dns-server,10.10.10.1
+dhcp-leasefile=/run/dnsmasq-test.leases
+pid-file=/run/dnsmasq-test.pid
+log-facility=/run/dnsmasq-test.log
+CONF
+echo "--- case $case_name: addresses before the start"
+ip -br addr show lan0
+dnsmasq --conf-file=/run/dnsmasq-test.conf
+rc=$?
+echo "--- dnsmasq start: exit $rc"
+sleep 1
+echo "--- sockets on port 53 and 67 after the start:"
+ss -H -ulpn | awk '{print "udp", $4}' | sort
+ss -H -tlpn | awk '{print "tcp", $4}' | sort
+if [ "$case_name" = linklocal-only ] && [ "$rc" = 0 ]; then
+  ip addr add 10.10.10.1/24 dev lan0
+  sleep 3
+  echo "--- the IPv4 address was added 3 s ago; sockets now:"
+  ss -H -ulpn | awk '{print "udp", $4}' | sort
+  ss -H -tlpn | awk '{print "tcp", $4}' | sort
+fi
+echo "--- dnsmasq's log:"
+cat /run/dnsmasq-test.log 2>/dev/null | sed 's/^[A-Z][a-z][a-z] [ 0-9][0-9] [0-9:]* //' | head -12
+kill "$(cat /run/dnsmasq-test.pid 2>/dev/null)" 2>/dev/null
