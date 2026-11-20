@@ -1,0 +1,50 @@
+## run 2 (shared propagation inside the instance), 2026-11-20T10:08:06Z; systemd 255.4-1ubuntu8.18; stand-in, not llama-server; not the box
+(2) 8081 without the key:        401 exit 0 0.001903s
+    8081 with a wrong key:       401 exit 0 0.001539s
+    8081 /health without a key:  200 exit 0 0.001430s
+(3) 8082 first request, with key: 200 exit 0 3.240811s
+    8082 without the key:        401 exit 0 0.001211s
+(3) 8083 first request, with key: 200 exit 0 3.240551s
+    8083 without the key:        401 exit 0 0.001049s
+(4) unit states:
+    symbiont-llm-embed.service active running
+    symbiont-llm-proxy-chat.service active running
+    symbiont-llm-proxy-embed.service active running
+    symbiont-llm-proxy-rerank.service active running
+    symbiont-llm-rerank.service active running
+    symbiont-llm.service active running
+    symbiont-llm-proxy-chat.socket active running
+    symbiont-llm-proxy-embed.socket active running
+    symbiont-llm-proxy-rerank.socket active running
+(5) namespaces and sandbox state per process (inside the instance's PID namespace):
+    manager: net:[4026532267]
+    symbiont-llm: pid 101, net:[4026532265], Uid: 996; CapBnd: 0000000000000000; NoNewPrivs: 1; Seccomp: 2;  user symbiont-llm
+    symbiont-llm-embed: pid 119, net:[4026532372], Uid: 996; CapBnd: 0000000000000000; NoNewPrivs: 1; Seccomp: 2;  user symbiont-llm
+    symbiont-llm-rerank: pid 131, net:[4026532427], Uid: 996; CapBnd: 0000000000000000; NoNewPrivs: 1; Seccomp: 2;  user symbiont-llm
+    symbiont-llm-proxy-chat: pid 107, net:[4026532265], Uid: 996; CapBnd: 0000000000000000; NoNewPrivs: 1; Seccomp: 2;  user symbiont-llm
+    symbiont-llm-proxy-embed: pid 125, net:[4026532372], Uid: 996; CapBnd: 0000000000000000; NoNewPrivs: 1; Seccomp: 2;  user symbiont-llm
+    symbiont-llm-proxy-rerank: pid 137, net:[4026532427], Uid: 996; CapBnd: 0000000000000000; NoNewPrivs: 1; Seccomp: 2;  user symbiont-llm
+(6) the stand-in's instance port (picked by the kernel): 43433
+    from the manager's namespace, straight to it:        000 exit 7 0.000251s
+    inside the router's namespace, without a key:        200
+    listeners in the manager's namespace (ss -tlnpH):
+      execute No
+(7) the cache directory and the credential:
+    /var/cache/symbiont-llm 755 symbiont-llm:symbiont-llm
+    /var/cache/symbiont-llm/standin-8081.txt 600 symbiont-llm:symbiont-llm
+    /run/credentials/symbiont-llm.service 550 root:root
+    /run/credentials/symbiont-llm.service/engine-key 440 root:root
+    DevicePolicy and DeviceAllow as loaded: DevicePolicy=closed DeviceAllow=char-rtc r DeviceAllow=/dev/dri/renderD128 rw 
+    /dev/dri in the workspace: ls: cannot access '/dev/dri': No such file or directory
+(9) systemctl restart symbiont-llm.service while its proxy runs:
+    restart exit 0
+    engine pid 101 -> 184, proxy pid 107 -> 190; proxy active, socket active
+    a request through the socket after it:               200 exit 0 0.001705s
+    engine net:[4026532368], proxy net:[4026532368]
+(10) a socket unit started while its service runs:
+    stop socket: exit 0; proxy service active
+    start socket: exit 1; Job failed. See "journalctl -xe" for details. 
+(11) the order of cells/stop and cells/start: stop sockets, proxies, units; then start sockets and units:
+    stop: exit 0
+    start: exit 0
+    8081 with the key: 200 exit 0 0.036304s   8082: 200 exit 0 0.053314s   8083: 200 exit 0 0.056608s

@@ -1,0 +1,80 @@
+## inputs of the T05 handoff, read in the T04 thread's workspace on 2026-11-20 (UTC); nothing here ran on the box
+
+(1) the Ubuntu 24.04 cloud image, dated build release-20261017 (fetched 23:26:45 to 23:27:16 UTC from https://cloud-images.ubuntu.com/releases/noble/release-20261017/)
+    sha256sum of the two list files:
+      0449a33b78dddb301a3ce2b80398984bc3e1f7880e27b86a31e58bdcbd3d3816  SHA256SUMS
+      68aae716a548e466e58afddd8b767c54c791f40f1d20d1d12e27c471edb535e5  SHA256SUMS.gpg
+    gpgv --keyring /usr/share/keyrings/ubuntu-cloudimage-keyring.gpg SHA256SUMS.gpg SHA256SUMS  (ubuntu-keyring 2023.11.28.1, gpgv 2.4.4-2ubuntu17.6):
+      gpgv: Signature made Sat Oct 17 20:33:10 2026 UTC
+      gpgv:                using RSA key D2EB44626FDDC30B513D5BB71A5D6C4C7DB87C81
+      gpgv: Good signature from "UEC Image Automatic Signing Key <cdimage@ubuntu.com>"
+      exit 0
+    the list's line for the image:
+      4:04e8f2461a16a44e78a370284471f29616cdd9baf1893df25807b71f985b6c94 *ubuntu-24.04-server-cloudimg-amd64.img
+    the fetched file (stat size, sha256sum):
+      621284352 bytes
+      04e8f2461a16a44e78a370284471f29616cdd9baf1893df25807b71f985b6c94  noble-20261017.img
+    its header: magic b'QFI\xfb' version 3 cluster bits 16 virtual size 3758096384 bytes
+    the directory listing of /releases/noble/ held 57 dated builds, the first release-20240423, the last release-20261017, and the alias release, whose list names the same sha256 for the image
+
+(2) packages of noble, noble-updates and noble-security for amd64 (Packages.xz of main and universe from archive.ubuntu.com; Contents-amd64.gz of noble for the paths)
+    libvirt-daemon-system: 10.0.0-2ubuntu8.19 (noble-security/main); 10.0.0-2ubuntu8.19 (noble-updates/main); 10.0.0-2ubuntu8 (noble/main)
+    libvirt-clients: 10.0.0-2ubuntu8.19 (noble-security/main); 10.0.0-2ubuntu8.19 (noble-updates/main); 10.0.0-2ubuntu8 (noble/main)
+    qemu-system-x86: 1:8.2.2+ds-0ubuntu1.16 (noble-security/main); 1:8.2.2+ds-0ubuntu1.18 (noble-updates/main); 1:8.2.2+ds-0ubuntu1 (noble/main)
+    qemu-utils: 1:8.2.2+ds-0ubuntu1.16 (noble-security/main); 1:8.2.2+ds-0ubuntu1.18 (noble-updates/main); 1:8.2.2+ds-0ubuntu1 (noble/main)
+    guestfs-tools: 1.52.0-2ubuntu5 (noble/universe)
+    cloud-image-utils: 0.33-1 (noble/main)
+    ovmf: 2024.02-2ubuntu0.10 (noble-security/main); 2024.02-2ubuntu0.10 (noble-updates/main); 2024.02-2 (noble/main)
+    libxml2-utils: 2.9.14+dfsg-1.3ubuntu3.10 (noble-security/main); 2.9.14+dfsg-1.3ubuntu3.10 (noble-updates/main); 2.9.14+dfsg-1.3ubuntu3 (noble/main)
+    iptables: 1.8.10-3ubuntu2 (noble/main)
+    dnsmasq-base: 2.90-2ubuntu0.4 (noble-security/main); 2.91-0ubuntu0.24.04.2 (noble-updates/main); 2.90-2build2 (noble/main)
+    docker.io: 29.1.3-0ubuntu3~24.04.2 (noble-security/universe); 29.1.3-0ubuntu3~24.04.2 (noble-updates/universe); 24.0.7-0ubuntu4 (noble/universe)
+    docker-compose-v2: 2.40.3+ds1-0ubuntu1~24.04.1 (noble-updates/universe); 2.24.6+ds1-0ubuntu2 (noble/universe)
+    containerd: 2.2.1-0ubuntu1~24.04.3 (noble-security/main); 2.2.1-0ubuntu1~24.04.4 (noble-updates/main); 1.7.12-0ubuntu4 (noble/main)
+    runc: 1.3.3-0ubuntu1~24.04.3 (noble-security/main); 1.3.4-0ubuntu1~24.04.1 (noble-updates/main); 1.1.12-0ubuntu3 (noble/main)
+    pandoc: 3.1.3+ds-2 (noble/universe)
+    python3-venv: 3.12.3-0ubuntu2.1 (noble-security/universe); 3.12.3-0ubuntu2.1 (noble-updates/universe); 3.12.3-0ubuntu1 (noble/universe)
+    libvirt-daemon-system depends on: iptables or firewalld, libvirt-clients, libvirt-daemon, libvirt-daemon-config-network, libvirt-daemon-config-nwfilter; it recommends dnsmasq-base
+    paths: /usr/bin/virt-customize in guestfs-tools (universe); /usr/bin/cloud-localds in cloud-image-utils; /usr/bin/xmllint in libxml2-utils; /usr/bin/qemu-img in qemu-utils; /usr/bin/virsh and /usr/bin/virt-xml-validate in libvirt-clients; /usr/share/libvirt/schemas/domain.rng and network.rng in libvirt0
+
+(3) libvirt at the tag v10.0.0, the upstream version of noble's 10.0.0-2ubuntu8.19 (git clone of github.com/libvirt/libvirt)
+    commit 1899d7df34576e414c49e4d91c68e6e2348f37f2
+    src/network/bridge_driver.c lines 1222 to 1237:
+          /* If this is an isolated network, set the default route option
+           * (3) to be empty to avoid setting a default route that's
+           * guaranteed to not work, and set no-resolv so that no dns
+           * requests are forwarded on to the dns server listed in the
+           * host's /etc/resolv.conf (since this could be used as a channel
+           * to build a connection to the outside).
+           * IPv6 RA always contains an implicit default route
+           * via the sender's link-local address. The only thing we can do
+           * is set the lifetime of this route to 0, i.e. disable it.
+           */
+          if (def->forward.type == VIR_NETWORK_FORWARD_NONE) {
+              virBufferAddLit(&configbuf, "dhcp-option=3\n"
+                              "no-resolv\n");
+              /* interface=* (any), interval=0 (default), lifetime=0 (seconds) */
+              virBufferAddLit(&configbuf, "ra-param=*,0,0\n");
+          }
+    occurrences of 'nft' in src/util/virfirewall.c: 0
+
+(4) systemd at v255.4 (the clone of the T03 and T04 threads)
+    commit 387a14a7b67b8b76adaed4175e14bb7e39b2f738
+    src/core/socket.c lines 232 to 242 and 251:
+      static int socket_add_device_dependencies(Socket *s) {
+              char *t;
+      
+              assert(s);
+      
+              if (!s->bind_to_device || streq(s->bind_to_device, "lo"))
+                      return 0;
+      
+              t = strjoina("/sys/subsystem/net/devices/", s->bind_to_device);
+              return unit_add_node_dependency(UNIT(s), t, UNIT_BINDS_TO, UNIT_DEPENDENCY_FILE);
+      }
+              r = unit_add_dependency_by_name(UNIT(s), UNIT_BEFORE, SPECIAL_SOCKETS_TARGET, true, UNIT_DEPENDENCY_DEFAULT);
+    man/systemd.socket.xml lines 122 to 125:
+              <listitem><para>Socket units using the <varname>BindToDevice=</varname>
+              setting automatically gain a <varname>BindsTo=</varname> and
+              <varname>After=</varname> dependency on the device unit
+              encapsulating the specified network interface.</para></listitem>

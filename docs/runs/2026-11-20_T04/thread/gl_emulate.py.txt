@@ -1,0 +1,70 @@
+#!/usr/bin/env python3
+"""T04 companion thread: an emulation, in Python, of ONE rule of the scanner CI runs (gitleaks 8.24.3,
+rule generic-api-key), read from the scanner's own config. It is not the scanner: it applies the
+rule's regex, entropy floor and allowlists to the lines a range adds, to see candidates before a
+push. Prints file, line number, entropy and the keyword side of the match, never the value.
+Usage: gl_emulate.py <repo> <base> <head>   (head may be WORKTREE)"""
+import math, pathlib, re, subprocess, sys, tomllib
+
+CFG = pathlib.Path("/home/claude/ext/gitleaks-src/src/config/gitleaks.toml")
+cfg = tomllib.loads(CFG.read_text())
+rule = [r for r in cfg["rules"] if r["id"] == "generic-api-key"][0]
+rx = re.compile(rule["regex"])
+floor = rule["entropy"]
+
+def comp(p):
+    try:
+        return re.compile(p)
+    except re.error as e:
+        print("  (allowlist regex not compiled in Python:", str(e)[:60], ")")
+        return None
+
+allow = []
+for a in rule.get("allowlists", []) + [cfg["allowlist"]]:
+    allow.append((a.get("regexTarget", "secret"), [c for c in map(comp, a.get("regexes", [])) if c], [s.lower() for s in a.get("stopwords", [])]))
+paths = [re.compile(p) for p in cfg["allowlist"].get("paths", [])]
+
+def entropy(s):
+    n = len(s)
+    return -sum(c / n * math.log2(c / n) for c in (s.count(ch) for ch in set(s)))
+
+def allowed(secret, match, line):
+    for target, regexes, stop in allow:
+        subject = {"secret": secret, "match": match, "line": line}[target]
+        if any(r.search(subject) for r in regexes):
+            return True
+        if any(w in secret.lower() for w in stop):
+            return True
+    return False
+
+repo, base, head = sys.argv[1:4]
+def git(*a):
+    return subprocess.run(["git", "-C", repo, *a], capture_output=True, check=True).stdout.decode("utf-8", "replace")
+diff = git("diff", "--unified=0", "--no-color", base) if head == "WORKTREE" else git("diff", "--unified=0", "--no-color", base, head)
+hits = 0
+path, lineno = None, 0
+for raw in diff.split("\n"):
+    if raw.startswith("+++ "):
+        path = raw[6:] if raw.startswith("+++ b/") else None
+        continue
+    m = re.match(r"@@ -\S+ \+(\d+)", raw)
+    if m:
+        lineno = int(m.group(1)) - 1
+        continue
+    if not raw.startswith("+") or raw.startswith("+++") or path is None:
+        continue
+    lineno += 1
+    if any(p.search(path) for p in paths):
+        continue
+    line = raw[1:]
+    for mm in rx.finditer(line):
+        secret = mm.group(1)
+        if secret is None:
+            continue
+        e = entropy(secret)
+        if e <= floor or allowed(secret, mm.group(0), line):
+            continue
+        hits += 1
+        shown = mm.group(0)[: mm.start(1) - mm.start(0)]
+        print(f"  candidate: {path}:{lineno} entropy {e:.2f}, {len(secret)} characters after {shown[-40:]!r}")
+print(f"emulated rule generic-api-key over {base}..{head}: {hits} candidate(s)")

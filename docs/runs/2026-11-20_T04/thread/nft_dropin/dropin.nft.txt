@@ -1,0 +1,11 @@
+# a later phase's part: joins the base table's chains
+table inet symtest {
+	chain input {
+		iifname "br-a" udp dport 67 accept
+		iifname { "br-a", "br-b" } tcp dport { 8081, 8082, 8083 } accept
+	}
+	chain forward {
+		iifname "br-b" oifname "wan0" accept
+	}
+}
+insert rule inet symtest input iifname "lan0" ip daddr { 192.0.2.1, 198.51.100.1 } drop

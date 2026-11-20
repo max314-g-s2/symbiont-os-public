@@ -1,0 +1,15 @@
+table inet symtest
+delete table inet symtest
+table inet symtest {
+	chain input {
+		type filter hook input priority filter; policy drop;
+		ct state established,related accept
+		iif "lo" accept
+		iifname "lan0" accept
+	}
+	chain forward {
+		type filter hook forward priority filter; policy drop;
+		iifname "lan0" oifname "wan0" accept
+	}
+}
+include "<scratch>/d/symtest-*.nft"

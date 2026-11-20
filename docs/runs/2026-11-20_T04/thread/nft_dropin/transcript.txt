@@ -1,0 +1,48 @@
+## the base ruleset with an include of later phases' drop-ins, 2026-11-20T23:32:26Z; nftables 1.0.9-1ubuntu0.1 in a private network namespace of the thread's workspace; not the box
+(1) the base file alone; its include names a wildcard that matches no file:
+    exit 0
+    table inet symtest {
+    	chain input {
+    		type filter hook input priority filter; policy drop;
+    		ct state established,related accept
+    		iif "lo" accept
+    		iifname "lan0" accept
+    	}
+    
+    	chain forward {
+    		type filter hook forward priority filter; policy drop;
+    		iifname "lan0" oifname "wan0" accept
+    	}
+    }
+(2) with the drop-in in place, the base file loaded twice:
+    exit 0
+    exit 0
+    table inet symtest {
+    	chain input {
+    		type filter hook input priority filter; policy drop;
+    		iifname "lan0" ip daddr { 192.0.2.1, 198.51.100.1 } drop
+    		ct state established,related accept
+    		iif "lo" accept
+    		iifname "lan0" accept
+    		iifname "br-a" udp dport 67 accept
+    		iifname { "br-a", "br-b" } tcp dport { 8081, 8082, 8083 } accept
+    	}
+    
+    	chain forward {
+    		type filter hook forward priority filter; policy drop;
+    		iifname "lan0" oifname "wan0" accept
+    		iifname "br-b" oifname "wan0" accept
+    	}
+    }
+(3) nft -c -f on the base file with the drop-in:
+    exit 0
+(4) the drop-in loaded alone once more, without the base file:
+    exit 0
+    table inet symtest {
+    	chain forward {
+    		type filter hook forward priority filter; policy drop;
+    		iifname "lan0" oifname "wan0" accept
+    		iifname "br-b" oifname "wan0" accept
+    		iifname "br-b" oifname "wan0" accept
+    	}
+    }

@@ -72,3 +72,9 @@ All notable changes to SymbiontOS are recorded here. The format follows
   known-answer checks, the defaults of D70, and the dev driver's T04 list; run on the K9, the
   eight `llama-bench` cells under the shipped governor and one reboot unlocked over SSH, recorded
   under `docs/runs/2026-11-20_T04/`; the loader refuses `backend: sycl` (D50).
+- Closing packet of T04 (documents only): decisions D74 to D79 (proven false positives of the
+  scanner by global ignore entries, the defaults T05 may add, the D30 models with T06, the
+  pinned Ubuntu cloud image of the VMs, the refined row T05, three lines of the checklist),
+  the measured rows of T04 and the inputs of T05 in `docs/reference.md`, the thread's own
+  readings under `docs/runs/2026-11-20_T04/thread/`, and the T05 handoff with its kick-off
+  prompts.

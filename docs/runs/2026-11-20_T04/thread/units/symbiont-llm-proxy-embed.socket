@@ -1,0 +1,8 @@
+[Unit]
+Description=T04 thread experiment: the host-side listener of symbiont-llm-embed
+
+[Socket]
+ListenStream=127.0.0.1:8082
+
+[Install]
+WantedBy=sockets.target

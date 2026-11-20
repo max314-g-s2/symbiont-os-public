@@ -1,0 +1,44 @@
+[Unit]
+Description=T04 thread experiment: symbiont-llm, a stand-in under the plan's directive set (not llama-server)
+
+[Service]
+Type=exec
+ExecStart=/usr/bin/python3 -I /opt/t04exp/engine_standin.py %d/engine-key 8081 3
+ExecStartPost=/usr/bin/python3 -I /opt/t04exp/wait_health.py --wait http://127.0.0.1:8081/health 60
+TimeoutStartSec=90
+Restart=on-failure
+RestartSec=5
+CacheDirectory=symbiont-llm
+Environment=XDG_CACHE_HOME=/var/cache/symbiont-llm HOME=/var/cache/symbiont-llm LC_ALL=C
+LoadCredential=engine-key:/etc/symbiont/secrets/engine-api-key
+User=symbiont-llm
+Group=symbiont-llm
+PrivateNetwork=yes
+UMask=0077
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+RemoveIPC=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
+DevicePolicy=closed
+DeviceAllow=/dev/dri/renderD128 rw
+
+[Install]
+WantedBy=multi-user.target
