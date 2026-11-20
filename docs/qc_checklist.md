@@ -19,6 +19,7 @@ Approve only if all are true in the plan as written:
 7. It stops on a value it needs that is not in the documents rather than assuming one.
 8. For a task that touches the box: every on-box command is listed, marked read-only or writing, with its expected output; nothing runs on the box before the plan is approved.
 9. Where the task judges a result by a tolerance, the plan or the handoff states the spread of the statistic the tolerance applies to (the tool's own error, a pilot or repeated runs); a tolerance within two standard errors of that statistic cannot decide and is named so (D61).
+10. It states that no test's verdict depends on the day, the time zone or the machine the test runs on: a date, a time, a name of the machine or a random value that a test needs is given to the code under test (an injected clock, a fixed seed), and no assertion compares with the wall clock (D62).
 Reject with the prompt line it contradicts; answer questions only from the documents; a value that is not in the documents is a stub, never a number. A verdict that needs changes is paste-ready revision text (R1 to Rn); answers are one paste-ready block (A1 to An).
 
 ## C. Reviewing a pull request before the merge
@@ -31,6 +32,7 @@ git ls-files -z '*.sh' | xargs -0 -r .venv/bin/shellcheck
 .venv/bin/python scripts/check-compose.py
 git diff main --stat -- installer/symbiont_install/defaults.py   # empty, or a decision-log line names the change
 git diff main --stat -- installer/tests/fixtures/                 # empty, or the handoff names the captured outputs
+git diff main -- 'installer/tests/*.py' | grep -nE '^\+.*(20[0-9]{2}-[0-9]{2}|now\(|today\(|time\.time\(|monotonic\()'   # read each hit: a date or a time in a test is one the test gave, never the wall clock's (D62)
 git diff main -- docs/TASKS.md            # only the task's status and any refinement with a decision line
 git diff main -- docs/decision_log.md     # the session's section; numbers as single roundings of committed files
 git diff main -- docs/reference.md        # rows added only as [stub] or [traced] by a code session

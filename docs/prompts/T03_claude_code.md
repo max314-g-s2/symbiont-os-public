@@ -4,15 +4,16 @@ Written by the T02 companion thread on 2026-11-19. Everything is pasted as it st
 
 ```
 Act for one task, locally on branch task/T03, created from main at its current head (the squash
-merge of the docs pull request "docs: T02 closing packet, D49 to D61, T03 handoff").
+merge of the pull request "T02 quick-add: one test freed from the calendar, D62", which follows
+the T02 closing packet).
 Read CLAUDE.md, docs/qc_checklist.md (sections B, G, H, I), docs/STATUS.md, the T03 row of
 docs/TASKS.md, then docs/handoffs/handoff_2026-11-19_T03.md in full, then docs/spec.md sections 2,
 5, 7.1 (feature 4.1, phases 00 to 03), 10 and 12, docs/architecture.md (phases 00 to 03), the
 gotchas G8 to G17 and G36 to G38 of docs/troubleshooting.md, docs/install.md (sections 7, 18,
 19 and "Findings of T01b"), docs/dev_link.md, installer/tests/fixtures/README.md, then in
 docs/decision_log.md: D4, D7, D16, D17, D24, D25, D29, D31, D32, D33, D36, D40, D41, D42, D54,
-D55, D59, D60, the concerns C6, C7 and C9, the open questions O10 and O11 and the closing
-packet of the T02 companion thread.
+D55, D59, D60, D62, the concerns C6, C7 and C9, the open questions O10 and O11 and the closing
+packet of the T02 companion thread with its quick-add.
 docs/handoffs/expectations_2026-11-19_T03.md is not for you: it holds the thread's expectations,
 which stay independent of this run. Do not open it.
 Code to read before planning: installer/symbiont_install/ (cli.py, config.py, defaults.py,
@@ -60,6 +61,8 @@ scripts/; no network in tests; test_literals stays green; assert nothing beyond 
 acceptance column, everything else is reported, not asserted; on the box, every command is a
 step of the committed list of scripts/dev_install.py; a simulation that would remove a
 package the plan does not name stops; no file is activated that its tool's own check rejects;
+no test whose verdict depends on the day, the time zone or the machine it runs on: a date or
+a time that a test needs is given to the code under test, never read from the real clock (D62);
 every number you write into the decision log is a single rounding of a value in a committed
 file or a pasted transcript; dates in file names are UTC dates (D48); no test deleted,
 skipped or marked as expected to fail; run the tests as

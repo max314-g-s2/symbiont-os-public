@@ -1,10 +1,10 @@
 # STATUS: SymbiontOS
 
-Updated 2026-11-19 (the T02 companion thread's closing packet: PR #7 merged, the backend, the manifest and the floors decided, the box cleaned; T03 is next). This file is rewritten at the end of every session, never appended to, and stays under 200 lines; history belongs to `docs/decision_log.md`. Section 6 is the timeline map (D35) and is rewritten with every update. Dates are UTC dates (D48).
+Updated 2026-11-20 (the T02 companion thread's quick-add after its closing packet: one test of T02 no longer depends on the date, D62; T03 is next). This file is rewritten at the end of every session, never appended to, and stays under 200 lines; history belongs to `docs/decision_log.md`. Section 6 is the timeline map (D35) and is rewritten with every update. Dates are UTC dates (D48).
 
 ## 1. Where things stand
 
-- `main` is at `4b78cc5`, the squash merge of PR #7 (T02: `scripts/bench_engine.py`, the benchmark's raw files and report, `installer/symbiont_install/models.json`), plus this docs pull request. 303 tests green.
+- `main` is at `9891f10`, the squash merge of PR #8 (the T02 thread's closing packet) on `4b78cc5` (PR #7, T02: `scripts/bench_engine.py`, the benchmark's raw files and report, `installer/symbiont_install/models.json`), plus this pull request, the T02 thread's quick-add. With it 303 tests pass, on 2026-11-20 and with the clock moved to eight other dates; at `9891f10` one of them fails on every day from 2026-11-20 on, because it had tied what it expects to the days of T02 (erratum (t) in the quick-add section of the T02 thread in `docs/decision_log.md`).
 - T02 is done: the review 7 of 7 in three rounds, four findings fixed in the first, none after. What it measured on the K9 with the llama.cpp build `b12359` (`docs/benchmarks/2026-11-k9.md`, every number beside its raw file; rows `t02_*` of `docs/reference.md`):
   - Generation at depth 0 in tok/s, the CPU at 14 threads and Vulkan: Fast (Qwen3.6-35B-A3B) 12.16 and 13.52; Deep (Qwen3.8-27B) 2.43 and 2.58; Deep MoE (gpt-oss-120b) 12.06 and 5.85; Gemma 4 31B 2.75 and 2.20; the reference build's models Qwen3 30B-A3B 17.15 and 15.59, Qwen3 32B 2.42 and 2.20. Vulkan processes prompts 3.3 to 5.1 times faster than the CPU on all six.
   - Correctness (D49): the mean KL divergence of Vulkan against the CPU's log-probabilities, bound 0.01 nats per token: 0.005379 on the Fast model and 0.001320 on Qwen3.8-27B pass; 0.013933 on Gemma 4 31B and 0.026350 on gpt-oss-120b miss. Every model answers 10 of 10 known-answer prompts on both backends.
@@ -20,19 +20,20 @@ Updated 2026-11-19 (the T02 companion thread's closing packet: PR #7 merged, the
   - D55: O8 is closed. Cable roles are found by function and confirmed as text; no port LED blinks in v0.1.
   - D56 to D58: the scratch volume and the benchmark-only packages are removed; two unpushed commits were re-created before the push; Qwen3.8-27B ran as one more control.
   - D59: the config key `features.unlock_pubkey` for phase 03. D60: T03 may add the product defaults its phases need, each named in its plan. D61: two lines join `docs/qc_checklist.md`.
+  - D62 (the quick-add, 2026-11-20): the verdict of a test does not depend on the day, the time zone or the machine it runs on; one item joins qc §B and one line qc §C.
 - The box as T03 meets it (row `k9_state_before_t03`): Ubuntu Server 24.04.5 on the HWE kernel `7.0.0-43-generic` with the Vulkan packages of D42; the volume group at 996906369024 bytes with 889532186624 free, the root volume not extended; no scratch volume; `libgomp1`, `libze1`, `libze-intel-gpu1` and `libigdgmm12` purged; 29 packages upgradable. It is reached as `ssh symbiont-box`.
 - Open from T02 for later tasks: O10 (how the TPM enrolment receives the disk passphrase), O11 (SSH on the WAN side at the release), O12 (the engine's instances answer on loopback without the key), C10 (a GPU run that went wrong without an error), and the list of inputs for T04 in status line 1 of the T02 thread's packet.
 
 ## 2. Next step (in order)
 
-1. Max: merge this docs pull request, then `git switch main && git pull`.
+1. Max: merge this pull request, then `git switch main && git pull` and the test run in the dev qube; 303 passed is the line to expect.
 2. Max: open the T03 companion thread with `docs/prompts/T03_companion.md`. It gives the blocks for the two SSH aliases and for the Wi-Fi file.
 3. Max: create `task/T03` from `main` and start the code session with `docs/prompts/T03_claude_code.md` (plan mode).
 4. The T03 thread: the plan review, the review of the pull request, O12 with Max, and the T04 handoff.
 
 ## 3. Blockers
 
-- None in the repository.
+- None in the repository once this pull request is merged. Until then the pytest step of CI fails on `main` and on every pull request (erratum (t)).
 - Hardware (C9): no power cut during T02. A cut leaves the box at the passphrase prompt on its own screen until phase 03 is proven.
 
 ## 4. Inputs owed
@@ -53,7 +54,7 @@ Facts and files that only a person can supply, each with its open question in `d
 
 ## 5. Green tests
 
-`cd installer && ../.venv/bin/python -m pytest -q`: 303 passed (276 subtests) at `4b78cc5`, measured by the T02 thread in its own clone under Python 3.12 on 2026-11-19 (at `192270a`, whose tree is the tree of `4b78cc5`, and again on this docs branch); CI on `4b78cc5` green (gitleaks over the full history; shellcheck, ruff, pytest, compose). `ruff check .` and `ruff format --check .` clean. The dev qube runs Python 3.12.16 (row `python_dev`).
+`cd installer && ../.venv/bin/python -m pytest -q`: 303 passed (276 subtests) at `92caf93`, the commit of this pull request that changes one test, measured by the T02 thread in its own clone under Python 3.12 on 2026-11-20, at the real date and with the clock of the test process moved to eight dates from 2026-11-09 to 2028-02-29, and again at the head of this branch. `ruff check .` and `ruff format --check .` clean. At `4b78cc5` and `9891f10` the count held on the UTC dates 2026-11-10 to 2026-11-19 only: from 2026-11-20 on 1 failed and 302 passed there (the dev qube and the thread's clone), and the pytest step of CI failed on `9891f10`, after green runs on `4b78cc5` and on the head of PR #8 on 2026-11-19 (row `tests_at_main`). CI on this pull request is read by Max before the merge. The dev qube runs Python 3.12.16 (row `python_dev`).
 
 ## 6. Timeline map (D35; rewritten with every update)
 
@@ -70,7 +71,8 @@ Projection, not measurement, except the rows of T01, T01b and T02 (rows `session
 | D39 | the dev venv on Python 3.12 | Max | done | 11-18 | |
 | docs PR | T01b quick-add: O6, D39, block 9 | T01b thread + Max merge | done (PR #6) | 11-18 | |
 | T02 | engine benchmark on the HWE stack, controls for V2, backend and manifest | Claude Code + Max (passphrase, permission, pushes) + review | done (PR #7): 10.1 h from the session's start to the pull request and 25.7 h to the merge, 11.2 h of them steps on the box; the row had projected a session of 2 to 4 h and 1 h of review beside 3 to 6 h of runs | 11-18 to 11-19 | |
-| docs PR | T02 closing packet, D49 to D61, T03 handoff | T02 thread + Max merge | this pull request | 11-19 to 11-20 | |
+| docs PR | T02 closing packet, D49 to D61, T03 handoff | T02 thread + Max merge | done (PR #8) | 11-19 to 11-20 | |
+| PR | T02 quick-add: one test freed from the calendar, D62 | T02 thread + Max merge | this pull request | 11-20 | |
 | T03 | phases 01 to 03, unlock over SSH, Wi-Fi as the only uplink (D40) | Claude Code 6 h (two sittings possible) + Max 1.5 h (aliases, Wi-Fi file, one unlock, the cable twice, the push) + review 1.5 h | 9 h | 11-20 to 11-23 | <- next |
 | T04 | phases 04 and 05, engine and models | Claude Code 3 h + review 1 h; the models download in about 0.7 h | 4.7 h | 11-23 to 11-25 | G1 11-25 |
 | T05 | phase 06 KVM | Claude Code 4 h + review 1 h | 5 h | 11-27 to 11-28 | |

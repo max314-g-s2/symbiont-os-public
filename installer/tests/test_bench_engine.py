@@ -1926,12 +1926,13 @@ class OrchestratorTest(unittest.TestCase):
             box = FakeBox(
                 probe_outputs(), unit_stdout=b"deviceName = Intel(R) Arc(tm) Graphics (MTL)\n"
             )
-            b = new_bench(Path(tmp), box)
+            moment = dt.datetime(2026, 11, 19, 12, 0, tzinfo=dt.UTC)
+            b = new_bench(Path(tmp), box, clock=lambda: moment)
             b.values.update(VALUES)
             self.assertEqual(b.run(only="run/vulkaninfo"), 0)
             out = Path(tmp) / "out"
             names = sorted(p.name for p in out.iterdir())
-            self.assertIn("2026-11-1", names[0][:9])
+            self.assertEqual(names[0][:11], "2026-11-19_")
             for raw in bench.raw_files(out):
                 self.assertTrue((out / (raw.name + bench.SIDECAR_SUFFIX)).exists(), raw.name)
             entry = new_bench(Path(tmp), box).log.last("run/vulkaninfo")

@@ -177,3 +177,4 @@ C1 to C10 of `docs/decision_log.md`, each with the task that answers it. The Pla
 - Blinking the port LEDs to confirm the cable roles (D55): the HWE kernel registers LED devices for the reference box's ports (row `k9_hwe_leds`); the GA kernel that a fresh install runs does not.
 - Gemma 4 31B as a Deep alternative (D51): 0.013933 against the bound of 0.01 on Vulkan, 2.75 tok/s on the CPU at 14 threads, and C10.
 - The lineup for an NVIDIA box with dense 70B-class additions (the Plan's §10), on the CUDA path that v0.1 leaves untested.
+- CI runs the tests a second time with the clock moved, which would have shown the test of erratum (t) of the T02 thread before its merge, and once a day on `main`, which shows such a failure on its first day without a push (D62). A change of `.github/workflows/lint.yml`, and of `requirements-dev.txt` if the tool is a pinned one; today the workflow runs on pushes and pull requests only.

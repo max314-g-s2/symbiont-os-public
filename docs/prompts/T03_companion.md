@@ -3,7 +3,7 @@
 Written by the T02 companion thread on 2026-11-19. Angle-bracket fields are filled by Max when he pastes it; he opens this thread before he starts the code session, because the thread gives him three blocks he needs first.
 
 ```
-Companion thread for task T03: installer phases 01 to 03 on the K9, with a Claude Code session on branch task/T03. main is at <hash> (the squash merge of the T02 thread's closing packet, PR #<n>).
+Companion thread for task T03: installer phases 01 to 03 on the K9, with a Claude Code session on branch task/T03. main is at <hash> (the squash merge of the T02 thread's quick-add, PR #<n>, which follows its closing packet, PR #8).
 
 Read the documents from the repository, not from the Project search: add max314-g-s2/symbiont-os to your session and read the files in your own clone at that commit. If you cannot add the repository, say so and I upload the files.
 

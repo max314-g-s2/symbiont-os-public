@@ -51,3 +51,6 @@ All notable changes to SymbiontOS are recorded here. The format follows
   rates, the 96 GB requirement with its RAM floor, cable roles by function, the unlock key in the
   config), the measured rows of the benchmark in `docs/reference.md`, and the T03 handoff with
   its kick-off prompts.
+- Quick-add of T02: the test that checks the name of a fetched benchmark output gets a fixed
+  clock; it had passed on the UTC dates 2026-11-10 to 2026-11-19 only. A test takes a date it
+  needs as an input (D62).
