@@ -1,0 +1,125 @@
+01:51:22 base stand-in: an overlay on the grown image, with the account, sudoers, sshd drop-in; host keys deleted, machine id emptied
+[   0.0] Examining the guest ...
+[  33.2] Setting a random seed
+[  33.5] Running: useradd --create-home --shell /bin/bash symbiont
+[  34.9] Uploading: sudoers to /etc/sudoers.d/90-symbiont
+[  35.2] Changing permissions of /etc/sudoers.d/90-symbiont to 0440
+[  35.2] Running: visudo -c -f /etc/sudoers.d/90-symbiont
+[  36.3] Uploading: sshd.conf to /etc/ssh/sshd_config.d/10-symbiont.conf
+[  36.5] Changing permissions of /etc/ssh/sshd_config.d/10-symbiont.conf to 0644
+[  36.5] Deleting: /etc/ssh/ssh_host_*
+[  36.5] Truncating: /etc/machine-id
+[  36.5] Deleting: /var/lib/systemd/random-seed
+[  36.5] SELinux relabelling
+[  36.9] Finishing off
+01:51:59 base pass exit 0
+01:51:59 disk: a 40G overlay on the base stand-in, then the disk pass without network
+[   0.0] Examining the guest ...
+[  31.7] Setting a random seed
+[  32.3] Setting the machine ID in /etc/machine-id
+[  32.3] Setting the hostname: vault
+[  45.0] Making directory: /var/lib/cloud/seed/nocloud
+[  45.0] Uploading: meta-data to /var/lib/cloud/seed/nocloud/meta-data
+[  45.3] Uploading: user-data to /var/lib/cloud/seed/nocloud/user-data
+[  45.5] Uploading: network-config to /var/lib/cloud/seed/nocloud/network-config
+[  45.7] Uploading: hostkey to /etc/ssh/ssh_host_ed25519_key
+[  45.9] Changing permissions of /etc/ssh/ssh_host_ed25519_key to 0600
+[  45.9] Uploading: hostkey.pub to /etc/ssh/ssh_host_ed25519_key.pub
+[  46.1] Changing permissions of /etc/ssh/ssh_host_ed25519_key.pub to 0644
+[  46.2] SSH key inject: symbiont
+[  57.2] Truncating: /etc/machine-id
+[  57.2] SELinux relabelling
+[  57.8] Finishing off
+01:52:57 disk pass exit 0
+01:52:57 boot: q35, SeaBIOS, -nodefaults (no video, no USB, no balloon), virtio disk, one virtio NIC with the reservation's MAC on user networking, serial to a file
+01:55:31 SSH by key with the known host key answered: yes after 154 s (TCG; no measure of the box)
+== cloud-init
+status: done
+status --wait exit 2
+status: done
+extended_status: degraded done
+boot_status_code: enabled-by-generator
+last_update: Thu, 01 Jan 1970 00:02:27 +0000
+detail: DataSourceNoCloud [seed=/var/lib/cloud/seed/nocloud]
+errors: []
+recoverable_errors:
+WARNING:
+	- cloud-config failed schema validation! You may run 'sudo cloud-init schema --system' to check the details.
+schema --system exit 1
+  Error: Cloud config schema errors: ssh_genkeytypes: [] is too short
+
+Error: Invalid schema: user-data
+
+Found cloud-config data types: user-data, network-config
+
+1. user-data at /var/lib/cloud/instances/symbiont-vault/cloud-config.txt:
+  Invalid user-data /var/lib/cloud/instances/symbiont-vault/cloud-config.txt
+
+2. network-config at /var/lib/cloud/instances/symbiont-vault/network-config.json:
+  Valid schema network-config
+== identity
+vault
+symbiont
+sudo -n exit 0
+an account named ubuntu exists: exit 2 (2 means no)
+machine-id bytes: 33
+cat: /sys/class/dmi/id/product_uuid: No such file or directory
+machine id equals the DMI product UUID: no
+== ssh host keys present (names only)
+ssh_host_ed25519_key ssh_host_ed25519_key.pub 
+allowusers symbiont
+authenticationmethods publickey
+hostkey /etc/ssh/ssh_host_ed25519_key
+kbdinteractiveauthentication no
+passwordauthentication no
+permitrootlogin no
+pubkeyauthentication yes
+usepam yes
+== network
+lo UNKNOWN
+enp0s2 UP
+lo 127.0.0.1/8
+enp0s2 10.0.2.15/24
+default via 10.0.2.2 dev enp0s2 proto dhcp src 10.0.2.15 metric 100 
+10.0.2.0/24 dev enp0s2 proto kernel scope link src 10.0.2.15 metric 100 
+10.0.2.2 dev enp0s2 proto dhcp scope link src 10.0.2.15 metric 100 
+10.0.2.3 dev enp0s2 proto dhcp scope link src 10.0.2.15 metric 100 
+IPv6 default routes: 0
+IPv6 addresses of global scope: 0
+IPv6 addresses of any scope but host: 0
+== netplan file written by cloud-init
+network:
+  version: 2
+  ethernets:
+    nic0:
+      match:
+        macaddress: "52:54:00:00:01:01"
+      dhcp4: true
+      dhcp6: false
+      accept-ra: false
+      link-local: []
+== disk
+vda     42949672960 disk 
+├─vda1  41874865664 part /
+├─vda14     4194304 part 
+├─vda15   111149056 part /boot/efi
+└─vda16   957350400 part /boot
+40483942400 38726434816
+== system
+running
+Startup finished in 17.585s (kernel) + 2min 10.714s (userspace) = 2min 28.300s 
+graphical.target reached after 1min 59.785s in userspace.
+== cloud-init modules that ran (names)
+      1 Running module users_groups
+      1 Running module update_hostname
+      1 Running module ssh_import_id
+      1 Running module ssh_authkey_fingerprints
+      1 Running module ssh
+cloud-init.log lines with WARNING, ERROR or Traceback: 1
+      1 schema.py[WARNING]: cloud-config failed schema validation! You may run 'sudo cloud-init schema --system' to check the details.
+01:56:04 a second connection with a wrong known host key is refused:
+exit 255 (255 expected)
+01:56:49 serial log: lines 914; with 'SSH HOST KEY' 0; with 'ssh-ed25519 ' 0; with 'SHA256:' 0; with 'Authorized keys' 0
+01:56:49 serial log: cloud-init lines 41; 'no such partition' 0; 'Kernel panic' 0; FAILED units 0
+[  147.521919] cloud-init[1089]: Cloud-init v. 26.1-0ubuntu1~24.04.1 finished at Sat, 21 Nov 2026 01:55:31 +0000. Datasource DataSourceNoCloud [seed=/var/lib/cloud/seed/nocloud].  Up 147.44 seconds
+01:56:49 end

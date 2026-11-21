@@ -1,0 +1,53 @@
+## libguestfs's appliance and the network of a virt-customize --network pass; the T05 thread's workspace on 2026-11-21 (libguestfs0t64 1:1.52.0-5ubuntu3, guestfs-tools 1.52.0-2ubuntu5, dhcpcd-base 1:10.0.6-1ubuntu3.2; LIBGUESTFS_BACKEND=direct; QEMU under TCG); not the box
+## the two addresses that the name resolved to in (b) are replaced by <address>: no public address belongs in this record
+
+### the appliance's own package list names one DHCP client
+    $ grep -n -i dhc /usr/lib/x86_64-linux-gnu/guestfs/supermin.d/packages
+    26:isc-dhcp-client
+    $ dpkg -s libguestfs0t64: the Depends entry that names a DHCP client
+    dhcpcd-base | isc-dhcp-client
+    the pinned cloud image's manifest (the stand-in for a host of Ubuntu 24.04):
+    dhcpcd-base 1:10.0.6-1ubuntu3.2
+    lines of the manifest that name isc-dhcp-client: 0
+
+### (a) the host with dhcpcd-base and without isc-dhcp-client, from 01:35:59 UTC: virt-customize -v -x --network (netdebug.log, the lines that tell; 1965 lines in all)
+    62:sh: 1: passt: not found
+    90:    -netdev user,id=usernet,net=169.254.2.15/16 \
+    91:    -device virtio-net-pci,netdev=usernet \
+    579:+ guestfs_network=1
+    645:++ ls -I all -I default -I lo /proc/sys/net/ipv4/conf
+    646:+ iface=eth0
+    649:+ dhclient --version
+    650:+ dhcpcd eth0
+    651:/init: line 123: dhcpcd: command not found
+    1122:2: eth0: <BROADCAST,MULTICAST> mtu 1500 qdisc noop state DOWN group default qlen 1000
+    the guest's view, written by the pass (ip -4 -br addr; ip -4 route; getent hosts archive.ubuntu.com), from the pass of 01:31 UTC on ov2.qcow2:
+      lo               UNKNOWN        127.0.0.1/8 
+      getent exit 2
+
+### (b) the same host after apt-get install --no-install-recommends isc-dhcp-client (4.4.3-P1-4ubuntu2), from 01:37:57 UTC (netdebug2.log, the lines that tell; 1989 lines in all)
+    93:sh: 1: passt: not found
+    121:    -netdev user,id=usernet,net=169.254.2.15/16 \
+    122:    -device virtio-net-pci,netdev=usernet \
+    612:+ guestfs_network=1
+    678:++ ls -I all -I default -I lo /proc/sys/net/ipv4/conf
+    679:+ iface=eth0
+    682:+ dhclient --version
+    683:+ dhclient eth0
+    the guest's view, written by the pass (ip -br addr; ip route; ls -la and cat of /etc/resolv.conf; getent hosts archive.ubuntu.com; the last lines of apt-get update):
+      lo               UNKNOWN        127.0.0.1/8 ::1/128 
+      eth0             UP             169.254.2.15/16 fec0::5054:ff:fe12:3456/64 fe80::5054:ff:fe12:3456/64 
+      default via 169.254.2.2 dev eth0 
+      169.254.0.0/16 dev eth0 proto kernel scope link src 169.254.2.15 
+      -rw-r--r-- 1 root root 23 Nov 21 01:38 /etc/resolv.conf
+      nameserver 169.254.2.3
+      <address>   archive.ubuntu.com.cdn.cloudflare.net archive.ubuntu.com
+      <address>  archive.ubuntu.com.cdn.cloudflare.net archive.ubuntu.com
+      getent exit 0
+      Get:51 http://archive.ubuntu.com/ubuntu noble-backports/multiverse amd64 Components [212 B]
+      Get:52 http://archive.ubuntu.com/ubuntu noble-backports/multiverse amd64 c-n-f Metadata [116 B]
+      Fetched 38.3 MB in 46s (841 kB/s)
+      Reading package lists...
+      apt-get update done
+
+## end 02:01:54 UTC

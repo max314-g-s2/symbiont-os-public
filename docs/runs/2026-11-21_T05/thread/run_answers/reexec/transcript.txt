@@ -1,0 +1,38 @@
+## a re-exec of the manager under the running stand-ins and proxies; the T05 thread's workspace, 2026-11-21T03:28:50Z; systemd 255.4-1ubuntu8.19 before and after; stand-ins for the engine; not the box, and not an upgrade from one version to another
+(1) before: every socket used once, so all nine proxies run
+    sockets that answer /health 200, /v1/models 401 and 200 with the file: 9 of 9
+    units active: 21 of 21
+    proxies running in their engine's namespace, which is not the manager's: 9 of 9; distinct engine namespaces: 3
+(2) systemctl daemon-reexec
+    exit 0
+    the manager's command line now carries --deserialize, the mark of a re-executed manager: 1; before it did: 0; it is still process 1 of the instance: systemd
+    units active: 21 of 21
+    the twelve main processes are the same as before: yes
+    proxies running in their engine's namespace, which is not the manager's: 9 of 9; distinct engine namespaces: 3
+    sockets that answer /health 200, /v1/models 401 and 200 with the file: 9 of 9
+(3) after the re-exec, a proxy that starts anew still joins its engine's namespace
+Stopping 'symbiont-llm-proxy-chat.service', but its triggering units are still active:
+symbiont-llm-proxy-chat.socket
+Stopping 'symbiont-llm-proxy-chat-vault.service', but its triggering units are still active:
+symbiont-llm-proxy-chat-vault.socket
+Stopping 'symbiont-llm-proxy-embed-studio.service', but its triggering units are still active:
+symbiont-llm-proxy-embed-studio.socket
+    three proxies stopped: exit 0
+    their sockets: 3 of 3 active
+    sockets that answer /health 200, /v1/models 401 and 200 with the file: 9 of 9
+    proxies running in their engine's namespace, which is not the manager's: 9 of 9; distinct engine namespaces: 3
+    new proxy processes took their place: yes
+(4) after the re-exec, an engine restarted and an engine killed
+    restart: exit 0
+    kill: exit 0
+    sockets that answer /health 200, /v1/models 401 and 200 with the file: 9 of 9
+    proxies running in their engine's namespace, which is not the manager's: 9 of 9; distinct engine namespaces: 3
+(5) a second re-exec, then the same reads
+    exit 0
+    units active: 21 of 21
+    proxies running in their engine's namespace, which is not the manager's: 9 of 9; distinct engine namespaces: 3
+    sockets that answer /health 200, /v1/models 401 and 200 with the file: 9 of 9
+    the manager's command line at the end: /usr/lib/systemd/systemd --system --deserialize=62 --log-target=console --log-level=info --show-status=no 
+(6) failed units in the instance: 
+    processes of the instance left: 0
+## end 03:29:15Z

@@ -86,3 +86,9 @@ All notable changes to SymbiontOS are recorded here. The format follows
   bridges' gateway addresses (D68), the defaults of D75, xmllint in CI, and the dev driver's
   T05 list; run on the K9 with one reboot unlocked over SSH, recorded under
   `docs/runs/2026-11-21_T05/`.
+- Closing packet of T05 (documents only): decisions D80 to D85 (the defaults and image pins
+  T06 may add, the projector files with T06b, the refined rows T06 and T06b, phase 08 by
+  socket proxies with no DNAT and no MASQUERADE, made-up test values from the documentation
+  ranges, a batch option for the two small servers), the measured rows of T05 and the
+  inputs of T06 in `docs/reference.md`, the thread's own readings under
+  `docs/runs/2026-11-21_T05/thread/`, and the T06 handoff with its kick-off prompts.

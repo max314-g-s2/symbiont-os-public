@@ -1,0 +1,23 @@
+import subprocess, re, sys, pathlib
+repo = pathlib.Path(sys.argv[1]); base = sys.argv[2]
+files = subprocess.run(["git","diff","--name-only",base,"--","*.md"],cwd=repo,capture_output=True,text=True,check=True).stdout.split()
+bad = 0; rows_checked = 0
+for f in files:
+    p = repo/f
+    if not p.exists(): continue
+    added = set(l[1:] for l in subprocess.run(["git","diff","-U0",base,"--",f],cwd=repo,capture_output=True,text=True,check=True).stdout.splitlines() if l.startswith("+") and not l.startswith("+++"))
+    lines = p.read_text().splitlines()
+    header = None; infence = False
+    for i,l in enumerate(lines,1):
+        if l.strip().startswith("```"): infence = not infence
+        if infence: header=None; continue
+        if l.startswith("|"):
+            n = len(re.findall(r"(?<!\\)\|", l))
+            if header is None: header = n
+            if l in added:
+                rows_checked += 1
+                if n != header:
+                    bad += 1; print(f"{f}:{i}: {n} pipes, header has {header}: {l[:110]}")
+        else:
+            header = None
+print("md files changed:", len(files), "added table rows checked:", rows_checked, "rows with a pipe count other than their header's:", bad)

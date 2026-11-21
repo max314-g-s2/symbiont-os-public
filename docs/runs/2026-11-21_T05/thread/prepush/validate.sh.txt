@@ -1,0 +1,87 @@
+#!/bin/bash
+# T05 companion thread: everything the second version of the check before the push was tested with, in one run.
+# It prints no value that is in the chat only: the filled blocks and the stand-in repositories stay in the workspace.
+# Usage: validate.sh > transcript 2>&1
+P=/home/claude/work/prepush; W=/home/claude/work/gldiff; T=/home/claude/t; G=/home/claude/work/gitleaks-bin
+S=/home/claude/ext/gitleaks; TM=$P/t05_body_v2.tmpl.py; B=883c0cb686f6d62121f8fff07d05150c0eb79d96
+say() { printf '\n== %s\n' "$*"; }
+date -u +"started %Y-%m-%dT%H:%MZ"
+
+say "what ran"
+git --version; bash --version | head -1
+for v in 312 313 314; do $T/py$v/python3 --version; done
+echo "the scanner: built from $(git -C $S describe --tags) at $(git -C $S rev-parse HEAD) with $(/usr/local/go/bin/go version | cut -d' ' -f3)"
+(cd $S && sha256sum config/gitleaks.toml)
+(cd $P && sha256sum t05_body.tmpl.py make_t05_v2.py t05_body_v2.tmpl.py fill.py gl_corpus.py gl_difftest.py rule_cases_repo.py synth_history.py regress.py pty_paste.py)
+
+say "the second template is what make_t05_v2.py writes from the first and from the scanner's config"
+python3 -I $P/make_t05_v2.py $P/t05_body.tmpl.py $S/config/gitleaks.toml /tmp/t05_body_v2.again && cmp /tmp/t05_body_v2.again $TM && echo "the same bytes as the template under test"
+
+say "the corpus"
+rm -rf $W/corpus && python3 -I $P/gl_corpus.py $W/corpus
+echo "digest of the corpus tree: $(cd $W/corpus && find . -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum | cut -d' ' -f1); $(du -sh $W/corpus | cut -f1)"
+
+say "the scanner and the emulation over the corpus, file by file (the scanner with --enable-rule generic-api-key --ignore-gitleaks-allow)"
+python3 -I -W error $P/gl_difftest.py $TM $G dir $W/corpus
+
+say "the scanner with all of its 208 rules over the parts of the corpus that resemble this repository, and over the check's own control cases"
+mkdir -p $W/empty
+for part in a_repo b_thread e_packages g_controls; do
+  $G dir $W/corpus/$part --ignore-gitleaks-allow --no-banner --no-color --log-level error --report-format json --report-path /tmp/full.json --exit-code 0 -i $W/empty >/dev/null 2>&1
+  python3 -I -c "
+import collections, json
+r = json.load(open('/tmp/full.json'))
+print('$part:', len(r), 'finding(s)', dict(sorted(collections.Counter(f['RuleID'] for f in r).items())))
+for f in sorted(r, key=lambda f: (f['File'], f['StartLine'])):
+    if True:
+        print('   ', f['RuleID'], f['File'].split('/corpus/')[1] + ':' + str(f['StartLine']), 'entropy %.2f, %d characters' % (f['Entropy'], len(f['Secret'])))
+"
+done
+
+say "git mode over every commit the thread's clone holds: main, the branches of pull requests 10, 12 and 13, the thread's branch (a bare copy, so without the ignore file)"
+rm -rf $W/bare.git && git clone -q --bare /home/claude/symbiont-os $W/bare.git && git -C $W/bare.git fetch -q /home/claude/symbiont-os 'refs/remotes/pr/*:refs/heads/pr/*'
+git -C $W/bare.git for-each-ref --format='%(refname) %(objectname:short)'
+python3 -I -W error $P/gl_difftest.py $TM $G git $W/bare.git --all
+
+say "git mode over a synthetic history of six commits (synth_history.py)"
+rm -rf $W/synth $W/synth.git && git init -q $W/synth && (cd $W/synth && python3 -I $P/synth_history.py $W/corpus/f_limits) && git clone -q --bare $W/synth $W/synth.git
+python3 -I -W error $P/gl_difftest.py $TM $G git $W/synth.git --all
+
+say "the stand-in branch with the rule's cases (rule_cases_repo.py): the scanner with all rules and with the repository's ignore file, as CI runs it"
+rm -rf $T/h8 && mkdir $T/h8 && cp -r $T/h7/body.md $T/h7/symbiont-archive $T/h8/ && git clone -q /home/claude/symbiont-os $T/h8/symbiont-os
+(cd $T/h8/symbiont-os && git checkout -q -b task/T05 $B && python3 -I $P/rule_cases_repo.py && git branch -q sq $B && git worktree add -q $T/h8/sq sq \
+  && cd $T/h8/sq && git merge -q --squash task/T05 >/dev/null 2>&1 && git -c user.name=thread -c user.email=thread@example.invalid -c commit.gpgsign=false commit -q -m "the squash of task/T05")
+for view in task/T05 sq; do
+  $G git $T/h8/symbiont-os --log-opts "--no-merges --first-parent $B..$view" --no-banner --no-color --log-level error --report-format json --report-path /tmp/h8.json --exit-code 0 >/dev/null 2>&1
+  python3 -I -c "
+import json
+r = json.load(open('/tmp/h8.json'))
+print('the scanner over ${B:0:7}..$view:', len(r), 'finding(s)')
+for f in sorted(r, key=lambda f: (f['File'], f['StartLine'])):
+    print('   ', f['RuleID'], f['File'] + ':' + str(f['StartLine']), 'entropy %.2f, %d characters' % (f['Entropy'], len(f['Secret'])))
+"
+done
+echo "the check on the same branch (Python 3.14):"
+(cd $T && python3 -I $P/regress.py py314 rule_cases >/dev/null 2>&1; sed 's/^/    /' $T/v2/rule_cases_v2.py314.out)
+
+say "both versions of the check on the stand-in repositories, under three versions of Python (what differs between the two outputs)"
+for py in py312 py313 py314; do (cd $T && python3 -I $P/regress.py $py 2>&1); done
+(cd $T/v2 && for c in t03 t04_first t04_final_unexpected_ignore t04_final neighbours planted rewritten main_again rule_cases; do
+  n=$(md5sum ${c}_v2.py312.out ${c}_v2.py313.out ${c}_v2.py314.out | cut -d' ' -f1 | sort -u | wc -l)
+  echo "$c: $([ "$n" = 1 ] && echo 'the same output under 3.12, 3.13 and 3.14' || echo DIFFERENT)"
+done)
+
+say "a block filled as the one for Max, with the stand-in's head: run as a file, then pasted into an interactive shell on a pseudo-terminal (bash with history expansion), with and without bracketed paste"
+mkdir -p $T/final
+python3 -I $P/fill.py $TM $T/final/twin_h5.sh HEAD=$(git -C $T/h5/symbiont-os rev-parse HEAD) $(cat $T/values.txt) MACS=52:54:00:00:01:01,52:54:00:00:02:01 'PRBODY=~/symbiont-archive/t05-pr-body.md' >/dev/null
+echo "the block: $(wc -c < $T/final/twin_h5.sh) bytes, $(wc -l < $T/final/twin_h5.sh) lines, longest $(awk '{ if (length($0) > m) m = length($0) } END { print m }' $T/final/twin_h5.sh); tabs $(grep -c "$(printf '\t')" $T/final/twin_h5.sh), bytes outside ASCII $(LC_ALL=C grep -c '[^ -~]' $T/final/twin_h5.sh), lines that end in a blank $(grep -c ' $' $T/final/twin_h5.sh)"
+env -i HOME=$T/h5 PATH=$T/py314:/usr/local/bin:/usr/bin:/bin LC_ALL=C.UTF-8 bash $T/final/twin_h5.sh; echo "exit $?"
+for br in yes no; do echo "pasted, bracketed paste $br:"; (cd $T && timeout 300 python3 -I $P/pty_paste.py final/twin_h5.sh $T/h5 py314 $br 2>&1 | grep -E 'the block arrived|RESULT' | sed 's/^/    /'); done
+python3 -I -c "
+import pathlib
+b = pathlib.Path('$T/final/twin_h5.sh').read_text()
+i = b.index('def kept4')
+pathlib.Path('$T/final/twin_changed.sh').write_text(b[:i] + 'def kept_4' + b[i + 9:])
+"
+echo "the same block with one character changed on the way:"; env -i HOME=$T/h5 PATH=$T/py314:/usr/local/bin:/usr/bin:/bin LC_ALL=C.UTF-8 bash $T/final/twin_changed.sh 2>&1 | sed 's/^/    /'; echo "    exit ${PIPESTATUS[0]}"
+date -u +"ended %Y-%m-%dT%H:%MZ"

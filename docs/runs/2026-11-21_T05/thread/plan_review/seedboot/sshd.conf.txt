@@ -1,0 +1,8 @@
+# stand-in for vm/sshd.conf.tmpl: keys only, no root, the one ed25519 host key
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PermitRootLogin no
+PubkeyAuthentication yes
+AuthenticationMethods publickey
+HostKey /etc/ssh/ssh_host_ed25519_key
+AllowUsers symbiont

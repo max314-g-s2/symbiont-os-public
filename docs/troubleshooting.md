@@ -72,7 +72,9 @@ Cite gotchas as `G<n>` in commits and code comments.
   added by hand. Applying them twice must give the same ruleset, and a changed VM address must
   replace the old rule, not sit behind it. Static DHCP reservations (phase 06) keep VM addresses
   fixed in the first place.
-- Disposition: design and test (idempotency of the rendered rules).
+- Disposition: superseded for v0.1 (D83): phase 08 adds no forwarding and no masquerade rule; the
+  three ports are carried by socket proxies on the host, which libvirt's chains do not touch. The
+  rule stands for any forwarding rule a later version adds.
 - Phase: 08.
 - Reference build example: `gandalfai-portforward.service` ran `gandalfai-portforward.sh`; its check-before-append logic left a stale DNAT rule in front when a VM's address changed.
 

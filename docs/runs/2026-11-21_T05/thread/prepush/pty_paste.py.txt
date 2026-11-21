@@ -1,0 +1,42 @@
+#!/usr/bin/env python3
+"""Workspace only: feed a block to an interactive bash on a pty, as a terminal paste does, and show what the shell printed.
+Usage: pty_paste.py <block> <home> <python dir> <bracketed: yes or no>"""
+import os, pty, select, sys, time, re
+block, home, pydir, bracketed = sys.argv[1:5]
+data = open(block, "rb").read()
+env = {"HOME": home, "PATH": f"/home/claude/t/{pydir}:/usr/local/bin:/usr/bin:/bin", "LC_ALL": "C.UTF-8", "TERM": "xterm-256color", "PS1": "PROMPT$ ", "HISTFILE": "/dev/null"}
+pid, fd = pty.fork()
+if pid == 0:
+    os.execvpe("bash", ["bash", "--norc", "--noprofile", "-i"], env)
+out = b""
+def pump(seconds, until=None):
+    global out
+    end = time.time() + seconds
+    while time.time() < end:
+        r, _, _ = select.select([fd], [], [], 0.2)
+        if r:
+            try:
+                chunk = os.read(fd, 65536)
+            except OSError:
+                return
+            if not chunk:
+                return
+            out += chunk
+            if until and until in out:
+                return
+pump(1.5)
+payload = (b"\x1b[200~" + data + b"\x1b[201~") if bracketed == "yes" else data
+sent = 0
+while sent < len(payload):
+    _, w, _ = select.select([], [fd], [], 0.2)
+    if w:
+        sent += os.write(fd, payload[sent : sent + 1024])
+    pump(0.01)
+os.write(fd, b"\n")
+pump(120, until=b"RESULT:")
+pump(2)
+os.write(fd, b"exit\n")
+pump(2)
+text = re.sub(rb"\x1b\[[0-9;?]*[A-Za-z]", b"", out).replace(b"\r", b"")
+tail = text[text.rfind(b"the block arrived"):] if b"the block arrived" in text else text[-1500:]
+print(tail.decode("utf-8", "replace")[:3000])

@@ -1,0 +1,225 @@
+#!/usr/bin/env python3
+"""T05 companion thread: build the corpus on which the check's emulation of the scanner's generic rule is
+compared with the scanner. Parts: (a) the repository's files; (b) the thread's own transcripts and records;
+(c) text of the workspace's system (package status, configuration, Python sources); (d) the scanner's own
+rule cases; (e) package lines in the forms apt and dpkg print, built from two package status files;
+(f) lines built around the rule's limits from a fixed seed. Every file stays under 90 kB, because the
+scanner reads a directory in pieces of 100 kB and the comparison is per whole file.
+Usage: gl_corpus.py <out dir>"""
+import hashlib, pathlib, random, re, subprocess, sys, base64, uuid
+
+out = pathlib.Path(sys.argv[1])
+out.mkdir(parents=True, exist_ok=True)
+LIMIT = 90_000
+count = {}
+
+
+def put(part, name, data):
+    """Write data under out/part/name, split at line ends into pieces of at most LIMIT bytes."""
+    if b"\0" in data[:8000] or not data:
+        return
+    pieces, cur = [], b""
+    for row in data.splitlines(keepends=True):
+        row = row[:LIMIT]
+        if len(cur) + len(row) > LIMIT:
+            pieces.append(cur)
+            cur = b""
+        cur += row
+    pieces.append(cur)
+    for n, piece in enumerate(pieces):
+        safe = re.sub(r"[^A-Za-z0-9._/-]", "_", name).strip("/")
+        p = out / part / (safe + ("" if len(pieces) == 1 else ".part%03d" % n) + ".txt")
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_bytes(piece)
+        count[part] = count.get(part, 0) + 1
+
+
+def tree(part, root, patterns=("*",), limit=None, max_bytes=2_000_000):
+    root, n = pathlib.Path(root), 0
+    for pattern in patterns:
+        for p in sorted(root.rglob(pattern)):
+            if limit is not None and n >= limit:
+                return
+            try:
+                if p.is_file() and not p.is_symlink() and 0 < p.stat().st_size <= max_bytes:
+                    put(part, str(p.relative_to(root)), p.read_bytes())
+                    n += 1
+            except OSError:
+                pass
+
+
+# (a) the repository, as the thread's branch holds it
+repo = "/home/claude/symbiont-os"
+for name in subprocess.run(["git", "-C", repo, "ls-files", "-z"], capture_output=True, check=True).stdout.split(b"\0"):
+    if name:
+        p = pathlib.Path(repo) / name.decode()
+        if p.is_file():
+            put("a_repo", name.decode(), p.read_bytes())
+# (b) the thread's transcripts, records and the session's plans
+for sub in ("plan", "hostsim", "seedboot", "sockets", "xml", "ruleset", "vr", "record", "probe"):
+    tree("b_thread/" + sub, "/home/claude/work/" + sub)
+for p in sorted(pathlib.Path("/home/claude/work").glob("*.txt")) + [pathlib.Path("/home/claude/work/image.status")]:
+    put("b_thread", p.name, p.read_bytes())
+# (c) the workspace's system text
+put("c_system", "dpkg_status", pathlib.Path("/var/lib/dpkg/status").read_bytes())
+tree("c_system/etc", "/etc", limit=1500, max_bytes=300_000)
+tree("c_system/py", "/usr/lib/python3.12", patterns=("*.py",), limit=900)
+tree("c_system/dist", "/usr/lib/python3/dist-packages", patterns=("*.py",), limit=1500)
+# (d) the scanner's own cases
+tree("d_scanner/rules", "/home/claude/ext/gitleaks/cmd/generate/config/rules", patterns=("*.go",))
+tree("d_scanner/testdata", "/home/claude/ext/gitleaks/testdata", max_bytes=500_000)
+tree("d_scanner/detect", "/home/claude/ext/gitleaks/detect", patterns=("*_test.go",))
+
+# (e) package lines as apt and dpkg print them
+packages = []
+for status in ("/var/lib/dpkg/status", "/home/claude/work/image.status"):
+    for block in pathlib.Path(status).read_text(errors="replace").split("\n\n"):
+        name = re.search(r"^Package: (\S+)$", block, re.M)
+        version = re.search(r"^Version: (\S+)$", block, re.M)
+        arch = re.search(r"^Architecture: (\S+)$", block, re.M)
+        if name and version:
+            packages.append((name.group(1), version.group(1), arch.group(1) if arch else "amd64"))
+packages = sorted(set(packages))
+forms = [
+    "Get:{n} http://archive.ubuntu.com/ubuntu noble/main {a} {p} {a} {v} [{k} kB]",
+    "Selecting previously unselected package {p}:{a}.",
+    "Selecting previously unselected package {p}.",
+    "Preparing to unpack .../{n:03d}-{p}_{v}_{a}.deb ...",
+    "Unpacking {p}:{a} ({v}) ...",
+    "Unpacking {p} ({v}) over ({v}) ...",
+    "Setting up {p}:{a} ({v}) ...",
+    "Setting up {p} ({v}) ...",
+    "Inst {p} ({v} Ubuntu:24.04/noble [{a}])",
+    "Inst {p} [{v}] ({v} Ubuntu:24.04/noble-updates [{a}])",
+    "Conf {p} ({v} Ubuntu:24.04/noble [{a}])",
+    "{p}/noble,now {v} {a} [installed,automatic]",
+    "ii  {p}:{a}    {v}    {a}    a package",
+    "ii  {p}    {v}    {a}    a package",
+    '"{p}": "{v}",',
+    '{{"package": "{p}", "version": "{v}", "architecture": "{a}"}}',
+    "{p}={v}",
+    "{p}: {v}",
+    "{p} {v}",
+    "{p}\t{v}",
+    "{p}:{a} {v}",
+    "  {p} | {v} | http://archive.ubuntu.com/ubuntu noble/main {a} Packages",
+    "{p} set to manually installed.",
+    "Processing triggers for {p} ({v}) ...",
+    "update-alternatives: using /usr/bin/{p} to provide /usr/bin/{p}.default ({p}) in auto mode",
+    "Created symlink /etc/systemd/system/multi-user.target.wants/{p}.service -> /usr/lib/systemd/system/{p}.service.",
+]
+for i, form in enumerate(forms):
+    rows = [form.format(n=n, p=p, v=v, a=a, k=(n * 37) % 900 + 3) for n, (p, v, a) in enumerate(packages, 1)]
+    put("e_packages", "form%02d" % i, ("\n".join(rows) + "\n").encode())
+put("e_packages", "mixed", ("\n".join(forms[(n * 7) % len(forms)].format(n=n, p=p, v=v, a=a, k=n % 500) for n, (p, v, a) in enumerate(packages, 1)) + "\n").encode())
+
+# (f) lines around the rule's limits, from a fixed seed
+rnd = random.Random(20261121)
+names = """api_key apikey API_KEY ApiKey key KEY token TOKEN password passwd secret SECRET auth credential creds access_token
+access-key secret_key client_secret auth_token engine_key engine-api-key probe-key-before.txt probe-key-after.txt login-key.pub
+vm_login_key host_key hostkey known_hosts_key key_id keyId key-id keyboard key_name keyname key_file keyfile key_path keystore_file
+token_file token_url api_url api_endpoint api_version api_id api_name public_key primary_key foreign_key pubkey hot_key bucket_key
+monkey donkey turkey author authority accessor accessibility access_id random_access capital rapid csrf_token public_token
+secret_name secret_length secret_size UserSecretsId keying key_size key_length keypair key_pair keyring key_ring keyword
+keystone key_code keycode key_frame issuerkeyhash withCredentials credentials_id libvolume-key1 libkeyutils1 ubuntu-keyring
+gpg-key apt-key authorized_keys tokenizer token_count max_tokens sha256_key md5_key passwd_file password_hash secrets
+X-Api-Key Authorization x-auth-token HostKeyAlias IdentityFile StrictHostKeyChecking PasswordAuthentication PubkeyAuthentication""".split()
+seps = ["=", " = ", ": ", ":", ":=", " := ", " => ", "=>", ", ", ",", " > ", ">", "||", " || ", "?=", " ?= ", '": "', '":"', "': '", '" : "', "=\"", "='",
+        ":\n  ", ":\n", "=\n", ": |\n    ", " =\n    ", '":\n  "', "\t", " ", " - ", "=`", ": `", "== ", "= =", '=" ', "::=", ":::="]
+ends = ['"', "'", "`", ";", " ", "\n", "\\n", "\\r", "", ",", ")", "}", "\r\n", '",', "';", " #x", ".", "]"]
+# two stopwords of the scanner that are no words, each written in pieces so that this file holds neither as a token
+GLOBAL_STOP_LIKE = ["014df517" + "-39d1-4453-b7b3-" + "9930c563627c", "6fe4476ee5a18328" + "82e326b506d14126"]
+stop_like = ["example", "build", "engine", "test", "sample", "ubuntu", "secret", "token", "public", "private", "value", "string", "master", "server", "client", "config", "noble", "amd64", "dead", "feed"]
+
+
+def hexs(n):
+    return "".join(rnd.choice("0123456789abcdef") for _ in range(n))
+
+
+def alnum(n, alphabet="abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"):
+    return "".join(rnd.choice(alphabet) for _ in range(n))
+
+
+def limited(n, distinct):
+    chars = rnd.sample("abcdefghijklmnopqrstuvwxyz0123456789", distinct)
+    return "".join(rnd.choice(chars) for _ in range(n))
+
+
+def value():
+    kind = rnd.randrange(22)
+    if kind == 0:
+        return hexs(rnd.choice([8, 9, 10, 11, 12, 16, 20, 32, 40, 56, 64, 96, 128, 150, 151, 160]))
+    if kind == 1:
+        return alnum(rnd.randrange(6, 48))
+    if kind == 2:
+        return base64.b64encode(rnd.randbytes(rnd.randrange(6, 40))).decode()
+    if kind == 3:
+        return base64.urlsafe_b64encode(rnd.randbytes(rnd.randrange(6, 40))).decode().rstrip("=")
+    if kind == 4:
+        return "%d.%d.%d-%d%s%d" % (rnd.randrange(9), rnd.randrange(40), rnd.randrange(99), rnd.randrange(9), rnd.choice(["ubuntu", "build", "", "~", "+deb", "exp", "git", "rc", "noble"]), rnd.randrange(30))
+    if kind == 5:
+        return str(uuid.UUID(int=rnd.getrandbits(128)))
+    if kind == 6:
+        return rnd.choice(stop_like) + rnd.choice(["-", "_", "", "."]) + alnum(rnd.randrange(4, 20))
+    if kind == 7:
+        return alnum(rnd.randrange(3, 12)) + rnd.choice(stop_like).upper() + alnum(rnd.randrange(3, 12))
+    if kind == 8:
+        return limited(rnd.randrange(10, 24), rnd.choice([9, 10, 11, 12, 13, 14]))
+    if kind == 9:
+        return rnd.choice(["true", "false", "null", "TRUE", "nullable1234567", "falsehood-12345", "aaaaaaaaaaaaaaaa", "xxxxxxxxxxxx", "************", "............",
+                           "$1", "${12}", "$HOME_DIR_PATH", "${SECRET_VALUE}", "{{ secrets.x }}", "${{ secrets.ENGINE_KEY }}", "%ENGINE_KEY_X%", "%s", "{0}", "@ENGINEKEYXX@",
+                           "/etc/symbiont/engine.key", "/home/symbiont/.ssh/vm_key", "/Users/someone/keys/a.pem", "/run/symbiont/key", "/opt/symbiont/secrets/engine-key",
+                           "abcdefghijklmnopqrstuvwxyz", "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123", *GLOBAL_STOP_LIKE])
+    if kind == 10:
+        return "sha256:" + hexs(64)
+    if kind == 11:
+        return "SHA256:" + base64.b64encode(rnd.randbytes(32)).decode().rstrip("=")
+    if kind == 12:
+        return "-".join(alnum(rnd.randrange(2, 9), "abcdefghijklmnopqrstuvwxyz") for _ in range(rnd.randrange(2, 6))) + rnd.choice(["", "-0123456789", "1", "-v2"])
+    if kind == 13:
+        return "_".join(alnum(rnd.randrange(2, 9), "ABCDEFGHIJKLMNOPQRSTUVWXYZ") for _ in range(rnd.randrange(2, 5))) + rnd.choice(["", "=", "_1", "=x"])
+    if kind == 14:
+        return "%d-%02d-%02dT%02d:%02d:%02dZ" % (2026, rnd.randrange(1, 13), rnd.randrange(1, 29), rnd.randrange(24), rnd.randrange(60), rnd.randrange(60))
+    if kind == 15:
+        return "http://" + alnum(8, "abcdefghijklmnop") + ".example/" + alnum(12)
+    if kind == 16:
+        return alnum(rnd.randrange(8, 30), "abcdefghijklmnopqrstuvwxyz0123456789+/") + rnd.choice(["", "=", "=="])
+    if kind == 17:
+        return alnum(rnd.randrange(10, 20), "0123456789")
+    if kind == 18:
+        return alnum(rnd.randrange(5, 14)) + rnd.choice([".", "=", "-", "_"]) + alnum(rnd.randrange(5, 14))
+    if kind == 19:
+        return hexs(rnd.randrange(4, 30)) + rnd.choice(["dead", "feed", "000000", "aaaaaa", "beef", "cafe"]) + hexs(rnd.randrange(4, 30))
+    if kind == 20:
+        return alnum(rnd.randrange(145, 156))
+    return alnum(rnd.randrange(10, 14), "abcdefghijkl0123")
+
+
+def line():
+    prefix = rnd.choice(["", "", "  ", "export ", "- ", '{"', "'", "x.", "config.", "# ", "$ curl -H '", "Environment=", "<add key=\"", "SYMBIONT_", "self.", "--", '"outputs": {"'])
+    name = rnd.choice(names) + rnd.choice(["", "", "", "_1", "2", ".txt", "_new", "-old", "[0]", " value", "_", "s"])
+    row = prefix + name + rnd.choice(seps) + value() + rnd.choice(ends)
+    if rnd.random() < 0.15:
+        row += " " + rnd.choice(names) + rnd.choice(seps) + value() + rnd.choice(ends)
+    return row
+
+
+for f in range(240):
+    rows = [line() for _ in range(rnd.randrange(40, 400))]
+    joiner = "\r\n" if f % 17 == 0 else "\n"
+    text = joiner.join(rows) + ("" if f % 5 == 0 else joiner)
+    put("f_limits", "set%03d" % f, text.encode())
+# the control cases of the check itself, as files
+sample_hex = hashlib.sha256(b"x").hexdigest().encode()
+controls = [
+    b'{"label": "probe/x", "outputs": {"probe-key-before.txt": "' + sample_hex + b'"}}\n',
+    b"first\nsecond\napi_token:\n  " + sample_hex + b"\n" + b'key = "' + sample_hex[::-1] + b'"',
+    b'"engine_key_file": "engine-api-key", "keyword": "example-not-a-secret", "token_count": 512\n',
+    b'"libvolume-key1": "0.3.12-7build2"\n"key_id": "' + sample_hex + b'"\nkey = "example-not-a-secret-engine-key-0123456789"\n',
+    b"import { a, b } from 'c'; key = \"" + sample_hex + b"\"\n",
+    b"SECRET_KEY=\nGITHUB_ACCESS_TOKEN=\nlower_key=\nother_private_token=\n",
+    b"RUN --mount=type=secret,id=key cat /run/secrets/key && key=" + sample_hex + b"\n",
+]
+for n, c in enumerate(controls):
+    put("g_controls", "control%d" % n, c)
+print({k: v for k, v in sorted(count.items())}, "files:", sum(count.values()))

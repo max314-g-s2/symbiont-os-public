@@ -1,0 +1,66 @@
+#!/usr/bin/env python3
+"""T05 companion thread: build a dpkg status file from the cloud image's package manifest, so that apt
+can simulate the customisation's package steps against the archive's indexes as this workspace holds them.
+A stanza is taken from the index for the exact version where an index still has it, otherwise from apt's
+candidate version with the manifest's version put in (the dependencies of the newer build: an
+approximation, counted and printed). Usage: mk_status.py <manifest> <status out>"""
+import glob, re, subprocess, sys
+
+manifest, out = sys.argv[1:3]
+want = []
+for line in open(manifest, encoding="utf-8"):
+    if line.strip() and not line.startswith("snap:"):
+        name, version = line.split()[:2]
+        want.append((name.split(":")[0], version))
+
+def stanzas(text):
+    for st in text.split("\n\n"):
+        if st.strip():
+            name = re.search(r"^Package: (.+)$", st, re.M).group(1)
+            version = re.search(r"^Version: (.+)$", st, re.M).group(1)
+            yield name, version, st
+
+by_version, candidate = {}, {}
+for path in sorted(glob.glob("/var/lib/apt/lists/*_binary-amd64_Packages*")):
+    if "backports" in path:
+        continue
+    text = subprocess.run(["/usr/lib/apt/apt-helper", "cat-file", path], capture_output=True, check=True).stdout.decode("utf-8", "replace")
+    for name, version, st in stanzas(text):
+        by_version[(name, version)] = st
+avail = subprocess.run(["apt-cache", "dumpavail"], capture_output=True, check=True).stdout.decode("utf-8", "replace")
+for name, version, st in stanzas(avail):
+    candidate.setdefault(name, st)
+
+KEEP = ("Package", "Architecture", "Version", "Multi-Arch", "Priority", "Essential", "Section", "Source", "Maintainer",
+        "Installed-Size", "Provides", "Depends", "Pre-Depends", "Recommends", "Suggests", "Conflicts", "Breaks", "Replaces", "Description")
+exact = approx = missing = 0
+approx_names = []
+result = []
+for name, version in want:
+    st = by_version.get((name, version))
+    if st:
+        exact += 1
+    elif name in candidate:
+        st = "\n".join(l for l in candidate[name].split("\n")
+                       if not re.match(r"(Depends|Pre-Depends|Recommends|Suggests|Conflicts|Breaks|Replaces):", l))
+        approx += 1
+        approx_names.append(name)
+    else:
+        missing += 1
+        st = f"Package: {name}\nArchitecture: amd64\nVersion: {version}\nMaintainer: unknown\nDescription: from the manifest only"
+    fields, cur = {}, None
+    for l in st.split("\n"):
+        if l[:1] in " \t":
+            if cur and cur != "Description":
+                fields[cur] += "\n" + l
+        elif ":" in l:
+            cur, _, val = l.partition(":")
+            fields[cur] = val.strip()
+    fields["Version"] = version
+    fields["Description"] = fields.get("Description", "x")
+    lines = [f"{k}: {fields[k]}" for k in KEEP if k in fields]
+    lines.insert(1, "Status: install ok installed")
+    result.append("\n".join(lines))
+open(out, "w", encoding="utf-8").write("\n\n".join(result) + "\n")
+print("superseded in the indexes:", " ".join(approx_names))
+print(f"manifest packages: {len(want)}; stanza of the exact version in an index: {exact}; of the candidate version: {approx}; in no index: {missing}")

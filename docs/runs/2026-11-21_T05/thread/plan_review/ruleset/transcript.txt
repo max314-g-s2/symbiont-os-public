@@ -1,0 +1,49 @@
+## the plan's part of the ruleset (section 4.3 of the session's plan, round 1) on phase 02's base as rendered at 883c0cb, with packets; the T05 thread's workspace, 2026-11-21 01:08 UTC; network namespaces and stand-in listeners; libvirt's own rules absent but for a stand-in of its masquerade rule; not the box
+(A) from the Vault VM's place (192.168.100.2 on the Vault's bridge), as it is: no default route
+    vault -> 192.168.100.1:8081                                answered
+    vault -> 192.168.100.1:8082                                answered
+    vault -> 192.168.100.1:8083                                answered
+    vault -> 192.168.100.1:22                                  no answer
+    vault -> 192.168.100.1:53                                  no answer
+    vault ping 192.168.100.1                                   no reply
+    DHCP broadcast (udp 68 to 67) seen by the host: 1; a DNS datagram to the gateway seen by the host: 0
+(B) the same with a default route over its gateway added
+    vault -> 10.10.10.1:22                                     no answer
+    vault -> 198.51.100.2:22                                   no answer
+    vault -> 203.0.113.7:80                                    no answer
+    vault -> 192.168.200.1:8081                                no answer
+    vault -> 192.168.200.2:22                                  no answer
+    vault -> 10.10.10.2:22                                     no answer
+    vault ping 203.0.113.7                                     no reply
+    vault ping 10.10.10.1                                      no reply
+(C) from the Studio VM's place (192.168.200.2, default route over its gateway)
+    studio -> 192.168.200.1:8081                               answered
+    studio -> 192.168.200.1:8082                               answered
+    studio -> 192.168.200.1:8083                               answered
+    studio -> 192.168.200.1:53                                 answered
+    DHCP broadcast seen by the host: 1; a DNS datagram to the gateway seen by the host: 1
+    studio -> 203.0.113.7:80                                   answered
+    studio -> 192.168.200.1:22                                 no answer
+    studio ping 192.168.200.1                                  no reply
+    studio -> 10.10.10.1:22                                    no answer
+    studio -> 198.51.100.2:22                                  no answer
+    studio -> 192.168.100.1:8081                               no answer
+    studio -> 192.168.100.2:22                                 no answer
+    studio -> 10.10.10.2:22                                    no answer
+(D) from the host
+    host -> 192.168.100.2:22                                   answered
+    host -> 192.168.200.2:22                                   answered
+    host -> 192.168.100.1:8081                                 answered
+    host -> 192.168.200.1:8083                                 answered
+(E) from a host on the LAN (10.10.10.2, default route over the box)
+    lan -> 192.168.100.1:8081                                  no answer
+    lan -> 192.168.200.1:8082                                  no answer
+    lan -> 10.10.10.1:8081                                     no answer
+    lan -> 192.168.100.1:22                                    answered
+    lan -> 192.168.100.2:22                                    no answer
+    lan -> 192.168.200.2:22                                    no answer
+    lan -> 203.0.113.7:80                                      answered
+(F) the counters of the three drops after these attempts
+    iifname != { "lo", "virbr1", "virbr2" } tcp dport { 8081, 8082, 8083 } counter packets 6 bytes 360 drop
+    counter packets 13 bytes 810 drop
+    counter packets 9 bytes 564 drop

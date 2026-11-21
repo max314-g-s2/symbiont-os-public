@@ -1,0 +1,69 @@
+#!/usr/bin/env python3
+"""T05 companion thread: the check's emulation of the scanner's generic rule against the scanner itself.
+The rule's code is taken out of the check's template (the definitions and the functions as they are sent),
+run over the same input as the gitleaks binary built from the pin, and the two sets of findings are compared.
+Usage: gl_difftest.py <template> <gitleaks binary> dir <corpus dir>
+       gl_difftest.py <template> <gitleaks binary> git <repo> <range, as git log takes it>
+Prints counts and every difference; never prints a value (file, line, length and entropy only)."""
+import json, math, pathlib, re, subprocess, sys, tempfile, tomllib
+
+template, binary, mode, target = sys.argv[1:5]
+src = pathlib.Path(template).read_text()
+defs = src[src.index("GL = re.compile(") : src.index("DOC4 = [")]
+funcs = src[src.index("def entropy(t):") : src.index("def read_ignore(rev):")]
+ns = {"re": re, "math": math}
+exec(compile(defs + funcs, "rule", "exec"), ns)
+generic_rule, fragments, DIFF = ns["generic_rule"], ns["fragments"], ns["DIFF"]
+CONFIG = pathlib.Path("/home/claude/ext/gitleaks/config/gitleaks.toml")
+global_paths = [re.compile(p) for p in tomllib.loads(CONFIG.read_text())["allowlist"]["paths"]]
+work = pathlib.Path(tempfile.mkdtemp(prefix="gldiff-"))
+(work / "empty").mkdir()
+report = work / "report.json"
+common = ["--enable-rule", "generic-api-key", "--ignore-gitleaks-allow", "--no-banner", "--no-color", "--log-level", "error",
+          "--report-format", "json", "--report-path", str(report), "--exit-code", "0", "-i", str(work / "empty"), "--max-decode-depth", "0"]
+
+
+def scanner(args):
+    done = subprocess.run([binary, *args, *common], cwd=work / "empty", capture_output=True, text=True)
+    if done.returncode != 0:
+        sys.exit("the scanner failed: " + done.stderr[-400:])
+    return json.loads(report.read_text())
+
+
+if mode == "dir":
+    root = pathlib.Path(target).resolve()
+    real = {(str(pathlib.Path(f["File"]).resolve().relative_to(root)), f["StartLine"], len(f["Secret"]), round(f["Entropy"], 3)) for f in scanner(["dir", str(root)])}
+    mine, files, skipped_path, big = set(), 0, 0, 0
+    for p in sorted(q for q in root.rglob("*") if q.is_file()):
+        if any(g.search(str(p)) for g in global_paths):
+            skipped_path += 1
+            continue
+        data = p.read_bytes()
+        if len(data) > 100_000:
+            big += 1
+            continue
+        files += 1
+        for offset, e, n, _ in generic_rule(data):
+            mine.add((str(p.relative_to(root)), offset + 1, n, round(e, 3)))
+    print(f"directory mode: {files} files read, {skipped_path} left out by the scanner's path list, {big} over 100 kB left out")
+else:
+    rng = sys.argv[5]
+    real = {(f["Commit"], f["File"], f["StartLine"], len(f["Secret"]), round(f["Entropy"], 3)) for f in scanner(["git", target, "--log-opts", rng])}
+    def git(*a):
+        return subprocess.run(["git", "-C", target, *a], capture_output=True, check=True).stdout
+    mine, commits, hunks = set(), git("rev-list", "--reverse", *rng.split()).decode().split(), 0
+    for sha in commits:
+        for path, first, frag in fragments(git("-c", "core.quotepath=off", "diff-tree", "--root", *DIFF, sha)):
+            hunks += 1
+            if any(g.search(path) for g in global_paths):
+                continue
+            for offset, e, n, _ in generic_rule(frag):
+                mine.add((sha, path, first + offset, n, round(e, 3)))
+    print(f"git mode: {len(commits)} commits, {hunks} hunks of added lines; not read: {ns['unread']}")
+print(f"the scanner: {len(real)} finding(s); the emulation: {len(mine)}; in both: {len(real & mine)}")
+for name, only in (("only the scanner", real - mine), ("only the emulation", mine - real)):
+    for item in sorted(only)[:40]:
+        print(f"  {name}: {item}")
+    if len(only) > 40:
+        print(f"  {name}: {len(only) - 40} more")
+print("RESULT:", "the same findings" if real == mine else "DIFFERENT")

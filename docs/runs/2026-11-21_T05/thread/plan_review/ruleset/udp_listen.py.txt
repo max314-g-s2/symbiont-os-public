@@ -1,0 +1,13 @@
+import socket, struct, sys
+port, out = int(sys.argv[1]), sys.argv[2]
+s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+s.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
+s.setsockopt(socket.IPPROTO_IP, socket.IP_PKTINFO, 1)
+s.bind(("0.0.0.0", port))
+open(out, "w").close()
+while True:
+    data, anc, _, src = s.recvmsg(2048, 256)
+    idx = [struct.unpack("iII", d[:12])[0] for lvl, typ, d in anc if lvl == socket.IPPROTO_IP and typ == socket.IP_PKTINFO]
+    with open(out, "a") as f:
+        f.write("%s from %s:%d on %s\n" % (data.decode("ascii", "replace"), src[0], src[1], socket.if_indextoname(idx[0]) if idx else "?"))

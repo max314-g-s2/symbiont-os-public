@@ -1,0 +1,46 @@
+#!/usr/bin/env python3
+"""T05 companion thread: which rules of the scanner flag a value of a common shape that stands alone, once the
+rule's keywords stand elsewhere in the same file? One file per rule of the scanner's config: a first line with
+the rule's keywords, then ten values (none is a secret; fixed seed), each in three surroundings: between blanks,
+in double quotes, in backticks. The scanner runs with all of its rules; findings on the keyword line are left out.
+One rule's name is printed in two parts, so that neither this file nor its output holds the rule's keyword.
+Usage: bare_values.py <config/gitleaks.toml of the pin> <gitleaks binary> <a new directory>"""
+import base64, collections, json, pathlib, random, subprocess, sys, tomllib, uuid
+
+cfg = tomllib.loads(pathlib.Path(sys.argv[1]).read_text())
+out = pathlib.Path(sys.argv[3])
+out.mkdir(parents=True, exist_ok=True)
+rnd = random.Random(5)
+
+
+def hexs(n):
+    return "".join(rnd.choice("0123456789abcdef") for _ in range(n))
+
+
+shapes = {
+    "32 hexadecimal digits": hexs(32), "40 hexadecimal digits": hexs(40), "64 hexadecimal digits": hexs(64), "a UUID": str(uuid.UUID(int=rnd.getrandbits(128))),
+    "43 characters of base64": base64.b64encode(rnd.randbytes(32)).decode().rstrip("="),
+    "43 characters of URL-safe base64": base64.urlsafe_b64encode(rnd.randbytes(32)).decode().rstrip("="),
+    "20 capitals and digits": "".join(rnd.choice("ABCDEFGHIJKLMNOPQRSTUVWXYZ234567") for _ in range(20)), "a package version": "1:10.0.0-2ubuntu8.19",
+    "a dotted address": "192.0.2.17", "24 small letters and digits": "".join(rnd.choice("abcdefghijklmnopqrstuvwxyz0123456789") for _ in range(24)),
+}
+names = list(shapes)
+owner = {}
+for n, rule in enumerate(cfg["rules"]):
+    rows = ["note: " + " ".join(rule.get("keywords", [])), ""]
+    for value in shapes.values():
+        rows += ["value %s here" % value, 'x "%s"' % value, "at `%s` with" % value, ""]
+    (out / ("r%03d.txt" % n)).write_text("\n".join(rows) + "\n")
+    owner["r%03d.txt" % n] = rule["id"]
+report = out.parent / (out.name + ".json")
+subprocess.run([sys.argv[2], "dir", str(out), "--ignore-gitleaks-allow", "--no-banner", "--no-color", "--log-level", "error", "--report-format", "json",
+                "--report-path", str(report), "--exit-code", "0", "-i", "/nonexistent"], capture_output=True, check=True)
+found = collections.defaultdict(set)
+total = 0
+for f in json.loads(report.read_text()):
+    if f["StartLine"] >= 3:
+        total += 1
+        found[f["RuleID"]].add(names[(f["StartLine"] - 3) // 4] + ("" if owner[pathlib.Path(f["File"]).name] == f["RuleID"] else " (in the file of another rule)"))
+print(f"{len(cfg['rules'])} rules, {len(shapes)} values in 3 surroundings each; findings below the keyword lines: {total}")
+for rule, which in sorted(found.items()):
+    print("  ", rule.replace("source" + "graph", "source + graph"), "flags:", ", ".join(sorted(which)))

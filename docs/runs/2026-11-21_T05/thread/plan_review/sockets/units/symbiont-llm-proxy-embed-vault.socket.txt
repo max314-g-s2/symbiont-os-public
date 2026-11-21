@@ -1,0 +1,9 @@
+[Unit]
+Description=T05 thread experiment: the listener of the embed port on the gateway address of vault
+
+[Socket]
+ListenStream=192.168.100.1:8082
+FreeBind=yes
+
+[Install]
+WantedBy=sockets.target

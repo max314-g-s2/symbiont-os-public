@@ -1,0 +1,35 @@
+#!/usr/bin/env python3
+"""T05 companion thread: derive the third version of the check before the push from the second, by replacements
+that each must match exactly once. What changes: beside the hardware addresses the thread allows by name, the
+check takes dotted addresses the thread allows by name, after its judgement of a stop by shape; it prints how
+many of each it was given, and its control shows that each allowed token is passed over. Nothing else changes:
+the patterns, the scanner's rule and its data are the second version's, byte for byte.
+Usage: make_t05_v3.py <second template> <third template out>"""
+import pathlib, sys
+
+src = pathlib.Path(sys.argv[1]).read_text()
+before = src
+
+
+def sub(old, new):
+    global src
+    assert src.count(old) == 1, (src.count(old), old[:70])
+    src = src.replace(old, new)
+
+
+sub("ALLOWED_MACS = (@MACS@)\n", "ALLOWED_MACS = (@MACS@)\nALLOWED_V4 = (@V4S@)\n")
+sub("            if not kept4(a):\n                found.append((V4N, m.group(1), m.start(), int(a) >> 8))\n",
+    "            if not kept4(a) and m.group(1) not in ALLOWED_V4:\n                found.append((V4N, m.group(1), m.start(), int(a) >> 8))\n")
+sub('''print(f"host keys of the installed system read from the qube's known hosts, searched by value: {len(SYSTEM_FPS)}")\n''',
+    '''print(f"host keys of the installed system read from the qube's known hosts, searched by value: {len(SYSTEM_FPS)}")\n'''
+    '''print(f"allowed by name, each after the thread's judgement: {len(ALLOWED_MACS)} hardware addresses, {len(ALLOWED_V4)} addresses")\n''')
+sub('''    and names_of(b"link/ether " + far_mac + b" brd ff:ff:ff:ff:ff:ff") == [MACN]\n''',
+    '''    and names_of(b"link/ether " + far_mac + b" brd ff:ff:ff:ff:ff:ff") == [MACN]\n'''
+    '''    and all(names_of(b"link/ether " + t + b" brd ff:ff:ff:ff:ff:ff") == [] for t in ALLOWED_MACS)\n'''
+    '''    and all(names_of(b"nameserver " + t + b"\\n") == [] for t in ALLOWED_V4)\n''')
+start, end = "GL = re.compile(", "DOC4 = [ipaddress.ip_network(n)"
+assert src[src.index(start) : src.index(end)] == before[before.index(start) : before.index(end)]
+start, end = "def entropy(t):", "def read_ignore(rev):"
+assert src[src.index(start) : src.index(end)] == before[before.index(start) : before.index(end)]
+pathlib.Path(sys.argv[2]).write_text(src)
+print("written", sys.argv[2], len(src.encode()), "bytes,", src.count("\n"), "lines; the scanner's rule and its data are the second version's")

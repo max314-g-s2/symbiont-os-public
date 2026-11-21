@@ -1,0 +1,28 @@
+#!/bin/bash
+# T05 companion thread: a test topology for the dev-link probe and for the ruleset's part.
+# qube (enu1 10.10.10.2/24, default route to a "modem" that holds 192.168.100.1) <-> box (lan0 10.10.10.1/24,
+# virbr1 192.168.100.1/24, virbr2 192.168.200.1/24, forwarding and strict reverse-path filtering as phase 01 sets them).
+# Usage: topo.sh up | down
+set -u
+case "${1:-}" in
+up)
+  for n in qube box modem; do ip netns add $n; ip -n $n link set lo up; done
+  ip link add enu1 netns qube type veth peer name lan0 netns box
+  ip link add eth0 netns qube type veth peer name up0 netns modem
+  ip -n qube addr add 10.10.10.2/24 dev enu1; ip -n qube link set enu1 up
+  ip -n qube addr add 172.16.0.2/24 dev eth0; ip -n qube link set eth0 up
+  ip -n qube route add default via 172.16.0.1 dev eth0
+  ip -n modem addr add 172.16.0.1/24 dev up0; ip -n modem link set up0 up
+  ip -n modem addr add 192.168.100.1/32 dev lo
+  ip -n box addr add 10.10.10.1/24 dev lan0; ip -n box link set lan0 up
+  for b in "virbr1 192.168.100.1/24" "virbr2 192.168.200.1/24"; do set -- $b; ip -n box link add $1 type bridge; ip -n box addr add $2 dev $1; ip -n box link set $1 up; done
+  ip netns add inet; ip -n inet link set lo up; ip link add wan0 netns box type veth peer name isp0 netns inet
+  ip -n box addr add 198.51.100.2/24 dev wan0; ip -n box link set wan0 up; ip -n inet addr add 198.51.100.1/24 dev isp0; ip -n inet link set isp0 up
+  ip -n inet addr add 203.0.113.7/32 dev lo; ip -n box route add default via 198.51.100.1 dev wan0
+  ip netns exec box sysctl -q -w net.ipv4.ip_forward=1 net.ipv4.conf.all.rp_filter=1 net.ipv4.conf.default.rp_filter=1 net.ipv4.conf.lan0.rp_filter=1
+  ;;
+down)
+  pkill -f 'probe/listen.py' 2>/dev/null
+  for n in qube box modem inet; do ip netns del $n 2>/dev/null; done
+  ;;
+esac

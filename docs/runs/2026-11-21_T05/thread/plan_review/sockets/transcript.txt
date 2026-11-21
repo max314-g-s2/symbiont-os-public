@@ -1,0 +1,113 @@
+## the plan's bridge sockets (4.11) beside phase 04's units, under a private systemd; the T05 thread's workspace, 2026-11-21T01:56:26Z; systemd 255.4-1ubuntu8.19; stand-ins for the engine, not llama-server; not the box
+(1) after the start of the target (the sockets as sockets.target would start them; no interface holds a gateway address yet)
+    addresses in the manager's namespace: lo 127.0.0.1/8;
+    symbiont-llm-proxy-chat.socket               active
+    symbiont-llm-proxy-embed.socket              active
+    symbiont-llm-proxy-rerank.socket             active
+    symbiont-llm-proxy-chat-vault.socket         active
+    symbiont-llm-proxy-chat-studio.socket        active
+    symbiont-llm-proxy-embed-vault.socket        active
+    symbiont-llm-proxy-embed-studio.socket       active
+    symbiont-llm-proxy-rerank-vault.socket       active
+    symbiont-llm-proxy-rerank-studio.socket      active
+    symbiont-llm.service                         active
+    symbiont-llm-embed.service                   active
+    symbiont-llm-rerank.service                  active
+    listeners: 127.0.0.1:8081 127.0.0.1:8082 127.0.0.1:8083 192.168.100.1:8081 192.168.100.1:8082 192.168.100.1:8083 192.168.200.1:8081 192.168.200.1:8082 192.168.200.1:8083 
+(2) a gateway address before any interface holds it
+    192.168.100.1:8081 /health: OSError: [Errno 101] Network is unreachable 
+(3) loopback, phase 04's sockets
+    127.0.0.1:8081  /health 200  /v1/models 401  with the file 200 
+    127.0.0.1:8082  /health 200  /v1/models 401  with the file 200 
+    127.0.0.1:8083  /health 200  /v1/models 401  with the file 200 
+(4) the Vault's bridge appears with its address (a veth stand-in named virbr1)
+    exit 0
+    192.168.100.1:8081  /health 200  /v1/models 401  with the file 200 
+    192.168.100.1:8082  /health 200  /v1/models 401  with the file 200 
+    192.168.100.1:8083  /health 200  /v1/models 401  with the file 200 
+(5) the Studio's bridge appears (virbr2)
+    exit 0
+    192.168.200.1:8081  /health 200  /v1/models 401  with the file 200 
+    192.168.200.1:8082  /health 200  /v1/models 401  with the file 200 
+    192.168.200.1:8083  /health 200  /v1/models 401  with the file 200 
+(6) the proxies and their namespaces
+    symbiont-llm-proxy-chat.service              active
+    symbiont-llm-proxy-embed.service             active
+    symbiont-llm-proxy-rerank.service            active
+    symbiont-llm-proxy-chat-vault.service        active
+    symbiont-llm-proxy-chat-studio.service       active
+    symbiont-llm-proxy-embed-vault.service       active
+    symbiont-llm-proxy-embed-studio.service      active
+    symbiont-llm-proxy-rerank-vault.service      active
+    symbiont-llm-proxy-rerank-studio.service     active
+    symbiont-llm.service: engine in a namespace of its own: yes; chat.service: in its engine's; chat-vault.service: in its engine's; chat-studio.service: in its engine's
+    symbiont-llm-embed.service: engine in a namespace of its own: yes; embed.service: in its engine's; embed-vault.service: in its engine's; embed-studio.service: in its engine's
+    symbiont-llm-rerank.service: engine in a namespace of its own: yes; rerank.service: in its engine's; rerank-vault.service: in its engine's; rerank-studio.service: in its engine's
+    distinct engine namespaces: 3
+(7) the Studio's network stops: its bridge and address go; then it starts again
+    removed: exit 0
+    symbiont-llm-proxy-chat-studio.socket        active
+    symbiont-llm-proxy-embed-studio.socket       active
+    symbiont-llm-proxy-rerank-studio.socket      active
+    192.168.200.1:8081 /health: OSError: [Errno 101] Network is unreachable 
+    192.168.100.1:8081 /health (the Vault meanwhile): 200 
+    back: exit 0
+    192.168.200.1:8081  /health 200  /v1/models 401  with the file 200 
+    192.168.200.1:8082  /health 200  /v1/models 401  with the file 200 
+    192.168.200.1:8083  /health 200  /v1/models 401  with the file 200 
+(8) systemctl restart symbiont-llm.service while its three proxies run
+    exit 0
+    symbiont-llm.service                         active
+    symbiont-llm-proxy-chat.service              active
+    symbiont-llm-proxy-chat-vault.service        active
+    symbiont-llm-proxy-chat-studio.service       active
+    symbiont-llm-proxy-chat.socket               active
+    symbiont-llm-proxy-chat-vault.socket         active
+    symbiont-llm-proxy-chat-studio.socket        active
+    127.0.0.1:8081 /health 200  /v1/models 401 
+    192.168.100.1:8081 /health 200  /v1/models 401 
+    192.168.200.1:8081 /health 200  /v1/models 401 
+    symbiont-llm.service: engine in a namespace of its own: yes; chat.service: in its engine's; chat-vault.service: in its engine's; chat-studio.service: in its engine's
+    symbiont-llm-embed.service: engine in a namespace of its own: yes; embed.service: in its engine's; embed-vault.service: in its engine's; embed-studio.service: in its engine's
+    symbiont-llm-rerank.service: engine in a namespace of its own: yes; rerank.service: in its engine's; rerank-vault.service: in its engine's; rerank-studio.service: in its engine's
+    distinct engine namespaces: 3
+(9) the engine killed (SIGKILL); Restart=on-failure
+    exit 0
+    127.0.0.1:8081 /health ConnectionResetError: [Errno 104] Connection reset by peer 
+    192.168.100.1:8081 /health RemoteDisconnected: Remote end closed connection without response 
+    192.168.200.1:8081 /health ConnectionResetError: [Errno 104] Connection reset by peer 
+    symbiont-llm.service                         activating
+    symbiont-llm-proxy-chat.socket               active
+    symbiont-llm-proxy-chat-vault.socket         active
+    symbiont-llm-proxy-chat-studio.socket        active
+    the engine is active again after 8 s (RestartSec=5 and the stand-in's start)
+    127.0.0.1:8081 /health 200  /v1/models 401 
+    192.168.100.1:8081 /health 200  /v1/models 401 
+    192.168.200.1:8081 /health 200  /v1/models 401 
+    symbiont-llm-proxy-chat.service              active
+    symbiont-llm-proxy-chat-vault.service        active
+    symbiont-llm-proxy-chat-studio.service       active
+(10) the order of the plan's step 55 (stop) and step 61 (start)
+    stop: exit 0
+    active units among the 21 after the stop: 0
+    listeners: 
+    start: exit 0
+    127.0.0.1:8081  /health 200  /v1/models 401  with the file 200 
+    127.0.0.1:8082  /health 200  /v1/models 401  with the file 200 
+    127.0.0.1:8083  /health 200  /v1/models 401  with the file 200 
+    192.168.100.1:8081  /health 200  /v1/models 401  with the file 200 
+    192.168.100.1:8082  /health 200  /v1/models 401  with the file 200 
+    192.168.100.1:8083  /health 200  /v1/models 401  with the file 200 
+    192.168.200.1:8081  /health 200  /v1/models 401  with the file 200 
+    192.168.200.1:8082  /health 200  /v1/models 401  with the file 200 
+    192.168.200.1:8083  /health 200  /v1/models 401  with the file 200 
+    symbiont-llm.service: engine in a namespace of its own: yes; chat.service: in its engine's; chat-vault.service: in its engine's; chat-studio.service: in its engine's
+    symbiont-llm-embed.service: engine in a namespace of its own: yes; embed.service: in its engine's; embed-vault.service: in its engine's; embed-studio.service: in its engine's
+    symbiont-llm-rerank.service: engine in a namespace of its own: yes; rerank.service: in its engine's; rerank-vault.service: in its engine's; rerank-studio.service: in its engine's
+    distinct engine namespaces: 3
+(11) systemd-analyze verify --recursive-errors=one on the twelve bridge units
+    exit 0; lines that name a bridge unit: 0; lines in all: 0
+(12) failed units in the instance: 
+    the manager's journal lines that name a proxy and an error: 0
+    processes of the instance left: 0
+## end 01:56:50Z

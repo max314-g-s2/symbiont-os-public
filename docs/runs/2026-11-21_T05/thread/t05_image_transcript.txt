@@ -1,0 +1,30 @@
+## the pinned cloud image and the customisation's package steps, read in the T05 thread's workspace on 2026-11-21 (UTC); nothing here ran on the box, the image was never booted, virt-customize was not run
+
+(1) the image, fetched 00:14:56 to 00:15:26 UTC from https://cloud-images.ubuntu.com/releases/noble/release-20261017/ubuntu-24.04-server-cloudimg-amd64.img
+    621284352 bytes; sha256 04e8f2461a16a44e78a370284471f29616cdd9baf1893df25807b71f985b6c94
+    gpgv: Signature made Sat Oct 17 20:33:10 2026 UTC
+    gpgv:                using RSA key D2EB44626FDDC30B513D5BB71A5D6C4C7DB87C81
+    gpgv: Good signature from "UEC Image Automatic Signing Key <cdimage@ubuntu.com>"
+    the manifest ubuntu-24.04-server-cloudimg-amd64.manifest: 664 packages, sha256 78d7da6ab1556daa6c0f685bf4e0e3da36395f170e8fad411d7ba032f14d08c2
+    from it: apt 2.8.3; cloud-init 26.1-0ubuntu1~24.04.1; linux-image-virtual 6.8.0-147.147; openssh-server 1:9.6p1-3ubuntu13.20; snapd 2.77.1+ubuntu24.04; systemd 255.4-1ubuntu8.18
+
+(2) partitions and free space: qemu-img convert -O raw (qemu-img 8.2.2), then inspect_image.py.txt
+    partition 14: start 1048576 bytes, size 4194304 bytes (4.0 MiB), type 21686148-6449-6e6f-744e-656564454649, name ''
+    partition 15: start 5242880 bytes, size 111149056 bytes (106.0 MiB), type c12a7328-f81f-11d2-ba4b-00a0c93ec93b, name ''
+    partition 16: start 116391936 bytes, size 957350400 bytes (913.0 MiB), type bc13c2ff-59e6-4262-a352-b275fd6f7172, name ''
+        ext4 label 'BOOT': block size 4096, 233728 blocks = 957349888 bytes; free 856776704 bytes (817.1 MiB), reserved for root 47865856 bytes; used 100573184 bytes; inodes 58496, free 57896
+    partition 1: start 1074790400 bytes, size 2683289088 bytes (2559.0 MiB), type 0fc63daf-8483-4772-8e79-3d69d8477de4, name ''
+        ext4 label 'cloudimg-rootfs': block size 4096, 655099 blocks = 2683285504 bytes; free 832643072 bytes (794.1 MiB), reserved for root 0 bytes; used 1850642432 bytes; inodes 327680, free 242613
+
+(3) files of the root filesystem, read with debugfs (e2fsprogs 1.47.0-2.4~exp1ubuntu4.1) at the partition's offset 1074790400
+    /etc/machine-id: Type: regular Mode: 0444, Size: 0 bytes
+    /etc/ssh: ssh_config ssh_config.d moduli sshd_config.d ssh_import_id sshd_config (no ssh_host_ file)
+    /etc/ssh/sshd_config.d/60-cloudimg-settings.conf: PasswordAuthentication no
+    /etc/netplan: 0 files
+    /etc/passwd, accounts with a uid of 1000 or more or with bash: root nobody
+    /usr/lib/cloud-init/ds-identify line 103: DI_DEFAULT_POLICY="search,found=all,maybe=none,notfound=${DI_DISABLED}"
+    /etc/cloud/cloud.cfg.d/90_dpkg.cfg: the datasource list begins datasource_list: [ NoCloud, ConfigDrive and ends in None
+    pollinate.service: Before=ssh.service After=network-online.target; /etc/default/pollinate: WAIT=10 SERVER="https://entropy.ubuntu.com/"
+    ssh.service: ExecStartPre=/usr/sbin/sshd -t
+    /var/lib/apt/lists: 26 files, 70914139 bytes, none of universe, multiverse or backports; noble main Packages: 7165069 bytes, stored unpacked
+    /etc/apt/sources.list.d/ubuntu.sources: Suites: noble noble-updates noble-backports Components: main universe restricted multiverse Suites: noble-security Components: main universe restricted multiverse

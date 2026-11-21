@@ -1,0 +1,24 @@
+the block arrived unchanged: yes
+branch task/T05 at 3f1b1b6, 13 commits ahead of 883c0cb; objects new on the branch: 210 {'blob': 126, 'commit': 13, 'tree': 71}
+read for the allowances: 1435 files of 883c0cb, 3 default subnets, 38 tokens and 12 networks that 883c0cb already holds
+host keys of the installed system read from the qube's known hosts, searched by value: 3
+the generic rule of the scanner (gitleaks 8.24.3) over the lines that 13 commits add, and over the range as one commit (530 hunks): 0 candidate(s), 0 ignored by .gitleaksignore
+the scanner's files on the branch: .gitleaksignore as expected (2 entries of the generic rule); no scanner config
+uncommitted files (changed, staged or untracked): 0
+archive files: 81 (the Wi-Fi name, keys and private key blocks only; the originals hold the login and the addresses by design)
+the pull request's body: 39299 bytes read
+control (every pattern finds its own value, and none finds a neighbour): ok
+the patterns are the ones the thread tested: yes
+  hit: an address outside the kept ranges, in a file outside the run folders x8 in blob 8773aab installer/tests/test_dev_install_t05.py, first at line 177
+  hit: a hardware address outside the documentation range x3 in blob 405a6ea installer/tests/test_kvm.py, first at line 13
+  hit: a hardware address outside the documentation range x1 in blob 87fca9e installer/tests/test_p06_kvm.py, first at line 715
+  hit: an address outside the kept ranges, in a file outside the run folders x1 in blob 87fca9e installer/tests/test_p06_kvm.py, first at line 705
+  hit: an address outside the kept ranges, in a file outside the run folders x8 in blob 3c67431 installer/tests/test_dev_install_t05.py, first at line 177
+  hit: an address outside the kept ranges, in a file outside the run folders x8 in blob 4f52070 installer/tests/test_dev_install_t05.py, first at line 177
+  hit: an address outside the kept ranges, in a file outside the run folders x8 in blob 5c4eb6e installer/tests/test_dev_install_t05.py, first at line 177
+  hit: an address outside the kept ranges, in a file outside the run folders x8 in blob 538f58c installer/tests/test_dev_install_t05.py, first at line 172
+  hit: a hardware address outside the documentation range x1 in blob b7dd2f4 installer/tests/test_p06_kvm.py, first at line 654
+  hit: an address outside the kept ranges, in a file outside the run folders x1 in blob b7dd2f4 installer/tests/test_p06_kvm.py, first at line 644
+  hit: a hardware address outside the documentation range x1 in blob 147cfc8 installer/tests/test_p06_kvm.py, first at line 429
+  hit: an address outside the kept ranges, in a file outside the run folders x1 in blob 147cfc8 installer/tests/test_p06_kvm.py, first at line 419
+RESULT: STOP

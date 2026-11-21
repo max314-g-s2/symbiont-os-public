@@ -1,0 +1,31 @@
+start 01:30:16
+== step 0: a base-like image whose machine id is emptied as the last operation (the plan pass 3)
+[   0.0] Examining the guest ...
+[  34.4] Truncating: /etc/machine-id
+[  34.4] SELinux relabelling
+[  34.8] Finishing off
+exit 0
+machine-id bytes in the base-like image: 0
+== step 1: a disk pass as the plan writes it (no truncate), here with the network on to see the appliance network
+[   0.0] Examining the guest ...
+[  44.9] Setting the machine ID in /etc/machine-id
+[  44.9] Setting the hostname: vault
+[  58.5] Running: ip -4 -br addr > /root/net.txt 2>&1; ip -4 route >> /root/net.txt 2>&1; grep -c . /etc/resolv.conf >> /root/net.txt; getent hosts archive.ubuntu.com >> /root/net.txt 2>&1; echo "getent exit $?" >> /root/net.txt
+[  59.8] SELinux relabelling
+[  60.5] Finishing off
+exit 0
+machine-id bytes after the disk pass without truncate: 33
+is it 32 hex digits and a newline: 1
+-- the appliance network as the guest saw it
+lo               UNKNOWN        127.0.0.1/8 
+getent exit 2
+== step 2: the same disk pass with --truncate /etc/machine-id as its last operation
+[   0.0] Examining the guest ...
+[  32.0] Setting the machine ID in /etc/machine-id
+[  32.1] Setting the hostname: vault
+[  44.0] Truncating: /etc/machine-id
+[  44.0] SELinux relabelling
+[  44.7] Finishing off
+exit 0
+machine-id bytes after the disk pass with truncate: 0
+end 01:35:27

@@ -1,0 +1,18 @@
+import re, subprocess, sys, pathlib
+repo = pathlib.Path("/home/claude/review/t05")
+base = "883c0cb686f6d62121f8fff07d05150c0eb79d96"
+diff = subprocess.run(["git", "diff", f"{base}..HEAD", "--", "docs/decision_log.md"], cwd=repo, capture_output=True, text=True, check=True).stdout
+added = "\n".join(l[1:] for l in diff.splitlines() if l.startswith("+") and not l.startswith("+++"))
+run = repo / "docs/runs/2026-11-21_T05"
+texts = {p.name: p.read_text(errors="replace") for p in sorted(run.iterdir()) if p.is_file()}
+alltext = "\n".join(texts.values())
+# numeric tokens: digits with optional decimals, at least 3 significant chars
+toks = sorted(set(re.findall(r"(?<![\w.:/-])\d[\d.:]*\d(?![\w-])", added)), key=lambda s: (len(s), s))
+missing = []
+for t in toks:
+    t2 = t.rstrip(".:")
+    where = [n for n, s in texts.items() if re.search(r"(?<![\d.])" + re.escape(t2) + r"(?![\d])", s)]
+    if not where:
+        missing.append(t2)
+    print(f"{t2:>28}  {len(where):3d}  {', '.join(where[:4])}")
+print("NOT FOUND IN THE RUN FOLDER:", missing)

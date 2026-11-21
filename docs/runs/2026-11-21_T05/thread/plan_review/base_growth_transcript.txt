@@ -1,0 +1,82 @@
+## the base image's growth: the plan's way (4.6 item 1) and the way of revision 1 (R1); the T05 thread's workspace on 2026-11-21 (Ubuntu 24.04 userland; guestfs-tools 1.52.0-2ubuntu5, libguestfs0t64 1:1.52.0-5ubuntu3, qemu-system-x86 1:8.2.2+ds-0ubuntu1.18, seabios 1.16.3-2; LIBGUESTFS_BACKEND=direct; QEMU under TCG, no KVM); the pinned image of D77; not the box
+## every boot: qemu-system-x86_64 -machine q35,accel=tcg -cpu max -m 2048 -smp 2 -nographic -drive file=<overlay>,if=virtio,format=qcow2 -nic none -no-reboot, with a time limit; the overlay is a qcow2 on the image under test, so no image is changed by its boot
+
+### (a) the plan's step, run from 01:10:35 UTC (the output as kept from that run)
+    $ qemu-img create -f qcow2 base.part 8G
+    $ virt-resize --expand /dev/sda1 /home/claude/ext/cloudimg/noble-20261017.img base.part
+    [   0.0] Examining /home/claude/ext/cloudimg/noble-20261017.img
+    **********
+    Summary of changes:
+    virt-resize: /dev/sda14: This partition will be left alone.
+    virt-resize: /dev/sda15: This partition will be left alone.
+    virt-resize: /dev/sda16: This partition will be left alone.
+    virt-resize: /dev/sda1: This partition will be resized from 2.5G to 7.0G.  The filesystem ext4 on /dev/sda1 will be expanded using the ‘resize2fs’ method.
+    **********
+    [  52.2] Setting up initial partition table on base.part
+    [ 102.2] Copying /dev/sda14
+    [ 102.8] Copying /dev/sda15
+    [ 104.8] Copying /dev/sda16
+    [ 118.9] Copying /dev/sda1
+    [ 190.9] Expanding /dev/sda1 (now /dev/sda4) using the ‘resize2fs’ method
+    virt-resize: Resize operation completed with no errors.  Before deleting the old disk, carefully check that the resized disk boots and works correctly.
+    exit 0
+    the partition table and the filesystems of base.part (inspect_image.py.txt):
+    partition 1: start 1048576 bytes, size 4194304 bytes (4.0 MiB), type 21686148-6449-6e6f-744e-656564454649, name 'primary'
+    partition 2: start 5242880 bytes, size 111149056 bytes (106.0 MiB), type c12a7328-f81f-11d2-ba4b-00a0c93ec93b, name 'primary'
+    partition 3: start 116391936 bytes, size 957350400 bytes (913.0 MiB), type bc13c2ff-59e6-4262-a352-b275fd6f7172, name 'primary'
+        ext4 label 'BOOT': block size 4096, 233728 blocks = 957349888 bytes; free 856776704 bytes (817.1 MiB), reserved for root 47865856 bytes; used 100573184 bytes; inodes 58496, free 57896
+    partition 4: start 1073807360 bytes, size 7514816512 bytes (7166.7 MiB), type 0fc63daf-8483-4772-8e79-3d69d8477de4, name 'primary'
+        ext4 label 'cloudimg-rootfs': block size 4096, 1834672 blocks = 7514816512 bytes; free 5509726208 bytes (5254.5 MiB), reserved for root 0 bytes; used 2005090304 bytes; inodes 917504, free 832437
+
+### (b) the result booted (t1.serial, whole, control characters removed)
+    SeaBIOS (version 1.16.3-debian-1.16.3-2)
+    Booting from Hard Disk...
+    error: no such partition.
+    Entering rescue mode...
+    grub rescue> qemu-system-x86_64: terminating on signal 15 from pid 11150 (timeout)
+
+### (c) control: the pinned image booted the same way (ctrl.serial, the lines that tell; 669 lines in all)
+    SeaBIOS (version 1.16.3-debian-1.16.3-2)
+    Booting from Hard Disk...
+    [    0.000000] Linux version 6.8.0-147-generic (buildd@lcy02-amd64-081) (x86_64-linux-gnu-gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, GNU ld (GNU Binutils for Ubuntu) 2.42) #147-Ubuntu SMP PREEMPT
+    [    0.000000] Command line: BOOT_IMAGE=/vmlinuz-6.8.0-147-generic root=LABEL=cloudimg-rootfs ro console=tty1 console=ttyS0
+    [   25.822285] EXT4-fs (vda1): mounted filesystem 59134bd0-a76f-4ea0-8e4a-770b2e1eafc2 ro with ordered data mode. Quota mode: none.
+    Welcome to Ubuntu 24.04.5 LTS!
+
+### (d) the way of R1, run again for this record at 01:59:49 UTC (the first run, from 01:16:19 UTC, made f1.qcow2, the image booted in (e))
+    $ qemu-img convert -O qcow2 /home/claude/ext/cloudimg/noble-20261017.img f1b.qcow2
+    exit 0
+    $ qemu-img resize f1b.qcow2 8G
+    Image resized.
+    $ virt-customize --no-network -a f1b.qcow2 --run-command 'growpart /dev/sda 1' --run-command 'resize2fs /dev/sda1'
+    [   0.0] Examining the guest ...
+    [  34.4] Setting a random seed
+    virt-customize: warning: random seed could not be set for this type of guest
+    [  34.7] Setting the machine ID in /etc/machine-id
+    [  34.7] Running: growpart /dev/sda 1
+    [  40.0] Running: resize2fs /dev/sda1
+    [  41.1] SELinux relabelling
+    [  41.6] Finishing off
+    exit 0
+    the partition table and the filesystems of f1b.qcow2:
+    partition 14: start 1048576 bytes, size 4194304 bytes (4.0 MiB), type 21686148-6449-6e6f-744e-656564454649, name ''
+    partition 15: start 5242880 bytes, size 111149056 bytes (106.0 MiB), type c12a7328-f81f-11d2-ba4b-00a0c93ec93b, name ''
+    partition 16: start 116391936 bytes, size 957350400 bytes (913.0 MiB), type bc13c2ff-59e6-4262-a352-b275fd6f7172, name ''
+        ext4 label 'BOOT': block size 4096, 233728 blocks = 957349888 bytes; free 856776704 bytes (817.1 MiB), reserved for root 47865856 bytes; used 100573184 bytes; inodes 58496, free 57896
+    partition 1: start 1074790400 bytes, size 7515127296 bytes (7167.0 MiB), type 0fc63daf-8483-4772-8e79-3d69d8477de4, name ''
+        ext4 label 'cloudimg-rootfs': block size 4096, 1834747 blocks = 7515123712 bytes; free 5510017024 bytes (5254.8 MiB), reserved for root 0 bytes; used 2005106688 bytes; inodes 917504, free 832433
+    the same lines for f1.qcow2, the first run's image: identical
+
+### (e) the grown image f1.qcow2 booted (f1.serial, the lines that tell; 1115 lines in all; the boot was ended by its time limit at the login prompt)
+    SeaBIOS (version 1.16.3-debian-1.16.3-2)
+    Booting from Hard Disk...
+    [    0.000000] Linux version 6.8.0-147-generic (buildd@lcy02-amd64-081) (x86_64-linux-gnu-gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, GNU ld (GNU Binutils for Ubuntu) 2.42) #147-Ubuntu SMP PREEMPT
+    [    0.000000] Command line: BOOT_IMAGE=/vmlinuz-6.8.0-147-generic root=LABEL=cloudimg-rootfs ro console=tty1 console=ttyS0
+    [   17.091665] EXT4-fs (vda1): mounted filesystem 59134bd0-a76f-4ea0-8e4a-770b2e1eafc2 ro with ordered data mode. Quota mode: none.
+    Welcome to Ubuntu 24.04.5 LTS!
+    [   33.137710] EXT4-fs (vda1): re-mounted 59134bd0-a76f-4ea0-8e4a-770b2e1eafc2 r/w.
+    [  OK  ] Reached target multi-user.target - Multi-User System.
+    [  OK  ] Reached target graphical.target - Graphical Interface.
+    ubuntu login: 
+
+## end 02:00:45 UTC

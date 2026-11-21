@@ -1,0 +1,48 @@
+the block arrived unchanged: yes
+branch task/T05 at 1d5f3cf; tokens that stop the check: 11 different {'a hardware address outside the documentation range': 5, 'an address outside the kept ranges, in a file outside the run folders': 6}
+searched for a trace of each: 2 originals of 2 run(s), 1 other file(s) of the archive, the qube's links: read, the qube's addresses: read, the qube's neighbours: read, the qube's ssh config and known hosts: read
+ 1. an address outside the kept ranges, in a file outside the run folders: 1.27.110.155 (global)
+      in 1 version(s) of installer/tests/test_dev_install_t05.py; at the head: line 178, 181
+        178: ("1.27.110.155 I srv  update: 198.18.0.5", "1.27.110.155 I srv  update: <ipv4>"),
+        181: "1.27.110.155",
+      in the originals (1) only as a stamp of the engine's log, before its level letter: no address
+ 2. an address outside the kept ranges, in a file outside the run folders: 172.30.5.9 (private)
+      in 1 version(s) of installer/tests/test_dev_install_t05.py; at the head: line 180
+        180: ("via 172.30.5.9", "via <ipv4>"),
+      no trace on the box or in the qube (but: originals with another address of its /24)
+ 3. an address outside the kept ranges, in a file outside the run folders: <withheld> (global)
+      in 1 version(s) of installer/tests/test_dev_install_t05.py; at the head: line 179
+        179: ("2.14.101.202 W srv  slot: <withheld>", "2.14.101.202"),
+      TRACE: in the originals
+ 4. an address outside the kept ranges, in a file outside the run folders: 198.18.0.5 (private)
+      in 1 version(s) of installer/tests/test_dev_install_t05.py; at the head: line 178
+        178: ("1.27.110.155 I srv  update: 198.18.0.5", "1.27.110.155 I srv  update: <ipv4>"),
+      no trace on the box or in the qube (but: other files of the archive)
+ 5. an address outside the kept ranges, in a file outside the run folders: 2.14.101.202 (global)
+      in 1 version(s) of installer/tests/test_dev_install_t05.py; at the head: line 179
+        179: ("2.14.101.202 W srv  slot: <withheld>", "2.14.101.202"),
+      in the originals (1) only as a stamp of the engine's log, before its level letter: no address
+ 6. a hardware address outside the documentation range: 52:54:00:aa:bb:01 (QEMU's prefix 52:54:00, locally administered)
+      in 2 version(s) of installer/tests/test_kvm.py; at the head: line 13
+        13: MACS = ("52:54:00:aa:bb:01", "52:54:00:aa:bb:03", "<withheld>")
+      no trace on the box or in the qube
+ 7. a hardware address outside the documentation range: 52:54:00:aa:bb:02 (QEMU's prefix 52:54:00, locally administered)
+      in 1 version(s) of installer/tests/test_kvm.py; at the head: not there
+      no trace on the box or in the qube
+ 8. a hardware address outside the documentation range: 52:54:00:aa:bb:03 (QEMU's prefix 52:54:00, locally administered)
+      in 1 version(s) of installer/tests/test_kvm.py; at the head: line 13
+        13: MACS = ("52:54:00:aa:bb:01", "52:54:00:aa:bb:03", "<withheld>")
+      no trace on the box or in the qube
+ 9. a hardware address outside the documentation range: <withheld> (another prefix, locally administered)
+      in 2 version(s) of installer/tests/test_kvm.py; at the head: line 13
+        13: MACS = ("52:54:00:aa:bb:01", "52:54:00:aa:bb:03", "<withheld>")
+      TRACE: in the qube's links
+10. a hardware address outside the documentation range: <withheld> (QEMU's prefix 52:54:00, locally administered)
+      in 2 version(s) of installer/tests/test_p06_kvm.py; at the head: line 37
+        37: <mac address='<withheld>'/>
+      TRACE: in the originals
+11. an address outside the kept ranges, in a file outside the run folders: 192.168.122.1 (libvirt's default network)
+      in 2 version(s) of installer/tests/test_p06_kvm.py; at the head: line 27
+        27: <ip address='192.168.122.1' netmask='255.255.255.0'>
+      no trace on the box or in the qube
+RESULT: 11 token(s), 3 with a trace, 8 without

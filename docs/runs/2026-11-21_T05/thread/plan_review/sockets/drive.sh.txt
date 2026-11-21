@@ -1,0 +1,79 @@
+#!/bin/bash
+# Drives the experiment from outside: every command runs inside the private instance through nsenter.
+set -u
+cd /home/claude/work/sockets
+ROLES="chat embed rerank"; INSTS="vault studio"
+LO_SOCKETS=""; PROXIES=""; B_SOCKETS=""; B_PROXIES=""
+for r in $ROLES; do LO_SOCKETS="$LO_SOCKETS symbiont-llm-proxy-$r.socket"; PROXIES="$PROXIES symbiont-llm-proxy-$r.service"; for i in $INSTS; do B_SOCKETS="$B_SOCKETS symbiont-llm-proxy-$r-$i.socket"; B_PROXIES="$B_PROXIES symbiont-llm-proxy-$r-$i.service"; done; done
+ENGINES="symbiont-llm.service symbiont-llm-embed.service symbiont-llm-rerank.service"
+./launch.sh > systemd.console 2>&1 &
+SPID=""
+for n in $(seq 1 60); do SPID=$(pgrep -f '^/usr/lib/systemd/systemd --system --unit=t05.target' | head -1); [ -n "$SPID" ] && break; sleep 0.5; done
+[ -n "$SPID" ] || { echo "the private systemd did not start"; tail -5 systemd.console; exit 1; }
+IN="nsenter --target $SPID --mount --net --pid --root --wd --"
+for n in $(seq 1 120); do [ "$($IN systemctl is-active t05.target 2>/dev/null)" = active ] && break; sleep 0.5; done
+[ "$($IN systemctl is-active t05.target 2>/dev/null)" = active ] || { echo "the instance does not answer systemctl: stop"; kill -9 $SPID; exit 1; }
+$IN test -f /opt/t04exp/get.py || { echo "the runner is not inside the instance's root: stop"; kill -9 $SPID; exit 1; }
+get() { $IN python3 -I /opt/t04exp/get.py "$@" 2>&1 | tr '\n' ' '; }
+codes() { # addr: health and models without and with the placeholder, on the three ports
+  for p in 8081 8082 8083; do printf '    %s:%s  /health %s /v1/models %s with the file %s\n' "$1" "$p" "$(get $1 $p /health)" "$(get $1 $p /v1/models)" "$(get $1 $p /v1/models withfile)"; done; }
+states() { for u in "$@"; do printf '    %-44s %s\n' "$u" "$($IN systemctl is-active $u 2>/dev/null)"; done; }
+ns() { for e in $ENGINES; do r=${e#symbiont-llm}; r=${r%.service}; r=${r#-}; [ -z "$r" ] && r=chat
+    ep=$($IN systemctl show -p MainPID --value $e); en=$($IN readlink /proc/$ep/ns/net 2>/dev/null)
+    line="    $e: engine in a namespace of its own: $([ -n "$en" ] && [ "$en" != "$MGR" ] && echo yes || echo NO)"
+    for u in symbiont-llm-proxy-$r.service symbiont-llm-proxy-$r-vault.service symbiont-llm-proxy-$r-studio.service; do
+      pp=$($IN systemctl show -p MainPID --value $u); if [ "$pp" = 0 ]; then v="not running"; else pn=$($IN readlink /proc/$pp/ns/net 2>/dev/null); [ "$pn" = "$en" ] && v="in its engine's" || v="ELSEWHERE"; fi
+      line="$line; ${u#symbiont-llm-proxy-}: $v"; done; echo "$line"; done
+  echo "    distinct engine namespaces: $(for e in $ENGINES; do ep=$($IN systemctl show -p MainPID --value $e); $IN readlink /proc/$ep/ns/net; done | sort -u | wc -l)"; }
+MGR=$($IN readlink /proc/1/ns/net)
+echo "## the plan's bridge sockets (4.11) beside phase 04's units, under a private systemd; the T05 thread's workspace, $(date -u '+%Y-%m-%dT%H:%M:%SZ'); systemd $(dpkg-query -W -f='${Version}' systemd); stand-ins for the engine, not llama-server; not the box"
+echo "(1) after the start of the target (the sockets as sockets.target would start them; no interface holds a gateway address yet)"
+echo "    addresses in the manager's namespace: $($IN ip -4 -br addr | awk '{print $1, $3}' | tr '\n' ';')"
+states $LO_SOCKETS $B_SOCKETS $ENGINES
+echo "    listeners: $($IN ss -H -tln | awk '{print $4}' | sort | tr '\n' ' ')"
+echo "(2) a gateway address before any interface holds it"
+echo "    192.168.100.1:8081 /health: $(get 192.168.100.1 8081 /health)"
+echo "(3) loopback, phase 04's sockets"
+codes 127.0.0.1
+echo "(4) the Vault's bridge appears with its address (a veth stand-in named virbr1)"
+$IN ip link add virbr1 type veth peer name virbr1-p && $IN ip addr add 192.168.100.1/24 dev virbr1 && $IN ip link set virbr1 up && $IN ip link set virbr1-p up; echo "    exit $?"
+codes 192.168.100.1
+echo "(5) the Studio's bridge appears (virbr2)"
+$IN ip link add virbr2 type veth peer name virbr2-p && $IN ip addr add 192.168.200.1/24 dev virbr2 && $IN ip link set virbr2 up && $IN ip link set virbr2-p up; echo "    exit $?"
+codes 192.168.200.1
+echo "(6) the proxies and their namespaces"
+states $PROXIES $B_PROXIES
+ns
+echo "(7) the Studio's network stops: its bridge and address go; then it starts again"
+$IN ip link del virbr2; echo "    removed: exit $?"
+states symbiont-llm-proxy-chat-studio.socket symbiont-llm-proxy-embed-studio.socket symbiont-llm-proxy-rerank-studio.socket
+echo "    192.168.200.1:8081 /health: $(get 192.168.200.1 8081 /health)"
+echo "    192.168.100.1:8081 /health (the Vault meanwhile): $(get 192.168.100.1 8081 /health)"
+$IN ip link add virbr2 type veth peer name virbr2-p && $IN ip addr add 192.168.200.1/24 dev virbr2 && $IN ip link set virbr2 up && $IN ip link set virbr2-p up; echo "    back: exit $?"
+codes 192.168.200.1
+echo "(8) systemctl restart symbiont-llm.service while its three proxies run"
+$IN systemctl restart symbiont-llm.service; echo "    exit $?"
+states symbiont-llm.service symbiont-llm-proxy-chat.service symbiont-llm-proxy-chat-vault.service symbiont-llm-proxy-chat-studio.service symbiont-llm-proxy-chat.socket symbiont-llm-proxy-chat-vault.socket symbiont-llm-proxy-chat-studio.socket
+for a in 127.0.0.1 192.168.100.1 192.168.200.1; do echo "    $a:8081 /health $(get $a 8081 /health) /v1/models $(get $a 8081 /v1/models)"; done
+ns
+echo "(9) the engine killed (SIGKILL); Restart=on-failure"
+$IN systemctl kill -s KILL symbiont-llm.service; echo "    exit $?"; sleep 1
+for a in 127.0.0.1 192.168.100.1 192.168.200.1; do echo "    $a:8081 /health $(get $a 8081 /health)"; done
+states symbiont-llm.service symbiont-llm-proxy-chat.socket symbiont-llm-proxy-chat-vault.socket symbiont-llm-proxy-chat-studio.socket
+T0=$(date +%s); for n in $(seq 1 80); do [ "$($IN systemctl is-active symbiont-llm.service 2>/dev/null)" = active ] && break; sleep 0.5; done
+echo "    the engine is active again after $(( $(date +%s) - T0 )) s (RestartSec=5 and the stand-in's start)"
+for a in 127.0.0.1 192.168.100.1 192.168.200.1; do echo "    $a:8081 /health $(get $a 8081 /health) /v1/models $(get $a 8081 /v1/models)"; done
+states symbiont-llm-proxy-chat.service symbiont-llm-proxy-chat-vault.service symbiont-llm-proxy-chat-studio.service
+echo "(10) the order of the plan's step 55 (stop) and step 61 (start)"
+$IN systemctl stop $B_SOCKETS $B_PROXIES $LO_SOCKETS $PROXIES $ENGINES; echo "    stop: exit $?"
+echo "    active units among the 21 after the stop: $(for u in $B_SOCKETS $B_PROXIES $LO_SOCKETS $PROXIES $ENGINES; do $IN systemctl is-active $u; done | grep -c '^active')"
+echo "    listeners: $($IN ss -H -tln | awk '{print $4}' | sort | tr '\n' ' ')"
+$IN systemctl start $LO_SOCKETS $B_SOCKETS $ENGINES; echo "    start: exit $?"
+codes 127.0.0.1; codes 192.168.100.1; codes 192.168.200.1
+ns
+echo "(11) systemd-analyze verify --recursive-errors=one on the twelve bridge units"
+( cd /; $IN sh -c "cd /etc/systemd/system && systemd-analyze verify --recursive-errors=one $B_SOCKETS $B_PROXIES" ) > verify.out 2>&1; echo "    exit $?; lines that name a bridge unit: $(grep -c -E 'symbiont-llm-proxy-(chat|embed|rerank)-(vault|studio)' verify.out); lines in all: $(wc -l < verify.out)"
+echo "(12) failed units in the instance: $($IN systemctl --failed --no-legend | awk '{print $1}' | tr '\n' ' ')"
+echo "    the manager's journal lines that name a proxy and an error: $(grep -c -i -E 'symbiont-llm-proxy.*(fail|error|refus)' systemd.console)"
+kill -9 $SPID 2>/dev/null; sleep 1; echo "    processes of the instance left: $(pgrep -f 'engine_standin|systemd-socket-proxyd|unit=t05.target' | wc -l)"
+echo "## end $(date -u '+%H:%M:%SZ')"

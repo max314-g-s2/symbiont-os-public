@@ -1,0 +1,16 @@
+#!/usr/bin/env python3
+# one GET with a limit; prints the status code or the error; "withfile" sends the placeholder from the stand-in's file
+import sys, urllib.request, urllib.error
+addr, port, path = sys.argv[1], sys.argv[2], sys.argv[3]
+req = urllib.request.Request("http://%s:%s%s" % (addr, port, path))
+if len(sys.argv) > 4 and sys.argv[4] == "withfile":
+    v = [l.strip() for l in open("/etc/symbiont/secrets/engine-api-key") if l.strip() and not l.startswith("#")][0]
+    req.add_header("Authorization", "Bearer " + v)
+try:
+    with urllib.request.urlopen(req, timeout=25) as r:
+        print(r.status)
+except urllib.error.HTTPError as e:
+    print(e.code)
+except Exception as e:
+    r = getattr(e, "reason", e)
+    print("%s: %s" % (type(r).__name__, str(r)[:70]))

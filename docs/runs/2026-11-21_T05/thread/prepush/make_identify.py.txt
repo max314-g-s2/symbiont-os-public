@@ -1,0 +1,148 @@
+#!/usr/bin/env python3
+"""T05 companion thread: a second block for Max, for a stop of the check before the push by shape.
+The check names kind, file and line of what it found and never the value, so the thread cannot judge a
+hardware address or an address in a test file from its output. This block finds the same tokens with the
+check's own code (the shapes and the allowances are cut out of the check's template, not typed again),
+then looks for a trace of each on the box or in the qube: in the unredacted originals of every run, in the
+qube's links, addresses and neighbours, in its ssh config and known hosts. A token with a trace is real:
+its value is withheld. A token without a trace is printed with its line, so that the thread can say what
+it is. It changes nothing and holds none of the values that are in the chat only.
+Usage: make_identify.py <the check's template> <block out> HEAD=<hash> MACS=<a,b>"""
+import hashlib, pathlib, sys
+
+src = pathlib.Path(sys.argv[1]).read_text()
+kv = dict(a.split("=", 1) for a in sys.argv[3:])
+
+
+def cut(start, end):
+    a, b = src.index(start), src.index(end)
+    assert src.count(start) == 1 and src.count(end) == 1 and a < b, (start, end)
+    return src[a:b]
+
+
+body = (
+    "import hashlib, ipaddress, os, pathlib, re, subprocess, sys\n"
+    + cut("BRANCH, BASE, HEAD_EXPECTED = ", 'PUSHED = "@PUSHED@"')
+    + cut("home = pathlib.Path(", "archive = home /")
+    + cut("ALLOWED_MACS = (@MACS@)", "def host_fingerprints():")
+    + cut('KEY = "the shape of a key"', "GL = re.compile(")
+    + cut("DOC4 = [ipaddress.ip_network(n)", 'TESTED = "@TESTED@"')
+    + cut("def git(*args, data=None, check=True):", "hits = []\n")
+    + r'''LIBVIRT_DEFAULT = ipaddress.ip_network("192.168.122.0/24")
+branch = git("branch", "--show-current").decode().strip()
+head = git("rev-parse", "HEAD").decode().strip()
+rows = git("rev-list", "--objects", BASE + "..HEAD").decode("utf-8", "surrogateescape").splitlines()
+paths = dict((r.partition(" ")[0], r.partition(" ")[2]) for r in rows)
+found = {}
+for sha, typ, body in read_objects(list(paths)):
+    path = paths[sha]
+    if typ == "commit":
+        header, _, message = body.partition(b"\n\n")
+        body = SIGNATURE.sub(b"", header + b"\n") + b"\n" + message
+    if typ in ("blob", "commit"):
+        for name, tok, _, net24 in shapes(body, not path.startswith(RUN_FOLDERS)):
+            if (name, tok) not in main_holds and net24 not in main_nets:
+                found.setdefault((name, tok), {}).setdefault(path or "a commit message", []).append(sha)
+def finder(name, tok):
+    if name == MACN:
+        return re.compile(rb"(?<![0-9a-f:-])" + re.escape(tok).replace(rb":", rb"[:-]") + rb"(?![0-9a-f:-])")
+    if name == V4N:
+        return re.compile(rb"(?<![0-9.])" + re.escape(tok) + rb"(?![0-9])(?!\.[0-9])")
+    return re.compile(re.escape(tok.lower()))
+def output_of(*cmd):
+    try:
+        return subprocess.run(cmd, capture_output=True, timeout=20).stdout.lower()
+    except (OSError, subprocess.SubprocessError):
+        return None
+places = {"the qube's links": output_of("ip", "-o", "link"), "the qube's addresses": output_of("ip", "-o", "addr"), "the qube's neighbours": output_of("ip", "neigh")}
+ssh_files = [p for p in (home / ".ssh" / n for n in ("config", "known_hosts", "known_hosts.old")) if p.is_file()]
+places["the qube's ssh config and known hosts"] = b"\n".join(p.read_bytes().lower() for p in ssh_files) if ssh_files else None
+arch = home / "symbiont-archive"
+everything = sorted(p for p in arch.rglob("*") if p.is_file()) if arch.is_dir() else []
+originals = [p for p in everything if p.relative_to(arch).parts[0].endswith("-fetched")]
+others = [p for p in everything if p not in originals]
+finders = {key: finder(*key) for key in found}
+nets = {key: re.compile(rb"(?<![0-9.])" + re.escape(key[1].rsplit(b".", 1)[0]) + rb"\.[0-9]{1,3}(?![0-9])") for key in found if key[0] == V4N}
+trace = {key: {} for key in found}
+not_a_stamp = set()
+for group, files in (("the originals", originals), ("other files of the archive", others)):
+    for p in files:
+        data = p.read_bytes().lower()
+        for key in found:
+            ends = [m.end() for m in finders[key].finditer(data)]
+            if ends:
+                trace[key][group] = trace[key].get(group, 0) + 1
+                if group == "the originals" and not all(re.match(rb" [iwed] ", data[e : e + 3]) for e in ends):
+                    not_a_stamp.add(key)
+            elif group == "the originals" and key in nets and nets[key].search(data):
+                trace[key]["originals with another address of its /24"] = trace[key].get("originals with another address of its /24", 0) + 1
+for place, data in places.items():
+    for key in found:
+        if data is not None and finders[key].search(data):
+            trace[key][place] = 1
+def only_a_stamp(key):
+    return key[0] == V4N and set(trace[key]) - {"other files of the archive", "originals with another address of its /24"} == {"the originals"} and key not in not_a_stamp
+def is_real(key):
+    return bool(set(trace[key]) - {"other files of the archive", "originals with another address of its /24"}) and not only_a_stamp(key)
+def note(name, tok):
+    if name == MACN:
+        first = int(tok[:2], 16)
+        return ("QEMU's prefix 52:54:00" if tok.startswith(b"52:54:00:") else "another prefix") + (", locally administered" if first & 2 else ", a vendor's block")
+    if name == V4N:
+        a = ipaddress.IPv4Address(tok.decode())
+        return "libvirt's default network" if a in LIBVIRT_DEFAULT else "private" if a.is_private else "global" if a.is_global else "special"
+    return ""
+def printable(key):
+    name, tok = key
+    if name == V4N and ipaddress.IPv4Address(tok.decode()) in LIBVIRT_DEFAULT:
+        return True
+    return name in (MACN, V4N) and not is_real(key)
+kinds = {}
+for name, _ in found:
+    kinds[name] = kinds.get(name, 0) + 1
+runs = sorted({p.relative_to(arch).parts[0] for p in originals})
+print(f"branch {branch} at {head[:7]}; tokens that stop the check: {len(found)} different {dict(sorted(kinds.items()))}")
+print(f"searched for a trace of each: {len(originals)} originals of {len(runs)} run(s), {len(others)} other file(s) of the archive, " + ", ".join(f"{place}: {'read' if data is not None else 'NOT read'}" for place, data in places.items()))
+withheld = [finders[key] for key in found if not printable(key)]
+for n, key in enumerate(sorted(found, key=lambda k: (sorted(found[k])[0], k[0], k[1])), 1):
+    name, tok = key
+    shown_value = tok.decode("ascii", "replace") if printable(key) else "<withheld>"
+    print(f"{n:2}. {name}: {shown_value} ({note(name, tok)})")
+    for path, shas in sorted(found[key].items()):
+        at_head = git("show", "HEAD:" + path, check=False) if path != "a commit message" else b""
+        numbers = [i for i, row in enumerate(at_head.split(b"\n"), 1) if finders[key].search(row.lower())]
+        print(f"      in {len(shas)} version(s) of {path}; at the head: " + (("line " + ", ".join(map(str, numbers[:12]))) if numbers else "not there"))
+        for i in numbers[:12]:
+            row = at_head.split(b"\n")[i - 1]
+            for w in withheld:
+                row = re.sub(w.pattern, b"<withheld>", row, flags=re.I)
+            print(f"        {i}: " + row.strip()[:220].decode("utf-8", "replace"))
+    real = ", ".join(f"{place} ({count})" if count > 1 else place for place, count in sorted(trace[key].items()))
+    if only_a_stamp(key):
+        print(f"      in the originals ({trace[key]['the originals']}) only as a stamp of the engine's log, before its level letter: no address")
+    else:
+        print("      " + ("TRACE: in " + real if is_real(key) else "no trace on the box or in the qube" + ((" (but: " + real + ")") if real else "")))
+problems = []
+if branch != BRANCH:
+    problems.append("the branch is not " + BRANCH)
+if not head.startswith(HEAD_EXPECTED):
+    problems.append("the head is not " + HEAD_EXPECTED[:7])
+if not originals:
+    problems.append("no originals found: a token cannot be told from a real one")
+for p in problems:
+    print("  problem:", p)
+with_trace = sum(1 for key in found if is_real(key))
+print(f"RESULT: {len(found)} token(s), {with_trace} with a trace, {len(found) - with_trace} without" + ("; STOP, see the problems" if problems else ""))
+'''
+)
+body = body.replace("@HEAD@", kv["HEAD"])
+body = body.replace("(@MACS@)", "(" + "".join('b"%s", ' % m.lower() for m in kv.get("MACS", "").split(",") if m) + ")")
+assert "@" + "HEAD@" not in body and "@MACS@" not in body and "@TESTED@" not in body and "LOGIN" not in body and "value_pats" not in body
+compile(body, "identify", "exec")
+digest = hashlib.sha256(body.encode()).hexdigest()[:16]
+first = ("cd ~/symbiont-os && python3 -I -c 'import hashlib, sys; s = sys.stdin.read(); ok = hashlib.sha256(s.encode()).hexdigest()[:16] == \"%s\"; "
+         "print(\"the block arrived unchanged:\", \"yes\" if ok else \"NO\"); "
+         "exec(compile(s, \"identify\", \"exec\"), {\"__name__\": \"__main__\"}) if ok else sys.exit(\"RESULT: STOP (the block arrived changed: copy it again)\")' <<'PY'\n") % digest
+block = first + body + "PY\n"
+pathlib.Path(sys.argv[2]).write_text(block)
+print("body", digest, "| block sha256", hashlib.sha256(block.encode()).hexdigest(), len(block.encode()), "bytes,", block.count("\n"), "lines")

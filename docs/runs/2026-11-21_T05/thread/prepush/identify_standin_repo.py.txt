@@ -1,0 +1,32 @@
+#!/usr/bin/env python3
+"""T05 companion thread: a stand-in for the identifying block (make_identify.py): test files with tokens of the
+kinds the check stopped on, some made up and some with a trace in the stand-in's originals or in the
+workspace's own links. Saved after its first run at 08:55 UTC, where it stood inline in the thread's shell.
+Usage: identify_standin_repo.py <stand-in home> <a hardware address of the workspace's own links>
+       (in a clone under that home, on a new branch task/T05 from the base; makes two commits)"""
+import pathlib, subprocess, sys
+
+h, own = pathlib.Path(sys.argv[1]), sys.argv[2]
+
+
+def commit(m):
+    for a in (("add", "-A"), ("commit", "-q", "-m", m)):
+        subprocess.run(["git", "-c", "user.name=thread", "-c", "user.email=thread@example.invalid", "-c", "commit.gpgsign=false", *a], check=True, capture_output=True)
+
+
+t = pathlib.Path("installer/tests")
+(t / "test_kvm.py").write_text("\n" * 12 + 'MACS = ("52:54:00:aa:bb:01", "52:54:00:AA:BB:02", "%s")\n' % own + "x = 1\n")
+(t / "test_p06_kvm.py").write_text("\n" * 19 + "DEFAULT = '''<network>\n  <name>default</name>\n  <ip address='192.168.122.1' netmask='255.255.255.0'>\n" + "  <!-- x -->\n" * 9 + "  <mac address='52:54:00:6b:3c:58'/>\n</network>'''\n")
+(t / "test_dev_install_t05.py").write_text("\n" * 176 + 'CASES = [\n    ("1.27.110.155 I srv  update: 198.18.0.5", "1.27.110.155 I srv  update: <ipv4>"),\n'
+    '    ("2.14.101.202 W srv  slot: 185.125.190.36", "2.14.101.202"),\n    ("via 172.30.5.9", "via <ipv4>"),\n    "1.27.110.155",\n]\n')
+commit("one")
+(t / "test_kvm.py").write_text("\n" * 12 + 'MACS = ("52:54:00:aa:bb:01", "52:54:00:aa:bb:03", "%s")\n' % own + "x = 2\n")
+p = t / "test_p06_kvm.py"
+p.write_text("# moved\n" * 5 + p.read_text())
+commit("two")
+for d in ("symbiont-archive/t05-fetched", "symbiont-archive/t04-fetched", ".ssh"):
+    (h / d).mkdir(parents=True, exist_ok=True)
+(h / "symbiont-archive/t05-fetched/probe-net.txt").write_text("<mac address='52:54:00:6B:3C:58'/>\ninet 172.30.5.1/24\nConnecting to 185.125.190.36:80\n")
+(h / "symbiont-archive/t04-fetched/probe-engine-journal.txt").write_text("Nov 20 box symbiont-llm[1]: 1.27.110.155 I srv  load\nNov 20 box symbiont-llm[1]: 2.14.101.202 W srv  slow\n")
+(h / "symbiont-archive/t05-pr-body.md").write_text("the test masks 198.18.0.5\n")
+(h / ".ssh/config").write_text("Host box\n    HostName 10.10.10.1\n")

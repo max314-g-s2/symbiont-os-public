@@ -1,0 +1,38 @@
+the block arrived unchanged: yes
+branch task/T05 at 3f1b1b6; tokens that stop the check: 7 different {'a hardware address outside the documentation range': 3, 'an address outside the kept ranges, in a file outside the run folders': 4}
+searched for a trace of each: 767 originals of 4 run(s), 258 other file(s) of the archive, the qube's links: read, the qube's addresses: read, the qube's neighbours: read, the qube's ssh config and known hosts: read
+ 1. an address outside the kept ranges, in a file outside the run folders: 1.23.145.201 (global)
+      in 20 version(s) of installer/tests/test_dev_install_t05.py; at the head: line 177, 180, 186, 187
+        177: "llama-server[4242]: 1.23.145.201 I srv  load_model: from 203.0.113.9 and 198.18.7.200"
+        180: self.assertIn("1.23.145.201 I srv", out)
+        186: self.assertNotIn("1.23.145.201", dev.redact_text("to 1.23.145.201 X done"))
+        187: self.assertNotIn("1.23.145.201", dev.redact_text("to 1.23.145.201"))
+      no trace on the box or in the qube
+ 2. an address outside the kept ranges, in a file outside the run folders: 12.34.145.201 (global)
+      in 10 version(s) of installer/tests/test_dev_install_t05.py; at the head: line 184
+        184: self.assertIn(f"12.34.145.201 {level} ", dev.redact_text(f"x 12.34.145.201 {level} y"))
+      no trace on the box or in the qube
+ 3. an address outside the kept ranges, in a file outside the run folders: 198.18.7.200 (private)
+      in 10 version(s) of installer/tests/test_dev_install_t05.py; at the head: line 177, 181
+        177: "llama-server[4242]: 1.23.145.201 I srv  load_model: from 203.0.113.9 and 198.18.7.200"
+        181: self.assertNotIn("198.18.7.200", out)
+      no trace on the box or in the qube
+ 4. a hardware address outside the documentation range: 52:54:00:00:00:00 (QEMU's prefix 52:54:00, locally administered)
+      in 1 version(s) of installer/tests/test_kvm.py; at the head: line 13
+        13: <mac address='52:54:00:00:00:00'/>
+      no trace on the box or in the qube
+ 5. a hardware address outside the documentation range: 52:54:00:00:01:02 (QEMU's prefix 52:54:00, locally administered)
+      in 1 version(s) of installer/tests/test_kvm.py; at the head: line 68
+        68: two = self.text.replace("</dhcp>", "<host mac='52:54:00:00:01:02' ip='x'/></dhcp>")
+      no trace on the box or in the qube
+ 6. a hardware address outside the documentation range: 52:54:00:00:09:09 (QEMU's prefix 52:54:00, locally administered)
+      in 1 version(s) of installer/tests/test_kvm.py; at the head: line 60
+        60: "reservation_matches": ("52:54:00:00:01:01", "52:54:00:00:09:09"),
+      in 3 version(s) of installer/tests/test_p06_kvm.py; at the head: line 715
+        715: "xml": kvm.render_network(studio).replace(studio.mac, "52:54:00:00:09:09"),
+      no trace on the box or in the qube
+ 7. an address outside the kept ranges, in a file outside the run folders: 10.20.30.0 (private)
+      in 3 version(s) of installer/tests/test_p06_kvm.py; at the head: line 705
+        705: cfg = parse_config(dict(MINIMAL, lan_subnet="10.20.30.0/24"))
+      no trace on the box or in the qube
+RESULT: 7 token(s), 0 with a trace, 7 without

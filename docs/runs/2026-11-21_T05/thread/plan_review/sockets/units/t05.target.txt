@@ -1,0 +1,3 @@
+[Unit]
+Description=T05 thread experiment: the loopback sockets of phase 04, the six bridge sockets of the plan, the three engine stand-ins
+Wants=symbiont-llm-proxy-chat.socket symbiont-llm-proxy-embed.socket symbiont-llm-proxy-rerank.socket symbiont-llm-proxy-chat-vault.socket symbiont-llm-proxy-chat-studio.socket symbiont-llm-proxy-embed-vault.socket symbiont-llm-proxy-embed-studio.socket symbiont-llm-proxy-rerank-vault.socket symbiont-llm-proxy-rerank-studio.socket symbiont-llm.service symbiont-llm-embed.service symbiont-llm-rerank.service

@@ -1,0 +1,10 @@
+import errno, socket, sys
+addr, port = sys.argv[1], int(sys.argv[2])
+s = socket.socket(); s.settimeout(float(sys.argv[3]) if len(sys.argv) > 3 else 2.0)
+try:
+    code = s.connect_ex((addr, port))
+except TimeoutError:
+    code = errno.ETIMEDOUT
+except OSError as e:
+    code = e.errno
+print("answered" if code == 0 else "refused" if code == errno.ECONNREFUSED else "no answer" if code in (errno.ETIMEDOUT, errno.EAGAIN, errno.EINPROGRESS) else "unreachable (%s)" % errno.errorcode.get(code, code))

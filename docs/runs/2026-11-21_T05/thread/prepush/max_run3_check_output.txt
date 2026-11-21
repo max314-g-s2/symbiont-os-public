@@ -1,0 +1,13 @@
+the block arrived unchanged: yes
+branch task/T05 at 3f1b1b6, 13 commits ahead of 883c0cb; objects new on the branch: 210 {'blob': 126, 'commit': 13, 'tree': 71}
+read for the allowances: 1435 files of 883c0cb, 3 default subnets, 38 tokens and 12 networks that 883c0cb already holds
+host keys of the installed system read from the qube's known hosts, searched by value: 3
+allowed by name, each after the thread's judgement: 5 hardware addresses, 4 addresses
+the generic rule of the scanner (gitleaks 8.24.3) over the lines that 13 commits add, and over the range as one commit (530 hunks): 0 candidate(s), 0 ignored by .gitleaksignore
+the scanner's files on the branch: .gitleaksignore as expected (2 entries of the generic rule); no scanner config
+uncommitted files (changed, staged or untracked): 0
+archive files: 81 (the Wi-Fi name, keys and private key blocks only; the originals hold the login and the addresses by design)
+the pull request's body: 39299 bytes read
+control (every pattern finds its own value, and none finds a neighbour): ok
+the patterns are the ones the thread tested: yes
+RESULT: clean

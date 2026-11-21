@@ -1,0 +1,56 @@
+#!/bin/bash
+# The manager re-executes itself (what the systemd package's postinst does on an upgrade: systemctl daemon-reexec) while the engine
+# stand-ins and their nine proxies run. Same launcher, units and helpers as drive.sh. Not the box; the same version before and after.
+set -u
+cd /home/claude/work/sockets
+ROLES="chat embed rerank"; INSTS="vault studio"
+LO_SOCKETS=""; PROXIES=""; B_SOCKETS=""; B_PROXIES=""
+for r in $ROLES; do LO_SOCKETS="$LO_SOCKETS symbiont-llm-proxy-$r.socket"; PROXIES="$PROXIES symbiont-llm-proxy-$r.service"; for i in $INSTS; do B_SOCKETS="$B_SOCKETS symbiont-llm-proxy-$r-$i.socket"; B_PROXIES="$B_PROXIES symbiont-llm-proxy-$r-$i.service"; done; done
+ENGINES="symbiont-llm.service symbiont-llm-embed.service symbiont-llm-rerank.service"
+ALL="$LO_SOCKETS $B_SOCKETS $ENGINES $PROXIES $B_PROXIES"
+./launch.sh > systemd.reexec.console 2>&1 &
+SPID=""
+for n in $(seq 1 60); do SPID=$(pgrep -f '^/usr/lib/systemd/systemd --system --unit=t05.target' | head -1); [ -n "$SPID" ] && break; sleep 0.5; done
+[ -n "$SPID" ] || { echo "the private systemd did not start"; exit 1; }
+IN="nsenter --target $SPID --mount --net --pid --root --wd --"
+for n in $(seq 1 120); do [ "$($IN systemctl is-active t05.target 2>/dev/null)" = active ] && break; sleep 0.5; done
+$IN test -f /opt/t04exp/get.py || { echo "the runner is not inside the instance's root: stop"; kill -9 $SPID; exit 1; }
+get() { $IN python3 -I /opt/t04exp/get.py "$@" 2>&1 | tr '\n' ' '; }
+allcodes() { n=0; ok=0; for a in 127.0.0.1 192.168.100.1 192.168.200.1; do for p in 8081 8082 8083; do n=$((n+1)); h=$(get $a $p /health); m=$(get $a $p /v1/models); w=$(get $a $p /v1/models withfile); [ "$h$m$w" = "200 401 200 " ] && ok=$((ok+1)) || echo "    $a:$p gave: $h/ $m/ $w"; done; done; echo "    sockets that answer /health 200, /v1/models 401 and 200 with the file: $ok of $n"; }
+active() { c=0; t=0; for u in "$@"; do t=$((t+1)); [ "$($IN systemctl is-active $u 2>/dev/null)" = active ] && c=$((c+1)); done; echo "$c of $t"; }
+pids() { for u in $ENGINES $PROXIES $B_PROXIES; do $IN systemctl show -p MainPID --value $u; done | tr '\n' ' '; }
+nsline() { MGR=$($IN readlink /proc/1/ns/net); good=0; tot=0; for e in $ENGINES; do r=${e#symbiont-llm}; r=${r%.service}; r=${r#-}; [ -z "$r" ] && r=chat
+    ep=$($IN systemctl show -p MainPID --value $e); en=$($IN readlink /proc/$ep/ns/net 2>/dev/null)
+    for u in symbiont-llm-proxy-$r.service symbiont-llm-proxy-$r-vault.service symbiont-llm-proxy-$r-studio.service; do tot=$((tot+1)); pp=$($IN systemctl show -p MainPID --value $u); [ "$pp" != 0 ] && [ -n "$en" ] && [ "$en" != "$MGR" ] && [ "$($IN readlink /proc/$pp/ns/net 2>/dev/null)" = "$en" ] && good=$((good+1)); done; done
+  echo "    proxies running in their engine's namespace, which is not the manager's: $good of $tot; distinct engine namespaces: $(for e in $ENGINES; do ep=$($IN systemctl show -p MainPID --value $e); $IN readlink /proc/$ep/ns/net; done | sort -u | wc -l)"; }
+echo "## a re-exec of the manager under the running stand-ins and proxies; the T05 thread's workspace, $(date -u '+%Y-%m-%dT%H:%M:%SZ'); systemd $(dpkg-query -W -f='${Version}' systemd) before and after; stand-ins for the engine; not the box, and not an upgrade from one version to another"
+$IN ip link add virbr1 type veth peer name virbr1-p && $IN ip addr add 192.168.100.1/24 dev virbr1 && $IN ip link set virbr1 up && $IN ip link set virbr1-p up
+$IN ip link add virbr2 type veth peer name virbr2-p && $IN ip addr add 192.168.200.1/24 dev virbr2 && $IN ip link set virbr2 up && $IN ip link set virbr2-p up
+echo "(1) before: every socket used once, so all nine proxies run"
+allcodes; echo "    units active: $(active $ALL)"; nsline
+P0=$(pids); C0=$($IN sh -c "tr '\\0' ' ' < /proc/1/cmdline")
+echo "(2) systemctl daemon-reexec"
+$IN systemctl daemon-reexec; echo "    exit $?"
+for n in $(seq 1 60); do [ "$($IN systemctl is-active t05.target 2>/dev/null)" = active ] && break; sleep 0.5; done
+sleep 1; C1=$($IN sh -c "tr '\\0' ' ' < /proc/1/cmdline"); echo "    the manager's command line now carries --deserialize, the mark of a re-executed manager: $(echo "$C1" | grep -c -- '--deserialize'); before it did: $(echo "$C0" | grep -c -- '--deserialize'); it is still process 1 of the instance: $($IN cat /proc/1/comm)"
+echo "    units active: $(active $ALL)"
+P1=$(pids); [ "$P0" = "$P1" ] && echo "    the twelve main processes are the same as before: yes" || echo "    the twelve main processes are the same as before: NO"
+nsline; allcodes
+echo "(3) after the re-exec, a proxy that starts anew still joins its engine's namespace"
+$IN systemctl stop symbiont-llm-proxy-chat.service symbiont-llm-proxy-chat-vault.service symbiont-llm-proxy-embed-studio.service; echo "    three proxies stopped: exit $?"
+echo "    their sockets: $(active symbiont-llm-proxy-chat.socket symbiont-llm-proxy-chat-vault.socket symbiont-llm-proxy-embed-studio.socket) active"
+allcodes; nsline
+P2=$(pids); [ "$P1" != "$P2" ] && echo "    new proxy processes took their place: yes" || echo "    new proxy processes took their place: NO"
+echo "(4) after the re-exec, an engine restarted and an engine killed"
+$IN systemctl restart symbiont-llm-embed.service; echo "    restart: exit $?"
+$IN systemctl kill -s KILL symbiont-llm-rerank.service; echo "    kill: exit $?"
+for n in $(seq 1 80); do [ "$($IN systemctl is-active symbiont-llm-rerank.service 2>/dev/null)" = active ] && break; sleep 0.5; done
+allcodes; nsline
+echo "(5) a second re-exec, then the same reads"
+$IN systemctl daemon-reexec; echo "    exit $?"
+for n in $(seq 1 60); do [ "$($IN systemctl is-active t05.target 2>/dev/null)" = active ] && break; sleep 0.5; done
+echo "    units active: $(active $ALL)"; nsline; allcodes
+echo "    the manager's command line at the end: $($IN sh -c "tr '\\0' ' ' < /proc/1/cmdline")"
+echo "(6) failed units in the instance: $($IN systemctl --failed --no-legend | awk '{print $1}' | tr '\n' ' ')"
+kill -9 $SPID 2>/dev/null; sleep 1; echo "    processes of the instance left: $(pgrep -f 'engine_standin|systemd-socket-proxyd|unit=t05.target' | wc -l)"
+echo "## end $(date -u '+%H:%M:%SZ')"

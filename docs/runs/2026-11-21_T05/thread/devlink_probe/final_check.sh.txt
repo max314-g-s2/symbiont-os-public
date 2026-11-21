@@ -1,0 +1,18 @@
+#!/bin/bash
+# The probe block of docs/prompts/T05_devlink_probe.md, as given to Max, against the part of the approved plan (4.3) on phase 02's
+# base with the include, a stand-in for libvirt's table beside it, and listeners where the box has them. Not the box, not the qube.
+set -u
+W=/home/claude/work/ruleset; B=/home/claude/work/probe/block.sh
+box() { ip netns exec box "$@"; }
+echo "## the block as given (sha256 $(sha256sum $B | cut -c1-64), $(wc -c < $B) bytes) in the T05 thread's workspace, $(date -u '+%Y-%m-%dT%H:%M:%SZ'); topology: plan_review/ruleset/topo.sh.txt; nftables $(nft --version | awk '{print $2}'); python3 $(python3 -I -c 'import sys; print(sys.version.split()[0])')"
+box python3 -I $W/listen.py 0.0.0.0:22 192.168.100.1:8081 192.168.100.1:8082 192.168.100.1:8083 192.168.200.1:8081 192.168.200.1:8082 192.168.200.1:8083 > /dev/null 2>&1 &
+LP=$!; sleep 1
+echo "(1) the base with the include and the plan's part (plan_review/ruleset/06-bridges.nft.txt), libvirt's stand-in beside it"
+box nft flush ruleset; box nft -f $W/libvirt_standin.nft; box nft -f $W/base_with_include.nft; echo "    load: exit $?; first rule of the input chain: $(box nft list chain inet symbiont input | sed -n 4p | sed 's/^[ \t]*//' | cut -c1-110)"
+ip netns exec qube bash $B 2>&1 | sed 's/^/    /'; echo "    exit ${PIPESTATUS[0]}; routes of the block left in the qube namespace: $(ip -n qube -4 route show | grep -c -E '^192\.168\.(100|200)\.1 ')"
+echo "    the guard's counter afterwards: $(box nft list chain inet symbiont input | grep -o -E 'counter packets [0-9]+' | head -1)"
+echo "(2) the same without the part (the base of phase 02 alone, the include matching no file): the hole of status line 6"
+box nft flush ruleset; box nft -f $W/libvirt_standin.nft; box nft -f $W/base_missing_dir.nft; echo "    load: exit $?"
+ip netns exec qube bash $B 2>&1 | sed 's/^/    /'; echo "    exit ${PIPESTATUS[0]}; routes of the block left in the qube namespace: $(ip -n qube -4 route show | grep -c -E '^192\.168\.(100|200)\.1 ')"
+kill $LP 2>/dev/null
+echo "## end $(date -u '+%H:%M:%SZ')"

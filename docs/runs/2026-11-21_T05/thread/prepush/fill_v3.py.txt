@@ -1,0 +1,35 @@
+#!/usr/bin/env python3
+"""T05 companion thread: fill the check's template and wrap it with its digest line.
+Usage: fill.py <template> <out block> key=value ...   keys: HEAD PUSHED PRBODY LOGIN HOST ADDR KEYFILE SSID MACS V4S BRANCH BASE ARCHIVE REQUIRED IGNORE
+MACS and V4S are the hardware addresses and the dotted addresses the thread allows by name, comma-separated.
+IGNORE is the blob of .gitleaksignore the thread expects on the branch; left out, the base's."""
+import hashlib, pathlib, re, sys
+tmpl, out = sys.argv[1:3]
+kv = dict(a.split("=", 1) for a in sys.argv[3:])
+s = pathlib.Path(tmpl).read_text()
+for k in ("HEAD", "PUSHED", "PRBODY", "LOGIN", "HOST", "ADDR", "KEYFILE", "SSID", "IGNORE"):
+    s = s.replace("@%s@" % k, kv.get(k, ""))
+s = s.replace("(@MACS@)", "(" + "".join('b"%s", ' % m.lower() for m in kv.get("MACS", "").split(",") if m) + ")")
+s = s.replace("(@V4S@)", "(" + "".join('b"%s", ' % v for v in kv.get("V4S", "").split(",") if v) + ")")
+if "BRANCH" in kv:
+    s = s.replace('BRANCH, BASE, HEAD_EXPECTED = "task/T05", "883c0cb686f6d62121f8fff07d05150c0eb79d96"', 'BRANCH, BASE, HEAD_EXPECTED = "%s", "%s"' % (kv["BRANCH"], kv["BASE"]))
+if "ARCHIVE" in kv:
+    s = s.replace('"symbiont-archive" / "t05-fetched"', '"symbiont-archive" / "%s"' % kv["ARCHIVE"])
+if kv.get("REQUIRED") == "no":
+    s = s.replace('.expanduser(), True', '.expanduser(), False')
+# the digest of the patterns that search by shape: computed from the definitions above the TESTED line
+head = s.split('TESTED = "@TESTED@"')[0]
+head = re.sub(r"^SYSTEM_FPS = host_fingerprints\(\)$", "SYSTEM_FPS = []", head, flags=re.M)
+ns = {}
+exec(compile(head, "patterns", "exec"), ns)
+names = re.search(r"for x in \(([^)]*)\)\)\)\.hexdigest\(\)\[:16\] == TESTED", s).group(1)
+tested = hashlib.sha256(b"\n".join(x.pattern for x in eval("(" + names + ")", ns))).hexdigest()[:16]
+s = s.replace("@TESTED@", tested)
+assert "@" + "TESTED" not in s
+digest = hashlib.sha256(s.encode()).hexdigest()[:16]
+first = ("cd ~/symbiont-os && python3 -I -c 'import hashlib, sys; s = sys.stdin.read(); ok = hashlib.sha256(s.encode()).hexdigest()[:16] == \"%s\"; "
+         "print(\"the block arrived unchanged:\", \"yes\" if ok else \"NO\"); "
+         "exec(compile(s, \"check\", \"exec\"), {\"__name__\": \"__main__\"}) if ok else sys.exit(\"RESULT: STOP (the block arrived changed: copy it again)\")' <<'PY'\n") % digest
+block = first + s + "PY\n"
+pathlib.Path(out).write_text(block)
+print("patterns", tested, "| body", digest, "| block sha256", hashlib.sha256(block.encode()).hexdigest(), len(block.encode()), "bytes")

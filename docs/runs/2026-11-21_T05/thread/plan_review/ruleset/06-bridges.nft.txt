@@ -1,0 +1,22 @@
+table inet symbiont {
+	chain from_vault {
+		ct state established,related accept
+		udp sport 68 udp dport 67 accept
+		ip daddr 192.168.100.1 tcp dport { 8081, 8082, 8083 } accept
+		counter drop
+	}
+	chain from_studio {
+		ct state established,related accept
+		udp sport 68 udp dport 67 accept
+		ip daddr 192.168.200.1 udp dport 53 accept
+		ip daddr 192.168.200.1 tcp dport 53 accept
+		ip daddr 192.168.200.1 tcp dport { 8081, 8082, 8083 } accept
+		counter drop
+	}
+	chain forward {
+		iifname "virbr2" oifname "wan0" ip saddr 192.168.200.0/24 accept
+	}
+}
+insert rule inet symbiont input iifname "virbr2" jump from_studio
+insert rule inet symbiont input iifname "virbr1" jump from_vault
+insert rule inet symbiont input iifname != { "lo", "virbr1", "virbr2" } tcp dport { 8081, 8082, 8083 } counter drop

@@ -1,0 +1,198 @@
+#!/usr/bin/env python3
+"""T05 companion thread: derive the second version of the check before the push from the first
+(t05_body.tmpl.py, itself derived from docs/prompts/T04_prepush_check.md by make_t05.py), by
+replacements that each must match exactly once. What changes: the scanner's generic rule is applied
+as the scanner applies it (gitleaks 8.24.3, detect/detect.go 380 to 563, detect/location.go,
+detect/git.go 53 to 65, config/allowlist.go 79 to 91): per hunk of added lines and not per line, with every allowlist of the rule
+and the global one, their stopwords included; the lines a range adds are read per commit and once
+more as the squash commit will show them; the two scanner files of the branch are compared.
+The rule's data is read from the scanner's own config at its pin, never typed.
+Usage: make_t05_v2.py <first template> <config/gitleaks.toml of the pin> <second template out>"""
+import pathlib, re, sys, tomllib
+
+src = pathlib.Path(sys.argv[1]).read_text()
+cfg = tomllib.loads(pathlib.Path(sys.argv[2]).read_text())
+rule = [r for r in cfg["rules"] if r["id"] == "generic-api-key"][0]
+glob = cfg["allowlist"]
+# the rule's fourth allowlist holds only for these paths (Yocto recipes) together with a line regex: not applied, so the check can only say more there
+A3_PATHS = ["\\.bb$", "\\.bbappend$", "\\.bbclass$", "\\.inc$"]
+
+
+def sub(old, new, count=1):
+    global src
+    assert src.count(old) == count, (src.count(old), old[:70])
+    src = src.replace(old, new)
+
+
+def py(rx):
+    """A regex of the scanner (Go, RE2) as bytes for Python's re: the end-of-text anchor, and one flag set in mid-pattern."""
+    rx = rx.replace("\\z", "\\Z")
+    if rx == "^/Users/(?i)[a-z0-9]+/[\\w .-/]+$":
+        rx = "^/Users/(?i:[a-z0-9]+/[\\w .-/]+)$"
+    assert "(?i)" not in rx[1:] and "\\z" not in rx and "[[:" not in rx and "\\p" not in rx and "\\Q" not in rx, rx[:60]
+    re.compile(rx.encode())
+    return rx.encode()
+
+
+def lit(b, indent="    ", width=120):
+    """Bytes as adjacent Python literals of at most `width` characters each, one per line."""
+    rows = [indent + repr(b[i : i + width]) for i in range(0, len(b), width)]
+    assert eval("(" + "\n".join(rows) + ")") == b
+    return "\n".join(rows)
+
+
+def tup(regexes):
+    return "(\n" + ",\n".join(lit(py(r)) for r in regexes) + ",\n)"
+
+
+# 1. the rule's data, as the config of the pin holds it
+assert src.count("GL = re.compile(") == 1 and py(rule["regex"]).decode() in src, "the rule's regex is not the first template's"
+assert rule["entropy"] == 3.5 and rule.get("secretGroup") is None and len(rule["allowlists"]) == 4
+a0, a1, a2, a3 = rule["allowlists"]
+assert set(a0) == {"regexes"} and a0["regexes"] == ["^[a-zA-Z_.-]+$"]
+assert set(a1) == {"regexTarget", "regexes", "stopwords"} and a1["regexTarget"] == "match" and len(a1["regexes"]) == 1
+assert set(a2) == {"regexTarget", "regexes"} and a2["regexTarget"] == "line"
+assert a3["condition"] == "AND" and a3["regexTarget"] == "line" and a3["paths"] == A3_PATHS, a3["paths"]
+assert set(glob) == {"description", "regexes", "paths", "stopwords"} and "regexTarget" not in glob
+# 1477 stopwords, 1446 of them distinct: a word is searched as a part of the value, so each is kept once
+words = list(dict.fromkeys(a1["stopwords"]))
+assert (len(a1["stopwords"]), len(words)) == (1477, 1446)
+assert all(w == w.lower() and w.isascii() and not re.search(r"\s", w) for w in words + glob["stopwords"])
+wrapped, row = [], ""
+for w in words:
+    if len(row) + len(w) + 1 > 110:
+        wrapped.append(row)
+        row = ""
+    row += (" " if row else "") + w
+wrapped.append(row)
+assert " ".join(wrapped).split() == words
+
+old_start = src.index("GL_SECRET_OK = [re.compile(p) for p in (")
+old_end = src.index("DOC4 = [ipaddress.ip_network(n)")
+assert src[old_start:old_end].count("\n") == 4 and src[old_start:old_end].rstrip().endswith('+[\'\\"]")]')
+src = (
+    src[:old_start]
+    + "GL_GLOBAL_OK = [re.compile(p) for p in " + tup(glob["regexes"]) + "]\n"
+    + "GL_GLOBAL_STOP = re.compile(" + repr(b"|".join(re.escape(w).encode() for w in glob["stopwords"])) + ")\n"
+    + "GL_SECRET_OK = [re.compile(p) for p in " + tup(a0["regexes"]) + "]\n"
+    + "GL_MATCH_OK = [re.compile(p) for p in " + tup(a1["regexes"]) + "]\n"
+    + 'GL_STOPWORDS = re.compile(b"|".join(re.escape(w) for w in b"""\n' + "\n".join(wrapped) + '\n""".split()))\n'
+    + "GL_LINE_OK = [re.compile(p) for p in " + tup(a2["regexes"]) + "]\n"
+    + 'HUNK = re.compile(rb"@@ -\\d+(?:,(\\d+))? \\+(\\d+)(?:,(\\d+))? @@")\n'
+    + src[old_end:]
+)
+sub("import hashlib, ipaddress, os, pathlib, re, subprocess, sys\n", "import hashlib, ipaddress, math, os, pathlib, re, subprocess, sys\n")
+sub('GLN = "a candidate of the scanner\'s generic rule"\n', "")
+sub("SIGNATURE, UUID, GL, *GL_SECRET_OK, *GL_LINE_OK)))",
+    "SIGNATURE, UUID, GL, *GL_GLOBAL_OK, GL_GLOBAL_STOP, *GL_SECRET_OK, *GL_MATCH_OK, GL_STOPWORDS, *GL_LINE_OK, HUNK)))")
+sub('PUSHED = "@PUSHED@"\n', 'PUSHED = "@PUSHED@"\nIGNORE_EXPECTED = "@IGNORE@"\n')
+
+# 2. the rule as the scanner applies it, per hunk, and the two views of the range
+old_start = src.index("def entropy(t):\n")
+old_end = src.index('since_text = f", {since} of them since the pushed head')
+assert src[old_start:old_end].count("\n") == 33 and src[old_start:old_end].endswith('        minus = raw.startswith(b"--- ")\n')
+src = src[:old_start] + '''def entropy(t):
+    return -sum(c / len(t) * math.log2(c / len(t)) for c in (t.count(bytes([b])) for b in set(t)))
+def generic_rule(frag):
+    for m in GL.finditer(frag):
+        whole = m.group(0).strip(b"\\n")
+        again = GL.search(whole)
+        secret = again.group(1) if again else whole
+        low = secret.lower()
+        if (entropy(secret) <= GL_ENTROPY or any(p.search(secret) for p in GL_GLOBAL_OK + GL_SECRET_OK) or GL_GLOBAL_STOP.search(low)
+                or GL_STOPWORDS.search(low) or any(p.search(whole) for p in GL_MATCH_OK)):
+            continue
+        start, end = m.start(), m.start() + len(whole)
+        if b"\\n" not in frag:
+            line = frag
+        elif frag.find(b"\\n", start) < 0:
+            cr = frag.find(b"\\r", end)
+            line = frag[: cr if cr >= 0 else len(frag)]
+        else:
+            stop = frag.find(b"\\n", end)
+            line = frag[max(frag.rfind(b"\\n", 0, start), 0) : max(stop if stop >= 0 else frag.find(b"\\n", start), end)]
+        if any(p.search(line) for p in GL_LINE_OK):
+            continue
+        yield frag.count(b"\\n", 0, start), entropy(secret), len(secret), (whole[: again.start(1)] if again else b"")[-40:].decode("ascii", "replace")
+unread = []
+def fragments(patch):
+    path, rows, i = None, patch.split(b"\\n"), 0
+    while i < len(rows):
+        raw, h = rows[i], HUNK.match(rows[i])
+        i += 1
+        if raw.startswith(b"diff --git "):
+            path = None
+        elif raw.startswith(b"+++ "):
+            path = raw[6:].rstrip(b"\\t").decode("utf-8", "surrogateescape") if raw.startswith(b"+++ b/") else None
+            if path is None and raw != b"+++ /dev/null":
+                unread.append("a file header")
+        elif h:
+            old, new, added, last = int(h.group(1) or 1), int(h.group(3) or 1), [], b"\\n"
+            while i < len(rows):
+                if old and rows[i].startswith(b"-"):
+                    old -= 1
+                elif new and not old and rows[i].startswith(b"+"):
+                    new -= 1
+                    added.append(rows[i][1:])
+                elif rows[i].startswith(b"\\\\"):
+                    last = b"" if added else last
+                else:
+                    break
+                i += 1
+            if old or new:
+                unread.append("a hunk")
+            if added and path is not None:
+                yield path, int(h.group(2)), b"\\n".join(added) + last
+DIFF = ("-p", "-U0", "-r", "--no-commit-id", "--no-color", "--no-ext-diff", "--no-textconv", "--no-renames", "--diff-algorithm=myers", "--src-prefix=a/", "--dst-prefix=b/")
+def read_ignore(rev):
+    found = set()
+    for entry in git("show", rev + ":.gitleaksignore", check=False).decode("utf-8", "replace").splitlines():
+        parts = entry.strip().split(":")
+        if len(parts) >= 3 and not entry.startswith("#") and parts[-2] == "generic-api-key" and parts[-1].isdigit():
+            found.add((":".join(parts[:-2]), int(parts[-1])))
+    return found
+ignored = read_ignore("HEAD")
+ignore_blob = git("rev-parse", "-q", "--verify", "HEAD:.gitleaksignore", check=False).decode().strip()
+ignore_expected = IGNORE_EXPECTED or git("rev-parse", "-q", "--verify", BASE + ":.gitleaksignore", check=False).decode().strip()
+scanner_config = git("rev-parse", "-q", "--verify", "HEAD:.gitleaks.toml", check=False).decode().strip()
+candidates, seen, skipped, fragments_read = [], set(), set(), 0
+commits = git("rev-list", "--reverse", BASE + "..HEAD").decode().split()
+views = [(sha[:7], "in commit " + sha[:7], git("-c", "core.quotepath=off", "diff-tree", *DIFF, sha)) for sha in commits]
+views.append(("squash", "in the range as one commit, which is what the squash commit shows", git("-c", "core.quotepath=off", "diff-tree", *DIFF, BASE, "HEAD")))
+for _, where, patch in views:
+    for path, first, frag in fragments(patch):
+        fragments_read += 1
+        for offset, e, n, before in generic_rule(frag):
+            lineno = first + offset
+            if (path, lineno) in ignored:
+                skipped.add((path, lineno))
+            elif (path, lineno) not in seen:
+                seen.add((path, lineno))
+                candidates.append(f"  candidate of the scanner's generic rule: {shown(path)}:{lineno} {where}, entropy {e:.2f}, {n} characters after {before!r}")
+''' + src[old_end:]
+sub('''print(f"the scanner's generic rule over the lines that {commits_read} commits add: {len(candidates)} candidate(s), {skipped} ignored by .gitleaksignore")\n''',
+    '''print(f"the generic rule of the scanner (gitleaks 8.24.3) over the lines that {len(commits)} commits add, and over the range as one commit ({fragments_read} hunks): {len(candidates)} candidate(s), {len(skipped)} ignored by .gitleaksignore")\n'''
+    '''print("the scanner's files on the branch: .gitleaksignore", "as expected" if ignore_blob == ignore_expected else "NOT as expected", f"({len(ignored)} entries of the generic rule);", "a scanner config" if scanner_config else "no scanner config")\n''')
+
+# 3. the control: the rule's own cases, each read from the scanner's source or run through the scanner itself
+sub('''    and len(list(generic_rule(b'{"label": "probe/x", "outputs": {"probe-key-before.txt": "' + hashlib.sha256(b"x").hexdigest().encode() + b'"}}'))) == 1\n'''
+    '''    and not list(generic_rule(b'"engine_key_file": "engine-api-key", "keyword": "example-not-a-secret", "token_count": 512'))\n''',
+    '''    and [f[0] for f in generic_rule(b'{"label": "probe/x", "outputs": {"probe-key-before.txt": "' + sample_hex + b'"}}\\n')] == [0]\n'''
+    '''    and [f[0] for f in generic_rule(b"first\\nsecond\\napi_token:\\n  " + sample_hex + b"\\n" + b'key = "' + sample_hex[::-1] + b'"')] == [2, 4]\n'''
+    '''    and not list(generic_rule(b'"engine_key_file": "engine-api-key", "keyword": "example-not-a-secret", "token_count": 512\\n'))\n'''
+    '''    and not list(generic_rule(b'"libvolume-key1": "0.3.12-7build2"\\n"key_id": "' + sample_hex + b'"\\nkey = "example-not-a-secret-engine-key-0123456789"\\n'))\n'''
+    '''    and not list(generic_rule(b"import { a, b } from 'c'; key = \\"" + sample_hex + b"\\"\\n"))\n'''
+    '''    and (unread_before := len(unread)) >= 0 and list(fragments(b"diff --git a/x y b/x y\\n--- a/x y\\t\\n+++ b/x y\\t\\n@@ -3 +3,2 @@\\n-+++ b/z\\n+@@ -1 +1 @@\\n+b\\n@@ -9,0 +11 @@\\n+c\\n\\\\ No newline at end of file\\n"))\n'''
+    '''        == [("x y", 3, b"@@ -1 +1 @@\\nb\\n"), ("x y", 11, b"c")] and len(unread) == unread_before\n''')
+sub('sample_key = bytes(range(48, 58)) + bytes(range(65, 91)) + b"-_" + bytes(range(97, 102))\n',
+    'sample_key = bytes(range(48, 58)) + bytes(range(65, 91)) + b"-_" + bytes(range(97, 102))\n'
+    'sample_hex = hashlib.sha256(b"x").hexdigest().encode()\n')
+
+# 4. what stops the push
+sub('''if not control:\n    problems.append("the control failed")\n''',
+    '''if unread:\n    problems.append("the check could not read %d part(s) of a diff (%s)" % (len(unread), ", ".join(sorted(set(unread)))))\n'''
+    '''if ignore_blob != ignore_expected:\n    problems.append(".gitleaksignore on the branch is not the file the thread expects (D74)")\n'''
+    '''if scanner_config:\n    problems.append("the branch carries a scanner config, .gitleaks.toml (D74)")\n'''
+    '''if not control:\n    problems.append("the control failed")\n''')
+pathlib.Path(sys.argv[3]).write_text(src)
+print("written", sys.argv[3], len(src.encode()), "bytes,", src.count("\n"), "lines")

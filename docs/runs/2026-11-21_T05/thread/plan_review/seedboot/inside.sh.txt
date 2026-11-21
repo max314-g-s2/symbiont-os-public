@@ -1,0 +1,16 @@
+echo "== cloud-init"; sudo -n cloud-init status --wait; echo "status --wait exit $?"
+sudo -n cloud-init status --long 2>&1 | sed -n 1,14p
+sudo -n cloud-init schema --system >/tmp/schema.txt 2>&1; echo "schema --system exit $?"; sed -n 1,12p /tmp/schema.txt
+echo "== identity"; hostname; id -un; sudo -n true; echo "sudo -n exit $?"
+getent passwd ubuntu >/dev/null; echo "an account named ubuntu exists: exit $? (2 means no)"
+printf 'machine-id bytes: '; wc -c < /etc/machine-id
+a=$(cat /etc/machine-id); b=$(sudo -n cat /sys/class/dmi/id/product_uuid | tr -d - | tr A-F a-f); [ "$a" = "$b" ] && echo "machine id equals the DMI product UUID: yes" || echo "machine id equals the DMI product UUID: no"
+echo "== ssh host keys present (names only)"; ls /etc/ssh | grep -E '^ssh_host_' | tr '\n' ' '; echo
+sudo -n sshd -T 2>/dev/null | grep -E '^(passwordauthentication|kbdinteractiveauthentication|permitrootlogin|pubkeyauthentication|authenticationmethods|usepam|allowusers|hostkey) ' | sort
+echo "== network"; ip -br link | awk '{print $1, $2}'; ip -4 -br addr | awk '{print $1, $3}'; ip -4 route; printf 'IPv6 default routes: '; ip -6 route show default | wc -l; printf 'IPv6 addresses of global scope: '; ip -6 addr show scope global | grep -c inet6; printf 'IPv6 addresses of any scope but host: '; ip -6 addr show | grep inet6 | grep -v -c 'scope host'
+echo "== netplan file written by cloud-init"; sudo -n cat /etc/netplan/50-cloud-init.yaml
+echo "== disk"; lsblk -b -n -o NAME,SIZE,TYPE,MOUNTPOINT | grep -v loop; df -B1 --output=size,avail / | tail -1
+echo "== system"; systemctl is-system-running; systemctl --failed --no-legend | awk '{print $1, $2, $3, $4}'; systemd-analyze 2>&1 | head -2
+echo "== cloud-init modules that ran (names)"; sudo -n grep -o -E 'running (config-|modules-)?[a-z_-]+ \(|Running module [a-z_]+' /var/log/cloud-init.log | sort | uniq -c | sort -rn | head -5
+sudo -n grep -c -i -E 'traceback|WARNING|ERROR' /var/log/cloud-init.log | sed 's/^/cloud-init.log lines with WARNING, ERROR or Traceback: /'
+sudo -n grep -i -E 'WARNING|ERROR' /var/log/cloud-init.log | sed -E 's/^[0-9-]+ [0-9:,]+ - //' | cut -c1-200 | sort | uniq -c | head -12

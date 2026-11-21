@@ -1,0 +1,38 @@
+#!/usr/bin/env python3
+"""T05 companion thread: read the partition table and the ext4 superblocks of a raw disk image.
+Read-only; prints sizes, never mounts. Usage: inspect_image.py <raw image>"""
+import struct, sys, uuid
+
+path = sys.argv[1]
+SECT = 512
+with open(path, "rb") as f:
+    f.seek(SECT)
+    hdr = f.read(92)
+    assert hdr[:8] == b"EFI PART", "no GPT header"
+    part_lba, nparts, psize = struct.unpack_from("<QII", hdr, 72)
+    f.seek(part_lba * SECT)
+    table = f.read(nparts * psize)
+    parts = []
+    for i in range(nparts):
+        e = table[i * psize : (i + 1) * psize]
+        if e[:16] == bytes(16):
+            continue
+        first, last = struct.unpack_from("<QQ", e, 32)
+        name = e[56:128].decode("utf-16-le").rstrip("\0")
+        parts.append((i + 1, first, last, name, str(uuid.UUID(bytes_le=e[:16]))))
+    for num, first, last, name, typ in sorted(parts, key=lambda p: p[1]):
+        size = (last - first + 1) * SECT
+        line = f"partition {num}: start {first * SECT} bytes, size {size} bytes ({size / 2**20:.1f} MiB), type {typ}, name {name!r}"
+        f.seek(first * SECT + 1024)
+        sb = f.read(1024)
+        if len(sb) == 1024 and struct.unpack_from("<H", sb, 56)[0] == 0xEF53:
+            blocks = struct.unpack_from("<I", sb, 4)[0] | struct.unpack_from("<I", sb, 0x150)[0] << 32
+            free = struct.unpack_from("<I", sb, 12)[0] | struct.unpack_from("<I", sb, 0x158)[0] << 32
+            rsv = struct.unpack_from("<I", sb, 8)[0] | struct.unpack_from("<I", sb, 0x154)[0] << 32
+            bs = 1024 << struct.unpack_from("<I", sb, 24)[0]
+            inodes, free_inodes = struct.unpack_from("<I", sb, 0)[0], struct.unpack_from("<I", sb, 16)[0]
+            label = sb[120:136].rstrip(b"\0").decode("ascii", "replace")
+            line += (f"\n    ext4 label {label!r}: block size {bs}, {blocks} blocks = {blocks * bs} bytes; free {free * bs} bytes"
+                     f" ({free * bs / 2**20:.1f} MiB), reserved for root {rsv * bs} bytes; used {(blocks - free) * bs} bytes;"
+                     f" inodes {inodes}, free {free_inodes}")
+        print(line)

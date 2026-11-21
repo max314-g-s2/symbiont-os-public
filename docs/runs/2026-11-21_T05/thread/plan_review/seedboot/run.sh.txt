@@ -1,0 +1,68 @@
+#!/bin/bash
+# Stand-in for the plan's sections 4.6 item 4 (without the package steps), 4.7 and 4.8, revision 1 applied (R1 growth, R5 truncate, R6b).
+# Workspace run under TCG: a consistency check, not the box. No key, fingerprint or machine id is printed.
+set -u
+cd /home/claude/work/seedboot
+export LIBGUESTFS_BACKEND=direct
+BASE0=/home/claude/work/vr/f1.qcow2   # the pinned image, grown in place (R1), as booted before
+say() { printf '%s %s\n' "$(date -u '+%H:%M:%S')" "$*"; }
+rm -f sb.qcow2 vm.qcow2 vm.serial login login.pub hostkey hostkey.pub kh
+say "base stand-in: an overlay on the grown image, with the account, sudoers, sshd drop-in; host keys deleted, machine id emptied"
+qemu-img create -q -f qcow2 -F qcow2 -b "$BASE0" sb.qcow2 || exit 1
+timeout 900 virt-customize --no-network -a sb.qcow2 \
+  --run-command 'useradd --create-home --shell /bin/bash symbiont' \
+  --upload sudoers:/etc/sudoers.d/90-symbiont --chmod 0440:/etc/sudoers.d/90-symbiont \
+  --run-command 'visudo -c -f /etc/sudoers.d/90-symbiont' \
+  --upload sshd.conf:/etc/ssh/sshd_config.d/10-symbiont.conf --chmod 0644:/etc/ssh/sshd_config.d/10-symbiont.conf \
+  --delete '/etc/ssh/ssh_host_*' \
+  --truncate /etc/machine-id \
+  --delete /var/lib/systemd/random-seed 2>&1 | grep -v 'random seed could not be set'
+say "base pass exit ${PIPESTATUS[0]}"
+ssh-keygen -q -t ed25519 -N '' -C '' -f login || exit 1
+ssh-keygen -q -t ed25519 -N '' -C '' -f hostkey || exit 1
+printf 'symbiont-vault %s\n' "$(cut -d' ' -f1,2 hostkey.pub)" > kh
+say "disk: a 40G overlay on the base stand-in, then the disk pass without network"
+qemu-img create -q -f qcow2 -F qcow2 -b sb.qcow2 vm.qcow2 40G || exit 1
+timeout 900 virt-customize --no-network -a vm.qcow2 \
+  --hostname vault \
+  --mkdir /var/lib/cloud/seed/nocloud \
+  --upload meta-data:/var/lib/cloud/seed/nocloud/meta-data \
+  --upload user-data:/var/lib/cloud/seed/nocloud/user-data \
+  --upload network-config:/var/lib/cloud/seed/nocloud/network-config \
+  --upload hostkey:/etc/ssh/ssh_host_ed25519_key --chmod 0600:/etc/ssh/ssh_host_ed25519_key \
+  --upload hostkey.pub:/etc/ssh/ssh_host_ed25519_key.pub --chmod 0644:/etc/ssh/ssh_host_ed25519_key.pub \
+  --ssh-inject symbiont:file:login.pub \
+  --truncate /etc/machine-id 2>&1 | grep -v 'random seed could not be set'
+say "disk pass exit ${PIPESTATUS[0]}"
+say "boot: q35, SeaBIOS, -nodefaults (no video, no USB, no balloon), virtio disk, one virtio NIC with the reservation's MAC on user networking, serial to a file"
+setsid qemu-system-x86_64 -machine q35,accel=tcg,usb=off -cpu max -m 2048 -smp 2 -nodefaults -no-user-config -display none \
+  -drive file=vm.qcow2,if=none,id=d0,format=qcow2,discard=unmap -device virtio-blk-pci,drive=d0 \
+  -netdev user,id=n0,hostfwd=tcp:127.0.0.1:2222-:22 -device virtio-net-pci,netdev=n0,mac=52:54:00:00:01:01 \
+  -serial file:vm.serial -no-reboot </dev/null >qemu.out 2>&1 &
+QPID=$!
+START=$(date +%s)
+SSH="ssh -F /dev/null -o BatchMode=yes -o IdentitiesOnly=yes -i login -o StrictHostKeyChecking=yes -o UserKnownHostsFile=kh -o GlobalKnownHostsFile=/dev/null -o HostKeyAlias=symbiont-vault -o UpdateHostKeys=no -o ConnectTimeout=5 -p 2222 symbiont@127.0.0.1"
+ok=0
+while [ $(( $(date +%s) - START )) -lt 1500 ]; do
+  if ! kill -0 $QPID 2>/dev/null; then say "QEMU ended early"; break; fi
+  if $SSH true 2>ssh.err; then ok=1; break; fi
+  sleep 10
+done
+say "SSH by key with the known host key answered: $([ $ok = 1 ] && echo yes || echo no) after $(( $(date +%s) - START )) s (TCG; no measure of the box)"
+if [ $ok = 1 ]; then
+  $SSH 'bash -s' < inside.sh 2>&1
+  say "a second connection with a wrong known host key is refused:"
+  ssh-keygen -q -t ed25519 -N '' -C '' -f other && printf 'symbiont-vault %s\n' "$(cut -d' ' -f1,2 other.pub)" > kh.wrong
+  ssh -F /dev/null -o BatchMode=yes -o IdentitiesOnly=yes -i login -o StrictHostKeyChecking=yes -o UserKnownHostsFile=kh.wrong -o GlobalKnownHostsFile=/dev/null -o HostKeyAlias=symbiont-vault -o UpdateHostKeys=no -o ConnectTimeout=5 -p 2222 symbiont@127.0.0.1 true >/dev/null 2>&1; echo "exit $? (255 expected)"
+  rm -f other other.pub kh.wrong
+  $SSH 'sudo -n systemctl poweroff' >/dev/null 2>&1
+  for i in $(seq 1 30); do kill -0 $QPID 2>/dev/null || break; sleep 5; done
+else
+  sed -n 1,3p ssh.err
+fi
+kill $QPID 2>/dev/null
+say "serial log: lines $(wc -l < vm.serial); with 'SSH HOST KEY' $(grep -c 'SSH HOST KEY' vm.serial); with 'ssh-ed25519 ' $(grep -c 'ssh-ed25519 ' vm.serial); with 'SHA256:' $(grep -c 'SHA256:' vm.serial); with 'Authorized keys' $(grep -c -i 'authorized keys' vm.serial)"
+say "serial log: cloud-init lines $(grep -c -i 'cloud-init' vm.serial); 'no such partition' $(grep -c 'no such partition' vm.serial); 'Kernel panic' $(grep -c 'Kernel panic' vm.serial); FAILED units $(grep -c 'FAILED' vm.serial)"
+grep -a 'FAILED' vm.serial | sed -E 's/\x1b\[[0-9;]*m//g' | cut -c1-160 | head -8
+grep -a -i -E 'Cloud-init v\. .* finished|cloud-init.*Datasource' vm.serial | sed -E 's/\x1b\[[0-9;]*m//g' | cut -c1-220 | tail -3
+say "end"

@@ -1,0 +1,59 @@
+#!/usr/bin/env python3
+"""T05 companion thread: a stand-in for the stop of 2026-11-21 at 3f1b1b6: the three test files with the lines that
+Max's second block printed (seven made-up tokens, none with a trace), at the line numbers and in the numbers of
+versions the check reported: five versions of the driver's test (one of them five lines shorter above the block),
+three of the phase's test, one of the helpers' test.
+Usage: stop_case_repo.py   (in a clone on a new branch task/T05 from the base; makes five commits)"""
+import pathlib, subprocess
+
+
+def commit(m):
+    for a in (("add", "-A"), ("commit", "-q", "-m", m)):
+        subprocess.run(["git", "-c", "user.name=thread", "-c", "user.email=thread@example.invalid", "-c", "commit.gpgsign=false", *a], check=True, capture_output=True)
+
+
+t = pathlib.Path("installer/tests")
+DRIVER = [
+    '            "llama-server[4242]: 1.23.145.201 I srv  load_model: from 203.0.113.9 and 198.18.7.200"',
+    "        )",
+    "        out = dev.redact_text(line)",
+    '        self.assertIn("1.23.145.201 I srv", out)',
+    '        self.assertNotIn("198.18.7.200", out)',
+    '        for level in "IWED":',
+    "            with self.subTest(level=level):",
+    '                self.assertIn(f"12.34.145.201 {level} ", dev.redact_text(f"x 12.34.145.201 {level} y"))',
+    "        # no level letter, no stamp",
+    '        self.assertNotIn("1.23.145.201", dev.redact_text("to 1.23.145.201 X done"))',
+    '        self.assertNotIn("1.23.145.201", dev.redact_text("to 1.23.145.201"))',
+]
+
+
+def driver(first, tail):
+    return "\n".join(["# line %d" % n for n in range(1, first)] + DRIVER + ["# version %d" % tail]) + "\n"
+
+
+def phase(first):
+    rows = ["# line %d" % n for n in range(1, first)]
+    rows += ['        cfg = parse_config(dict(MINIMAL, lan_subnet="10.20.30.0/24"))'] + ["        # %d" % n for n in range(9)]
+    rows += ['            "xml": kvm.render_network(studio).replace(studio.mac, "52:54:00:00:09:09"),']
+    return "\n".join(rows) + "\n"
+
+
+helpers = ["# line %d" % n for n in range(1, 69)]
+helpers[12] = "  <mac address='52:54:00:00:00:00'/>"
+helpers[59] = '            "reservation_matches": ("52:54:00:00:01:01", "52:54:00:00:09:09"),'
+helpers[67] = '''        two = self.text.replace("</dhcp>", "<host mac='52:54:00:00:01:02' ip='x'/></dhcp>")'''
+(t / "test_dev_install_t05.py").write_text(driver(172, 1))
+(t / "test_p06_kvm.py").write_text(phase(419))
+commit("one")
+(t / "test_dev_install_t05.py").write_text(driver(177, 2))
+(t / "test_p06_kvm.py").write_text(phase(644))
+commit("two")
+(t / "test_dev_install_t05.py").write_text(driver(177, 3))
+(t / "test_p06_kvm.py").write_text(phase(705))
+(t / "test_kvm.py").write_text("\n".join(helpers) + "\n")
+commit("three")
+(t / "test_dev_install_t05.py").write_text(driver(177, 4))
+commit("four")
+(t / "test_dev_install_t05.py").write_text(driver(177, 5))
+commit("five")

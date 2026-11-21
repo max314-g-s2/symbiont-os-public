@@ -1,0 +1,9 @@
+# a stand-in for the one rule of libvirt's NAT network that the Studio's way out needs; libvirt's reject rules are left out on purpose
+table ip libvirt_standin
+delete table ip libvirt_standin
+table ip libvirt_standin {
+	chain post {
+		type nat hook postrouting priority srcnat; policy accept;
+		ip saddr 192.168.200.0/24 ip daddr != 192.168.200.0/24 masquerade
+	}
+}

@@ -276,7 +276,8 @@ the two gateways. Gotchas: 6, 7, 25, 26, 28.
 
 ### 07 vm-stacks
 - **Vault:** nginx login and trusted header, Open WebUI, Docling, PaddleOCR layout service,
-  `symbiont-ingest`.
+  `symbiont-ingest`. T06 builds the first three, T06b the layout service and `symbiont-ingest`
+  (D82).
 - **Studio:** the same plus SearXNG, Valkey and Local Deep Research.
 - Images reach the Vault offline.
 - RAG settings, templates, model profiles and avatar.
@@ -284,8 +285,10 @@ the two gateways. Gotchas: 6, 7, 25, 26, 28.
 Verify: both UIs log in with the wizard username. Gotchas: 1, 2, 21, 22, 23, 24, 29, 31, 32.
 
 ### 08 portforward
-Host DNAT and MASQUERADE after libvirtd, or libvirt's nftables backend where available.
-Verify: the Vault, Studio and Deep Research ports are reachable from the host. Gotchas: 6, 7, 26.
+The Vault's, the Studio's and Deep Research's ports on the LAN address, carried to the VMs by
+socket proxies on the host; no DNAT and no MASQUERADE rule, and nothing forwarded into the
+Vault's bridge (D83).
+Verify: the three ports are reachable from the host. Gotchas: 6, 7, 26.
 
 ### 09 security
 - engine restriction, tcpdump, HMAC logger, sealing;

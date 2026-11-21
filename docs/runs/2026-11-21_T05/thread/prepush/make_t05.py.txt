@@ -1,0 +1,121 @@
+#!/usr/bin/env python3
+"""T05 companion thread: derive the check before the push for T05 from the T04 thread's third version
+(docs/prompts/T04_prepush_check.md), by replacements that each must match exactly once.
+Usage: make_t05.py <t04 body> <t05 body out>   (HEAD, PUSHED and the body's path stay placeholders)"""
+import pathlib, sys
+src = pathlib.Path(sys.argv[1]).read_text()
+
+def sub(old, new, count=1):
+    global src
+    assert src.count(old) == count, (src.count(old), old[:70])
+    src = src.replace(old, new)
+
+sub('BRANCH, BASE, HEAD_EXPECTED = "task/T04", "b6a85c3d577727b1119a3f8dbca983b621b3a05f", "ff398f9fe9b6d73e8d30b9de10b0ed47a27cc783"',
+    'BRANCH, BASE, HEAD_EXPECTED = "task/T05", "883c0cb686f6d62121f8fff07d05150c0eb79d96", "@HEAD@"')
+sub('PUSHED = "5a0d4752320fd28bddb4f8cc21f4e48ea254e625"', 'PUSHED = "@PUSHED@"')
+sub('PR_BODY, PR_BODY_REQUIRED = pathlib.Path("<path of the drafted body of the pull request, as the session named it>"), False',
+    'PR_BODY, PR_BODY_REQUIRED = pathlib.Path("@PRBODY@").expanduser(), True')
+sub('archive = home / "symbiont-archive" / "t04-fetched"', 'archive = home / "symbiont-archive" / "t05-fetched"')
+sub('LOGIN, HOST, ADDR, KEYFILE, SSID = "<login>", "<host name>", "<router-side address>", "<name of the key file>", "<name of the Wi-Fi network>"\n'
+    'SYSTEM_FP = "<fingerprint of the installed system\'s host key: the 43 characters after SHA256:>"\n',
+    'LOGIN, HOST, ADDR, KEYFILE, SSID = "@LOGIN@", "@HOST@", "@ADDR@", "@KEYFILE@", "@SSID@"\n'
+    'ALLOWED_MACS = (@MACS@)\n'
+    'def host_fingerprints():\n'
+    '    shown = subprocess.run(["ssh", "-G", "symbiont-box-lan"], capture_output=True, text=True).stdout\n'
+    '    alias = re.search(r"^hostkeyalias (\\S+)$", shown, re.M)\n'
+    '    files = re.search(r"^userknownhostsfile (.+)$", shown, re.M)\n'
+    '    found = set()\n'
+    '    for f in (files.group(1).split() if files else ["~/.ssh/known_hosts"]):\n'
+    '        f = os.path.expanduser(f)\n'
+    '        if os.path.isfile(f):\n'
+    '            out = subprocess.run(["ssh-keygen", "-l", "-F", alias.group(1) if alias else ADDR, "-f", f], capture_output=True, text=True).stdout\n'
+    '            found.update(re.findall(r"SHA256:([A-Za-z0-9+/]{43})(?![A-Za-z0-9+/])", out))\n'
+    '    return sorted(found)\n'
+    'SYSTEM_FPS = host_fingerprints()\n')
+sub('    "host key of the installed system": re.compile(re.escape(SYSTEM_FP.encode())),\n}\n',
+    '}\nfor n, fp in enumerate(SYSTEM_FPS, 1):\n    value_pats["host key %d of the installed system" % n] = re.compile(re.escape(fp.encode()))\n')
+sub('V4N = "an address outside the kept ranges, in a file outside the run folders"\n',
+    'V4N = "an address outside the kept ranges, in a file outside the run folders"\n'
+    'UUIDN = "a UUID"\n'
+    'GLN = "a candidate of the scanner\'s generic rule"\n')
+sub('V4 = re.compile(rb"(?<![\\w.+~-])(\\d{1,3}(?:\\.\\d{1,3}){3})(?:/\\d{1,2})?(?![\\w.+~-]|\\.)(?! [IWED] )")\n',
+    'V4 = re.compile(rb"(?<![\\w.+~-])(\\d{1,3}(?:\\.\\d{1,3}){3})(?:/\\d{1,2})?(?![\\w.+~-]|\\.)(?! [IWED] )")\n'
+    'UUID = re.compile(rb"(?<![0-9A-Fa-f-])[0-9A-Fa-f]{8}(?:-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}(?![0-9A-Fa-f-])")\n'
+    'GL = re.compile(rb"""(?i)[\\w.-]{0,50}?(?:access|auth|(?-i:[Aa]pi|API)|credential|creds|key|passw(?:or)?d|secret|token)(?:[ \\t\\w.-]{0,20})[\\s\'"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[\\x60\'"\\s=]{0,5}([\\w.=-]{10,150}|[a-z0-9][a-z0-9+/]{11,}={0,3})(?:[\\x60\'"\\s;]|\\\\[nr]|$)""")\n'
+    'GL_ENTROPY = 3.5\n'
+    'GL_SECRET_OK = [re.compile(p) for p in (rb"^[a-zA-Z_.-]+$", rb"(?i)^true|false|null$", rb"^(?i:a+|b+|c+|d+|e+|f+|g+|h+|i+|j+|k+|l+|m+|n+|o+|p+|q+|r+|s+|t+|u+|v+|w+|x+|y+|z+|\\*+|\\.+)$",\n'
+    '    rb"^\\$(?:\\d+|{\\d+})$", rb"^\\$(?:[A-Z_]+|[a-z_]+)$", rb"^\\${(?:[A-Z_]+|[a-z_]+)}$", rb"^\\{\\{[ \\t]*[\\w ().|]+[ \\t]*}}$", rb"^%(?:[A-Z_]+|[a-z_]+)%$",\n'
+    '    rb"^%[+\\-# 0]?[bcdeEfFgGoOpqstTUvxX]$", rb"^\\{\\d{0,2}}$", rb"^@(?:[A-Z_]+|[a-z_]+)@$", rb"^/(?:bin|etc|home|opt|tmp|usr|var)/[\\w ./-]+$")]\n'
+    'GL_LINE_OK = [re.compile(p) for p in (rb"--mount=type=secret,", rb"import[ \\t]+{[ \\t\\w,]+}[ \\t]+from[ \\t]+[\'\\"][^\'\\"]+[\'\\"]")]\n')
+sub('DOC4 = [ipaddress.ip_network(n) for n in ("192.0.2.0/24", "198.51.100.0/24", "203.0.113.0/24")]\n',
+    'DOC4 = [ipaddress.ip_network(n) for n in ("192.0.2.0/24", "198.51.100.0/24", "203.0.113.0/24")]\n'
+    'PRODUCT4 = [ipaddress.ip_network(n) for n in ("172.17.0.0/16", "169.254.2.0/24")]\n')
+sub('TESTED = "c6090eff7c82cd45"\n', 'TESTED = "@TESTED@"\n')
+sub('for x in (TOKEN, CHAT_ID, HEXONLY, FPRINT, PUBKEY, PRIVKEY, MAC, V6, ROUTE, V4, SIGNATURE)))',
+    'for x in (TOKEN, CHAT_ID, HEXONLY, FPRINT, PUBKEY, PRIVKEY, MAC, V6, ROUTE, V4, SIGNATURE, UUID, GL, *GL_SECRET_OK, *GL_LINE_OK)))')
+sub('    return a.is_loopback or a.is_unspecified or a.is_multicast or a.is_link_local or mask or any(a in n for n in DOC4 + DEFAULT_NETS)\n',
+    '    return a.is_loopback or a.is_unspecified or a.is_multicast or a.is_link_local or mask or any(a in n for n in DOC4 + PRODUCT4 + DEFAULT_NETS)\n')
+sub('        if t not in (b"ff:ff:ff:ff:ff:ff", b"00:00:00:00:00:00") and not t.startswith(b"00:00:5e:00:53:"):\n',
+    '        if t not in (b"ff:ff:ff:ff:ff:ff", b"00:00:00:00:00:00") and not t.startswith(b"00:00:5e:00:53:") and t not in ALLOWED_MACS:\n')
+sub('    if handwritten:\n        for m in V4.finditer(data):\n',
+    '    for m in UUID.finditer(data):\n'
+    '        t = m.group(0).lower()\n'
+    '        if set(t) - set(b"0-"):\n'
+    '            found.append((UUIDN, t, m.start(), None))\n'
+    '    if handwritten:\n        for m in V4.finditer(data):\n')
+# the scanner's generic rule over the lines every commit of the branch adds, as CI's job reads them
+sub('since_text = f", {since} of them since the pushed head {PUSHED[:7]}" if PUSHED else ""\n',
+    'def entropy(t):\n'
+    '    return -sum(c / len(t) * __import__("math").log2(c / len(t)) for c in (t.count(bytes([b])) for b in set(t)))\n'
+    'def generic_rule(line):\n'
+    '    if any(p.search(line) for p in GL_LINE_OK):\n'
+    '        return\n'
+    '    for m in GL.finditer(line):\n'
+    '        secret = m.group(1)\n'
+    '        if secret and entropy(secret) > GL_ENTROPY and not any(p.search(secret) for p in GL_SECRET_OK):\n'
+    '            yield entropy(secret), len(secret), m.group(0)[: m.start(1) - m.start(0)][-40:].decode("ascii", "replace")\n'
+    'ignored = set()\n'
+    'for entry in git("show", "HEAD:.gitleaksignore", check=False).decode("utf-8", "replace").splitlines():\n'
+    '    parts = entry.strip().split(":")\n'
+    '    if len(parts) >= 3 and not entry.startswith("#") and parts[-2] == "generic-api-key" and parts[-1].isdigit():\n'
+    '        ignored.add((parts[-3], int(parts[-1])))\n'
+    'candidates, skipped, commits_read = [], 0, 0\n'
+    'log = git("-c", "core.quotepath=off", "log", "-p", "-U0", "--no-color", "--no-ext-diff", "--no-renames", "--format=%x00%H", BASE + "..HEAD")\n'
+    'for chunk in log.split(b"\\0")[1:]:\n'
+    '    sha, _, patch = chunk.partition(b"\\n")\n'
+    '    commits_read += 1\n'
+    '    path, lineno, minus = None, 0, False\n'
+    '    for raw in patch.split(b"\\n"):\n'
+    '        if minus and raw.startswith(b"+++ "):\n'
+    '            path = raw[6:].decode("utf-8", "surrogateescape") if raw.startswith(b"+++ b/") else None\n'
+    '        elif raw.startswith(b"@@ "):\n'
+    '            lineno = int(re.match(rb"@@ -\\S+ \\+(\\d+)", raw).group(1)) - 1\n'
+    '        elif raw.startswith(b"+") and path is not None:\n'
+    '            lineno += 1\n'
+    '            for e, n, before in generic_rule(raw[1:]):\n'
+    '                if (path, lineno) in ignored:\n'
+    '                    skipped += 1\n'
+    '                else:\n'
+    '                    candidates.append(f"  candidate of the scanner\'s generic rule: {shown(path)}:{lineno} in commit {sha[:7].decode()}, entropy {e:.2f}, {n} characters after {before!r}")\n'
+    '        minus = raw.startswith(b"--- ")\n'
+    'since_text = f", {since} of them since the pushed head {PUSHED[:7]}" if PUSHED else ""\n')
+sub('print(f"read for the allowances: {len(main_blobs)} files of {base_shown}, {len(DEFAULT_NETS)} default subnets, {len(main_holds)} tokens and {len(main_nets)} networks that {base_shown} already holds")\n',
+    'print(f"read for the allowances: {len(main_blobs)} files of {base_shown}, {len(DEFAULT_NETS)} default subnets, {len(main_holds)} tokens and {len(main_nets)} networks that {base_shown} already holds")\n'
+    'print(f"host keys of the installed system read from the qube\'s known hosts, searched by value: {len(SYSTEM_FPS)}")\n'
+    'print(f"the scanner\'s generic rule over the lines that {commits_read} commits add: {len(candidates)} candidate(s), {skipped} ignored by .gitleaksignore")\n')
+# the control: the fingerprint's value test goes, a shape sample comes; the new shapes get their own lines
+sub('    "host key of the installed system": b"SHA256:" + SYSTEM_FP.encode(),\n}\n', '}\n')
+sub('    and names_of(b"SHA256:" + SYSTEM_FP.encode() + b" x") == sorted([FPR, KEY])\n',
+    '    and names_of(b"SHA256:" + bytes(range(48, 58)) + bytes(range(65, 75)) + b"+" + bytes(range(75, 91)) + bytes(range(97, 101)) + b"/e x") == [FPR]\n'
+    '    and all(value_pats["host key %d of the installed system" % n].search(b"SHA256:" + fp.encode()) for n, fp in enumerate(SYSTEM_FPS, 1))\n'
+    '    and names_of(b"<uuid>" + b"0f8fad5b-d9cb-469f-a165-70867728950e" + b"</uuid>") == [UUIDN]\n'
+    '    and names_of(b"00000000-0000-0000-0000-000000000000 172.17.0.1 169.254.2.3") == []\n'
+    '    and len(list(generic_rule(b\'{"label": "probe/x", "outputs": {"probe-key-before.txt": "\' + hashlib.sha256(b"x").hexdigest().encode() + b\'"}}\'))) == 1\n'
+    '    and not list(generic_rule(b\'"engine_key_file": "engine-api-key", "keyword": "example-not-a-secret", "token_count": 512\'))\n')
+sub('for h in hits:\n    print(h)\n', 'for h in hits:\n    print(h)\nfor c in candidates:\n    print(c)\n')
+sub('print("RESULT:", "STOP" if hits or problems else "clean")\nsys.exit(1 if hits or problems else 0)\n',
+    'if hits or problems:\n    print("RESULT: STOP")\n    sys.exit(1)\n'
+    'if candidates:\n    print("RESULT: WAIT (nothing found by value or by shape; %d candidate(s) of the scanner\'s rule: the thread judges them before the push)" % len(candidates))\n    sys.exit(3)\n'
+    'print("RESULT: clean")\n')
+pathlib.Path(sys.argv[2]).write_text(src)
+print("written", sys.argv[2], len(src), "bytes")

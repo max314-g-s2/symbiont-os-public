@@ -1,0 +1,334 @@
+started 2026-11-21T08:38Z
+
+== what ran
+git version 2.43.0
+GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu)
+Python 3.12.3
+Python 3.13.18
+Python 3.14.6
+the scanner: built from v8.24.3 at 107a41827bb6698dbbff756b2300537774a1d84c with go1.24.7
+8f393899dbdc67e4eae580909e496acab9cf3a75aacfb6fac56b6eb16bb9e051  config/gitleaks.toml
+e02802a78ca9aedd43b6b03dc897ae75689fe0f8f8b909e384941bfb3d365be6  t05_body.tmpl.py
+4ecdbb4aa7134f0d68866f83ed3f5c9b3ef9e6fef148dc450a7b94460c02b72e  make_t05_v2.py
+8a1c90e6e3a7b7b1591725930f5c9ae7110611b8e7238e065b9813eea8d1093a  t05_body_v2.tmpl.py
+ed7c8536267a66a8805e34e63f985180fc6a97879a6008079aa6311affbc9870  fill.py
+21422f6ebb9e049aa404235a458c4c8d77064474dd1ce44fbf956bd51ffc0395  gl_corpus.py
+4c01eaf1ec2e8949c55a3a4cfa7fbb62b7c0a60d2183c5f670c3fcb2cf130e09  gl_difftest.py
+289081d3a1c8bee8f1f35ab8002b47cd1e41f43bba34b35cc93cd5625e786f37  rule_cases_repo.py
+f9d7d12e59a87cb8442befa2981949a82812f31eef3631d33d88d88a3f90dec3  synth_history.py
+fec5b0333c16ca9fc0049e65218fdb19cd2cf925b7c801ba42f6edc96ef81126  regress.py
+b41158d08f2032dbe809b3fc4f902b64fd382bd46e957688cc2ef58f87ebd71f  pty_paste.py
+
+== the second template is what make_t05_v2.py writes from the first and from the scanner's config
+written /tmp/t05_body_v2.again 35617 bytes, 506 lines
+the same bytes as the template under test
+
+== the corpus
+{'a_repo': 1495, 'b_thread': 9, 'b_thread/hostsim': 1, 'b_thread/plan': 5, 'b_thread/probe': 21, 'b_thread/record': 5, 'b_thread/ruleset': 14, 'b_thread/seedboot': 16, 'b_thread/sockets': 33, 'b_thread/vr': 8, 'b_thread/xml': 3, 'c_system': 16, 'c_system/dist': 1158, 'c_system/etc': 472, 'c_system/py': 590, 'd_scanner/detect': 7, 'd_scanner/rules': 125, 'd_scanner/testdata': 125, 'e_packages': 44, 'f_limits': 240, 'g_controls': 7} files: 4394
+digest of the corpus tree: b61f54985835c7605df3c8ce06e3c74ca32a6e0cb926bca38353ab13483646fe; 53M
+
+== the scanner and the emulation over the corpus, file by file (the scanner with --enable-rule generic-api-key --ignore-gitleaks-allow)
+directory mode: 4394 files read, 0 left out by the scanner's path list, 0 over 100 kB left out
+the scanner: 6670 finding(s); the emulation: 6670; in both: 6670
+RESULT: the same findings
+
+== the scanner with all of its 208 rules over the parts of the corpus that resemble this repository, and over the check's own control cases
+a_repo: 2 finding(s) {'generic-api-key': 2}
+    generic-api-key a_repo/docs/runs/2026-11-20_T04/commands.jsonl.txt:36 entropy 3.71, 64 characters
+    generic-api-key a_repo/docs/runs/2026-11-20_T04/commands.jsonl.txt:39 entropy 3.71, 64 characters
+b_thread: 12 finding(s) {'generic-api-key': 10, 'private-key': 2}
+    private-key b_thread/seedboot/hostkey.txt:1 entropy 5.51, 386 characters
+    private-key b_thread/seedboot/login.txt:1 entropy 5.49, 386 characters
+    generic-api-key b_thread/seedboot/vm.serial.txt:349 entropy 3.76, 40 characters
+    generic-api-key b_thread/seedboot/vm.serial.txt:372 entropy 3.76, 40 characters
+    generic-api-key b_thread/vr/ctrl.serial.txt:352 entropy 3.76, 40 characters
+    generic-api-key b_thread/vr/ctrl.serial.txt:375 entropy 3.76, 40 characters
+    generic-api-key b_thread/vr/f1.serial.txt:348 entropy 3.76, 40 characters
+    generic-api-key b_thread/vr/f1.serial.txt:371 entropy 3.76, 40 characters
+    generic-api-key b_thread/vr/netdebug.log.part000.txt:444 entropy 3.70, 40 characters
+    generic-api-key b_thread/vr/netdebug.log.part000.txt:477 entropy 3.70, 40 characters
+    generic-api-key b_thread/vr/netdebug2.log.part000.txt:477 entropy 3.70, 40 characters
+    generic-api-key b_thread/vr/netdebug2.log.part000.txt:510 entropy 3.70, 40 characters
+e_packages: 0 finding(s) {}
+g_controls: 3 finding(s) {'generic-api-key': 3}
+    generic-api-key g_controls/control0.txt:1 entropy 3.81, 64 characters
+    generic-api-key g_controls/control1.txt:3 entropy 3.81, 64 characters
+    generic-api-key g_controls/control1.txt:5 entropy 3.81, 64 characters
+
+== git mode over every commit the thread's clone holds: main, the branches of pull requests 10, 12 and 13, the thread's branch (a bare copy, so without the ignore file)
+refs/heads/docs/2026-11-21-t05-closing-packet e72a6dd
+refs/heads/main 883c0cb
+refs/heads/pr/10 f574c8b
+refs/heads/pr/12 ff398f9
+refs/heads/pr/13 8582225
+git mode: 66 commits, 2832 hunks of added lines; not read: []
+the scanner: 4 finding(s); the emulation: 4; in both: 4
+RESULT: the same findings
+
+== git mode over a synthetic history of six commits (synth_history.py)
+git mode: 6 commits, 1913 hunks of added lines; not read: []
+the scanner: 3132 finding(s); the emulation: 3132; in both: 3132
+RESULT: the same findings
+
+== the stand-in branch with the rule's cases (rule_cases_repo.py): the scanner with all rules and with the repository's ignore file, as CI runs it
+the scanner over 883c0cb..task/T05: 8 finding(s)
+    generic-api-key docs/runs/2026-11-21_T05/a name with spaces.txt:2 entropy 3.56, 40 characters
+    generic-api-key docs/runs/2026-11-21_T05/commands.jsonl:2 entropy 3.91, 64 characters
+    generic-api-key docs/runs/2026-11-21_T05/commands.jsonl:3 entropy 3.83, 64 characters
+    generic-api-key docs/runs/2026-11-21_T05/crlf.txt:2 entropy 3.87, 48 characters
+    generic-api-key docs/runs/2026-11-21_T05/gone.txt:1 entropy 3.69, 40 characters
+    generic-api-key docs/runs/2026-11-21_T05/no-newline.txt:2 entropy 3.68, 64 characters
+    generic-api-key docs/runs/2026-11-21_T05/seed.yaml:3 entropy 3.87, 64 characters
+    generic-api-key docs/runs/2026-11-21_T05/vault-console.txt:2 entropy 3.78, 40 characters
+the scanner over 883c0cb..sq: 8 finding(s)
+    generic-api-key docs/runs/2026-11-21_T05/a name with spaces.txt:2 entropy 3.56, 40 characters
+    generic-api-key docs/runs/2026-11-21_T05/commands.jsonl:2 entropy 3.91, 64 characters
+    generic-api-key docs/runs/2026-11-21_T05/commands.jsonl:3 entropy 3.83, 64 characters
+    generic-api-key docs/runs/2026-11-21_T05/crlf.txt:2 entropy 3.87, 48 characters
+    generic-api-key docs/runs/2026-11-21_T05/no-newline.txt:2 entropy 3.68, 64 characters
+    generic-api-key docs/runs/2026-11-21_T05/seed.yaml:3 entropy 3.87, 64 characters
+    generic-api-key docs/runs/2026-11-21_T05/split.txt:2 entropy 3.83, 64 characters
+    generic-api-key docs/runs/2026-11-21_T05/vault-console.txt:2 entropy 3.78, 40 characters
+the check on the same branch (Python 3.14):
+    the block arrived unchanged: yes
+    branch task/T05 at 6653275, 6 commits ahead of 883c0cb; objects new on the branch: 44 {'blob': 12, 'commit': 6, 'tree': 26}
+    read for the allowances: 1435 files of 883c0cb, 3 default subnets, 38 tokens and 12 networks that 883c0cb already holds
+    host keys of the installed system read from the qube's known hosts, searched by value: 2
+    the generic rule of the scanner (gitleaks 8.24.3) over the lines that 6 commits add, and over the range as one commit (22 hunks): 9 candidate(s), 0 ignored by .gitleaksignore
+    the scanner's files on the branch: .gitleaksignore as expected (2 entries of the generic rule); no scanner config
+    uncommitted files (changed, staged or untracked): 0
+    archive files: 1 (the Wi-Fi name, keys and private key blocks only; the originals hold the login and the addresses by design)
+    the pull request's body: 2 bytes read
+    control (every pattern finds its own value, and none finds a neighbour): ok
+    the patterns are the ones the thread tested: yes
+      candidate of the scanner's generic rule: docs/runs/2026-11-21_T05/a name with spaces.txt:2 in commit b7aad22, entropy 3.56, 40 characters after 'vm_login_key = '
+      candidate of the scanner's generic rule: docs/runs/2026-11-21_T05/commands.jsonl:2 in commit b7aad22, entropy 3.91, 64 characters after 'probe-key-stat.txt": "'
+      candidate of the scanner's generic rule: docs/runs/2026-11-21_T05/commands.jsonl:3 in commit b7aad22, entropy 3.83, 64 characters after 'known-hosts-token.txt": "'
+      candidate of the scanner's generic rule: docs/runs/2026-11-21_T05/crlf.txt:2 in commit b7aad22, entropy 3.87, 48 characters after "host_key = '"
+      candidate of the scanner's generic rule: docs/runs/2026-11-21_T05/no-newline.txt:2 in commit b7aad22, entropy 3.68, 64 characters after 'probe-key-after.txt: '
+      candidate of the scanner's generic rule: docs/runs/2026-11-21_T05/seed.yaml:3 in commit b7aad22, entropy 3.87, 64 characters after 'api_token:\n  '
+      candidate of the scanner's generic rule: docs/runs/2026-11-21_T05/vault-console.txt:2 in commit b7aad22, entropy 3.78, 40 characters after 'key: '
+      candidate of the scanner's generic rule: docs/runs/2026-11-21_T05/gone.txt:1 in commit 7c1fe1e, entropy 3.69, 40 characters after 'token = '
+      candidate of the scanner's generic rule: docs/runs/2026-11-21_T05/split.txt:2 in the range as one commit, which is what the squash commit shows, entropy 3.83, 64 characters after 'engine_secret:\n  '
+    RESULT: WAIT (nothing found by value or by shape; 9 candidate(s) of the scanner's rule: the thread judges them before the push)
+
+== both versions of the check on the stand-in repositories, under three versions of Python (what differs between the two outputs)
+== t03 (py312): v1 exit 1, v2 exit 1
+   v1 only: the scanner's generic rule over the lines that 17 commits add: 0 candidate(s), 0 ignored by .gitleaksignore
+   v2 only: the generic rule of the scanner (gitleaks 8.24.3) over the lines that 17 commits add, and over the range as one commit (666 hunks): 0 candidate(s), 0 ignored by .gitleaksignore
+   v2 only: the scanner's files on the branch: .gitleaksignore as expected (0 entries of the generic rule); no scanner config
+   lines in both: 68; v2 ends: RESULT: STOP
+== t04_first (py312): v1 exit 3, v2 exit 3
+   v1 only: the scanner's generic rule over the lines that 11 commits add: 2 candidate(s), 0 ignored by .gitleaksignore
+   v2 only: the generic rule of the scanner (gitleaks 8.24.3) over the lines that 11 commits add, and over the range as one commit (511 hunks): 2 candidate(s), 0 ignored by .gitleaksignore
+   v2 only: the scanner's files on the branch: .gitleaksignore as expected (0 entries of the generic rule); no scanner config
+   lines in both: 12; v2 ends: RESULT: WAIT (nothing found by value or by shape; 2 candidate(s) of the scanner's rule: the thread judges them before the push)
+== t04_final_unexpected_ignore (py312): v1 exit 0, v2 exit 1
+   v1 only: the scanner's generic rule over the lines that 13 commits add: 0 candidate(s), 2 ignored by .gitleaksignore
+   v1 only: RESULT: clean
+   v2 only: the generic rule of the scanner (gitleaks 8.24.3) over the lines that 13 commits add, and over the range as one commit (516 hunks): 0 candidate(s), 2 ignored by .gitleaksignore
+   v2 only: the scanner's files on the branch: .gitleaksignore NOT as expected (2 entries of the generic rule); no scanner config
+   v2 only:   problem: .gitleaksignore on the branch is not the file the thread expects (D74)
+   v2 only: RESULT: STOP
+   lines in both: 9; v2 ends: RESULT: STOP
+== t04_final (py312): v1 exit 0, v2 exit 0
+   v1 only: the scanner's generic rule over the lines that 13 commits add: 0 candidate(s), 2 ignored by .gitleaksignore
+   v2 only: the generic rule of the scanner (gitleaks 8.24.3) over the lines that 13 commits add, and over the range as one commit (516 hunks): 0 candidate(s), 2 ignored by .gitleaksignore
+   v2 only: the scanner's files on the branch: .gitleaksignore as expected (2 entries of the generic rule); no scanner config
+   lines in both: 10; v2 ends: RESULT: clean
+== neighbours (py312): v1 exit 0, v2 exit 0
+   v1 only: the scanner's generic rule over the lines that 1 commits add: 0 candidate(s), 0 ignored by .gitleaksignore
+   v2 only: the generic rule of the scanner (gitleaks 8.24.3) over the lines that 1 commits add, and over the range as one commit (4 hunks): 0 candidate(s), 0 ignored by .gitleaksignore
+   v2 only: the scanner's files on the branch: .gitleaksignore as expected (2 entries of the generic rule); no scanner config
+   lines in both: 10; v2 ends: RESULT: clean
+== planted (py312): v1 exit 1, v2 exit 1
+   v1 only: the scanner's generic rule over the lines that 3 commits add: 2 candidate(s), 0 ignored by .gitleaksignore
+   v2 only: the generic rule of the scanner (gitleaks 8.24.3) over the lines that 3 commits add, and over the range as one commit (13 hunks): 2 candidate(s), 0 ignored by .gitleaksignore
+   v2 only: the scanner's files on the branch: .gitleaksignore as expected (2 entries of the generic rule); no scanner config
+   lines in both: 37; v2 ends: RESULT: STOP
+== rewritten (py312): v1 exit 1, v2 exit 1
+   v1 only: the scanner's generic rule over the lines that 1 commits add: 0 candidate(s), 0 ignored by .gitleaksignore
+   v2 only: the generic rule of the scanner (gitleaks 8.24.3) over the lines that 1 commits add, and over the range as one commit (2870 hunks): 0 candidate(s), 0 ignored by .gitleaksignore
+   v2 only: the scanner's files on the branch: .gitleaksignore NOT as expected (2 entries of the generic rule); no scanner config
+   v2 only:   problem: .gitleaksignore on the branch is not the file the thread expects (D74)
+   lines in both: 11; v2 ends: RESULT: STOP
+== main_again (py312): v1 exit 3, v2 exit 3
+   v1 only: the scanner's generic rule over the lines that 1 commits add: 3 candidate(s), 0 ignored by .gitleaksignore
+   v1 only:   candidate of the scanner's generic rule: copy/installer/tests/test_bench_engine.py:2086 in commit 841e15c, entropy 3.79, 28 characters after 'keyId": "'
+   v1 only: RESULT: WAIT (nothing found by value or by shape; 3 candidate(s) of the scanner's rule: the thread judges them before the push)
+   v2 only: the generic rule of the scanner (gitleaks 8.24.3) over the lines that 1 commits add, and over the range as one commit (2826 hunks): 2 candidate(s), 0 ignored by .gitleaksignore
+   v2 only: the scanner's files on the branch: .gitleaksignore as expected (2 entries of the generic rule); no scanner config
+   v2 only: RESULT: WAIT (nothing found by value or by shape; 2 candidate(s) of the scanner's rule: the thread judges them before the push)
+   lines in both: 11; v2 ends: RESULT: WAIT (nothing found by value or by shape; 2 candidate(s) of the scanner's rule: the thread judges them before the push)
+== rule_cases (py312): v1 exit 3, v2 exit 3
+   v1 only: the scanner's generic rule over the lines that 6 commits add: 10 candidate(s), 0 ignored by .gitleaksignore
+   v1 only:   candidate of the scanner's generic rule: docs/runs/2026-11-21_T05/a name with spaces.txt	:2 in commit b7aad22, entropy 3.56, 40 characters after 'vm_login_key = '
+   v1 only:   candidate of the scanner's generic rule: docs/runs/2026-11-21_T05/run-all.kvm.txt:6 in commit 4166f5b, entropy 3.52, 14 characters after 'libvolume-key1": "'
+   v1 only:   candidate of the scanner's generic rule: installer/tests/test_p06_kvm.py:1 in commit 4166f5b, entropy 4.35, 42 characters after 'ENGINE_KEY = "'
+   v1 only:   candidate of the scanner's generic rule: installer/tests/test_p06_kvm.py:2 in commit 4166f5b, entropy 4.35, 42 characters after 'engine_api_key": "'
+   v1 only: RESULT: WAIT (nothing found by value or by shape; 10 candidate(s) of the scanner's rule: the thread judges them before the push)
+   v2 only: the generic rule of the scanner (gitleaks 8.24.3) over the lines that 6 commits add, and over the range as one commit (22 hunks): 9 candidate(s), 0 ignored by .gitleaksignore
+   v2 only: the scanner's files on the branch: .gitleaksignore as expected (2 entries of the generic rule); no scanner config
+   v2 only:   candidate of the scanner's generic rule: docs/runs/2026-11-21_T05/a name with spaces.txt:2 in commit b7aad22, entropy 3.56, 40 characters after 'vm_login_key = '
+   v2 only:   candidate of the scanner's generic rule: docs/runs/2026-11-21_T05/seed.yaml:3 in commit b7aad22, entropy 3.87, 64 characters after 'api_token:\n  '
+   v2 only:   candidate of the scanner's generic rule: docs/runs/2026-11-21_T05/split.txt:2 in the range as one commit, which is what the squash commit shows, entropy 3.83, 64 characters after 'engine_secret:\n  '
+   v2 only: RESULT: WAIT (nothing found by value or by shape; 9 candidate(s) of the scanner's rule: the thread judges them before the push)
+   lines in both: 15; v2 ends: RESULT: WAIT (nothing found by value or by shape; 9 candidate(s) of the scanner's rule: the thread judges them before the push)
+== t03 (py313): v1 exit 1, v2 exit 1
+   v1 only: the scanner's generic rule over the lines that 17 commits add: 0 candidate(s), 0 ignored by .gitleaksignore
+   v2 only: the generic rule of the scanner (gitleaks 8.24.3) over the lines that 17 commits add, and over the range as one commit (666 hunks): 0 candidate(s), 0 ignored by .gitleaksignore
+   v2 only: the scanner's files on the branch: .gitleaksignore as expected (0 entries of the generic rule); no scanner config
+   lines in both: 68; v2 ends: RESULT: STOP
+== t04_first (py313): v1 exit 3, v2 exit 3
+   v1 only: the scanner's generic rule over the lines that 11 commits add: 2 candidate(s), 0 ignored by .gitleaksignore
+   v2 only: the generic rule of the scanner (gitleaks 8.24.3) over the lines that 11 commits add, and over the range as one commit (511 hunks): 2 candidate(s), 0 ignored by .gitleaksignore
+   v2 only: the scanner's files on the branch: .gitleaksignore as expected (0 entries of the generic rule); no scanner config
+   lines in both: 12; v2 ends: RESULT: WAIT (nothing found by value or by shape; 2 candidate(s) of the scanner's rule: the thread judges them before the push)
+== t04_final_unexpected_ignore (py313): v1 exit 0, v2 exit 1
+   v1 only: the scanner's generic rule over the lines that 13 commits add: 0 candidate(s), 2 ignored by .gitleaksignore
+   v1 only: RESULT: clean
+   v2 only: the generic rule of the scanner (gitleaks 8.24.3) over the lines that 13 commits add, and over the range as one commit (516 hunks): 0 candidate(s), 2 ignored by .gitleaksignore
+   v2 only: the scanner's files on the branch: .gitleaksignore NOT as expected (2 entries of the generic rule); no scanner config
+   v2 only:   problem: .gitleaksignore on the branch is not the file the thread expects (D74)
+   v2 only: RESULT: STOP
+   lines in both: 9; v2 ends: RESULT: STOP
+== t04_final (py313): v1 exit 0, v2 exit 0
+   v1 only: the scanner's generic rule over the lines that 13 commits add: 0 candidate(s), 2 ignored by .gitleaksignore
+   v2 only: the generic rule of the scanner (gitleaks 8.24.3) over the lines that 13 commits add, and over the range as one commit (516 hunks): 0 candidate(s), 2 ignored by .gitleaksignore
+   v2 only: the scanner's files on the branch: .gitleaksignore as expected (2 entries of the generic rule); no scanner config
+   lines in both: 10; v2 ends: RESULT: clean
+== neighbours (py313): v1 exit 0, v2 exit 0
+   v1 only: the scanner's generic rule over the lines that 1 commits add: 0 candidate(s), 0 ignored by .gitleaksignore
+   v2 only: the generic rule of the scanner (gitleaks 8.24.3) over the lines that 1 commits add, and over the range as one commit (4 hunks): 0 candidate(s), 0 ignored by .gitleaksignore
+   v2 only: the scanner's files on the branch: .gitleaksignore as expected (2 entries of the generic rule); no scanner config
+   lines in both: 10; v2 ends: RESULT: clean
+== planted (py313): v1 exit 1, v2 exit 1
+   v1 only: the scanner's generic rule over the lines that 3 commits add: 2 candidate(s), 0 ignored by .gitleaksignore
+   v2 only: the generic rule of the scanner (gitleaks 8.24.3) over the lines that 3 commits add, and over the range as one commit (13 hunks): 2 candidate(s), 0 ignored by .gitleaksignore
+   v2 only: the scanner's files on the branch: .gitleaksignore as expected (2 entries of the generic rule); no scanner config
+   lines in both: 37; v2 ends: RESULT: STOP
+== rewritten (py313): v1 exit 1, v2 exit 1
+   v1 only: the scanner's generic rule over the lines that 1 commits add: 0 candidate(s), 0 ignored by .gitleaksignore
+   v2 only: the generic rule of the scanner (gitleaks 8.24.3) over the lines that 1 commits add, and over the range as one commit (2870 hunks): 0 candidate(s), 0 ignored by .gitleaksignore
+   v2 only: the scanner's files on the branch: .gitleaksignore NOT as expected (2 entries of the generic rule); no scanner config
+   v2 only:   problem: .gitleaksignore on the branch is not the file the thread expects (D74)
+   lines in both: 11; v2 ends: RESULT: STOP
+== main_again (py313): v1 exit 3, v2 exit 3
+   v1 only: the scanner's generic rule over the lines that 1 commits add: 3 candidate(s), 0 ignored by .gitleaksignore
+   v1 only:   candidate of the scanner's generic rule: copy/installer/tests/test_bench_engine.py:2086 in commit 841e15c, entropy 3.79, 28 characters after 'keyId": "'
+   v1 only: RESULT: WAIT (nothing found by value or by shape; 3 candidate(s) of the scanner's rule: the thread judges them before the push)
+   v2 only: the generic rule of the scanner (gitleaks 8.24.3) over the lines that 1 commits add, and over the range as one commit (2826 hunks): 2 candidate(s), 0 ignored by .gitleaksignore
+   v2 only: the scanner's files on the branch: .gitleaksignore as expected (2 entries of the generic rule); no scanner config
+   v2 only: RESULT: WAIT (nothing found by value or by shape; 2 candidate(s) of the scanner's rule: the thread judges them before the push)
+   lines in both: 11; v2 ends: RESULT: WAIT (nothing found by value or by shape; 2 candidate(s) of the scanner's rule: the thread judges them before the push)
+== rule_cases (py313): v1 exit 3, v2 exit 3
+   v1 only: the scanner's generic rule over the lines that 6 commits add: 10 candidate(s), 0 ignored by .gitleaksignore
+   v1 only:   candidate of the scanner's generic rule: docs/runs/2026-11-21_T05/a name with spaces.txt	:2 in commit b7aad22, entropy 3.56, 40 characters after 'vm_login_key = '
+   v1 only:   candidate of the scanner's generic rule: docs/runs/2026-11-21_T05/run-all.kvm.txt:6 in commit 4166f5b, entropy 3.52, 14 characters after 'libvolume-key1": "'
+   v1 only:   candidate of the scanner's generic rule: installer/tests/test_p06_kvm.py:1 in commit 4166f5b, entropy 4.35, 42 characters after 'ENGINE_KEY = "'
+   v1 only:   candidate of the scanner's generic rule: installer/tests/test_p06_kvm.py:2 in commit 4166f5b, entropy 4.35, 42 characters after 'engine_api_key": "'
+   v1 only: RESULT: WAIT (nothing found by value or by shape; 10 candidate(s) of the scanner's rule: the thread judges them before the push)
+   v2 only: the generic rule of the scanner (gitleaks 8.24.3) over the lines that 6 commits add, and over the range as one commit (22 hunks): 9 candidate(s), 0 ignored by .gitleaksignore
+   v2 only: the scanner's files on the branch: .gitleaksignore as expected (2 entries of the generic rule); no scanner config
+   v2 only:   candidate of the scanner's generic rule: docs/runs/2026-11-21_T05/a name with spaces.txt:2 in commit b7aad22, entropy 3.56, 40 characters after 'vm_login_key = '
+   v2 only:   candidate of the scanner's generic rule: docs/runs/2026-11-21_T05/seed.yaml:3 in commit b7aad22, entropy 3.87, 64 characters after 'api_token:\n  '
+   v2 only:   candidate of the scanner's generic rule: docs/runs/2026-11-21_T05/split.txt:2 in the range as one commit, which is what the squash commit shows, entropy 3.83, 64 characters after 'engine_secret:\n  '
+   v2 only: RESULT: WAIT (nothing found by value or by shape; 9 candidate(s) of the scanner's rule: the thread judges them before the push)
+   lines in both: 15; v2 ends: RESULT: WAIT (nothing found by value or by shape; 9 candidate(s) of the scanner's rule: the thread judges them before the push)
+== t03 (py314): v1 exit 1, v2 exit 1
+   v1 only: the scanner's generic rule over the lines that 17 commits add: 0 candidate(s), 0 ignored by .gitleaksignore
+   v2 only: the generic rule of the scanner (gitleaks 8.24.3) over the lines that 17 commits add, and over the range as one commit (666 hunks): 0 candidate(s), 0 ignored by .gitleaksignore
+   v2 only: the scanner's files on the branch: .gitleaksignore as expected (0 entries of the generic rule); no scanner config
+   lines in both: 68; v2 ends: RESULT: STOP
+== t04_first (py314): v1 exit 3, v2 exit 3
+   v1 only: the scanner's generic rule over the lines that 11 commits add: 2 candidate(s), 0 ignored by .gitleaksignore
+   v2 only: the generic rule of the scanner (gitleaks 8.24.3) over the lines that 11 commits add, and over the range as one commit (511 hunks): 2 candidate(s), 0 ignored by .gitleaksignore
+   v2 only: the scanner's files on the branch: .gitleaksignore as expected (0 entries of the generic rule); no scanner config
+   lines in both: 12; v2 ends: RESULT: WAIT (nothing found by value or by shape; 2 candidate(s) of the scanner's rule: the thread judges them before the push)
+== t04_final_unexpected_ignore (py314): v1 exit 0, v2 exit 1
+   v1 only: the scanner's generic rule over the lines that 13 commits add: 0 candidate(s), 2 ignored by .gitleaksignore
+   v1 only: RESULT: clean
+   v2 only: the generic rule of the scanner (gitleaks 8.24.3) over the lines that 13 commits add, and over the range as one commit (516 hunks): 0 candidate(s), 2 ignored by .gitleaksignore
+   v2 only: the scanner's files on the branch: .gitleaksignore NOT as expected (2 entries of the generic rule); no scanner config
+   v2 only:   problem: .gitleaksignore on the branch is not the file the thread expects (D74)
+   v2 only: RESULT: STOP
+   lines in both: 9; v2 ends: RESULT: STOP
+== t04_final (py314): v1 exit 0, v2 exit 0
+   v1 only: the scanner's generic rule over the lines that 13 commits add: 0 candidate(s), 2 ignored by .gitleaksignore
+   v2 only: the generic rule of the scanner (gitleaks 8.24.3) over the lines that 13 commits add, and over the range as one commit (516 hunks): 0 candidate(s), 2 ignored by .gitleaksignore
+   v2 only: the scanner's files on the branch: .gitleaksignore as expected (2 entries of the generic rule); no scanner config
+   lines in both: 10; v2 ends: RESULT: clean
+== neighbours (py314): v1 exit 0, v2 exit 0
+   v1 only: the scanner's generic rule over the lines that 1 commits add: 0 candidate(s), 0 ignored by .gitleaksignore
+   v2 only: the generic rule of the scanner (gitleaks 8.24.3) over the lines that 1 commits add, and over the range as one commit (4 hunks): 0 candidate(s), 0 ignored by .gitleaksignore
+   v2 only: the scanner's files on the branch: .gitleaksignore as expected (2 entries of the generic rule); no scanner config
+   lines in both: 10; v2 ends: RESULT: clean
+== planted (py314): v1 exit 1, v2 exit 1
+   v1 only: the scanner's generic rule over the lines that 3 commits add: 2 candidate(s), 0 ignored by .gitleaksignore
+   v2 only: the generic rule of the scanner (gitleaks 8.24.3) over the lines that 3 commits add, and over the range as one commit (13 hunks): 2 candidate(s), 0 ignored by .gitleaksignore
+   v2 only: the scanner's files on the branch: .gitleaksignore as expected (2 entries of the generic rule); no scanner config
+   lines in both: 37; v2 ends: RESULT: STOP
+== rewritten (py314): v1 exit 1, v2 exit 1
+   v1 only: the scanner's generic rule over the lines that 1 commits add: 0 candidate(s), 0 ignored by .gitleaksignore
+   v2 only: the generic rule of the scanner (gitleaks 8.24.3) over the lines that 1 commits add, and over the range as one commit (2870 hunks): 0 candidate(s), 0 ignored by .gitleaksignore
+   v2 only: the scanner's files on the branch: .gitleaksignore NOT as expected (2 entries of the generic rule); no scanner config
+   v2 only:   problem: .gitleaksignore on the branch is not the file the thread expects (D74)
+   lines in both: 11; v2 ends: RESULT: STOP
+== main_again (py314): v1 exit 3, v2 exit 3
+   v1 only: the scanner's generic rule over the lines that 1 commits add: 3 candidate(s), 0 ignored by .gitleaksignore
+   v1 only:   candidate of the scanner's generic rule: copy/installer/tests/test_bench_engine.py:2086 in commit 841e15c, entropy 3.79, 28 characters after 'keyId": "'
+   v1 only: RESULT: WAIT (nothing found by value or by shape; 3 candidate(s) of the scanner's rule: the thread judges them before the push)
+   v2 only: the generic rule of the scanner (gitleaks 8.24.3) over the lines that 1 commits add, and over the range as one commit (2826 hunks): 2 candidate(s), 0 ignored by .gitleaksignore
+   v2 only: the scanner's files on the branch: .gitleaksignore as expected (2 entries of the generic rule); no scanner config
+   v2 only: RESULT: WAIT (nothing found by value or by shape; 2 candidate(s) of the scanner's rule: the thread judges them before the push)
+   lines in both: 11; v2 ends: RESULT: WAIT (nothing found by value or by shape; 2 candidate(s) of the scanner's rule: the thread judges them before the push)
+== rule_cases (py314): v1 exit 3, v2 exit 3
+   v1 only: the scanner's generic rule over the lines that 6 commits add: 10 candidate(s), 0 ignored by .gitleaksignore
+   v1 only:   candidate of the scanner's generic rule: docs/runs/2026-11-21_T05/a name with spaces.txt	:2 in commit b7aad22, entropy 3.56, 40 characters after 'vm_login_key = '
+   v1 only:   candidate of the scanner's generic rule: docs/runs/2026-11-21_T05/run-all.kvm.txt:6 in commit 4166f5b, entropy 3.52, 14 characters after 'libvolume-key1": "'
+   v1 only:   candidate of the scanner's generic rule: installer/tests/test_p06_kvm.py:1 in commit 4166f5b, entropy 4.35, 42 characters after 'ENGINE_KEY = "'
+   v1 only:   candidate of the scanner's generic rule: installer/tests/test_p06_kvm.py:2 in commit 4166f5b, entropy 4.35, 42 characters after 'engine_api_key": "'
+   v1 only: RESULT: WAIT (nothing found by value or by shape; 10 candidate(s) of the scanner's rule: the thread judges them before the push)
+   v2 only: the generic rule of the scanner (gitleaks 8.24.3) over the lines that 6 commits add, and over the range as one commit (22 hunks): 9 candidate(s), 0 ignored by .gitleaksignore
+   v2 only: the scanner's files on the branch: .gitleaksignore as expected (2 entries of the generic rule); no scanner config
+   v2 only:   candidate of the scanner's generic rule: docs/runs/2026-11-21_T05/a name with spaces.txt:2 in commit b7aad22, entropy 3.56, 40 characters after 'vm_login_key = '
+   v2 only:   candidate of the scanner's generic rule: docs/runs/2026-11-21_T05/seed.yaml:3 in commit b7aad22, entropy 3.87, 64 characters after 'api_token:\n  '
+   v2 only:   candidate of the scanner's generic rule: docs/runs/2026-11-21_T05/split.txt:2 in the range as one commit, which is what the squash commit shows, entropy 3.83, 64 characters after 'engine_secret:\n  '
+   v2 only: RESULT: WAIT (nothing found by value or by shape; 9 candidate(s) of the scanner's rule: the thread judges them before the push)
+   lines in both: 15; v2 ends: RESULT: WAIT (nothing found by value or by shape; 9 candidate(s) of the scanner's rule: the thread judges them before the push)
+t03: the same output under 3.12, 3.13 and 3.14
+t04_first: the same output under 3.12, 3.13 and 3.14
+t04_final_unexpected_ignore: the same output under 3.12, 3.13 and 3.14
+t04_final: the same output under 3.12, 3.13 and 3.14
+neighbours: the same output under 3.12, 3.13 and 3.14
+planted: the same output under 3.12, 3.13 and 3.14
+rewritten: the same output under 3.12, 3.13 and 3.14
+main_again: the same output under 3.12, 3.13 and 3.14
+rule_cases: the same output under 3.12, 3.13 and 3.14
+
+== a block filled as the one for Max, with the stand-in's head: run as a file, then pasted into an interactive shell on a pseudo-terminal (bash with history expansion), with and without bracketed paste
+the block: 36070 bytes, 508 lines, longest 358; tabs 0, bytes outside ASCII 0, lines that end in a blank 0
+the block arrived unchanged: yes
+branch task/T05 at 8b53418, 1 commits ahead of 883c0cb; objects new on the branch: 9 {'blob': 2, 'commit': 1, 'tree': 6}
+read for the allowances: 1435 files of 883c0cb, 3 default subnets, 38 tokens and 12 networks that 883c0cb already holds
+host keys of the installed system read from the qube's known hosts, searched by value: 2
+the generic rule of the scanner (gitleaks 8.24.3) over the lines that 1 commits add, and over the range as one commit (4 hunks): 0 candidate(s), 0 ignored by .gitleaksignore
+the scanner's files on the branch: .gitleaksignore as expected (2 entries of the generic rule); no scanner config
+uncommitted files (changed, staged or untracked): 0
+archive files: 1 (the Wi-Fi name, keys and private key blocks only; the originals hold the login and the addresses by design)
+the pull request's body: 60 bytes read
+control (every pattern finds its own value, and none finds a neighbour): ok
+the patterns are the ones the thread tested: yes
+RESULT: clean
+exit 0
+pasted, bracketed paste yes:
+    the block arrived unchanged: yes
+    RESULT: clean
+pasted, bracketed paste no:
+    the block arrived unchanged: yes
+    RESULT: clean
+the same block with one character changed on the way:
+    RESULT: STOP (the block arrived changed: copy it again)
+    the block arrived unchanged: NO
+    exit 1
+ended 2026-11-21T08:41Z

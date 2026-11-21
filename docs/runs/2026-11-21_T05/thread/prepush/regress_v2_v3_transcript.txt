@@ -1,0 +1,29 @@
+run at 2026-11-21 14:03:03 UTC: regress_v3.py py314 with BOTH=1, OLD=t05_body_v2.tmpl.py ("v1" in the lines below) and NEW=t05_body_v3.tmpl.py ("v2" below)
+== t03 (py314): v1 exit 1, v2 exit 1
+   v2 only: allowed by name, each after the thread's judgement: 0 hardware addresses, 0 addresses
+   lines in both: 70; v2 ends: RESULT: STOP
+== t04_first (py314): v1 exit 3, v2 exit 3
+   v2 only: allowed by name, each after the thread's judgement: 0 hardware addresses, 0 addresses
+   lines in both: 14; v2 ends: RESULT: WAIT (nothing found by value or by shape; 2 candidate(s) of the scanner's rule: the thread judges them before the push)
+== t04_final_unexpected_ignore (py314): v1 exit 1, v2 exit 1
+   v2 only: allowed by name, each after the thread's judgement: 0 hardware addresses, 0 addresses
+   lines in both: 13; v2 ends: RESULT: STOP
+== t04_final (py314): v1 exit 0, v2 exit 0
+   v2 only: allowed by name, each after the thread's judgement: 0 hardware addresses, 0 addresses
+   lines in both: 12; v2 ends: RESULT: clean
+== neighbours (py314): v1 exit 0, v2 exit 0
+   v2 only: allowed by name, each after the thread's judgement: 0 hardware addresses, 0 addresses
+   lines in both: 12; v2 ends: RESULT: clean
+== planted (py314): v1 exit 1, v2 exit 1
+   v2 only: allowed by name, each after the thread's judgement: 0 hardware addresses, 0 addresses
+   lines in both: 39; v2 ends: RESULT: STOP
+== rewritten (py314): v1 exit 1, v2 exit 1
+   v2 only: allowed by name, each after the thread's judgement: 0 hardware addresses, 0 addresses
+   lines in both: 14; v2 ends: RESULT: STOP
+== main_again (py314): v1 exit 3, v2 exit 3
+   v2 only: allowed by name, each after the thread's judgement: 0 hardware addresses, 0 addresses
+   lines in both: 14; v2 ends: RESULT: WAIT (nothing found by value or by shape; 2 candidate(s) of the scanner's rule: the thread judges them before the push)
+== rule_cases (py314): v1 exit 3, v2 exit 3
+   v2 only: allowed by name, each after the thread's judgement: 2 hardware addresses, 0 addresses
+   lines in both: 21; v2 ends: RESULT: WAIT (nothing found by value or by shape; 9 candidate(s) of the scanner's rule: the thread judges them before the push)
+exit 0

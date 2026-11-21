@@ -1,0 +1,72 @@
+#!/bin/bash
+# Assembles the record of the base image runs of the plan review (round 1) from kept outputs and one repeated run.
+set -u
+export LIBGUESTFS_BACKEND=direct
+V=/home/claude/work/vr; O=/home/claude/work/record/plan_review; T=/tmp/claude-0/-home-claude/0ecd2d33-9db3-468f-b283-b6ba89ea7132/tasks
+mkdir -p $O; cd $V
+clean() { sed -E 's/\x1b\[[0-9;?]*[A-Za-z]//g; s/\x1bc//g' | tr '\r' '\n' | grep -v -E '^\s*$'; }
+table() { qemu-img convert -O raw "$1" tbl.raw && python3 -I /home/claude/work/inspect_image.py tbl.raw | sed 's/^/    /'; rm -f tbl.raw; }
+BOOT='qemu-system-x86_64 -machine q35,accel=tcg -cpu max -m 2048 -smp 2 -nographic -drive file=<overlay>,if=virtio,format=qcow2 -nic none -no-reboot'
+{
+echo "## the base image's growth: the plan's way (4.6 item 1) and the way of revision 1 (R1); the T05 thread's workspace on 2026-11-21 (Ubuntu 24.04 userland; guestfs-tools $(dpkg-query -W -f='${Version}' guestfs-tools), libguestfs0t64 $(dpkg-query -W -f='${Version}' libguestfs0t64), qemu-system-x86 $(dpkg-query -W -f='${Version}' qemu-system-x86), seabios $(dpkg-query -W -f='${Version}' seabios); LIBGUESTFS_BACKEND=direct; QEMU under TCG, no KVM); the pinned image of D77; not the box"
+echo "## every boot: $BOOT, with a time limit; the overlay is a qcow2 on the image under test, so no image is changed by its boot"
+echo
+echo "### (a) the plan's step, run from 01:10:35 UTC (the output as kept from that run)"
+echo '    $ qemu-img create -f qcow2 base.part 8G'
+echo '    $ virt-resize --expand /dev/sda1 /home/claude/ext/cloudimg/noble-20261017.img base.part'
+clean < $T/bpna3qzdd.output | grep -v -E '^\[exited|^ *[0-9]+% |^start |^end |^image:|^file format|^virtual size|^disk size|^cluster_size|^Format specific' | sed 's/^/    /'
+echo "    the partition table and the filesystems of base.part (inspect_image.py.txt):"
+table base.part
+echo
+echo "### (b) the result booted (t1.serial, whole, control characters removed)"
+clean < t1.serial | sed 's/^/    /'
+echo
+echo "### (c) control: the pinned image booted the same way (ctrl.serial, the lines that tell; $(clean < ctrl.serial | wc -l) lines in all)"
+clean < ctrl.serial | grep -E 'SeaBIOS \(version|Booting from Hard Disk|no such partition|grub rescue|Linux version|Command line:|Welcome to|EXT4-fs \(vda' | cut -c1-200 | sed 's/^/    /'
+echo
+echo "### (d) the way of R1, run again for this record at $(date -u '+%H:%M:%S') UTC (the first run, from 01:16:19 UTC, made f1.qcow2, the image booted in (e))"
+rm -f f1b.qcow2
+echo '    $ qemu-img convert -O qcow2 /home/claude/ext/cloudimg/noble-20261017.img f1b.qcow2'
+qemu-img convert -O qcow2 /home/claude/ext/cloudimg/noble-20261017.img f1b.qcow2; echo "    exit $?"
+echo '    $ qemu-img resize f1b.qcow2 8G'
+qemu-img resize f1b.qcow2 8G 2>&1 | sed 's/^/    /'
+echo "    \$ virt-customize --no-network -a f1b.qcow2 --run-command 'growpart /dev/sda 1' --run-command 'resize2fs /dev/sda1'"
+timeout 1500 virt-customize --no-network -a f1b.qcow2 --run-command 'growpart /dev/sda 1' --run-command 'resize2fs /dev/sda1' 2>&1 | sed 's/^/    /'; echo "    exit ${PIPESTATUS[0]}"
+echo "    the partition table and the filesystems of f1b.qcow2:"
+table f1b.qcow2 > tbl_b.txt; cat tbl_b.txt
+table f1.qcow2 > tbl_a.txt
+echo "    the same lines for f1.qcow2, the first run's image: $(cmp -s tbl_a.txt tbl_b.txt && echo identical || echo DIFFERENT)"
+cmp -s tbl_a.txt tbl_b.txt || diff tbl_a.txt tbl_b.txt | sed 's/^/      /'
+rm -f tbl_a.txt tbl_b.txt f1b.qcow2
+echo
+echo "### (e) the grown image f1.qcow2 booted (f1.serial, the lines that tell; $(clean < f1.serial | wc -l) lines in all; the boot was ended by its time limit at the login prompt)"
+clean < f1.serial | grep -E 'SeaBIOS \(version|Booting from Hard Disk|no such partition|grub rescue|Linux version|Command line:|Welcome to|EXT4-fs \(vda|Reached target (multi-user|graphical)|login:' | cut -c1-200 | sed -E 's/(login: ).*/\1/' | sed 's/^/    /'
+echo
+echo "## end $(date -u '+%H:%M:%S') UTC"
+} > $O/base_growth_transcript.txt 2>&1
+{
+echo "## libguestfs's appliance and the network of a virt-customize --network pass; the T05 thread's workspace on 2026-11-21 (libguestfs0t64 $(dpkg-query -W -f='${Version}' libguestfs0t64), guestfs-tools $(dpkg-query -W -f='${Version}' guestfs-tools), dhcpcd-base $(dpkg-query -W -f='${Version}' dhcpcd-base); LIBGUESTFS_BACKEND=direct; QEMU under TCG); not the box"
+echo
+echo "### the appliance's own package list names one DHCP client"
+echo '    $ grep -n -i dhc /usr/lib/x86_64-linux-gnu/guestfs/supermin.d/packages'
+grep -n -i dhc /usr/lib/x86_64-linux-gnu/guestfs/supermin.d/packages | sed 's/^/    /'
+echo "    \$ dpkg -s libguestfs0t64: the Depends entry that names a DHCP client"
+dpkg -s libguestfs0t64 | grep '^Depends:' | tr ',' '\n' | grep -i dhc | sed 's/^ */    /'
+echo "    the pinned cloud image's manifest (the stand-in for a host of Ubuntu 24.04):"
+grep -E '^(dhcpcd-base|isc-dhcp-client)\s' /home/claude/ext/cloudimg/ubuntu-24.04-server-cloudimg-amd64.manifest | tr '\t' ' ' | sed 's/^/    /'
+echo "    lines of the manifest that name isc-dhcp-client: $(grep -c '^isc-dhcp-client' /home/claude/ext/cloudimg/ubuntu-24.04-server-cloudimg-amd64.manifest)"
+echo
+echo "### (a) the host with dhcpcd-base and without isc-dhcp-client, from 01:35:59 UTC: virt-customize -v -x --network (netdebug.log, the lines that tell; $(wc -l < netdebug.log) lines in all)"
+grep -n -E -- '-netdev user|virtio-net-pci|passt: not found|^\+ guestfs_network=1|^\+\+ ls -I all|^\+ iface=|^\+ dhclient --version|^\+ dhcpcd |dhcpcd: command not found|^[0-9]+: eth0:' netdebug.log | cut -c1-180 | sed 's/^/    /'
+echo "    the guest's view, written by the pass (ip -4 -br addr; ip -4 route; getent hosts archive.ubuntu.com), from the pass of 01:31 UTC on ov2.qcow2:"
+virt-cat -a ov2.qcow2 /root/net.txt 2>&1 | sed 's/^/      /'
+echo
+echo "### (b) the same host after apt-get install --no-install-recommends isc-dhcp-client ($(dpkg-query -W -f='${Version}' isc-dhcp-client)), from 01:37:57 UTC (netdebug2.log, the lines that tell; $(wc -l < netdebug2.log) lines in all)"
+grep -n -E -- '-netdev user|virtio-net-pci|passt: not found|^\+ guestfs_network=1|^\+\+ ls -I all|^\+ iface=|^\+ dhclient --version|^\+ dhclient |^\+ dhcpcd |dhcpcd: command not found' netdebug2.log | cut -c1-180 | sed 's/^/    /'
+echo "    the guest's view, written by the pass (ip -br addr; ip route; ls -la and cat of /etc/resolv.conf; getent hosts archive.ubuntu.com; the last lines of apt-get update):"
+virt-cat -a ovn2.qcow2 /root/net2.txt 2>&1 | sed 's/^/      /'
+echo
+echo "## end $(date -u '+%H:%M:%S') UTC"
+} > $O/appliance_network_transcript.txt 2>&1
+cp $V/machineid_transcript.txt $O/machineid_transcript.txt
+echo done

@@ -1,0 +1,41 @@
+## the block as given (sha256 96ef3a23dacd8839a597f83250d9927144775a1e850f229101abb0a7eaabecfc, 6538 bytes) in the T05 thread's workspace, 2026-11-21T03:52:24Z; topology: plan_review/ruleset/topo.sh.txt; nftables v1.0.9; python3 3.13.18
+(1) the base with the include and the plan's part (plan_review/ruleset/06-bridges.nft.txt), libvirt's stand-in beside it
+    load: exit 0; first rule of the input chain: iifname != { "lo", "virbr1", "virbr2" } tcp dport { 8081, 8082, 8083 } counter packets 0 bytes 0 drop
+    the block arrived unchanged: yes
+    the dev link: an interface holds 10.10.10.2/24: yes, enu1
+    control 1, the link (10.10.10.1 port 22): answered
+    route to 192.168.100.1 (the Vault's bridge) over 10.10.10.1 on enu1: added, in effect
+    control 2, the route (192.168.100.1 port 22): answered
+    192.168.100.1 port 8081 (the engine, the Vault's bridge): no answer in 3 s
+    192.168.100.1 port 8082 (the engine, the Vault's bridge): no answer in 3 s
+    192.168.100.1 port 8083 (the engine, the Vault's bridge): no answer in 3 s
+    route to 192.168.200.1 (the Studio's bridge) over 10.10.10.1 on enu1: added, in effect
+    control 2, the route (192.168.200.1 port 22): answered
+    192.168.200.1 port 8081 (the engine, the Studio's bridge): no answer in 3 s
+    192.168.200.1 port 8082 (the engine, the Studio's bridge): no answer in 3 s
+    192.168.200.1 port 8083 (the engine, the Studio's bridge): no answer in 3 s
+    routes removed: 2 of 2; the qube's routes are as before the block: yes
+    the engine's ports: 6 of 6 tried; 0 answered, 0 refused, 6 without an answer, 0 unreachable
+    RESULT: pass (no port of the engine answers on a bridge's gateway address from the dev link; the link's control and both route controls answered)
+    exit 0; routes of the block left in the qube namespace: 0
+    the guard's counter afterwards: counter packets 18
+(2) the same without the part (the base of phase 02 alone, the include matching no file): the hole of status line 6
+    load: exit 0
+    the block arrived unchanged: yes
+    the dev link: an interface holds 10.10.10.2/24: yes, enu1
+    control 1, the link (10.10.10.1 port 22): answered
+    route to 192.168.100.1 (the Vault's bridge) over 10.10.10.1 on enu1: added, in effect
+    control 2, the route (192.168.100.1 port 22): answered
+    192.168.100.1 port 8081 (the engine, the Vault's bridge): ANSWERED
+    192.168.100.1 port 8082 (the engine, the Vault's bridge): ANSWERED
+    192.168.100.1 port 8083 (the engine, the Vault's bridge): ANSWERED
+    route to 192.168.200.1 (the Studio's bridge) over 10.10.10.1 on enu1: added, in effect
+    control 2, the route (192.168.200.1 port 22): answered
+    192.168.200.1 port 8081 (the engine, the Studio's bridge): ANSWERED
+    192.168.200.1 port 8082 (the engine, the Studio's bridge): ANSWERED
+    192.168.200.1 port 8083 (the engine, the Studio's bridge): ANSWERED
+    routes removed: 2 of 2; the qube's routes are as before the block: yes
+    the engine's ports: 6 of 6 tried; 6 answered, 0 refused, 0 without an answer, 0 unreachable
+    RESULT: FAIL (answered from the dev link: 192.168.100.1:8081, 192.168.100.1:8082, 192.168.100.1:8083, 192.168.200.1:8081, 192.168.200.1:8082, 192.168.200.1:8083; acceptance 6 does not hold)
+    exit 1; routes of the block left in the qube namespace: 0
+## end 03:52:43Z

@@ -1,0 +1,15 @@
+#cloud-config
+users: []
+ssh_pwauth: false
+disable_root: true
+ssh_deletekeys: false
+ssh_genkeytypes: [ed25519]
+ssh:
+  emit_keys_to_console: false
+no_ssh_fingerprints: true
+growpart:
+  mode: auto
+  devices: ['/']
+resize_rootfs: true
+package_update: false
+package_upgrade: false

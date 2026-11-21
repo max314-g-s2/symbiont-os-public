@@ -1,0 +1,14 @@
+import select, socket, sys
+socks = []
+for spec in sys.argv[1:]:
+    addr, port = spec.rsplit(":", 1)
+    s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    s.bind((addr, int(port)))
+    s.listen(16)
+    socks.append(s)
+print("listening on", len(socks), "sockets", flush=True)
+while True:
+    for s in select.select(socks, [], [])[0]:
+        c, _ = s.accept()
+        c.close()

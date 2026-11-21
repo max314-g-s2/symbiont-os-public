@@ -1,0 +1,2 @@
+208 rules, 10 values in 3 surroundings each; findings below the keyword lines: 3
+   source + graph-access-token flags: 40 hexadecimal digits

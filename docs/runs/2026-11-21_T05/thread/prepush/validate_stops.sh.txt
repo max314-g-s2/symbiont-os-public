@@ -1,0 +1,30 @@
+#!/bin/bash
+# T05 companion thread: the stops that the second version of the check adds, on the stand-in branch with the rule's cases
+# (run after validate.sh, which builds that branch): a scanner config on the branch, a file name that git quotes in a
+# diff header, and an ignore file that is not the base's. The branch is put back afterwards.
+# Usage: validate_stops.sh >> transcript 2>&1
+P=/home/claude/work/prepush; T=/home/claude/t; R=$T/h8/symbiont-os
+date -u +"started %Y-%m-%dT%H:%MZ"
+back=$(git -C $R rev-parse task/T05)
+run() {
+  python3 -I $P/fill.py $P/t05_body_v2.tmpl.py $T/final/stops.sh HEAD=$(git -C $R rev-parse HEAD) $(cat $T/values.txt) MACS=52:54:00:00:01:01,52:54:00:00:02:01 PRBODY=$T/h8/body.md >/dev/null
+  env -i HOME=$T/h8 PATH=$T/py314:/usr/local/bin:/usr/bin:/bin LC_ALL=C.UTF-8 bash $T/final/stops.sh 2>&1 | grep -v 'candidate of the scanner' | sed 's/^/    /'
+}
+commit() { git -C $R add -A && git -C $R -c user.name=thread -c user.email=thread@example.invalid -c commit.gpgsign=false commit -q -m "$1"; }
+git -C $R checkout -q task/T05
+
+printf '\n== a scanner config on the branch and a file name that git quotes\n'
+printf 'title = "a config of the branch"\n' > $R/.gitleaks.toml
+printf 'key = %s\n' "$(printf q | sha256sum | cut -c1-40)" > "$R/docs/runs/2026-11-21_T05/a \"quoted\" name.txt"
+commit "seven: a scanner config and a name git quotes"
+git -C $R -c core.quotepath=off diff-tree -p -U0 -r --no-commit-id HEAD | grep '^+++' | sed 's/^/    the header lines of the commit: /'
+run
+git -C $R reset -q --hard $back
+
+printf '\n== an ignore file that is not the one of the base\n'
+printf 'docs/runs/2026-11-21_T05/commands.jsonl:generic-api-key:2\n' >> $R/.gitleaksignore
+commit "seven: an entry nobody asked for"
+run
+git -C $R reset -q --hard $back
+echo "the branch is back at $(git -C $R rev-parse --short task/T05)"
+date -u +"ended %Y-%m-%dT%H:%MZ"

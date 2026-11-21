@@ -1,0 +1,33 @@
+#!/bin/bash
+# T05 companion thread: the probe block against the test topology, case by case. Usage: run_cases.sh > transcript
+ENG="192.168.100.1:8081 192.168.100.1:8082 192.168.100.1:8083 192.168.200.1:8081 192.168.200.1:8082 192.168.200.1:8083"
+box() { pkill -f "listen.py 0.0.0.0:22" 2>/dev/null; pkill -f "listen.py 192.168.100.1:8081 192.168.100.1:8082" 2>/dev/null; sleep 0.3; [ -n "$1" ] && { ip netns exec box python3 listen.py $1 >/dev/null 2>&1 & sleep 0.5; }; }
+rules() { ip netns exec box nft -f base.nft; [ -n "${1:-}" ] && ip netns exec box nft -f "$1"; }
+go() { echo; echo "($1) $2"; shift 2; "$@" 2>&1 | sed 's/^/    /'; echo "    exit ${PIPESTATUS[0]}; routes of the block left in the qube namespace: $(ip -n qube route | grep -c '192.168.*via 10.10.10.1')"; }
+blk() { ip netns exec qube bash block.sh; }
+ip netns exec modem python3 listen.py 192.168.100.1:8081 192.168.100.1:22 >/dev/null 2>&1 &
+box "0.0.0.0:22 $ENG"
+rules "";               go 1 "the base ruleset of phase 02 alone (the hole of status line 6 of the T03 packet, now with nftables)" blk
+rules part_drop.nft;    go 2 "with a part that drops the engine's ports from every interface but lo and the two bridges" blk
+rules part_reject.nft;  go 3 "with a part that rejects them with a TCP reset" blk
+rules part_icmp.nft;    go 4 "with a part that rejects them with an ICMP message" blk
+rules part_byaddr.nft;  go 5 "with a part that drops a bridge's address from the LAN as a whole" blk
+rules part_drop.nft
+box "$ENG";             go 6 "nothing listens on port 22 of the box" blk
+box "0.0.0.0:22 $ENG"
+ip -n qube route add 192.168.100.1/32 via 172.16.0.1 dev eth0
+go 7 "another route to 192.168.100.1 exists in the qube" blk
+ip -n qube route del 192.168.100.1/32
+go 8 "sudo refuses" ip netns exec qube env PATH="$PWD/stub_fail:$PATH" bash block.sh
+go 9 "the route is reported as added and is not in effect, while a modem on the qube's default route holds 192.168.100.1 and listens on 8081 and 22" ip netns exec qube env PATH="$PWD/stub_fake:$PATH" bash block.sh
+sed 's/LIMIT = (8081, 8082, 8083), 22, 3.0/LIMIT = (8081, 8082, 8083), 22, 3.5/' block.sh > changed.sh
+go 10 "one character of the block changed on the way" ip netns exec qube bash changed.sh
+ip -n qube route add 192.168.200.1/32 via 10.10.10.1 dev enu1
+go 11 "a route of an earlier, interrupted run is still there" blk
+ip -n qube addr del 10.10.10.2/24 dev enu1
+go 12 "the dev link has lost its address" blk
+ip -n qube addr add 10.10.10.2/24 dev enu1
+for sig in INT TERM HUP; do
+  env --default-signal=INT ip netns exec qube bash block.sh > out_sig.txt 2>&1 & bp=$!; sleep 5; pkill -$sig -f 'python3 -I -c import hashlib, sys; s = sys.stdin.read'; wait $bp
+  go "13 $sig" "signal $sig five seconds into the attempts" cat out_sig.txt
+done

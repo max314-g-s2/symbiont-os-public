@@ -1,0 +1,60 @@
+#!/usr/bin/env python3
+"""T05 companion thread: a history of six commits over the corpus part of lines around the rule's limits, to compare
+the check's reading of hunks with the scanner's in git mode: new files, lines inserted in the middle, deleted and
+appended, a final newline taken away, lines replaced in place, files leaving and coming, a name with a space, and
+pairs of lines that two commits add. Fixed seed.
+Usage: synth_history.py <corpus part f_limits>   (in an empty repository)"""
+import pathlib, random, subprocess, sys
+
+src = sorted(pathlib.Path(sys.argv[1]).glob("*.txt"))
+rnd = random.Random(7)
+
+
+def commit(message):
+    for args in (("add", "-A"), ("commit", "-q", "-m", message)):
+        subprocess.run(["git", "-c", "user.name=thread", "-c", "user.email=thread@example.invalid", "-c", "commit.gpgsign=false", *args], check=True, capture_output=True)
+
+
+def lines(p):
+    return p.read_bytes().split(b"\n")
+
+
+pool = [row for p in src[150:240] for row in lines(p) if row]
+for p in src[:60]:
+    pathlib.Path(p.name).write_bytes(p.read_bytes())
+commit("c1")
+for p in src[:30]:
+    rows = lines(pathlib.Path(p.name))
+    for _ in range(rnd.randrange(1, 8)):
+        at = rnd.randrange(len(rows))
+        rows[at:at] = [rnd.choice(pool) for _ in range(rnd.randrange(1, 4))]
+    for _ in range(rnd.randrange(0, 5)):
+        del rows[rnd.randrange(len(rows))]
+    rows += [rnd.choice(pool) for _ in range(rnd.randrange(0, 3))]
+    pathlib.Path(p.name).write_bytes(b"\n".join(rows))
+commit("c2")
+for p in src[60:100]:
+    pathlib.Path(p.name).write_bytes(p.read_bytes())
+for p in src[30:35]:
+    q = pathlib.Path(p.name)
+    q.write_bytes(q.read_bytes().rstrip(b"\r\n") + b"\n" + rnd.choice(pool))
+pathlib.Path("a name with a space.txt").write_bytes(b"\n".join(rnd.choice(pool) for _ in range(50)) + b"\n")
+commit("c3")
+for p in src[20:60]:
+    q = pathlib.Path(p.name)
+    rows = lines(q)
+    for i in range(3, len(rows), 7):
+        rows[i] = rnd.choice(pool)
+    q.write_bytes(b"\n".join(rows))
+commit("c4")
+for p in src[:10]:
+    pathlib.Path(p.name).unlink()
+for p in src[100:110]:
+    pathlib.Path(p.name).write_bytes(p.read_bytes())
+for n in range(20):
+    pathlib.Path("pair%02d.txt" % n).write_bytes(b"head\n" + rnd.choice([b"api_token:", b"engine_secret =", b"key:", b"password="]) + b"\n")
+commit("c5")
+for n in range(20):
+    q = pathlib.Path("pair%02d.txt" % n)
+    q.write_bytes(q.read_bytes() + b"  " + rnd.choice(pool).split(b" ")[-1][:60] + b"\n" + rnd.choice(pool) + b"\n")
+commit("c6")

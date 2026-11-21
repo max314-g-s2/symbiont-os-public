@@ -1,0 +1,7 @@
+## the plan's network and domain XML (4.5, 4.9), as the T05 thread rendered the plan's element lists with the defaults of 4.1 (a stand-in for the session's templates, which did not exist yet), against the RELAX NG schemas of libvirt0 10.0.0-2ubuntu8.19; xmllint 20914; 2026-11-21 02:00 UTC; a schema check, not a start of a domain
+$ xmllint --noout --relaxng <schemas>/network.rng network-vault.xml
+    network-vault.xml validates
+$ xmllint --noout --relaxng <schemas>/network.rng network-studio.xml
+    network-studio.xml validates
+$ xmllint --noout --relaxng <schemas>/domain.rng domain.xml
+    domain.xml validates

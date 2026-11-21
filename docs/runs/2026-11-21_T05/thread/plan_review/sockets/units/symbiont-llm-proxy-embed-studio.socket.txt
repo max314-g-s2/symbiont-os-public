@@ -1,0 +1,9 @@
+[Unit]
+Description=T05 thread experiment: the listener of the embed port on the gateway address of studio
+
+[Socket]
+ListenStream=192.168.200.1:8082
+FreeBind=yes
+
+[Install]
+WantedBy=sockets.target

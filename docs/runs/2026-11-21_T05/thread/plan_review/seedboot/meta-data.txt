@@ -1,0 +1,2 @@
+instance-id: symbiont-vault
+local-hostname: vault

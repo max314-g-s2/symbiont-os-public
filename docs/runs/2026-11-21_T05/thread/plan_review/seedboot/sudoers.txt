@@ -1,0 +1,1 @@
+symbiont ALL=(ALL) NOPASSWD:ALL
