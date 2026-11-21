@@ -12,8 +12,8 @@ the user's Fedora host (LAN cable) and the router (WAN cable): `appliance` netwo
 - **Engine:** `symbiont-llm` (llama.cpp `llama-server`) runs natively under systemd with an
   API key and a systemd sandbox, each of its three units in a network namespace of its own
   (D68). Its key-checking ports are carried out by `systemd-socket-proxyd` and are reachable only
-  from loopback (from T04 on) and the two VM bridges (from the phase that creates them); nothing
-  else of the engine can be reached from the host.
+  from loopback (phase 04) and from the two VM bridges on their gateway addresses (phase 06);
+  nothing else of the engine can be reached from the host.
 - **Vault:** a KVM VM on an isolated libvirt network that has no forward element, ever.
 - **Studio:** a KVM VM on a NAT libvirt network, which the air-gap toggle removes.
 - **VM stacks:** both VMs run nginx (login and trusted header), Open WebUI, Docling and
@@ -155,8 +155,10 @@ order, `check()` first and without network:
      plain servers with `--embedding` or `--rerank`, `--device none`, `-c 8192`, `--cache-ram 0`;
    - per port a `symbiont-llm-proxy-<role>.socket` on `127.0.0.1` (8081, 8082, 8083) and a
      `symbiont-llm-proxy-<role>.service` that runs `systemd-socket-proxyd` inside its engine's
-     namespace (`JoinsNamespaceOf=`, `Requires=`, `After=`); a later phase adds a socket unit for a
-     bridge's gateway address that names the same proxy service, and no engine unit changes;
+     namespace (`JoinsNamespaceOf=`, `Requires=`, `After=`); phase 06 adds per bridge and port a
+     socket on the bridge's gateway address with a proxy of its own, joined to the same engine
+     namespace, and no engine unit changes (the comment in `engine/proxy.socket.tmpl` still names
+     the other way, D75; A3 of the T05 plan review);
    - every engine unit and proxy: the account `symbiont-llm`, `PrivateNetwork=yes` (one namespace
      per engine unit, shared only with its proxy), the key as a systemd credential
      (`LoadCredential=`, `--api-key-file %d/engine-key`), and the sandbox of `engine.SANDBOX`
@@ -213,11 +215,64 @@ DRM memory keys of its instance, the evidence of where its weights sit at the de
 Gotcha: 5.
 
 ### 06 kvm
-- libvirt networks with static reservations; the default network removed;
-- base image via `virt-customize`;
-- hardened domain XML; host SSH key injected.
+Built in T05 (`phases/p06_kvm.py`, `kvm.py`, `vmimage.py`, templates `libvirt/`, `kvm/`, `vm/`).
+In this order, `check()` first and read-only:
 
-Verify: `virsh list`, SSH by key to both VMs. Gotchas: 6, 25, 26.
+1. `inputs`: the roles phase 02 kept (the WAN) and the include line at the end of phase 02's
+   ruleset (D75 item 1); without it the phase stops and names phase 02.
+2. `packages`: `qemu-system-x86`, `qemu-utils`, `libvirt-daemon-system`, `libvirt-clients`,
+   `guestfs-tools`, `libxml2-utils`, `dnsmasq-base` and `isc-dhcp-client` (the DHCP client the
+   appliance of the image tools needs), without recommends, after a simulation that may remove
+   nothing (`apt.py`).
+3. `kvm`: `/dev/kvm` and `virt-host-validate qemu` without a FAIL line.
+4. `libvirt`: the system instance answers as its packages set it up and is enabled, so that it
+   starts the networks and the domains at boot.
+5. `default-network`: libvirt's default network stopped and removed.
+6. `firewall`: the bridges' part `/etc/symbiont/nftables.d/06-bridges.nft`, which joins the table
+   of phase 02 (`table inet symbiont`, `NFT_TABLE`): from the Vault's bridge DHCP and the engine's
+   three ports on its gateway address, from the Studio's bridge DHCP, DNS and the same ports,
+   everything else from a bridge dropped (a VM cannot ping its gateway); the Studio's forwarding
+   to the WAN (libvirt does the NAT); nothing forwarded from or to the Vault's bridge; and first in
+   the input chain the guard that drops the engine's ports from every interface but loopback and
+   the two bridges, whatever address a packet names (G28). The part is checked with `nft -c -f` in a
+   root scratch directory before it is written; a load is always a load of `/etc/nftables.conf`,
+   which leaves libvirt's own iptables tables alone, and no phase stops or restarts
+   `nftables.service` (its stop flushes the whole ruleset).
+7. `networks`: the Vault's network has no forward element, ever: the template holds none, the
+   renderer refuses one, the phase refuses it in libvirt's read-back before the network starts,
+   `check()` and the verify refuse it in the live definition. The Studio's is NAT. Each has one
+   static reservation for its VM (G26) and no range; the Vault's runs no DNS.
+8. `space`, `image`: the image directory `/var/lib/libvirt/images/symbiont` (root, 0711); the
+   pinned cloud image of D77, by size and sha256, kept once verified.
+9. `base`: a `qemu-img` copy of the cloud image grown in place (`qemu-img resize`, then
+   `growpart` and `resize2fs` in a pass of `virt-customize` without network, so the partitions
+   keep their numbers), then three passes with the user-mode network of the libguestfs appliance:
+   the upgrade and the install of Docker with compose v2, pandoc and python3-venv (D77), each after
+   a simulation the host reads back and guards; the account with sudo, the SSH drop-in (keys only,
+   no root), no host key, no random seed, the package record, and last an empty machine id. A base
+   is finished only under its own name with its record in `vms.json`.
+10. `keypair`: the host's key pair for the VMs, made on the box (root 0600), kept.
+11. `disks`: per VM an overlay of 40 GiB on the base with its NoCloud seed, its SSH host key (made
+    on the host, its public half in `vm-known-hosts` before the first connection) and the login
+    key, written by a pass without network that ends with an empty machine id. cloud-init grows
+    the root filesystem into the disk at the first boot.
+12. `domains`, `boot`: the hardened domains (Q35, virtio disk and network only, no USB controller,
+    no memory balloon, memory locked and not shared, `vm_ram_gb`, BIOS, a serial console logged on
+    the host, no display) validated, guarded to one interface on their own network, defined, read
+    back and judged element by element, autostarted, started; SSH by key with the known host key
+    and no other, then cloud-init.
+13. `sockets`: per bridge and selected role a socket on the gateway address with `FreeBind=yes`,
+    started from `sockets.target` and bound to no device, so no boot waits for a bridge, and a proxy
+    of its own joined to the engine's namespace (D68). A stop of the Studio's network leaves the
+    sockets bound; they answer again when it starts.
+
+Verify: both networks active and autostarted as rendered, the Vault's without a forward element;
+both domains running with the row's hardening; inside each VM over SSH Docker, compose v2, pandoc
+and python3 answer and Docker is active; the machine ids differ and neither is the host's; from
+inside each VM, without the key, `/health` 200 and `/v1/models` 401 on the engine's ports at its
+gateway; the loopback ports 200 with the key and 401 without and with a wrong one; the namespace
+probe of phase 04, which counts an engine port as reached through a proxy only at loopback and at
+the two gateways. Gotchas: 6, 7, 25, 26, 28.
 
 ### 07 vm-stacks
 - **Vault:** nginx login and trusted header, Open WebUI, Docling, PaddleOCR layout service,

@@ -1,0 +1,45 @@
+{
+ "apt_hosts_ubuntu_only": true,
+ "engine_without_the_key": {
+  "8081": {
+   "health": 200,
+   "models": 401
+  },
+  "8082": {
+   "health": 200,
+   "models": 401
+  },
+  "8083": {
+   "health": 200,
+   "models": 401
+  }
+ },
+ "facts": {
+  "compose": "2.40.3+ds1-0ubuntu1~24.04.1",
+  "docker": "29.1.3 29.1.3",
+  "docker_service": "active",
+  "pandoc": "pandoc 3.1.3",
+  "python3": "Python 3.12.3"
+ },
+ "isolation": {
+  "connections": {
+   "its gateway's engine port 8081": "connected",
+   "its gateway's engine port 8082": "connected",
+   "its gateway's engine port 8083": "connected",
+   "the box's LAN address": "no answer",
+   "the box's WAN address": "no answer",
+   "the internet address (resolved on the host)": "connected",
+   "the other VM": "no answer",
+   "the other bridge's gateway": "no answer"
+  },
+  "default_routes_v4": 1,
+  "default_routes_v6": 0,
+  "default_via_gateway": true,
+  "global_v6_addresses": 0,
+  "resolves_outside_name": true,
+  "uptime_s": 120.23
+ },
+ "ssh_by_key_with_the_known_host_key": true,
+ "verdict": "reaches the internet: yes",
+ "vm": "studio"
+}

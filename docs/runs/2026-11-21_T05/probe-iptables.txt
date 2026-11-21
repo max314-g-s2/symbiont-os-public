@@ -1,0 +1,21 @@
+iptables v1.8.10 (nf_tables)
+Name: iptables
+Link: /usr/sbin/iptables
+Slaves:
+ iptables-restore /usr/sbin/iptables-restore
+ iptables-save /usr/sbin/iptables-save
+Status: auto
+Best: /usr/sbin/iptables-nft
+Value: /usr/sbin/iptables-nft
+
+Alternative: /usr/sbin/iptables-legacy
+Priority: 10
+Slaves:
+ iptables-restore /usr/sbin/iptables-legacy-restore
+ iptables-save /usr/sbin/iptables-legacy-save
+
+Alternative: /usr/sbin/iptables-nft
+Priority: 20
+Slaves:
+ iptables-restore /usr/sbin/iptables-nft-restore
+ iptables-save /usr/sbin/iptables-nft-save

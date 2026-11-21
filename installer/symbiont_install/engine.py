@@ -13,7 +13,9 @@ Phases 04 and 05 and the dev driver's box side share this module (spec §2: one 
   0600, and the server is given only its path (``%d`` is the credential directory).
 - The namespace probe finds the ports an engine process listens on from the processes
   themselves (the unit's cgroup, their socket inodes, ``/proc/<pid>/net/tcp`` of their own
-  namespace) and tries each from the host's namespace (D68, G28).
+  namespace) and tries each from the host's namespace (D68, G28). From phase 06 on the proxy
+  sockets stand on loopback and on the two bridge gateway addresses, and only there does an
+  accepted connection count as one through the proxy (T05).
 """
 
 from __future__ import annotations
@@ -734,13 +736,32 @@ def listeners(host, runner, unit: str) -> list[dict[str, Any]]:
     return found
 
 
+VM_SUBNETS = (defaults.VAULT_SUBNET, defaults.STUDIO_SUBNET)
+
+
+def bridge_gateways() -> dict[str, str]:
+    """The first host of each VM subnet: where phase 06's proxy sockets listen (D68, T05)."""
+    keys = ("vault", "studio")
+    return {
+        key: str(ipaddress.IPv4Network(subnet).network_address + 1)
+        for key, subnet in zip(keys, VM_SUBNETS, strict=True)
+    }
+
+
 def scope(address: str, lan_subnet: str) -> str:
     addr = ipaddress.ip_address(address)
     if addr.is_loopback:
         return "loopback"
     if addr.version == 4 and addr in ipaddress.IPv4Network(lan_subnet):
         return "lan"
+    if addr.version == 4 and any(addr in ipaddress.IPv4Network(s) for s in VM_SUBNETS):
+        return "bridge"
     return "other"
+
+
+def bridge_proxies(role: str) -> list[str]:
+    """The proxy services phase 06 installs for ``role``, one per bridge."""
+    return [f"{stems[role]}.service" for stems in defaults.ENGINE_BRIDGE_PROXIES.values()]
 
 
 def host_addresses(runner) -> list[str]:
@@ -769,8 +790,12 @@ def host_addresses(runner) -> list[str]:
 
 def probe(host, runner, roles: Iterable[str], lan_subnet: str) -> dict[str, Any]:
     """D68: no port an engine process listens on accepts a connection from the host's namespace
-    but through the proxy's sockets. Addresses appear as scopes with counts (R6 b)."""
+    but through the proxy's sockets, which stand on loopback (phase 04) and on the two bridge
+    gateway addresses (phase 06): an engine port accepted at any other address of the box is a
+    finding. Every proxy of a role runs in its engine's namespace or not at all. Addresses
+    appear as scopes with counts (R6 b)."""
     proxy_ports = {ROLES[r].port for r in ROLES}
+    gateways = set(bridge_gateways().values())
     own = netns(host, "self")
     targets = list(dict.fromkeys([LOOPBACK, "::1", *host_addresses(runner)]))
     report: dict[str, Any] = {"host_netns": own, "units": [], "accepted": [], "namespaces_ok": True}
@@ -780,7 +805,16 @@ def probe(host, runner, roles: Iterable[str], lan_subnet: str) -> dict[str, Any]
         proxy_pid = main_pid(runner, role.proxy_service)
         engine_ns = netns(host, engine_pid) if engine_pid else None
         proxy_ns = netns(host, proxy_pid) if proxy_pid else None
-        ns_ok = engine_ns is not None and engine_ns != own and proxy_ns in (None, engine_ns)
+        bridge_ns = {}
+        for service in bridge_proxies(role_name):
+            pid = main_pid(runner, service)
+            bridge_ns[service] = netns(host, pid) if pid else None
+        ns_ok = (
+            engine_ns is not None
+            and engine_ns != own
+            and proxy_ns in (None, engine_ns)
+            and all(ns in (None, engine_ns) for ns in bridge_ns.values())
+        )
         report["namespaces_ok"] = report["namespaces_ok"] and ns_ok
         ports = []
         for item in listeners(host, runner, role.unit):
@@ -788,11 +822,12 @@ def probe(host, runner, roles: Iterable[str], lan_subnet: str) -> dict[str, Any]
             outcomes: dict[str, dict[str, int]] = {}
             for target in targets:
                 accepted = host.connect(target, port, 2.0)
-                if port in proxy_ports:
+                where = scope(target, lan_subnet)
+                proxied = port in proxy_ports and (where == "loopback" or target in gateways)
+                if proxied:
                     outcome = "through the proxy" if accepted else "refused"
                 else:
                     outcome = "accepted" if accepted else "refused"
-                where = scope(target, lan_subnet)
                 outcomes.setdefault(where, {}).setdefault(outcome, 0)
                 outcomes[where][outcome] += 1
                 if outcome == "accepted":
@@ -811,6 +846,7 @@ def probe(host, runner, roles: Iterable[str], lan_subnet: str) -> dict[str, Any]
                 "unit": role.unit,
                 "engine_netns": engine_ns,
                 "proxy_netns": proxy_ns,
+                "bridge_proxy_netns": bridge_ns,
                 "netns_ok": ns_ok,
                 "listeners": ports,
             }

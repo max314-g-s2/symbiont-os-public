@@ -42,6 +42,12 @@ jobs:
       - name: ruff format
         run: ruff format --check .
 
+      # The libvirt XML tests run xmllint (the T05 row's acceptance, D75 item 2); the tool comes
+      # from the runner's Ubuntu archive where the image lacks it, and nothing is installed where
+      # it is there.
+      - name: xmllint for the XML tests
+        run: command -v xmllint || { sudo apt-get update && sudo apt-get install -y --no-install-recommends libxml2-utils; }; xmllint --version
+
       - name: pytest (installer)
         working-directory: installer
         run: python -m pytest -q

@@ -111,6 +111,7 @@ VALUES = {
     "resolver": {"port": 5353},
     "ssh_port": 22,
     "table": "symbiont",
+    "parts": f"{defaults.NFT_PARTS_DIR}/*.nft",  # D75 item 1 (T05)
     "wifi": {"iface": "symwifi0", "ssid_yaml": yaml_quoted(SSID), "psk_yaml": yaml_quoted(PSK)},
     "adapter": {"mac": "00:00:5e:00:53:03"},
 }
@@ -279,6 +280,8 @@ class Phase02TemplatesTest(unittest.TestCase):
         named = set(re.findall(r'(?:iifname|oifname) "([^"]+)"', text))
         self.assertEqual(named, {"lan0", "wan0"})
         self.assertEqual(text.count("{"), text.count("}"))
+        # D75 item 1 (T05): the parts of later phases are included last.
+        self.assertEqual(lines[-1], f'include "{defaults.NFT_PARTS_DIR}/*.nft"')
 
     def test_cloud_init(self) -> None:
         self.assertEqual(

@@ -1,46 +1,47 @@
 # STATUS: SymbiontOS
 
-Updated 2026-11-20 (the T04 companion thread's closing packet: T04 is merged as `66da33d`, Gate 1 is met by the record, and T05 is handed over). This file is rewritten at the end of every session, never appended to, and stays under 200 lines; history belongs to `docs/decision_log.md`. Section 6 is the timeline map (D35) and is rewritten with every update. Dates are UTC dates (D48).
+Updated 2026-11-21 (the T05 code session: phase 06 is built and run on the box, the pull request "T05: installer phase 06" is opened after Max's check and push, T05 is in review). This file is rewritten at the end of every session, never appended to, and stays under 200 lines; history belongs to `docs/decision_log.md`. Section 6 is the timeline map (D35) and is rewritten with every update. Dates are UTC dates (D48).
 
 ## 1. Where things stand
 
-- `main` is at `66da33d`, the squash merge of PR #12 (T04: installer phases 04 and 05), plus this docs pull request (the T04 closing packet, D74 to D79). 589 tests pass on it (364 subtests; row `tests_at_main`); CI on `66da33d` is green.
-- Built and merged so far: phases 00 to 05 of the installer (`docs/architecture.md`), the dev driver with the lists of T03 and T04, the engine benchmark of T02 with the frozen manifest. Phases 06 to 12 are placeholders.
-- The engine as it runs on the box (D68, D69): the router `symbiont-llm.service` for the chat models, one at a time, the embeddings server and the reranker, each in a network namespace of its own; `systemd-socket-proxyd` carries the three key-checking ports to sockets on the host's loopback (8081, 8082, 8083); the key is made per install and reaches each unit as a systemd credential. The six default models are on the box (119230212864 bytes), each answered its known-answer request, and after a reboot and the unlock the engine comes back by itself with `fast` loaded on the GPU.
-- The review of T04: 11 of 11 acceptance items with 2 fixes (a test whose verdict depended on the machine; two false positives of CI's scanner, ignored under D74). The look held except in two places: the download took 18.2 minutes where 30 to 50 were expected, and flash attention on the CPU at 14 threads does not repeat the order of T02's cells at 4 threads. The record is the T04 thread's closing packet in `docs/decision_log.md`.
-- The lineup's rates under the shipped governor (row `t04_lineup_rates`): Fast 13.57 tok/s, Deep 2.58, Deep MoE 11.34 with flash attention off, the state it ships with (12.11 with it on).
-- Gate 1 (2026-11-25) is met by the record on 2026-11-20: phases 00 to 05 from `bootstrap.sh` (01 to 03 in T03's run, 04 and 05 in T04's), a model answering through the authenticated engine, the reboot with the unlock over SSH and the engine back by itself. Not shown, and Gate 2's: phases 00 to 05 in one run from a wiped drive.
-- The box as T04 left it, for T05: row `k9_state_before_t05`. Phases 00 to 05 done; 807510806528 bytes available on `/`; no bridge socket, the ruleset as phase 02 wrote it; reached as `ssh symbiont-box-lan`; the unlock after a boot is block 11 of `docs/dev_link.md`.
-- Decided by this packet: D74 (a proven false positive of the scanner is ignored by an entry of `.gitleaksignore` in the form `file:rule:line`; Max's), D75 (the defaults T05 may add, and three things outside phase 06 it may touch), D76 (the D30 models go with T06, not into T05's base image), D77 (the VM base image starts from the pinned Ubuntu cloud image of the build `release-20261017`), D78 (the row T05 refined), D79 (three lines of the checklist).
-- Not verified, in those words: a resumed or restarted download on the box; the backend `cpu` and the `cuda` stop on a box; the optional entry `qwen3-32b`; the Wi-Fi-only boot and the forwarding path that T03 left unverified; whether `deep-moe` loads and answers at its rate beside two running VMs (C12, T05 measures it); everything of T05's inputs that the thread read and did not run (`docs/reference.md`, "Inputs of T05": no VM was booted).
-- Open questions: O9 and O10 (before T10), O11 (before T07), O13 (before T06), O14 (before T12), O15 (whether `auto` falls back to `cpu`, before T14), O16 (the message of the squash commit `1e12e94`, before T15). Concerns open: C1, C3, C4, C5, C8, C10, C11, C12.
+- `main` is at `883c0cb`, the squash merge of PR #13 (the T04 closing packet, D74 to D79, the T05 handoff), on `66da33d` (T04). `task/T05` holds T05 on top of it: phase 06 of the installer, its tests, the dev driver's T05 list and the run folder `docs/runs/2026-11-21_T05/`. The record of the session is its section of `docs/decision_log.md` (2026-11-21).
+- Built and merged so far: phases 00 to 05 (`docs/architecture.md`). Built in review: phase 06. Phases 07 to 12 are placeholders.
+- Phase 06 as built (`docs/architecture.md`, "06 kvm"): the eight host packages without recommends; libvirt's default network removed; the Vault on an isolated network without a forward element, refused in four places before and after it is defined, and the Studio on a NAT network, each with one static reservation and no range; the bridges' part `/etc/symbiont/nftables.d/06-bridges.nft` with the guard first in the input chain; the base image from the pinned cloud image of D77 (Docker with compose v2, pandoc, python3-venv); per VM a 40 GiB overlay, its own host key known before the first connection, the host's login key; two hardened domains (Q35, virtio only, no USB controller, no balloon, memory locked and not shared, BIOS, no display), autostarted; the engine's three ports on each bridge's gateway address through sockets of their own and proxies joined to the engine's namespaces (D68).
+- On the box (2026-11-21, 02:51:53 to 04:06:20 UTC, 91 records): `run/all` gave 00 done, 01 in place, 02 done (`/etc/nftables.conf` only, the include line), 03 to 05 in place, 06 done in 167.1 s, 07 "not implemented yet"; the second invocation 01 to 06 in place in 16.1 s with nothing fetched and no VM restarted; both VMs answered SSH by key, 200 on `/health` and 401 on `/v1/models` from inside on the three ports; the Vault reached nothing beyond its bridge, also with a default route added for the probe; the Studio reached the internet; from the dev link no engine port answered on a gateway address (the thread's block, run by Max: RESULT: pass); after the reboot and Max's unlock both VMs ran and answered with no step of the installer.
+- The lineup beside the two running VMs: deep-moe answered its known answer in 68.488 s with MemAvailable 13023416320 bytes while it was loaded; cell 4's tg128 11.31 ± 0.01 tok/s against T04's 11.34 ± 0.05 (`measurements.txt`).
+- The install of the eight packages upgraded systemd's 11 phased packages from 255.4-1ubuntu8.18 to 255.4-1ubuntu8.19 under the running engine, accepted by the thread before `run/all`; the engine's units kept running through it (`probe-engine-through-upgrade.txt`).
+- The box as T05 left it, for T06: phases 00 to 06 done; both domains running and autostarted; 802242871296 bytes available on `/` (`probe-final-state.txt`); the engine with `fast` loaded; reached as `ssh symbiont-box-lan`; the unlock after a boot is block 11 of `docs/dev_link.md`.
+- Findings of T05 for the thread (decision log, 2026-11-21, "Reported for the thread"): the two disks, the base, the cloud image and the models come to 214340777728 bytes, above the preflight's provisional floor of 200 GB (D54's to change); no `<memtune>` limit beside `<locked/>` (T07); BIOS, no Secure Boot; the order of `nft list tables` differs across a reboot with the same table; the record step's fix `d090989`.
+- Decided by this session: nothing (no decision number; the 21 defaults are D75's, approved by name in the plan review, answer A1).
+- Not verified, in those words: a cut during the base's build (the `.part` path); a resumed download of the cloud image; a stop and start of the Studio's network with its bridge sockets (T08's toggle); the removal of an unselected role's bridge units on the box (tests only); everything earlier sessions left unverified (the backend `cpu` and the `cuda` stop on a box, the optional entry `qwen3-32b`, the Wi-Fi-only boot and the forwarding path of T03).
+- Open questions: O9 and O10 (before T10), O11 (before T07), O13 (before T06), O14 (before T12), O15 (before T14), O16 (before T15). Concerns open: C1, C3, C4, C5, C8, C10, C11, C12 (T05 measured what C12 asks; the thread's to close).
 
 ## 2. Next step (in order)
 
-1. Max: merge this docs pull request by squash, then `git switch main && git pull` and the test run in the dev qube; 589 passed (364 subtests) is the line to expect.
-2. Max: say whether D76 stands (it changes a clause of a locked section of the spec; in force with the merge unless he says otherwise).
-3. Max: open the T05 companion thread with `docs/prompts/T05_companion.md`, then create `task/T05` from `main` and start the code session with `docs/prompts/T05_claude_code.md`.
-4. The T05 thread: the plan review (qc §B), the check before the push, the probe from the dev link, the review (qc §C), the closing packet with the T06 handoff.
+1. Max: the thread's check of the head of `task/T05`, then `git push -u origin task/T05`; the session then opens the pull request "T05: installer phase 06" and stops.
+2. The T05 thread: the review (qc §C) of the pull request and of the findings in the decision log; the closing packet with the T06 handoff.
+3. Max: merge by squash, then `git switch main && git pull` and the test run in the dev qube.
+4. T06 (phase 07 stacks and login, phase 08) from the box as T05 left it.
 5. Gate 2 (2026-12-02) needs T05 to T08 and one install from a wiped drive, run by Max.
 
 ## 3. Blockers
 
 - None.
-- Hardware (C9, closed): after a power cut the box waits for its passphrase in the initramfs; the unlock works over SSH on the LAN from Max's terminal, and the engine comes back by itself after it.
+- Hardware (C9, closed): after a power cut or a reboot the box waits for its passphrase in the initramfs; T05's reboot was unlocked over SSH from Max's terminal, and the engine and both VMs came back by themselves.
 
 ## 4. Inputs owed
 
 Facts and files that only a person can supply, each with its open question in `docs/decision_log.md` where it has one.
 
+- The test run in the dev qube at the head of `task/T05` and `xmllint --version` there (the thread's check before the push); CI's first run on the branch.
 - Max's word on D76, and on four earlier decisions that are in force and his to overrule: D65 (the governor), D67 (the history of PR #10 stays), D69 (one chat model loaded at a time, the prompt cache off) and the first line of D73.
 - O16: whether the message of `1e12e94`, which carries the two tokens of T03's finding F1, stays as it is (the thread's input: keep).
-- The test run in the dev qube at the head of `main` after this merge, and `xmllint --version` there (the T05 thread's prompt has a field for each).
-- Three answers the T03 thread asked Max for and did not get (`docs/install.md`, "Findings of T03", item 5); none blocks T05.
+- Three answers the T03 thread asked Max for and did not get (`docs/install.md`, "Findings of T03", item 5); none blocks T06.
 - O13: who adds the projector files to the frozen manifest; and the D30 model list with sha256, which is T06's input since D76 (both for the T06 handoff thread with Max).
 - O14: a CUDA archive pinned unseen, or no CUDA path in v0.1 (the T12 handoff thread with Max).
-- O11: whether v0.1 accepts SSH from the router's side (the T07 handoff thread with Max).
+- O11: whether v0.1 accepts SSH from the router's side (the T07 handoff thread with Max); T05's `probe/router-side` answered.
 - O9 and O10: the Companion's discovery in a Qubes qube, and the TPM enrolment's passphrase (the T10 handoff thread with Max).
-- The unredacted originals in the dev qube, T02's (`~/symbiont-archive/bench-2026-11-k9-fetched/`), T03's (`~/symbiont-archive/t03-fetched/`) and T04's (`~/symbiont-archive/t04-fetched/`, 92 files): Max keeps or deletes them; they hold the login, the host name and the box's addresses and never enter the repository.
+- The unredacted originals in the dev qube, T02's (`~/symbiont-archive/bench-2026-11-k9-fetched/`), T03's (`~/symbiont-archive/t03-fetched/`), T04's (`~/symbiont-archive/t04-fetched/`) and T05's (`~/symbiont-archive/t05-fetched/`): Max keeps or deletes them; they hold the login, the host name and the box's addresses and never enter the repository.
 - Exam and commencement dates when they are known (C1).
 - For T06b: the five Library test documents (one Physical Review two-column paper, one scanned textbook chapter, one born-digital textbook chapter, one arXiv `.tex` with custom macros, one EPUB), supplied outside git.
 - For T10: a fresh second Fedora AppVM for the Qubes-mode test.
@@ -49,11 +50,11 @@ Facts and files that only a person can supply, each with its open question in `d
 
 ## 5. Green tests
 
-`cd installer && ../.venv/bin/python -m pytest -q`: 589 passed (364 subtests) on `main` at `66da33d` in CI under Python 3.12 and in the T04 thread's worktree at `ff398f9`, whose tree is the tree of `66da33d`, on 2026-11-20 (row `tests_at_main`); the dev qube's run at that commit is owed (§4). `ruff check .` and `ruff format --check .` clean; shellcheck and the compose check clean; gitleaks green with two findings ignored by `.gitleaksignore` (D74). This packet changes documents only, and the shape tests of the documents pass with it.
+`cd installer && ../.venv/bin/python -m pytest -q`: 714 passed (425 subtests) in the dev qube on `task/T05` on 2026-11-21, 589 (364) at `main` plus 125 (61); none skipped, deleted or marked as expected to fail. `ruff check .` and `ruff format --check .` clean; shellcheck clean. The XML tests run `xmllint` (libxml 2.12.10 in the qube; CI installs `libxml2-utils` where it is missing, D75 item 2). CI has not run on the branch yet.
 
 ## 6. Timeline map (D35; rewritten with every update)
 
-Projection, not measurement, except the rows marked done (rows `session_hours_t01`, `session_hours_t01b`, `session_hours_t02`, `session_hours_t03` and `session_hours_t04` of `docs/reference.md`). Every other duration is the Master Plan's working assumption (2 to 4 hours of Claude Code per session) plus about one hour of companion-thread review, tagged [assumed] (row `session_hours_assumed`); T05 is projected by its handoff's scope. A session's span holds Max's waits, which in T04 were the larger part. Dates are UTC dates and shift as a block when a session slips; the gates are hard (D22) and close at the end of their UTC day (D48). The next step is marked with "<- next".
+Projection, not measurement, except the rows marked done (rows `session_hours_t01`, `session_hours_t01b`, `session_hours_t02`, `session_hours_t03` and `session_hours_t04` of `docs/reference.md`). Every other duration is the Master Plan's working assumption (2 to 4 hours of Claude Code per session) plus about one hour of companion-thread review, tagged [assumed] (row `session_hours_assumed`). A session's span holds Max's waits. Dates are UTC dates and shift as a block when a session slips; the gates are hard (D22) and close at the end of their UTC day (D48). The next step is marked with "<- next".
 
 | step | what | who | projected effort | window (2026) | gate |
 |---|---|---|---|---|---|
@@ -71,8 +72,8 @@ Projection, not measurement, except the rows marked done (rows `session_hours_t0
 | T03 | phases 01 to 03, unlock over SSH, Wi-Fi as the only uplink (D40) | Claude Code + Max (aliases, Wi-Fi file, one discover, one unlock, the cable twice, the push) + review | done (PR #10): 5.0 h from the session's start to the pull request and 5.5 h to the merge; 9 h were projected | 11-20 | |
 | docs PR | T03 closing packet, D63 to D73, T04 handoff | T03 thread + Max merge | done (PR #11) | 11-20 | |
 | T04 | phases 04 and 05: the engine in its own namespace (D68), the models, the lineup's rates under the shipped governor | Claude Code + Max (one unlock, the check and two pushes, the merge) + review | done (PR #12): 13.2 h from the session's start to the pull request and 13.8 h to the merge, 10.1 h of them two waits for Max; 7 h were projected | 11-20 | G1 11-25: met by the record on 11-20 |
-| docs PR | T04 closing packet, D74 to D79, T05 handoff | T04 thread + Max merge | this pull request | 11-20 to 11-21 | |
-| T05 | phase 06 KVM: the two networks and VMs, the bridges' part of the ruleset, the engine's ports on the bridges (D78) | Claude Code 6 h + Max (the plan's approval, one unlock, one block in the qube, the check and the push, the merge) + review 1.5 h | 7.5 h plus Max's waits | ready from 11-21; at the latest 11-27 to 11-28 | <- next |
+| docs PR | T04 closing packet, D74 to D79, T05 handoff | T04 thread + Max merge | done (PR #13) | 11-20 to 11-21 | |
+| T05 | phase 06 KVM: the two networks and VMs, the bridges' part of the ruleset, the engine's ports on the bridges (D78) | Claude Code + Max (the plan's approval, one answer, one block in the qube, one unlock, the check and the push) + review 1.5 h | the session from 00:05 UTC, the run on the box 02:51:53 to 04:06:20 UTC; in review | 11-21 | <- next (the review) |
 | T06 | phase 07 stacks and login, phase 08 | Claude Code 4 h + review 1 h | 5 h | 11-28 to 11-29 | |
 | T06b | symbiont-ingest, Library gates | Claude Code 4 h + batch runs + review 1 h | 5 h plus machine time | 11-29 to 12-01 | |
 | T07 | phase 09 security layers | Claude Code 4 h + review 1 h | 5 h | 12-01 | |
@@ -86,4 +87,4 @@ Projection, not measurement, except the rows marked done (rows `session_hours_t0
 | T15 | release v0.1.0 | Claude Code 3 h + review 1 h + Max 1 h | 5 h | 12-12 to 12-13 | G4 12-13 |
 | buffer | slack for slips (the Plan's S16) | | | 12-14 to 12-17 | hard stop 12-17 |
 
-Remaining projection after T04: 50 hours of Claude Code (T05 to T15), 12 hours of thread review, about 7 hours of Max's hands-on work (the approvals, unlocks and merges, the block in the qube for T05, the wiped-drive install at G2, the first-time user test at G3, the release), in the 23 days from 2026-11-20 to the release on 2026-12-13. Each code session has one companion thread. T04 closed on the first day of its window, five days before Gate 1's date; T05 can start at once, the windows from T06 on are kept as they were, and the days gained are slack against C1.
+Remaining projection after T05's session: 44 hours of Claude Code (T06 to T15), about 12 hours of thread review (T05's included), and Max's hands-on work (the merges, the wiped-drive install at G2, the first-time user test at G3, the release), in the 22 days from 2026-11-21 to the release on 2026-12-13. T05's session ran on the first day of its window; T06 can start as soon as T05 is merged, and the windows from T06 on are kept as they were, so the days gained are slack against C1. The span of T05 from the session's start to the pull request and to the merge is the thread's row `session_hours_t05`.

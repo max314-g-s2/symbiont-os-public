@@ -31,3 +31,7 @@ table inet {{ table }} {
 		oifname "{{ wan.iface }}" ip saddr {{ lan.subnet }} masquerade
 	}
 }
+
+# The parts of later phases (D75): each names this table's chains and joins them; a load is
+# always a load of this file, never of a part alone. A pattern that matches no file is no error.
+include "{{ parts }}"

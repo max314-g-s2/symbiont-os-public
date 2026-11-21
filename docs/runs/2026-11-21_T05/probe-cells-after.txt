@@ -1,0 +1,22 @@
+inactive
+inactive
+inactive
+inactive
+inactive
+inactive
+inactive
+inactive
+inactive
+inactive
+inactive
+inactive
+     18 performance
+LISTEN 0      4096                               0.0.0.0:22   0.0.0.0:*
+LISTEN 0      32                              10.10.10.1:53   0.0.0.0:*
+LISTEN 0      256                              127.0.0.1:5353 0.0.0.0:*
+LISTEN 0      32                               127.0.0.1:53   0.0.0.0:*
+LISTEN 0      32                           192.168.200.1:53   0.0.0.0:*
+LISTEN 0      4096                                  [::]:22      [::]:*
+LISTEN 0      32     <ipv6>%enp170s0:53      [::]:*
+LISTEN 0      32                                   [::1]:53      [::]:*
+MemAvailable:   71023120 kB

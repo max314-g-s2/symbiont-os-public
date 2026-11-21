@@ -1,0 +1,35 @@
+{
+ "default_network_absent": true,
+ "studio": {
+  "active": "yes",
+  "autostart": "yes",
+  "network": "symbiont-studio-net",
+  "persistent": "yes",
+  "verdicts": {
+   "bridge": true,
+   "dns_on": true,
+   "forward_nat": true,
+   "gateway": true,
+   "name": true,
+   "no_range": true,
+   "one_reservation": true,
+   "reservation_matches": true
+  }
+ },
+ "vault": {
+  "active": "yes",
+  "autostart": "yes",
+  "network": "symbiont-vault-net",
+  "persistent": "yes",
+  "verdicts": {
+   "bridge": true,
+   "dns_off": true,
+   "gateway": true,
+   "name": true,
+   "no_forward_element": true,
+   "no_range": true,
+   "one_reservation": true,
+   "reservation_matches": true
+  }
+ }
+}

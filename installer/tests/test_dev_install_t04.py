@@ -123,8 +123,11 @@ class ListTest(unittest.TestCase):
             lines.index(next(x for x in lines if x.startswith("run/all-again "))), split
         )
         both = dev.list_lines()
-        self.assertEqual(both[: len(dev.list_lines("T03"))], dev.list_lines("T03"))
-        self.assertEqual(both[len(dev.list_lines("T03")) :], lines)
+        t03 = len(dev.list_lines("T03"))
+        self.assertEqual(both[:t03], dev.list_lines("T03"))
+        self.assertEqual(both[t03 : t03 + len(lines)], lines)
+        # T05's list follows T04's in --list (T05)
+        self.assertEqual(both[t03 + len(lines) :], dev.list_lines("T05"))
 
     def test_running_needs_the_task(self) -> None:
         with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):

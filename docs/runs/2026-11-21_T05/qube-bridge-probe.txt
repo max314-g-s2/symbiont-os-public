@@ -1,0 +1,16 @@
+the block arrived unchanged: yes
+the dev link: an interface holds 10.10.10.2/24: yes, enu1
+control 1, the link (10.10.10.1 port 22): answered
+route to 192.168.100.1 (the Vault's bridge) over 10.10.10.1 on enu1: added, in effect
+control 2, the route (192.168.100.1 port 22): answered
+192.168.100.1 port 8081 (the engine, the Vault's bridge): no answer in 3 s
+192.168.100.1 port 8082 (the engine, the Vault's bridge): no answer in 3 s
+192.168.100.1 port 8083 (the engine, the Vault's bridge): no answer in 3 s
+route to 192.168.200.1 (the Studio's bridge) over 10.10.10.1 on enu1: added, in effect
+control 2, the route (192.168.200.1 port 22): answered
+192.168.200.1 port 8081 (the engine, the Studio's bridge): no answer in 3 s
+192.168.200.1 port 8082 (the engine, the Studio's bridge): no answer in 3 s
+192.168.200.1 port 8083 (the engine, the Studio's bridge): no answer in 3 s
+routes removed: 2 of 2; the qube's routes are as before the block: yes
+the engine's ports: 6 of 6 tried; 0 answered, 0 refused, 6 without an answer, 0 unreachable
+RESULT: pass (no port of the engine answers on a bridge's gateway address from the dev link; the link's control and both route controls answered)

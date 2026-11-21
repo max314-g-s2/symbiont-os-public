@@ -1,0 +1,55 @@
+== nft -s list table inet symbiont
+table inet symbiont {
+	chain input {
+		type filter hook input priority filter; policy drop;
+		iifname != { "lo", "virbr1", "virbr2" } tcp dport { 8081, 8082, 8083 } counter drop
+		iifname "virbr1" jump from_vault
+		iifname "virbr2" jump from_studio
+		ct state established,related accept
+		ct state invalid drop
+		iif "lo" accept
+		meta l4proto { icmp, ipv6-icmp } accept
+		iifname "enp170s0" accept
+		iifname "enp171s0" udp dport 68 accept
+		iifname "enp171s0" tcp dport 22 accept
+	}
+
+	chain forward {
+		type filter hook forward priority filter; policy drop;
+		ct state established,related accept
+		ct state invalid drop
+		iifname "enp170s0" oifname "enp171s0" accept
+		iifname "virbr2" oifname "enp171s0" ip saddr 192.168.200.0/24 accept
+	}
+
+	chain postrouting {
+		type nat hook postrouting priority srcnat; policy accept;
+		oifname "enp171s0" ip saddr 10.10.10.0/24 masquerade
+	}
+
+	chain from_vault {
+		ct state established,related accept
+		udp sport 68 udp dport 67 accept
+		ip daddr 192.168.100.1 tcp dport { 8081, 8082, 8083 } accept
+		counter drop
+	}
+
+	chain from_studio {
+		ct state established,related accept
+		udp sport 68 udp dport 67 accept
+		ip daddr 192.168.200.1 udp dport 53 accept
+		ip daddr 192.168.200.1 tcp dport 53 accept
+		ip daddr 192.168.200.1 tcp dport { 8081, 8082, 8083 } accept
+		counter drop
+	}
+}
+== nft list tables
+table ip filter
+table ip nat
+table ip mangle
+table ip6 filter
+table ip6 nat
+table ip6 mangle
+table inet symbiont
+== verdicts
+{"guard_first": true, "libvirt_chains": 14, "libvirt_tables_present": true, "vault_bridge_in_no_forward_rule": true}

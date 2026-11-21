@@ -1,0 +1,133 @@
+{
+ "accepted": [],
+ "host_netns": "net:[4026531833]",
+ "inside_router_namespace": [
+  {
+   "no_key_status": "200",
+   "port": 42641
+  }
+ ],
+ "namespaces_ok": true,
+ "ok": true,
+ "units": [
+  {
+   "bridge_proxy_netns": {
+    "symbiont-llm-proxy-chat-studio.service": "net:[4026532731]",
+    "symbiont-llm-proxy-chat-vault.service": "net:[4026532731]"
+   },
+   "engine_netns": "net:[4026532731]",
+   "listeners": [
+    {
+     "bound": "loopback",
+     "comm": "llama-server",
+     "from_host": {
+      "bridge": {
+       "through the proxy": 2
+      },
+      "lan": {
+       "refused": 1
+      },
+      "loopback": {
+       "refused": 1,
+       "through the proxy": 1
+      },
+      "other": {
+       "refused": 2
+      }
+     },
+     "listener": "own",
+     "port": 8081
+    },
+    {
+     "bound": "loopback",
+     "comm": "llama-server",
+     "from_host": {
+      "bridge": {
+       "refused": 2
+      },
+      "lan": {
+       "refused": 1
+      },
+      "loopback": {
+       "refused": 2
+      },
+      "other": {
+       "refused": 2
+      }
+     },
+     "listener": "instance",
+     "port": 42641
+    }
+   ],
+   "netns_ok": true,
+   "proxy_netns": "net:[4026532731]",
+   "unit": "symbiont-llm.service"
+  },
+  {
+   "bridge_proxy_netns": {
+    "symbiont-llm-proxy-embed-studio.service": "net:[4026532675]",
+    "symbiont-llm-proxy-embed-vault.service": "net:[4026532675]"
+   },
+   "engine_netns": "net:[4026532675]",
+   "listeners": [
+    {
+     "bound": "loopback",
+     "comm": "llama-server",
+     "from_host": {
+      "bridge": {
+       "through the proxy": 2
+      },
+      "lan": {
+       "refused": 1
+      },
+      "loopback": {
+       "refused": 1,
+       "through the proxy": 1
+      },
+      "other": {
+       "refused": 2
+      }
+     },
+     "listener": "own",
+     "port": 8082
+    }
+   ],
+   "netns_ok": true,
+   "proxy_netns": "net:[4026532675]",
+   "unit": "symbiont-llm-embed.service"
+  },
+  {
+   "bridge_proxy_netns": {
+    "symbiont-llm-proxy-rerank-studio.service": "net:[4026532732]",
+    "symbiont-llm-proxy-rerank-vault.service": "net:[4026532732]"
+   },
+   "engine_netns": "net:[4026532732]",
+   "listeners": [
+    {
+     "bound": "loopback",
+     "comm": "llama-server",
+     "from_host": {
+      "bridge": {
+       "through the proxy": 2
+      },
+      "lan": {
+       "refused": 1
+      },
+      "loopback": {
+       "refused": 1,
+       "through the proxy": 1
+      },
+      "other": {
+       "refused": 2
+      }
+     },
+     "listener": "own",
+     "port": 8083
+    }
+   ],
+   "netns_ok": true,
+   "proxy_netns": "net:[4026532732]",
+   "unit": "symbiont-llm-rerank.service"
+  }
+ ]
+}

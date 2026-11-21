@@ -1,0 +1,45 @@
+T05: the measurements of the handoff's scope item 8 (reported, not asserted)
+
+disk, bytes:
+  available on / before the run (probe/df): 807509803008
+  available on / after the run (probe/images): 802280091648
+  base: virtual 8589934592, allocated 3564367872
+  cloud image: virtual 3758096384, allocated 621289472
+  disk of studio: virtual 42949672960, allocated 152383488
+  disk of vault: virtual 42949672960, allocated 152121344
+  what the two disks can grow to (2 x 40 GiB): 85899345920
+  with the base's virtual 8589934592 and the kept cloud image's 621284352: 95110564864
+  with the models' 119230212864: 214340777728, above the preflight's floor of 200000000000 by 14340777728
+
+time, seconds (the progress events):
+  run/all, phase 06, step packages: 37.4
+  run/all, phase 06, step image: 12.7
+  run/all, phase 06, step base: 64.6
+  run/all, phase 06, step disks: 4.8
+  run/all, phase 06, step domains: 3.5
+  run/all, phase 06, step boot: 38.0
+  run/all, phase 06, step sockets: 0.6
+    the base image (D77): a copy grown, four passes: 1.9
+    pass 0, no network: partition 1 grown in place: 3.5
+    pass 1: apt-get update, the upgrade simulated: 11.5
+    pass 2: the upgrade, the install simulated: 37.6
+    pass 3: Docker, compose v2, pandoc, python3-venv; the account; no host key: 10.1
+  first boot of studio until SSH answered by key: 39.3
+  first boot of vault until SSH answered by key: 12.1
+  phase 06 as a whole: 167.1
+  the second invocation, its first to its last event: 16.1
+    its phase 06: 0.8
+
+memory, bytes (MemAvailable):
+  before the VMs (probe/meminfo): 75448242176
+  with both VMs running and fast loaded (probe/memory-vms): 48703827968
+    studio's QEMU: VmRSS 13369479168, VmLck 16755228672
+    vault's QEMU: VmRSS 13275459584, VmLck 16262926336
+  before the known answers: 48690360320
+  after deep-moe's answer (it stays loaded): 13023416320; pass True in 68.488 s; its instance VmRSS 72387723264
+  after fast's answer (it stays loaded): 50948259840; pass True in 16.114 s; its instance VmRSS 276729856
+  the kernel's out-of-memory lines: run 0, requests 0
+
+cell 4 (deep-moe, no device, one thread per physical core, flash attention off, depth 0):
+  pp512: T05 beside the two VMs 33.53 ± 0.92; T04 34.14 ± 0.02
+  tg128: T05 beside the two VMs 11.31 ± 0.01; T04 11.34 ± 0.05

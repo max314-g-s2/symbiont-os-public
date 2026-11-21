@@ -78,3 +78,11 @@ All notable changes to SymbiontOS are recorded here. The format follows
   the measured rows of T04 and the inputs of T05 in `docs/reference.md`, the thread's own
   readings under `docs/runs/2026-11-20_T04/thread/`, and the T05 handoff with its kick-off
   prompts.
+- Installer phase 06 of T05 (KVM): the host's KVM and libvirt packages without recommends, the
+  Vault's isolated network without a forward element (guarded before and after it is defined)
+  and the Studio's NAT network with one static reservation each, the bridges' part of the
+  ruleset with the guard for the engine's ports, the base image from the pinned cloud image of
+  D77, two hardened domains with SSH by key and known host keys, the engine's ports on the
+  bridges' gateway addresses (D68), the defaults of D75, xmllint in CI, and the dev driver's
+  T05 list; run on the K9 with one reboot unlocked over SSH, recorded under
+  `docs/runs/2026-11-21_T05/`.

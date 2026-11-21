@@ -1,0 +1,10 @@
+dhcpcd-base 1:10.0.6-1ubuntu3.2 ii 
+dnsmasq-base 2.91-0ubuntu0.24.04.2 ii 
+guestfs-tools 1.52.0-2ubuntu5 ii 
+iptables 1.8.10-3ubuntu2 ii 
+isc-dhcp-client 4.4.3-P1-4ubuntu2 ii 
+libvirt-clients 10.0.0-2ubuntu8.19 ii 
+libvirt-daemon-system 10.0.0-2ubuntu8.19 ii 
+libxml2-utils 2.9.14+dfsg-1.3ubuntu3.10 ii 
+qemu-system-x86 1:8.2.2+ds-0ubuntu1.18 ii 
+qemu-utils 1:8.2.2+ds-0ubuntu1.18 ii 

@@ -1,0 +1,10 @@
+{
+ "studio": {
+  "leases": 1,
+  "the_reservations_address_at_its_hardware_address": true
+ },
+ "vault": {
+  "leases": 1,
+  "the_reservations_address_at_its_hardware_address": true
+ }
+}

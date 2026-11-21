@@ -1,0 +1,22 @@
+#cloud-config
+# Phase 06: a VM's first boot (NoCloud seed inside its own disk, the T05 plan's 4.7). The account
+# and the SSH server come with the base image, the host key with the disk; cloud-init grows the
+# root filesystem into the disk, names the host and brings the network up, and nothing else.
+users: []
+ssh_pwauth: false
+disable_root: true
+# The host's key stays: a key file that exists is skipped (one entry, as the schema asks, R7).
+ssh_deletekeys: false
+ssh_genkeytypes: [ed25519]
+# No host key and no fingerprint on the console, so none in the serial log (R6b).
+ssh:
+  emit_keys_to_console: false
+no_ssh_fingerprints: true
+growpart:
+  mode: auto
+  devices:
+    - "/"
+resize_rootfs: true
+package_update: false
+package_upgrade: false
+package_reboot_if_required: false

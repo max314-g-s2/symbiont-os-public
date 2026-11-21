@@ -171,6 +171,56 @@ DOWNLOAD_READ_TIMEOUT_S = 60
 DOWNLOAD_RETRIES = 5
 DOWNLOAD_RETRY_WAIT_S = 30
 
+# --- Phase 06 (D75: each value named in the T05 plan and approved by its thread, A1) ------------
+
+# The libvirt networks, their bridges and the two domains, by instance (spec §11; the bridges'
+# names as spec §10 draws them). A bridge's name is an interface name and stands only here.
+LIBVIRT_NETWORKS = {"vault": "symbiont-vault-net", "studio": "symbiont-studio-net"}
+VM_BRIDGES = {"vault": "virbr1", "studio": "virbr2"}
+VM_DOMAINS = {"vault": "symbiont-vault", "studio": "symbiont-studio"}
+# The reservation's host offset in VAULT_SUBNET and STUDIO_SUBNET: the gateway is the first host,
+# the one VM the next. The VMs' hardware addresses are fixed values in QEMU's prefix, so the
+# reservation and the domain agree without state; the bridges are the host's own.
+VM_HOST_OFFSET = 2
+VM_MACS = {"vault": "52:54:00:00:01:01", "studio": "52:54:00:00:02:01"}
+# Assumptions of the session, measured in T06 and T06b: virtual CPUs per VM; a VM's disk and the
+# base image in GiB, both thin qcow2 (virtual sizes).
+VM_VCPUS = 4
+VM_DISK_GB = 40
+VM_BASE_GB = 8
+# Under libvirt's own image directory (its AppArmor helper and its ownership handling expect
+# it); the serial logs in libvirt's own log directory (virtlogd).
+VM_IMAGE_DIR = "/var/lib/libvirt/images/symbiont"
+VM_BASE_IMAGE = "symbiont-base.qcow2"
+VM_LOG_DIR = "/var/log/libvirt/qemu"
+VM_FILE = "vms.json"  # in STATE_DIR: the verified cloud image, the base, the disks, the verify
+VM_KNOWN_HOSTS = "vm-known-hosts"  # in STATE_DIR: the VMs' public host keys by domain name
+VM_LOGIN_KEY = "vm-login"  # in SECRETS_DIR (root 0600), ".pub" beside it
+VM_USER = "symbiont"
+# Limits in seconds, assumptions of the session: one virt-customize invocation; a VM's first boot
+# until SSH answers by key (and the wait for cloud-init); one command inside a VM over SSH.
+VM_CUSTOMIZE_TIMEOUT_S = 1800
+VM_BOOT_TIMEOUT_S = 600
+VM_COMMAND_TIMEOUT_S = 120
+# The engine's ports on the two bridges (D68, D75 item 3): per instance and role a socket and a
+# proxy service of their own, joined to the same engine namespace.
+ENGINE_BRIDGE_PROXIES = {
+    "vault": {
+        "chat": "symbiont-llm-proxy-chat-vault",
+        "embed": "symbiont-llm-proxy-embed-vault",
+        "rerank": "symbiont-llm-proxy-rerank-vault",
+    },
+    "studio": {
+        "chat": "symbiont-llm-proxy-chat-studio",
+        "embed": "symbiont-llm-proxy-embed-studio",
+        "rerank": "symbiont-llm-proxy-rerank-studio",
+    },
+}
+# The parts of later phases that the base ruleset of phase 02 includes (D75 item 1), and phase
+# 06's part: the bridges'.
+NFT_PARTS_DIR = "/etc/symbiont/nftables.d"
+NFT_BRIDGES_PART = "06-bridges.nft"
+
 # --- Progress and state ----------------------------------------------------------------------
 
 LOG_TAIL_LINES = 50  # Plan Section 6, rule 4

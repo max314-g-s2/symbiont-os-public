@@ -1,0 +1,15 @@
+# Phase 06: the listener of the {{ what }} port on the gateway address of the {{ instance }}
+# bridge (D68, D75 item 3). FreeBind: the address exists only once libvirt has started the
+# network, so the socket binds before it and answers once it is there, and no boot waits for a
+# device. A host on the LAN that addresses this gateway through the box is dropped by the
+# bridges' part of the ruleset (G28). Its proxy service of the same name joins the engine's
+# namespace; the loopback socket of phase 04 has a proxy of its own.
+[Unit]
+Description=SymbiontOS engine: the {{ what }} port on the {{ instance }} bridge
+
+[Socket]
+ListenStream={{ address }}:{{ port }}
+FreeBind=yes
+
+[Install]
+WantedBy=sockets.target

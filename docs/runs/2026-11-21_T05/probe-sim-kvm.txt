@@ -1,0 +1,350 @@
+NOTE: This is only a simulation!
+      apt-get needs root privileges for real execution.
+      Keep also in mind that locking is deactivated,
+      so don't depend on the relevance to the real current situation!
+Reading package lists...
+Building dependency tree...
+Reading state information...
+dnsmasq-base is already the newest version (2.91-0ubuntu0.24.04.2).
+dnsmasq-base set to manually installed.
+The following additional packages will be installed:
+  acl attr augeas-lenses binutils binutils-common binutils-x86-64-linux-gnu
+  bzip2 db-util db5.3-util dconf-gsettings-backend dconf-service exfatprogs
+  extlinux f2fs-tools glib-networking glib-networking-common
+  glib-networking-services gsettings-desktop-schemas icoutils ipxe-qemu
+  ldmtool libafflib0t64 libasound2-data libasound2t64 libaugeas0 libbfio1
+  libbinutils libbrlapi0.8 libcacard0 libclone-perl libctf-nobfd0 libctf0
+  libdate-manip-perl libdaxctl1 libdconf1 libencode-locale-perl libewf2
+  libfdt1 libfile-listing-perl libfuse2t64 libgprofng0 libguestfs-perl
+  libguestfs0t64 libhivex0 libhtml-parser-perl libhtml-tagset-perl
+  libhtml-tree-perl libhttp-cookies-perl libhttp-date-perl
+  libhttp-message-perl libhttp-negotiate-perl libio-html-perl
+  libio-socket-ssl-perl libldm-1.0-0t64 liblua5.3-0 liblwp-mediatypes-perl
+  liblwp-protocol-https-perl libndctl6 libnet-http-perl libnet-ssleay-perl
+  libnetpbm11t64 libnss-systemd libosinfo-1.0-0 libosinfo-l10n libpam-systemd
+  libpciaccess0 libpixman-1-0 libpmem1 libproxy1v5 librdmacm1t64 librpm9t64
+  librpmio9t64 libsframe1 libslirp0 libsoup-3.0-0 libsoup-3.0-common
+  libstring-shellquote-perl libsys-virt-perl libsystemd-shared libsystemd0
+  libtimedate-perl libtry-tiny-perl libtsk19t64 libudev1 liburi-perl liburing2
+  libusbredirparser1t64 libvhdi1 libvirt-daemon libvirt-daemon-config-network
+  libvirt-daemon-config-nwfilter libvirt-daemon-driver-qemu
+  libvirt-daemon-system-systemd libvirt0 libvmdk1 libwin-hivex-perl
+  libwww-perl libwww-robotrules-perl libxml-parser-perl libxml-xpath-perl
+  libyajl2 libyara10 lsscsi lzop mtools netpbm osinfo-db perl-openssl-defaults
+  qemu-system-common qemu-system-data scrub seabios session-migration
+  sleuthkit supermin syslinux systemd systemd-container systemd-dev
+  systemd-resolved systemd-sysv systemd-timesyncd udev
+Suggested packages:
+  augeas-doc binutils-doc gprofng-gui bzip2-doc libterm-readline-gnu-perl
+  | libterm-readline-perl-perl avahi-autoipd isc-dhcp-client-ddns alsa-utils
+  libasound2-plugins augeas-tools libguestfs-gfs2 libguestfs-jfs
+  libguestfs-nilfs libguestfs-rescue libguestfs-rsync libguestfs-zfs
+  libdata-dump-perl libio-compress-brotli-perl libcrypt-ssleay-perl
+  libsub-name-perl libbusiness-isbn-perl libregexp-ipv6-perl
+  libvirt-clients-qemu libvirt-login-shell
+  libvirt-daemon-driver-storage-gluster
+  libvirt-daemon-driver-storage-iscsi-direct libvirt-daemon-driver-storage-rbd
+  libvirt-daemon-driver-storage-zfs libvirt-daemon-driver-lxc
+  libvirt-daemon-driver-vbox libvirt-daemon-driver-xen numad passt auditd
+  nfs-common pm-utils systemtap zfsutils libauthen-ntlm-perl floppyd debhelper
+  samba vde2 autopsy mac-robber systemd-homed systemd-userdbd systemd-boot
+  libqrencode4 libtss2-rc0
+Recommended packages:
+  syslinux-common virt-p2v libguestfs-tools isc-dhcp-common alsa-ucm-conf
+  alsa-topology-conf libguestfs-hfsplus libguestfs-reiserfs libguestfs-xfs
+  libhtml-format-perl rpm-common swtpm swtpm-tools mdevctl libvirt-l10n
+  libdata-dump-perl libhtml-form-perl libhttp-daemon-perl libmailtools-perl
+  ghostscript ipxe-qemu-256k-compat-efi-roms ovmf qemu-system-gui
+  qemu-system-modules-spice qemu-system-modules-opengl qemu-block-extra
+  cpu-checker linux-image-amd64 libnss-mymachines
+The following NEW packages will be installed:
+  acl attr augeas-lenses binutils binutils-common binutils-x86-64-linux-gnu
+  bzip2 db-util db5.3-util dconf-gsettings-backend dconf-service exfatprogs
+  extlinux f2fs-tools glib-networking glib-networking-common
+  glib-networking-services gsettings-desktop-schemas guestfs-tools icoutils
+  ipxe-qemu isc-dhcp-client ldmtool libafflib0t64 libasound2-data
+  libasound2t64 libaugeas0 libbfio1 libbinutils libbrlapi0.8 libcacard0
+  libclone-perl libctf-nobfd0 libctf0 libdate-manip-perl libdaxctl1 libdconf1
+  libencode-locale-perl libewf2 libfdt1 libfile-listing-perl libfuse2t64
+  libgprofng0 libguestfs-perl libguestfs0t64 libhivex0 libhtml-parser-perl
+  libhtml-tagset-perl libhtml-tree-perl libhttp-cookies-perl libhttp-date-perl
+  libhttp-message-perl libhttp-negotiate-perl libio-html-perl
+  libio-socket-ssl-perl libldm-1.0-0t64 liblua5.3-0 liblwp-mediatypes-perl
+  liblwp-protocol-https-perl libndctl6 libnet-http-perl libnet-ssleay-perl
+  libnetpbm11t64 libosinfo-1.0-0 libosinfo-l10n libpciaccess0 libpixman-1-0
+  libpmem1 libproxy1v5 librdmacm1t64 librpm9t64 librpmio9t64 libsframe1
+  libslirp0 libsoup-3.0-0 libsoup-3.0-common libstring-shellquote-perl
+  libsys-virt-perl libtimedate-perl libtry-tiny-perl libtsk19t64 liburi-perl
+  liburing2 libusbredirparser1t64 libvhdi1 libvirt-clients libvirt-daemon
+  libvirt-daemon-config-network libvirt-daemon-config-nwfilter
+  libvirt-daemon-driver-qemu libvirt-daemon-system
+  libvirt-daemon-system-systemd libvirt0 libvmdk1 libwin-hivex-perl
+  libwww-perl libwww-robotrules-perl libxml-parser-perl libxml-xpath-perl
+  libxml2-utils libyajl2 libyara10 lsscsi lzop mtools netpbm osinfo-db
+  perl-openssl-defaults qemu-system-common qemu-system-data qemu-system-x86
+  qemu-utils scrub seabios session-migration sleuthkit supermin syslinux
+  systemd-container
+The following packages will be upgraded:
+  libnss-systemd libpam-systemd libsystemd-shared libsystemd0 libudev1 systemd
+  systemd-dev systemd-resolved systemd-sysv systemd-timesyncd udev
+11 upgraded, 119 newly installed, 0 to remove and 0 not upgraded.
+Inst libnss-systemd [255.4-1ubuntu8.18] (255.4-1ubuntu8.19 Ubuntu:24.04/noble-updates [amd64]) []
+Inst systemd-dev [255.4-1ubuntu8.18] (255.4-1ubuntu8.19 Ubuntu:24.04/noble-updates [all]) []
+Inst systemd-timesyncd [255.4-1ubuntu8.18] (255.4-1ubuntu8.19 Ubuntu:24.04/noble-updates [amd64]) []
+Inst systemd-resolved [255.4-1ubuntu8.18] (255.4-1ubuntu8.19 Ubuntu:24.04/noble-updates [amd64]) []
+Inst libsystemd-shared [255.4-1ubuntu8.18] (255.4-1ubuntu8.19 Ubuntu:24.04/noble-updates [amd64]) [systemd:amd64 ]
+Inst libsystemd0 [255.4-1ubuntu8.18] (255.4-1ubuntu8.19 Ubuntu:24.04/noble-updates [amd64]) [systemd:amd64 ]
+Conf libsystemd0 (255.4-1ubuntu8.19 Ubuntu:24.04/noble-updates [amd64]) [systemd:amd64 ]
+Inst systemd-sysv [255.4-1ubuntu8.18] (255.4-1ubuntu8.19 Ubuntu:24.04/noble-updates [amd64]) [systemd:amd64 ]
+Inst libpam-systemd [255.4-1ubuntu8.18] (255.4-1ubuntu8.19 Ubuntu:24.04/noble-updates [amd64]) [systemd:amd64 ]
+Inst systemd [255.4-1ubuntu8.18] (255.4-1ubuntu8.19 Ubuntu:24.04/noble-updates [amd64])
+Inst udev [255.4-1ubuntu8.18] (255.4-1ubuntu8.19 Ubuntu:24.04/noble-updates [amd64]) []
+Inst libudev1 [255.4-1ubuntu8.18] (255.4-1ubuntu8.19 Ubuntu:24.04/noble-updates [amd64])
+Conf libudev1 (255.4-1ubuntu8.19 Ubuntu:24.04/noble-updates [amd64])
+Inst acl (2.3.2-1build1.1 Ubuntu:24.04/noble-updates [amd64])
+Inst attr (1:2.5.2-1ubuntu0.1 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [amd64])
+Inst augeas-lenses (1.14.1-1build2 Ubuntu:24.04/noble [all])
+Inst binutils-common (2.42-4ubuntu2.10 Ubuntu:24.04/noble-updates [amd64])
+Inst libsframe1 (2.42-4ubuntu2.10 Ubuntu:24.04/noble-updates [amd64])
+Inst libbinutils (2.42-4ubuntu2.10 Ubuntu:24.04/noble-updates [amd64])
+Inst libctf-nobfd0 (2.42-4ubuntu2.10 Ubuntu:24.04/noble-updates [amd64])
+Inst libctf0 (2.42-4ubuntu2.10 Ubuntu:24.04/noble-updates [amd64])
+Inst libgprofng0 (2.42-4ubuntu2.10 Ubuntu:24.04/noble-updates [amd64])
+Inst binutils-x86-64-linux-gnu (2.42-4ubuntu2.10 Ubuntu:24.04/noble-updates [amd64])
+Inst binutils (2.42-4ubuntu2.10 Ubuntu:24.04/noble-updates [amd64])
+Inst bzip2 (1.0.8-5.1ubuntu0.1 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [amd64])
+Inst db5.3-util (5.3.28+dfsg2-7 Ubuntu:24.04/noble [amd64])
+Inst libdconf1 (0.40.0-4ubuntu0.1 Ubuntu:24.04/noble-updates [amd64])
+Inst dconf-service (0.40.0-4ubuntu0.1 Ubuntu:24.04/noble-updates [amd64])
+Inst dconf-gsettings-backend (0.40.0-4ubuntu0.1 Ubuntu:24.04/noble-updates [amd64])
+Inst exfatprogs (1.2.2-1build1 Ubuntu:24.04/noble [amd64])
+Inst extlinux (3:6.04~git20190206.bf6db5b4+dfsg1-3ubuntu3 Ubuntu:24.04/noble [amd64])
+Inst f2fs-tools (1.16.0-1 Ubuntu:24.04/noble [amd64])
+Inst libproxy1v5 (0.5.4-4build1 Ubuntu:24.04/noble [amd64])
+Inst glib-networking-common (2.80.0-1build1 Ubuntu:24.04/noble [all])
+Inst glib-networking-services (2.80.0-1build1 Ubuntu:24.04/noble [amd64])
+Inst session-migration (0.3.9build1 Ubuntu:24.04/noble [amd64])
+Inst gsettings-desktop-schemas (46.1-0ubuntu1 Ubuntu:24.04/noble-updates [all])
+Inst glib-networking (2.80.0-1build1 Ubuntu:24.04/noble [amd64])
+Inst libaugeas0 (1.14.1-1build2 Ubuntu:24.04/noble [amd64])
+Inst libfuse2t64 (2.9.9-8.1build1 Ubuntu:24.04/noble [amd64])
+Inst libhivex0 (1.3.23-1build7 Ubuntu:24.04/noble [amd64])
+Inst liblua5.3-0 (5.3.6-2build2 Ubuntu:24.04/noble [amd64])
+Inst librpmio9t64 (4.18.2+dfsg-2.1build2 Ubuntu:24.04/noble [amd64])
+Inst librpm9t64 (4.18.2+dfsg-2.1build2 Ubuntu:24.04/noble [amd64])
+Inst libafflib0t64 (3.7.20-1.1ubuntu5 Ubuntu:24.04/noble [amd64])
+Inst libewf2 (20140814-1build3 Ubuntu:24.04/noble [amd64])
+Inst libvhdi1 (20210425-1build5 Ubuntu:24.04/noble [amd64])
+Inst libbfio1 (20170123-6 Ubuntu:24.04/noble [amd64])
+Inst libvmdk1 (20200926-2build5 Ubuntu:24.04/noble [amd64])
+Inst libtsk19t64 (4.12.1+dfsg-1.1ubuntu2 Ubuntu:24.04/noble [amd64])
+Inst libyajl2 (2.1.0-5build1 Ubuntu:24.04/noble [amd64])
+Inst libvirt0 (10.0.0-2ubuntu8.19 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [amd64])
+Inst libyara10 (4.5.0-1build2 Ubuntu:24.04/noble [amd64])
+Inst supermin (5.2.2-4ubuntu4 Ubuntu:24.04/noble [amd64])
+Inst libfdt1 (1.7.0-2build1 Ubuntu:24.04/noble [amd64])
+Inst libpixman-1-0 (0.42.2-1build1 Ubuntu:24.04/noble [amd64])
+Inst libdaxctl1 (77-2ubuntu2 Ubuntu:24.04/noble [amd64])
+Inst libndctl6 (77-2ubuntu2 Ubuntu:24.04/noble [amd64])
+Inst libpmem1 (1.13.1-1.1ubuntu2 Ubuntu:24.04/noble [amd64])
+Inst librdmacm1t64 (50.0-2ubuntu0.2 Ubuntu:24.04/noble-updates [amd64])
+Inst libslirp0 (4.7.0-1ubuntu3.1 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [amd64])
+Inst liburing2 (2.5-1build1 Ubuntu:24.04/noble [amd64])
+Inst libasound2-data (1.2.11-1ubuntu0.3 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [all])
+Inst libasound2t64 (1.2.11-1ubuntu0.3 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [amd64])
+Inst libbrlapi0.8 (6.6-4ubuntu5 Ubuntu:24.04/noble [amd64])
+Inst libcacard0 (1:2.8.0-3build4 Ubuntu:24.04/noble [amd64])
+Inst libusbredirparser1t64 (0.13.0-2.1build1 Ubuntu:24.04/noble [amd64])
+Inst qemu-system-common (1:8.2.2+ds-0ubuntu1.18 Ubuntu:24.04/noble-updates [amd64])
+Inst qemu-system-data (1:8.2.2+ds-0ubuntu1.18 Ubuntu:24.04/noble-updates [all])
+Inst seabios (1.16.3-2 Ubuntu:24.04/noble [all])
+Inst ipxe-qemu (1.21.1+git-20220113.fbbdc3926-0ubuntu2 Ubuntu:24.04/noble [all])
+Inst qemu-system-x86 (1:8.2.2+ds-0ubuntu1.18 Ubuntu:24.04/noble-updates [amd64])
+Inst qemu-utils (1:8.2.2+ds-0ubuntu1.18 Ubuntu:24.04/noble-updates [amd64])
+Inst db-util (1:5.3.21ubuntu2 Ubuntu:24.04/noble [all])
+Inst libencode-locale-perl (1.05-3 Ubuntu:24.04/noble [all])
+Inst libtimedate-perl (2.3300-2 Ubuntu:24.04/noble [all])
+Inst libhttp-date-perl (6.06-1ubuntu0.24.04.1 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [all])
+Inst libfile-listing-perl (6.16-1 Ubuntu:24.04/noble [all])
+Inst libhtml-tagset-perl (3.20-6 Ubuntu:24.04/noble [all])
+Inst liburi-perl (5.27-1 Ubuntu:24.04/noble [all])
+Inst libhtml-parser-perl (3.81-1ubuntu0.1 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [amd64])
+Inst libhtml-tree-perl (5.07-3 Ubuntu:24.04/noble [all])
+Inst libclone-perl (0.46-1build3 Ubuntu:24.04/noble [amd64])
+Inst libio-html-perl (1.004-3 Ubuntu:24.04/noble [all])
+Inst liblwp-mediatypes-perl (6.04-2 Ubuntu:24.04/noble [all])
+Inst libhttp-message-perl (6.45-1ubuntu1 Ubuntu:24.04/noble [all])
+Inst libhttp-cookies-perl (6.11-1 Ubuntu:24.04/noble [all])
+Inst libhttp-negotiate-perl (6.01-2 Ubuntu:24.04/noble [all])
+Inst perl-openssl-defaults (7build3 Ubuntu:24.04/noble [amd64])
+Inst libnet-ssleay-perl (1.94-1build4 Ubuntu:24.04/noble [amd64])
+Inst libio-socket-ssl-perl (2.085-1 Ubuntu:24.04/noble [all])
+Inst libnet-http-perl (6.23-1 Ubuntu:24.04/noble [all])
+Inst liblwp-protocol-https-perl (6.13-1 Ubuntu:24.04/noble [all]) []
+Inst libtry-tiny-perl (0.31-2 Ubuntu:24.04/noble [all]) []
+Inst libwww-robotrules-perl (6.02-1 Ubuntu:24.04/noble [all]) []
+Inst libwww-perl (6.76-1ubuntu0.1 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [all])
+Inst icoutils (0.32.3-4build2 Ubuntu:24.04/noble [amd64])
+Inst libnetpbm11t64 (2:11.05.02-1.1build1 Ubuntu:24.04/noble [amd64])
+Inst netpbm (2:11.05.02-1.1build1 Ubuntu:24.04/noble [amd64])
+Inst osinfo-db (0.20250606-0ubuntu0.24.04.1 Ubuntu:24.04/noble-updates [all])
+Inst isc-dhcp-client (4.4.3-P1-4ubuntu2 Ubuntu:24.04/noble [amd64])
+Inst libldm-1.0-0t64 (0.2.5-1.1build2 Ubuntu:24.04/noble [amd64])
+Inst ldmtool (0.2.5-1.1build2 Ubuntu:24.04/noble [amd64])
+Inst lsscsi (0.32-1build1 Ubuntu:24.04/noble [amd64])
+Inst lzop (1.04-2build3 Ubuntu:24.04/noble [amd64])
+Inst mtools (4.0.43-1build1 Ubuntu:24.04/noble [amd64])
+Inst scrub (2.6.1-1build2 Ubuntu:24.04/noble [amd64])
+Inst libdate-manip-perl (6.95-1 Ubuntu:24.04/noble [all])
+Inst sleuthkit (4.12.1+dfsg-1.1ubuntu2 Ubuntu:24.04/noble [amd64])
+Inst syslinux (3:6.04~git20190206.bf6db5b4+dfsg1-3ubuntu3 Ubuntu:24.04/noble [amd64])
+Inst libguestfs0t64 (1:1.52.0-5ubuntu3 Ubuntu:24.04/noble [amd64])
+Inst libsoup-3.0-common (3.4.4-5ubuntu0.11 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [all])
+Inst libsoup-3.0-0 (3.4.4-5ubuntu0.11 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [amd64])
+Inst libosinfo-l10n (1.11.0-2build3 Ubuntu:24.04/noble [all])
+Inst libosinfo-1.0-0 (1.11.0-2build3 Ubuntu:24.04/noble [amd64])
+Inst libxml-parser-perl (2.47-1ubuntu0.24.04.1 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [amd64])
+Inst libxml-xpath-perl (1.48-1 Ubuntu:24.04/noble [all])
+Inst libwin-hivex-perl (1.3.23-1build7 Ubuntu:24.04/noble [amd64])
+Inst libsys-virt-perl (10.0.0-1build2 Ubuntu:24.04/noble [amd64])
+Inst libguestfs-perl (1:1.52.0-5ubuntu3 Ubuntu:24.04/noble [amd64])
+Inst libstring-shellquote-perl (1.04-3 Ubuntu:24.04/noble [all])
+Inst guestfs-tools (1.52.0-2ubuntu5 Ubuntu:24.04/noble [amd64])
+Inst libpciaccess0 (0.17-3ubuntu0.24.04.3 Ubuntu:24.04/noble-updates [amd64])
+Inst libvirt-clients (10.0.0-2ubuntu8.19 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [amd64])
+Inst libvirt-daemon-driver-qemu (10.0.0-2ubuntu8.19 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [amd64])
+Inst libvirt-daemon (10.0.0-2ubuntu8.19 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [amd64])
+Inst libvirt-daemon-config-network (10.0.0-2ubuntu8.19 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [all])
+Inst libvirt-daemon-config-nwfilter (10.0.0-2ubuntu8.19 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [all])
+Inst systemd-container (255.4-1ubuntu8.19 Ubuntu:24.04/noble-updates [amd64])
+Inst libvirt-daemon-system-systemd (10.0.0-2ubuntu8.19 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [all])
+Inst libvirt-daemon-system (10.0.0-2ubuntu8.19 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [amd64])
+Inst libxml2-utils (2.9.14+dfsg-1.3ubuntu3.10 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [amd64])
+Conf libnss-systemd (255.4-1ubuntu8.19 Ubuntu:24.04/noble-updates [amd64])
+Conf systemd-dev (255.4-1ubuntu8.19 Ubuntu:24.04/noble-updates [all])
+Conf systemd-timesyncd (255.4-1ubuntu8.19 Ubuntu:24.04/noble-updates [amd64])
+Conf systemd-resolved (255.4-1ubuntu8.19 Ubuntu:24.04/noble-updates [amd64])
+Conf libsystemd-shared (255.4-1ubuntu8.19 Ubuntu:24.04/noble-updates [amd64])
+Conf systemd-sysv (255.4-1ubuntu8.19 Ubuntu:24.04/noble-updates [amd64])
+Conf libpam-systemd (255.4-1ubuntu8.19 Ubuntu:24.04/noble-updates [amd64])
+Conf systemd (255.4-1ubuntu8.19 Ubuntu:24.04/noble-updates [amd64])
+Conf udev (255.4-1ubuntu8.19 Ubuntu:24.04/noble-updates [amd64])
+Conf acl (2.3.2-1build1.1 Ubuntu:24.04/noble-updates [amd64])
+Conf attr (1:2.5.2-1ubuntu0.1 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [amd64])
+Conf augeas-lenses (1.14.1-1build2 Ubuntu:24.04/noble [all])
+Conf binutils-common (2.42-4ubuntu2.10 Ubuntu:24.04/noble-updates [amd64])
+Conf libsframe1 (2.42-4ubuntu2.10 Ubuntu:24.04/noble-updates [amd64])
+Conf libbinutils (2.42-4ubuntu2.10 Ubuntu:24.04/noble-updates [amd64])
+Conf libctf-nobfd0 (2.42-4ubuntu2.10 Ubuntu:24.04/noble-updates [amd64])
+Conf libctf0 (2.42-4ubuntu2.10 Ubuntu:24.04/noble-updates [amd64])
+Conf libgprofng0 (2.42-4ubuntu2.10 Ubuntu:24.04/noble-updates [amd64])
+Conf binutils-x86-64-linux-gnu (2.42-4ubuntu2.10 Ubuntu:24.04/noble-updates [amd64])
+Conf binutils (2.42-4ubuntu2.10 Ubuntu:24.04/noble-updates [amd64])
+Conf bzip2 (1.0.8-5.1ubuntu0.1 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [amd64])
+Conf db5.3-util (5.3.28+dfsg2-7 Ubuntu:24.04/noble [amd64])
+Conf libdconf1 (0.40.0-4ubuntu0.1 Ubuntu:24.04/noble-updates [amd64])
+Conf dconf-service (0.40.0-4ubuntu0.1 Ubuntu:24.04/noble-updates [amd64])
+Conf dconf-gsettings-backend (0.40.0-4ubuntu0.1 Ubuntu:24.04/noble-updates [amd64])
+Conf exfatprogs (1.2.2-1build1 Ubuntu:24.04/noble [amd64])
+Conf extlinux (3:6.04~git20190206.bf6db5b4+dfsg1-3ubuntu3 Ubuntu:24.04/noble [amd64])
+Conf f2fs-tools (1.16.0-1 Ubuntu:24.04/noble [amd64])
+Conf libproxy1v5 (0.5.4-4build1 Ubuntu:24.04/noble [amd64])
+Conf glib-networking-common (2.80.0-1build1 Ubuntu:24.04/noble [all])
+Conf glib-networking-services (2.80.0-1build1 Ubuntu:24.04/noble [amd64])
+Conf session-migration (0.3.9build1 Ubuntu:24.04/noble [amd64])
+Conf gsettings-desktop-schemas (46.1-0ubuntu1 Ubuntu:24.04/noble-updates [all])
+Conf glib-networking (2.80.0-1build1 Ubuntu:24.04/noble [amd64])
+Conf libaugeas0 (1.14.1-1build2 Ubuntu:24.04/noble [amd64])
+Conf libfuse2t64 (2.9.9-8.1build1 Ubuntu:24.04/noble [amd64])
+Conf libhivex0 (1.3.23-1build7 Ubuntu:24.04/noble [amd64])
+Conf liblua5.3-0 (5.3.6-2build2 Ubuntu:24.04/noble [amd64])
+Conf librpmio9t64 (4.18.2+dfsg-2.1build2 Ubuntu:24.04/noble [amd64])
+Conf librpm9t64 (4.18.2+dfsg-2.1build2 Ubuntu:24.04/noble [amd64])
+Conf libafflib0t64 (3.7.20-1.1ubuntu5 Ubuntu:24.04/noble [amd64])
+Conf libewf2 (20140814-1build3 Ubuntu:24.04/noble [amd64])
+Conf libvhdi1 (20210425-1build5 Ubuntu:24.04/noble [amd64])
+Conf libbfio1 (20170123-6 Ubuntu:24.04/noble [amd64])
+Conf libvmdk1 (20200926-2build5 Ubuntu:24.04/noble [amd64])
+Conf libtsk19t64 (4.12.1+dfsg-1.1ubuntu2 Ubuntu:24.04/noble [amd64])
+Conf libyajl2 (2.1.0-5build1 Ubuntu:24.04/noble [amd64])
+Conf libvirt0 (10.0.0-2ubuntu8.19 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [amd64])
+Conf libyara10 (4.5.0-1build2 Ubuntu:24.04/noble [amd64])
+Conf supermin (5.2.2-4ubuntu4 Ubuntu:24.04/noble [amd64])
+Conf libfdt1 (1.7.0-2build1 Ubuntu:24.04/noble [amd64])
+Conf libpixman-1-0 (0.42.2-1build1 Ubuntu:24.04/noble [amd64])
+Conf libdaxctl1 (77-2ubuntu2 Ubuntu:24.04/noble [amd64])
+Conf libndctl6 (77-2ubuntu2 Ubuntu:24.04/noble [amd64])
+Conf libpmem1 (1.13.1-1.1ubuntu2 Ubuntu:24.04/noble [amd64])
+Conf librdmacm1t64 (50.0-2ubuntu0.2 Ubuntu:24.04/noble-updates [amd64])
+Conf libslirp0 (4.7.0-1ubuntu3.1 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [amd64])
+Conf liburing2 (2.5-1build1 Ubuntu:24.04/noble [amd64])
+Conf libasound2-data (1.2.11-1ubuntu0.3 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [all])
+Conf libasound2t64 (1.2.11-1ubuntu0.3 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [amd64])
+Conf libbrlapi0.8 (6.6-4ubuntu5 Ubuntu:24.04/noble [amd64])
+Conf libcacard0 (1:2.8.0-3build4 Ubuntu:24.04/noble [amd64])
+Conf libusbredirparser1t64 (0.13.0-2.1build1 Ubuntu:24.04/noble [amd64])
+Conf qemu-system-common (1:8.2.2+ds-0ubuntu1.18 Ubuntu:24.04/noble-updates [amd64])
+Conf qemu-system-data (1:8.2.2+ds-0ubuntu1.18 Ubuntu:24.04/noble-updates [all])
+Conf seabios (1.16.3-2 Ubuntu:24.04/noble [all])
+Conf ipxe-qemu (1.21.1+git-20220113.fbbdc3926-0ubuntu2 Ubuntu:24.04/noble [all])
+Conf qemu-system-x86 (1:8.2.2+ds-0ubuntu1.18 Ubuntu:24.04/noble-updates [amd64])
+Conf qemu-utils (1:8.2.2+ds-0ubuntu1.18 Ubuntu:24.04/noble-updates [amd64])
+Conf db-util (1:5.3.21ubuntu2 Ubuntu:24.04/noble [all])
+Conf libencode-locale-perl (1.05-3 Ubuntu:24.04/noble [all])
+Conf libtimedate-perl (2.3300-2 Ubuntu:24.04/noble [all])
+Conf libhttp-date-perl (6.06-1ubuntu0.24.04.1 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [all])
+Conf libfile-listing-perl (6.16-1 Ubuntu:24.04/noble [all])
+Conf libhtml-tagset-perl (3.20-6 Ubuntu:24.04/noble [all])
+Conf liburi-perl (5.27-1 Ubuntu:24.04/noble [all])
+Conf libhtml-parser-perl (3.81-1ubuntu0.1 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [amd64])
+Conf libhtml-tree-perl (5.07-3 Ubuntu:24.04/noble [all])
+Conf libclone-perl (0.46-1build3 Ubuntu:24.04/noble [amd64])
+Conf libio-html-perl (1.004-3 Ubuntu:24.04/noble [all])
+Conf liblwp-mediatypes-perl (6.04-2 Ubuntu:24.04/noble [all])
+Conf libhttp-message-perl (6.45-1ubuntu1 Ubuntu:24.04/noble [all])
+Conf libhttp-cookies-perl (6.11-1 Ubuntu:24.04/noble [all])
+Conf libhttp-negotiate-perl (6.01-2 Ubuntu:24.04/noble [all])
+Conf perl-openssl-defaults (7build3 Ubuntu:24.04/noble [amd64])
+Conf libnet-ssleay-perl (1.94-1build4 Ubuntu:24.04/noble [amd64])
+Conf libio-socket-ssl-perl (2.085-1 Ubuntu:24.04/noble [all])
+Conf libnet-http-perl (6.23-1 Ubuntu:24.04/noble [all])
+Conf liblwp-protocol-https-perl (6.13-1 Ubuntu:24.04/noble [all])
+Conf libtry-tiny-perl (0.31-2 Ubuntu:24.04/noble [all])
+Conf libwww-robotrules-perl (6.02-1 Ubuntu:24.04/noble [all])
+Conf libwww-perl (6.76-1ubuntu0.1 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [all])
+Conf icoutils (0.32.3-4build2 Ubuntu:24.04/noble [amd64])
+Conf libnetpbm11t64 (2:11.05.02-1.1build1 Ubuntu:24.04/noble [amd64])
+Conf netpbm (2:11.05.02-1.1build1 Ubuntu:24.04/noble [amd64])
+Conf osinfo-db (0.20250606-0ubuntu0.24.04.1 Ubuntu:24.04/noble-updates [all])
+Conf isc-dhcp-client (4.4.3-P1-4ubuntu2 Ubuntu:24.04/noble [amd64])
+Conf libldm-1.0-0t64 (0.2.5-1.1build2 Ubuntu:24.04/noble [amd64])
+Conf ldmtool (0.2.5-1.1build2 Ubuntu:24.04/noble [amd64])
+Conf lsscsi (0.32-1build1 Ubuntu:24.04/noble [amd64])
+Conf lzop (1.04-2build3 Ubuntu:24.04/noble [amd64])
+Conf mtools (4.0.43-1build1 Ubuntu:24.04/noble [amd64])
+Conf scrub (2.6.1-1build2 Ubuntu:24.04/noble [amd64])
+Conf libdate-manip-perl (6.95-1 Ubuntu:24.04/noble [all])
+Conf sleuthkit (4.12.1+dfsg-1.1ubuntu2 Ubuntu:24.04/noble [amd64])
+Conf syslinux (3:6.04~git20190206.bf6db5b4+dfsg1-3ubuntu3 Ubuntu:24.04/noble [amd64])
+Conf libguestfs0t64 (1:1.52.0-5ubuntu3 Ubuntu:24.04/noble [amd64])
+Conf libsoup-3.0-common (3.4.4-5ubuntu0.11 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [all])
+Conf libsoup-3.0-0 (3.4.4-5ubuntu0.11 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [amd64])
+Conf libosinfo-l10n (1.11.0-2build3 Ubuntu:24.04/noble [all])
+Conf libosinfo-1.0-0 (1.11.0-2build3 Ubuntu:24.04/noble [amd64])
+Conf libxml-parser-perl (2.47-1ubuntu0.24.04.1 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [amd64])
+Conf libxml-xpath-perl (1.48-1 Ubuntu:24.04/noble [all])
+Conf libwin-hivex-perl (1.3.23-1build7 Ubuntu:24.04/noble [amd64])
+Conf libsys-virt-perl (10.0.0-1build2 Ubuntu:24.04/noble [amd64])
+Conf libguestfs-perl (1:1.52.0-5ubuntu3 Ubuntu:24.04/noble [amd64])
+Conf libstring-shellquote-perl (1.04-3 Ubuntu:24.04/noble [all])
+Conf guestfs-tools (1.52.0-2ubuntu5 Ubuntu:24.04/noble [amd64])
+Conf libpciaccess0 (0.17-3ubuntu0.24.04.3 Ubuntu:24.04/noble-updates [amd64])
+Conf libvirt-clients (10.0.0-2ubuntu8.19 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [amd64])
+Conf libvirt-daemon-driver-qemu (10.0.0-2ubuntu8.19 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [amd64])
+Conf libvirt-daemon (10.0.0-2ubuntu8.19 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [amd64])
+Conf libvirt-daemon-config-network (10.0.0-2ubuntu8.19 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [all])
+Conf libvirt-daemon-config-nwfilter (10.0.0-2ubuntu8.19 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [all])
+Conf systemd-container (255.4-1ubuntu8.19 Ubuntu:24.04/noble-updates [amd64])
+Conf libvirt-daemon-system-systemd (10.0.0-2ubuntu8.19 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [all])
+Conf libvirt-daemon-system (10.0.0-2ubuntu8.19 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [amd64])
+Conf libxml2-utils (2.9.14+dfsg-1.3ubuntu3.10 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [amd64])

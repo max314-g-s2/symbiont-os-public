@@ -1,0 +1,80 @@
+{
+  "phases": {
+    "00_preflight": {
+      "attempts": 8,
+      "failed_step": null,
+      "finished": "2026-11-21T03:34:20.766Z",
+      "log_tail": [],
+      "message": null,
+      "started": "2026-11-21T03:34:19.937Z",
+      "status": "done"
+    },
+    "01_base": {
+      "attempts": 8,
+      "failed_step": null,
+      "finished": "2026-11-21T03:34:21.252Z",
+      "log_tail": [],
+      "message": "already in place",
+      "started": "2026-11-21T03:34:20.781Z",
+      "status": "done"
+    },
+    "02_network": {
+      "attempts": 11,
+      "failed_step": null,
+      "finished": "2026-11-21T03:34:26.073Z",
+      "log_tail": [],
+      "message": null,
+      "started": "2026-11-21T03:34:21.262Z",
+      "status": "done"
+    },
+    "03_encryption": {
+      "attempts": 8,
+      "failed_step": null,
+      "finished": "2026-11-21T03:34:38.480Z",
+      "log_tail": [],
+      "message": "already in place",
+      "started": "2026-11-21T03:34:26.085Z",
+      "status": "done"
+    },
+    "04_engine": {
+      "attempts": 7,
+      "failed_step": null,
+      "finished": "2026-11-21T03:34:38.727Z",
+      "log_tail": [],
+      "message": "already in place",
+      "started": "2026-11-21T03:34:38.491Z",
+      "status": "done"
+    },
+    "05_models": {
+      "attempts": 4,
+      "failed_step": null,
+      "finished": "2026-11-21T03:34:38.781Z",
+      "log_tail": [],
+      "message": "already in place",
+      "started": "2026-11-21T03:34:38.738Z",
+      "status": "done"
+    },
+    "06_kvm": {
+      "attempts": 3,
+      "failed_step": null,
+      "finished": "2026-11-21T03:37:25.922Z",
+      "log_tail": [],
+      "message": null,
+      "started": "2026-11-21T03:34:38.791Z",
+      "status": "done"
+    },
+    "07_vm_stacks": {
+      "attempts": 1,
+      "failed_step": null,
+      "finished": "2026-11-21T03:37:25.943Z",
+      "log_tail": [
+        "2026-11-21T03:37:25.933Z [07_vm_stacks] running: Vault and Studio stacks",
+        "2026-11-21T03:37:25.943Z [07_vm_stacks] failed: not implemented yet (phase 07_vm_stacks is implemented in S6)"
+      ],
+      "message": "not implemented yet (phase 07_vm_stacks is implemented in S6)",
+      "started": "2026-11-21T03:37:25.933Z",
+      "status": "failed"
+    }
+  },
+  "schema_version": 1
+}

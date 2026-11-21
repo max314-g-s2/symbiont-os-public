@@ -1,0 +1,58 @@
+{
+ "studio": {
+  "autostart": "enable",
+  "domain": "symbiont-studio",
+  "id": "2",
+  "qemu": {
+   "VmHWM": 13712048128,
+   "VmLck": 16780406784,
+   "VmRSS": 13394644992
+  },
+  "state": "running",
+  "verdicts": {
+   "cpu_host_passthrough": true,
+   "mac_equals_reservation": true,
+   "machine_q35": true,
+   "memory_from_config": true,
+   "memory_locked": true,
+   "name": true,
+   "no_graphics": true,
+   "no_hostdev": true,
+   "no_memballoon": true,
+   "no_usb_controller": true,
+   "nosharepages": true,
+   "one_interface_on_its_network": true,
+   "vcpus": true,
+   "virtio_disk": true,
+   "virtio_network": true
+  }
+ },
+ "vault": {
+  "autostart": "enable",
+  "domain": "symbiont-vault",
+  "id": "1",
+  "qemu": {
+   "VmHWM": 13517602816,
+   "VmLck": 16279711744,
+   "VmRSS": 13292236800
+  },
+  "state": "running",
+  "verdicts": {
+   "cpu_host_passthrough": true,
+   "mac_equals_reservation": true,
+   "machine_q35": true,
+   "memory_from_config": true,
+   "memory_locked": true,
+   "name": true,
+   "no_graphics": true,
+   "no_hostdev": true,
+   "no_memballoon": true,
+   "no_usb_controller": true,
+   "nosharepages": true,
+   "one_interface_on_its_network": true,
+   "vcpus": true,
+   "virtio_disk": true,
+   "virtio_network": true
+  }
+ }
+}

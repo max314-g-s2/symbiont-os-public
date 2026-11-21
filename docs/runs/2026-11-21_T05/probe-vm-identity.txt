@@ -1,0 +1,6 @@
+{
+ "each_host_key_equals_its_known_hosts_entry": true,
+ "host_keys_differ": true,
+ "machine_ids_differ": true,
+ "no_machine_id_is_the_hosts": true
+}

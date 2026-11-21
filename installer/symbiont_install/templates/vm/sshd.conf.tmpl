@@ -1,0 +1,9 @@
+# Phase 06: the VMs' SSH server: keys only, no root login, the one host key the host made.
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PermitRootLogin no
+PubkeyAuthentication yes
+AuthenticationMethods publickey
+AllowUsers {{ user }}
+HostKey /etc/ssh/ssh_host_ed25519_key
+X11Forwarding no

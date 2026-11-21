@@ -310,7 +310,8 @@ def events(out) -> list[dict[str, Any]]:
 
 def parse_yaml_subset(text: str) -> Any:
     """The YAML the netplan templates use: block mappings and sequences indented with spaces;
-    scalars double-quoted (JSON syntax, valid YAML), true and false, integers or plain words.
+    scalars double-quoted (JSON syntax, valid YAML), true and false, integers or plain words;
+    flow sequences of such scalars (T05).
     Duplicate keys and bad indentation are errors. Comments and blank lines are skipped."""
     rows = []
     for raw in text.splitlines():
@@ -327,6 +328,10 @@ def parse_yaml_subset(text: str) -> Any:
             return s == "true"
         if s.isdigit():
             return int(s)
+        if s.startswith("[") and s.endswith("]"):
+            # T05: a flow sequence of scalars, as the VMs' seed writes "[]" and "[ed25519]".
+            inner = s[1:-1].strip()
+            return [scalar(x.strip()) for x in inner.split(",")] if inner else []
         if s.startswith(("{", "[", "'")):
             raise ValueError(f"not in the subset: {s}")
         return s
@@ -435,3 +440,23 @@ class FakeWeb:
                 url, response.status, "fake", response.headers, io.BytesIO(response._body)
             )
         return response
+
+
+# --- phase 06: xmllint on the rendered libvirt XML (T05 acceptance 3) --------------------------
+
+
+def xmllint(text: str) -> tuple[int, str]:
+    """``xmllint --noout -`` on ``text``: (exit code, messages). A missing tool is a failure and
+    never a skip (the T05 handoff): CI installs libxml2-utils, Fedora ships it in libxml2."""
+    import shutil
+    import subprocess
+
+    tool = shutil.which("xmllint")
+    if tool is None:
+        raise AssertionError(
+            "xmllint is not installed: libxml2-utils on Ubuntu (CI's step), libxml2 on Fedora"
+        )
+    proc = subprocess.run(  # noqa: S603 - the tool's own path, the text on stdin
+        [tool, "--noout", "-"], input=text.encode(), capture_output=True, timeout=60, check=False
+    )
+    return proc.returncode, proc.stderr.decode("utf-8", "replace")

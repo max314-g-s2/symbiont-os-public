@@ -2,7 +2,7 @@
 # ruff: noqa: E501
 # The step table below reproduces the approved T03 plan's `--list` line for line, so its lines keep
 # their length; everything else in this file follows the 100-column rule by hand.
-"""The dev driver of T03 and T04: symbiont-install on the K9, over SSH from the dev qube.
+"""The dev driver of T03, T04 and T05: symbiont-install on the K9, over SSH from the dev qube.
 
 Developer tool, standard library only (Python 3.12), built like ``scripts/bench_engine.py``:
 
@@ -17,6 +17,10 @@ Developer tool, standard library only (Python 3.12), built like ``scripts/bench_
   exists comes through the box side, which masks it, and no command reads the key file but
   ``stat``. The box side's ``engine`` commands make the authenticated requests with the key read
   as root and print status codes and judged answers.
+- T05 (phase 06): the box side's ``kvm`` commands read libvirt, the ruleset and the VMs (over
+  SSH by key with the known host key, as the installer does) and print verdicts and counts,
+  never a hardware address, a machine id or a key; the probe from the dev link is the thread's
+  block, which Max runs in the qube.
 - On the box, uploaded with the installer to ``/opt/symbiont/tree``, it is the box side
   (``box ...``): the digest of the tree, the dev ``config.json`` (mode 600, the appliance password
   generated on the box, never printed or fetched), the Wi-Fi merge, and ``show``/``run``, which
@@ -61,7 +65,7 @@ from typing import IO, Any, Protocol
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "installer"))
 
-from symbiont_install import defaults, engine  # noqa: E402
+from symbiont_install import defaults, engine, kvm, vmimage  # noqa: E402
 
 TREE = "/opt/symbiont/tree"
 CONFIG = "/opt/symbiont/config.json"
@@ -319,6 +323,9 @@ MARKS = (
     "writing:engine",
     "writing:cells",
     "writing:diag",
+    # T05
+    "writing:vm-route",
+    "writing:requests",
 )
 HOWS = ("router", "lan", "unlock", "local", "max", "ask")
 SPLIT_MARKER = "split point"
@@ -344,8 +351,22 @@ CODES_T04: dict[str, tuple[int, ...]] = {
 }
 
 
+CODES_T05: dict[str, tuple[int, ...]] = {
+    "probe/packages": (0, 1),
+    "probe/router-side": (0, 255),
+    "probe/iptables": (0, 2),
+    "probe/host-validate": (0, 1),
+    "probe/libvirt-guests": (0, 1),
+    "probe/oom": (0, 1),
+    "probe/oom-after-ka": (0, 1),
+    "box/reboot": (0, 255),
+    "wait/unlock": (255,),
+}
+CODES_BY_TASK = {"T03": CODES, "T04": CODES_T04, "T05": CODES_T05}
+
+
 def codes_for(st: Step) -> tuple[int, ...]:
-    return (CODES if st.task == "T03" else CODES_T04).get(st.label, (0,))
+    return CODES_BY_TASK[st.task].get(st.label, (0,))
 
 
 ALL_RUN = re.compile(r"^run/all")
@@ -612,10 +633,218 @@ local/record                writing:repo     local   record
 """
 
 STEPS_T04 = parse_table(STEP_TABLE_T04, "T04")
+
+# --- T05: phase 06, the probes, the second invocation, the measurements, the reboot -----------
+
+T05_RUN_LIMIT_S = 4 * 3600.0  # the phase's own limits sum to 12000 s, 3.3 h (the T05 plan, R1)
+T05_CELLS_DIR = f"{STATE}/t05-cells"
+
+LIST_HEADER_T05 = """\
+dev_install.py: the T05 step list (phase 06, the probes, the second invocation, the measurements, the probe from the dev link, the reboot). Every command reaches the box as
+  ssh -o BatchMode=yes -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=4 <alias> '<command>'
+aliases: router = --host (symbiont-box, probed once), lan = --lan-host (symbiont-box-lan, every other step), unlock = --unlock-host (symbiont-box-unlock)
+placeholders: @T@, @C@, @S@, @B@, @COMMIT@, @UNIT@, @RUNSTART@, @M@, @L@, @CORES@, @UNITS@, @SOCKETS@, @PROXIES@ as in T04
+              @BSOCKETS@ and @BPROXIES@ = symbiont-llm-proxy-<chat, embed, rerank>-<vault, studio> .socket and .service (phase 06's)
+              @PKGS@ = qemu-system-x86 qemu-utils libvirt-daemon-system libvirt-clients guestfs-tools libxml2-utils dnsmasq-base isc-dhcp-client
+              @LOGIN@ = /etc/symbiont/secrets/vm-login (only stat touches it)   @KASTART@ = the UTC time measure/known-answers started
+              @UNIT@=symbiont-install-t05-<slug>-<attempt>
+start <p>: as in T04 (polled every 15 s, then @B@ show progress --from <count>, show state, show network, run -- journalctl -u @UNIT@, show engine),
+           plus @B@ show kvm; --resume re-attaches to the unit of the last attempt while it runs; run/all and run/all-again have a limit of 4 h
+           from their start (exit 3, the unit is left running); neither alias answering for 600 s is the stop "the box is lost" (exit 3)
+cell <n> <args>: as in T04, its folder @S@/t05-cells and its unit symbiont-t05-cell-<n>-<attempt>; the background check before and after it
+hows: router, lan, unlock (as in T03), local (dev qube), max (Max runs the thread's block in the qube and pastes its output; exit 4, then --resume)
+marks: read-only; writing:upload (/opt/symbiont/tree only); writing:install (a phase of symbiont-install, with the changes the T05 plan names);
+       writing:vm-route (a default route inside the Vault VM for one probe, removed after it); writing:requests (two known-answer requests through
+       8081: deep-moe loaded, then fast again); writing:engine (systemctl stop and start of the engine's units, sockets and proxies, the bridges'
+       included); writing:cells (@S@/t05-cells and the cell's transient unit); writing:reboot; writing:repo (files in the clone)
+conditions: diag/serial and diag/engine-journal run only with --only, after run/all stopped at a VM's boot or measure/known-answers failed
+the secrets: the engine's key and the VMs' login key never leave the box: every output after upload/tree comes through @B@, which masks the key
+       and the config's values; only stat touches @LOGIN@; the box side prints verdicts and counts, never a hardware address, a machine id or a key
+redaction on fetch: as in T03, plus the engine's own log stamp kept, and the two VM subnets of defaults.py kept
+"""
+
+STEP_TABLE_T05 = """\
+
+label                       mark             how     command
+== part 1: the starting state (read-only) ==
+probe/connect               read-only        lan     true
+    expect: exit 0; 255 = the box does not answer (exit 1)
+probe/id                    read-only        lan     id
+    expect: uid=<n>(<login>) ... sudo among the groups; fills the login for redaction
+probe/hostname              read-only        lan     hostname
+    expect: one line; fills the host name for redaction; never written under the run folder
+probe/router-side           read-only        router  true
+    expect: exit 0 (SSH on the WAN side, O11) or 255; reported once
+probe/stack                 read-only        lan     @B@ run -- sh -c "dpkg-query -W -f='\\${Package} \\${Version}\\n' mesa-vulkan-drivers libvulkan1 systemd linux-generic-hwe-24.04 libgomp1 nftables iptables; uname -r"
+    expect: as row k9_state_before_t05 (kernel 7.0.0-43-generic, mesa-vulkan-drivers 25.2.8-0ubuntu0.24.04.5); iptables reported
+probe/packages              read-only        lan     dpkg-query -W -f='${Package} ${Version} ${db:Status-Abbrev}\\n' @PKGS@ iptables dhcpcd-base
+    expect: QEMU, libvirt, guestfs-tools and libxml2-utils not installed; dnsmasq-base ii (phase 02); isc-dhcp-client and dhcpcd-base as the box has them; exit 0 or 1
+probe/sim-kvm               read-only        lan     apt-get -s install --no-install-recommends @PKGS@
+    expect: Inst lines with versions, "0 to remove"; a Remv stops (exit 3); an Inst of linux-image, linux-modules or linux-headers stops for the thread (exit 3)
+probe/sim-upgrade           read-only        lan     apt-get -s upgrade --with-new-pkgs
+    expect: what phase 01's check would find, "0 to remove"; reported; a Remv stops (exit 3)
+probe/df                    read-only        lan     df -B1 -T /
+    expect: ext4, about 807510806528 available (row k9_state_before_t05); under the cloud image and the base's 8 GiB stops (exit 3)
+probe/meminfo               read-only        lan     grep -E '^(MemTotal|MemAvailable):' /proc/meminfo
+    expect: MemTotal 98415172 kB; MemAvailable reported: the memory before the VMs
+probe/links                 read-only        lan     @B@ run -- ip -br link
+    expect: the box's links with their states; no bridge; MACs redacted
+probe/ruleset               read-only        lan     @B@ run -- sh -c 'nft list tables; nft list table inet symbiont'
+    expect: only table inet symbiont, as phase 02 wrote it
+probe/iptables              read-only        lan     @B@ run -- sh -c 'iptables --version; update-alternatives --query iptables'
+    expect: the variant (nf_tables expected) or absent; exit 0 or 2
+probe/nftables-unit         read-only        lan     systemctl cat nftables.service
+    expect: ExecStart and ExecReload load /etc/nftables.conf; ExecStop flushes the ruleset (why no phase stops or restarts it)
+probe/nft-include           read-only        lan     printf 'include "%s/*.nft"\\n' /etc/symbiont/nftables.d | sudo -n nft -c -f -
+    expect: exit 0: an include of a directory that does not exist yet is no error
+probe/units                 read-only        lan     @B@ run -- sh -c 'systemctl is-active @UNITS@ @SOCKETS@; systemctl is-enabled @UNITS@ @SOCKETS@'
+    expect: active six times, enabled six times; any other line stops (exit 3)
+probe/status                read-only        lan     @B@ engine status
+    expect: 8081, 8082, 8083: /health 200, /v1/models 401, 401, 200; exit 1 on a differing code
+probe/listening             read-only        lan     sudo -n ss -tlnpH
+    expect: the engine's three sockets on 127.0.0.1 only, held by systemd; addresses redacted
+probe/kvm-device            read-only        lan     sh -c 'ls -l /dev/kvm; grep -c -w vmx /proc/cpuinfo'
+    expect: a character device of group kvm; the count of logical CPUs
+probe/dev-config            read-only        lan     sudo -n stat -c '%a %U:%G %s' /opt/symbiont/config.json
+    expect: 600 root:root <bytes>; the file is never printed
+probe/state                 read-only        lan     @B@ show state
+    expect: 00 to 05 done
+== part 2: the tree and the long run ==
+upload/tree                 writing:upload   lan     sudo -n sh -c 'install -d -m 0700 /opt/symbiont && rm -rf /opt/symbiont/tree.new && install -d -m 0700 /opt/symbiont/tree.new && tar -x --no-same-owner -C /opt/symbiont/tree.new -f - && rm -rf /opt/symbiont/tree && mv /opt/symbiont/tree.new /opt/symbiont/tree'
+    expect: exit 0 (stdin: git archive of @COMMIT@ with bootstrap.sh, installer, scripts/dev_install.py)
+probe/tree                  read-only        lan     @B@ tree-digest
+    expect: the digest the driver computes from the same archive
+dry/preflight               read-only        lan     sudo -n @T@/bootstrap.sh --config @C@ --phase preflight --dry-run
+    expect: JSON lines; every required check passes; exit 0
+run/all                     writing:install  lan     start all
+    expect: exit 1: 00 done; 01 in place (or done with its upgrade step, reported); 02 done once with /etc/nftables.conf its only changed file (the include, D75); 03 to 05 already in place; 06 done (the steps of the plan's 4.13, its verify passed); 07 "not implemented yet"; limit 4 h
+== part 3: after the run (read-only; every output through @B@) ==
+probe/engine-through-upgrade read-only       lan     @B@ run -- sh -c "systemctl show -p Id -p ActiveEnterTimestamp -p MainPID @UNITS@; grep -E '^(Start-Date|End-Date):' /var/log/apt/history.log | tail -4; systemctl --version | head -1"
+    expect: (the thread's answer before run/all) systemd 255 (255.4-1ubuntu8.19); each engine unit's ActiveEnterTimestamp earlier than the Start-Date of the install: the engine ran through the re-exec; a later one is reported (which unit), no stop
+probe/kvm-packages          read-only        lan     @B@ run -- dpkg-query -W -f='${Package} ${Version} ${db:Status-Abbrev}\\n' @PKGS@ iptables dhcpcd-base
+    expect: the versions installed on the host
+probe/host-validate         read-only        lan     @B@ run -- virt-host-validate qemu
+    expect: PASS lines; WARN lines reported; no FAIL; exit 0 or 1
+probe/virsh-list            read-only        lan     @B@ run -- virsh --connect qemu:///system list
+    expect: both domains running (acceptance 4)
+probe/networks              read-only        lan     @B@ kvm networks
+    expect: both active, persistent, autostarted; the Vault's: no forward element: yes, one reservation, no range, DNS off; the Studio's: nat; the default network absent; exit 3 otherwise
+probe/domains               read-only        lan     @B@ kvm domains
+    expect: both running and autostarted; per domain the row's verdicts from libvirt's live dump, the hardware address equals the reservation's: yes; each QEMU process's VmLck; exit 3 on a false verdict
+probe/leases                read-only        lan     @B@ kvm leases
+    expect: per network one lease, the reservation's hardware address at the reservation's address: yes (verdicts only)
+probe/images                read-only        lan     @B@ kvm images
+    expect: virtual and allocated bytes of the cloud image, the base and each disk; the image directory root:root 0711; the bytes available on /
+probe/image-packages        read-only        lan     @B@ kvm image-packages
+    expect: the image's packages as the build recorded them, D77's four with versions, the simulations' counts
+probe/ruleset-after         read-only        lan     @B@ kvm ruleset
+    expect: the stateless table (the guard first, the two jumps, the part's chains), the tables beside it; libvirt's tables present: yes; the Vault's bridge in no forward rule: yes; exit 3 otherwise
+probe/listeners             read-only        lan     @B@ kvm listeners
+    expect: 8081 to 8083 on both gateways held by systemd; libvirt's dnsmasq on the Studio gateway's 53 and on 67; phase 02's dnsmasq on the LAN and loopback only
+probe/bridge-sockets        read-only        lan     @B@ run -- sh -c 'systemctl is-active @BSOCKETS@; systemctl is-enabled @BSOCKETS@'
+    expect: active six times, enabled six times; any other line stops (exit 3)
+probe/engine-ns             read-only        lan     @B@ engine probe
+    expect: per proxied port loopback and bridge through the proxy, lan and other refused; instance ports refused everywhere; three engine namespaces, each equal to its proxies'; exit 3 on any other accepted connection
+probe/vm-vault              read-only        lan     @B@ kvm probe vault
+    expect: SSH by key with the known host key; versions; docker active; no default route, no IPv6 default route, no IPv6 address of global scope; no resolution; no connection to the internet address, the box's LAN and WAN addresses, the Studio's gateway and VM; its gateway's engine ports connect; /health 200 and /v1/models 401 on the three; apt hosts ubuntu.com only; exit 3 on any reach
+probe/vm-vault-routed       writing:vm-route lan     @B@ kvm probe vault --with-route
+    expect: the same with a default route via its gateway added for the probe and removed after it: no resolution, no connection beyond the bridge, the two IPv6 verdicts; routes after: none; exit 3 on any reach
+probe/vm-studio             read-only        lan     @B@ kvm probe studio
+    expect: a default route via its gateway; a resolved name; a connection to the internet address; none to the box's LAN address or the Vault's gateway (reported); /health 200 and /v1/models 401; versions; exit 3 without the internet
+probe/vm-identity           read-only        lan     @B@ kvm identity
+    expect: the machine ids differ and neither is the host's; the host keys differ and each equals its known-hosts entry (verdicts only)
+probe/libvirt-guests        read-only        lan     @B@ run -- sh -c "systemctl is-enabled libvirt-guests.service libvirtd.service; grep -E '^[A-Z_]+=' /etc/default/libvirt-guests"
+    expect: what a reboot does to the VMs; reported; exit 0 or 1
+probe/libvirt-journal       read-only        lan     @B@ run -- journalctl -u libvirtd.service --since '@RUNSTART@' -o short-iso-precise --no-pager
+    expect: libvirtd's lines since run/all started; reported
+probe/oom                   read-only        lan     @B@ run -- journalctl -k --since '@RUNSTART@' --grep 'Out of memory|oom-kill|Killed process' --no-pager
+    expect: the kernel's lines since run/all started: no entry (exit 1); a line is a finding, reported
+probe/memory-vms            read-only        lan     @B@ kvm memory
+    expect: MemAvailable with both VMs running and fast loaded; VmRSS, VmHWM and VmLck of each QEMU process; the engine's units
+diag/serial                 read-only        lan     @B@ kvm serial-tail
+    expect: (only with --only) the last 200 lines of each VM's serial log, masked
+== split point (fallback of the handoff): everything below moves to a second session ==
+== part 4: the second invocation ==
+probe/login-stat-before     read-only        lan     sudo -n stat -c '%i %Y %a %U:%G' @LOGIN@
+    expect: <inode> <mtime> 600 root:root; never the content
+probe/marks-before          read-only        lan     @B@ kvm marks
+    expect: per domain its id and its VM's uptime; inode and mtime of the cloud image and the base; the digest of the stateless ruleset
+run/all-again               writing:install  lan     start all
+    expect: exit 1: 00 done; 01 to 06 "already in place, nothing to do" (01 may be done with its upgrade step, R5 of T04); 06: no byte fetched, nothing built or started; 07 not implemented; limit 4 h
+probe/login-stat-after      read-only        lan     sudo -n stat -c '%i %Y %a %U:%G' @LOGIN@
+    expect: the line of probe/login-stat-before (else a stop, exit 3)
+probe/marks-after           read-only        lan     @B@ kvm marks
+    expect: the ids equal, the uptimes grown, the files and the ruleset equal (else a stop, exit 3)
+== part 5: the measurements ==
+measure/known-answers       writing:requests lan     @B@ engine known-answers
+    expect: deep-moe, then fast, each passes through 8081 with the key; MemAvailable before, with deep-moe loaded and after fast; deep-moe's VmRSS; each QEMU's VmLck; exit 1 on a failure (the row's stop: then diag/engine-journal with --only)
+probe/oom-after-ka          read-only        lan     @B@ run -- journalctl -k --since '@KASTART@' --grep 'Out of memory|oom-kill|Killed process' --no-pager
+    expect: the kernel's lines since the requests began: no entry (exit 1)
+diag/engine-journal         read-only        lan     @B@ run -- journalctl -u symbiont-llm.service -k --since '@KASTART@' -o short-iso-precise --no-pager
+    expect: (only with --only) the router's and the kernel's lines since the requests began
+cells/stop                  writing:engine   lan     sudo -n systemctl stop @BSOCKETS@ @BPROXIES@ @SOCKETS@ @PROXIES@ @UNITS@
+    expect: exit 0
+probe/cells-before          read-only        lan     @B@ run -- sh -c 'systemctl is-active @UNITS@ @SOCKETS@ @BSOCKETS@; cat /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor | sort | uniq -c; ss -tlnH; grep MemAvailable /proc/meminfo'
+    expect: inactive twelve times; 18 performance; nothing on 8081 to 8083; MemAvailable with the VMs running; an "active" line stops (exit 3)
+cells/dir                   writing:cells    lan     sudo -n install -d -m 0700 @S@/t05-cells
+    expect: exit 0
+cell/4                      writing:cells    lan     cell 4 -m @M@/gpt-oss-120b-MXFP4.gguf -p 512 -n 128 -r 3 -o json -dev none -t @CORES@ -fa 0 -d 0
+    expect: two results, build 12359, devices none, n_threads @CORES@; beside T04's 11.34 ± 0.05 tok/s; a disturbed cell runs once more
+cells/clean                 writing:cells    lan     sudo -n rm -r @S@/t05-cells
+    expect: exit 0 (every file fetched before)
+probe/cells-after           read-only        lan     @B@ run -- sh -c 'systemctl is-active @UNITS@ @SOCKETS@ @BSOCKETS@; cat /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor | sort | uniq -c; ss -tlnH; grep MemAvailable /proc/meminfo'
+    expect: as probe/cells-before
+cells/start                 writing:engine   lan     sudo -n systemctl start @SOCKETS@ @BSOCKETS@ @UNITS@
+    expect: exit 0 (the proxies start with the first connection)
+probe/status-after-cells    read-only        lan     @B@ engine status
+    expect: as probe/status
+local/measurements          writing:repo     local   measurements
+    expect: measurements.txt: disk, times, memory, cell 4 beside T04's (the plan's section 6)
+== part 6: the probe from the dev link (with Max) ==
+probe/guard-before          read-only        lan     @B@ kvm guard
+    expect: the guard first in the input chain; its packet count
+max/dev-link-probe          read-only        max     the thread's block, run by Max in the dev qube
+    expect: exit 4: the session asks Max for the probe from the dev link and waits; Max pastes the block's output; its last line begins with RESULT: pass
+probe/guard-after           read-only        lan     @B@ kvm guard
+    expect: the count grew by at least 6 (one SYN for each port on each gateway; retransmissions add to it); reported
+== part 7: the reboot ==
+box/reboot                  writing:reboot   lan     sudo -n systemctl reboot
+    expect: sent once, whatever ssh returns
+wait/unlock                 read-only        unlock  true
+    expect: "Server host key: <type> SHA256:<fp>", exit 255; equal to phase 03's fingerprint (from run/all's progress), else a stop (C6); then exit 4: Max unlocks from his own terminal (block 11 of docs/dev_link.md), then --resume
+wait/lan                    read-only        lan     true
+    expect: exit 0 (every 10 s, up to 600 s after --resume)
+probe/after-boot-networks   read-only        lan     @B@ kvm networks
+    expect: as probe/networks, without a step of the installer
+probe/after-boot-domains    read-only        lan     @B@ kvm domains
+    expect: as probe/domains; both running
+probe/after-boot-vault      read-only        lan     @B@ kvm probe vault
+    expect: as probe/vm-vault (SSH by key; the codes; the VM's uptime tells a boot from a restore)
+probe/after-boot-studio     read-only        lan     @B@ kvm probe studio
+    expect: as probe/vm-studio
+probe/after-boot-status     read-only        lan     @B@ engine status
+    expect: as probe/status
+probe/after-boot-ruleset    read-only        lan     @B@ kvm ruleset
+    expect: the stateless table equal to probe/ruleset-after's (the load at boot), else a stop (exit 3)
+probe/after-boot-analyze    read-only        lan     @B@ run -- sh -c 'systemd-analyze; systemd-analyze blame --no-pager; systemd-analyze critical-chain --no-pager'
+    expect: the boot's times; libvirtd's and nftables's lines; no unit of this task in the chain; disk ids masked
+probe/after-boot-engine-ns  read-only        lan     @B@ engine probe
+    expect: as probe/engine-ns
+== part 8: the state for T06 ==
+probe/final-state           read-only        lan     @B@ run -- sh -c "dpkg-query -W -f='\\${Package} \\${Version}\\n' @PKGS@ iptables dhcpcd-base; uname -r; df -B1 -T /; systemctl is-active libvirtd.service @UNITS@ @SOCKETS@ @BSOCKETS@; virsh --connect qemu:///system net-list --all; virsh --connect qemu:///system list --all"
+    expect: the versions, the kernel, the free space, the units, the networks and the domains; reported
+local/record                writing:repo     local   record
+    expect: commands.jsonl (label, mark, how, command as sent with placeholders, exit code, duration, UTC time, sha256 of each output)
+"""
+
+STEPS_T05 = parse_table(STEP_TABLE_T05, "T05")
 TASKS: dict[str, tuple[str, str, tuple[Step, ...]]] = {
     "T03": (LIST_HEADER, STEP_TABLE, STEPS),
     "T04": (LIST_HEADER_T04, STEP_TABLE_T04, STEPS_T04),
+    "T05": (LIST_HEADER_T05, STEP_TABLE_T05, STEPS_T05),
 }
+# T05: steps that run only when the session names them with --only (a diagnosis after a stop).
+ONLY_T05 = {"diag/serial", "diag/engine-journal"}
 # T04: steps that run only on a condition the driver records (values[<name>] == "1").
 CONDITIONAL = {
     "diag/sandbox": "DIAG",
@@ -638,6 +867,20 @@ BOX = f"sudo -n python3 -I {TREE}/scripts/dev_install.py box"
 BACKGROUND_COMMAND = (
     f"{BOX} run -- sh -c 'systemctl is-active {' '.join(BACKGROUND_UNITS)}; cat /proc/loadavg'"
 )
+BRIDGE_SOCKETS = " ".join(
+    kvm.bridge_unit_names(k, r)[0] for k in kvm.INSTANCES for r in ("chat", "embed", "rerank")
+)
+BRIDGE_PROXIES = " ".join(
+    kvm.bridge_unit_names(k, r)[1] for k in kvm.INSTANCES for r in ("chat", "embed", "rerank")
+)
+
+
+def _host_packages() -> str:
+    from symbiont_install.phases.p06_kvm import PACKAGES
+
+    return " ".join(PACKAGES)
+
+
 PLACEHOLDERS = {
     "@T@": TREE,
     "@C@": CONFIG,
@@ -648,13 +891,19 @@ PLACEHOLDERS = {
     "@UNITS@": ENGINE_UNITS,
     "@SOCKETS@": ENGINE_SOCKETS,
     "@PROXIES@": ENGINE_PROXIES,
+    # T05 (placeholders of longer names first: @BSOCKETS@ before @SOCKETS@)
+    "@BSOCKETS@": BRIDGE_SOCKETS,
+    "@BPROXIES@": BRIDGE_PROXIES,
+    "@PKGS@": _host_packages(),
+    "@LOGIN@": vmimage.login_key(),
 }
 
 
 def fill(command: str, values: dict[str, str]) -> str:
-    for key, value in PLACEHOLDERS.items():
+    # The longer names first, so that @BSOCKETS@ is not read as @B@ followed by "SOCKETS@".
+    for key, value in sorted(PLACEHOLDERS.items(), key=lambda kv: -len(kv[0])):
         command = command.replace(key, value)
-    for key in ("LAN", "WAN", "UNIT", "SINCE", "L", "CORES", "RUNSTART"):
+    for key in ("LAN", "WAN", "UNIT", "SINCE", "L", "CORES", "RUNSTART", "KASTART"):
         if f"@{key}@" in command:
             if key not in values:
                 raise KeyError(f"@{key}@ has no value yet")
@@ -680,8 +929,10 @@ def fetch_commands(unit: str, since: int, task: str = "T03") -> dict[str, str]:
         "network": f"{BOX} show network",
         "journal": f"{BOX} run -- journalctl -u {unit} -o cat --no-pager",
     }
-    if task == "T04":
+    if task in ("T04", "T05"):
         commands["engine"] = f"{BOX} show engine"
+    if task == "T05":
+        commands["kvm"] = f"{BOX} show kvm"
     return commands
 
 
@@ -746,6 +997,14 @@ def _netmask(addr: ipaddress.IPv4Address) -> bool:
 
 
 CONFORMANCE = re.compile(r"\s*conformanceVersion = $")
+# The engine's own log stamp, %d.%02d.%03d.%03d before the level letter (row engine_log_stamp):
+# a token of that shape followed by a space, a level letter and a space is kept (T05).
+ENGINE_STAMP = re.compile(r"\d+\.\d{2}\.\d{3}\.\d{3}")
+ENGINE_LEVEL = re.compile(r" [DIWE] ")
+
+
+def engine_stamp_position(line: str, start: int, end: int) -> bool:
+    return bool(ENGINE_STAMP.fullmatch(line[start:end]) and ENGINE_LEVEL.match(line[end : end + 3]))
 
 
 def version_position(line: str, start: int, end: int) -> bool:
@@ -768,8 +1027,11 @@ def redact_text(
     host: str | None = None,
     home: str | None = None,
     lan_subnet: str = defaults.LAN_SUBNET,
+    kept: tuple[str, ...] = (),
 ) -> str:
+    """``kept``: further networks whose addresses stay (T05: the two VM subnets of defaults.py)."""
     lan = ipaddress.IPv4Network(lan_subnet)
+    kept_nets = [ipaddress.IPv4Network(n) for n in kept]
     if home:
         text = text.replace(home, "~")
     for pattern, repl in DISK_ID_FORMS:
@@ -790,7 +1052,11 @@ def redact_text(
                 return m.group(0)
             if version_position(line, m.start("addr"), m.end("addr")):
                 return m.group(0)
+            if engine_stamp_position(line, m.start("addr"), m.end("addr")):
+                return m.group(0)
             if addr.is_loopback or addr.is_unspecified or addr in DOC_NET or addr in lan:
+                return m.group(0)
+            if any(addr in net for net in kept_nets):
                 return m.group(0)
             if _netmask(addr) or addr.is_multicast or str(addr) == "255.255.255.255":
                 return m.group(0)
@@ -962,6 +1228,7 @@ class Driver:
         self.say = say
         self.home = home if home is not None else str(Path.home())
         self.repo = repo
+        self.only_mode = False
         self.state_path = self.fetched / "state.json"
         self.state: dict[str, Any] = {
             "done": [],
@@ -1002,6 +1269,7 @@ class Driver:
         duration: float,
         outputs: dict[str, str],
         status: str,
+        note: str | None = None,
     ) -> None:
         self.out.mkdir(parents=True, exist_ok=True)
         entry = {
@@ -1017,15 +1285,20 @@ class Driver:
             "outputs": outputs,
             "status": status,
         }
+        if note is not None:
+            entry["note"] = note
         with (self.out / "commands.jsonl").open("a", encoding="utf-8") as f:
             f.write(json.dumps(entry, sort_keys=True) + "\n")
 
     def names(self) -> dict[str, Any]:
-        return {
+        names: dict[str, Any] = {
             "login": self.values.get("USER"),
             "host": self.values.get("HOST"),
             "home": self.home,
         }
+        if self.task == "T05":
+            names["kept"] = engine.VM_SUBNETS
+        return names
 
     def write(
         self,
@@ -1097,6 +1370,7 @@ class Driver:
                 self.say(f"{name}: unknown step {label}")
                 return 2
         # --only runs one step of the list again (after a fix: upload/tree with the new commit).
+        self.only_mode = only is not None
         steps = [self.by_label[only]] if only else self.steps_from(resume)
         try:
             for st in steps:
@@ -1122,6 +1396,12 @@ class Driver:
             self.record(st, 0, st.command, None, 0.0, {}, f"skipped: {condition} not set")
             self.say(f"-- {st.label} skipped ({condition} not set)")
             return
+        if st.task == "T05" and st.label in ONLY_T05 and not self.only_mode:
+            self.record(st, 0, st.command, None, 0.0, {}, "skipped: runs only with --only")
+            self.say(f"-- {st.label} skipped (runs only with --only)")
+            return
+        if st.task == "T05" and st.label == "measure/known-answers":
+            self.values["KASTART"] = self.clock().strftime("%Y-%m-%d %H:%M:%S UTC")
         attempt = self.state["attempts"].get(st.label, 0) + 1
         self.state["attempts"][st.label] = attempt
         self.say(f"-> {st.label} ({st.mark})")
@@ -1132,7 +1412,13 @@ class Driver:
         if st.how == "max":
             self.values["SINCE"] = self.clock().strftime("%Y-%m-%d %H:%M:%S UTC")
             self.record(st, attempt, st.command, None, 0.0, {}, "asked")
-            self.say(f"Max: run in the qube from the clone: {st.command}; then --resume")
+            if st.task == "T05":
+                self.say(
+                    "Max: run the thread's block for the probe from the dev link in the qube, "
+                    "paste its output to the session, then --resume"
+                )
+            else:
+                self.say(f"Max: run in the qube from the clone: {st.command}; then --resume")
             return
         if st.how == "local":
             getattr(self, "local_" + st.command.replace("-", "_"))(st, attempt)
@@ -1256,6 +1542,52 @@ class Driver:
             self.values["FOREIGN_MIRRORS"] = ",".join(others)
         elif st.task == "T04":
             self.after_t04(st, text)
+        elif st.task == "T05":
+            self.after_t05(st, text)
+
+    def after_t05(self, st: Step, text: str) -> None:
+        lines = [line.strip() for line in text.splitlines() if line.strip()]
+        if st.label in ("probe/sim-kvm", "probe/sim-upgrade"):
+            removals = sim_removals(text)
+            if removals:
+                raise Stop(f"{st.label}: the simulation would remove {', '.join(removals)}")
+            kernels = kernel_installs(text)
+            if kernels:
+                raise Stop(
+                    f"{st.label}: the simulation would install {', '.join(kernels)}: "
+                    "a question to the thread before run/all"
+                )
+        elif st.label == "probe/tree":
+            if text.strip() != self.archive()[1]:
+                raise Stop("the tree on the box differs from the archive of the commit")
+        elif st.label == "probe/df":
+            available = df_available(text)
+            need = vmimage.CLOUD_IMAGE.size + defaults.VM_BASE_GB * 1024**3
+            if available is None or available < need:
+                raise Stop(f"{st.label}: {available} bytes available, the images need {need}")
+        elif st.label in ("probe/units", "probe/bridge-sockets"):
+            odd = [line for line in lines if line not in ("active", "enabled")]
+            if odd:
+                raise Stop(f"{st.label}: not every unit is active and enabled: {odd}")
+        elif st.label in ("probe/cells-before", "probe/cells-after"):
+            if "active" in lines:
+                raise Stop(f"{st.label}: an engine unit is active during the cell")
+        elif st.label == "probe/login-stat-before":
+            self.values["LOGIN_STAT"] = text.strip()
+        elif st.label == "probe/login-stat-after" and text.strip() != self.values.get("LOGIN_STAT"):
+            raise Stop("the VMs' login key file changed between the two invocations")
+        elif st.label == "probe/marks-before":
+            self.values["MARKS"] = text.strip()
+        elif st.label == "probe/marks-after":
+            why = marks_differ(self.values.get("MARKS", ""), text)
+            if why:
+                raise Stop(f"the second invocation changed the box: {why}")
+        elif st.label == "probe/ruleset-after":
+            self.values["RULESET"] = stateless_table(text)
+        elif st.label == "probe/after-boot-ruleset" and stateless_table(text) != self.values.get(
+            "RULESET"
+        ):
+            raise Stop("the ruleset loaded at boot differs from the one after the run")
 
     def after_t04(self, st: Step, text: str) -> None:
         lines = [line.strip() for line in text.splitlines() if line.strip()]
@@ -1307,7 +1639,7 @@ class Driver:
             self.values["UNIT"] = unit
             self.say(f"re-attached to {unit}, which still runs")
         else:
-            prefix = "t04-" if st.task == "T04" else ""
+            prefix = {"T04": "t04-", "T05": "t05-"}.get(st.task, "")
             unit = f"symbiont-install-{prefix}{st.slug.removeprefix('run-')}-{attempt}"
             self.values["UNIT"] = unit
             count = self.ssh(how, COUNT_COMMAND)
@@ -1317,7 +1649,7 @@ class Driver:
                     5,
                 )
             since = int(count.stdout.decode().strip() or "0")
-            if st.task == "T04" and st.label == "run/all":
+            if st.task in ("T04", "T05") and st.label == "run/all":
                 self.values["RUNSTART"] = self.clock().strftime("%Y-%m-%d %H:%M:%S UTC")
             command = start_command(st.phase, unit)
             started = self.ssh(how, command)
@@ -1332,10 +1664,10 @@ class Driver:
             )
             if started.returncode != 0:
                 raise Stop(f"{st.label}: the unit did not start (exit {started.returncode})")
-            if st.task == "T04":
+            if st.task in ("T04", "T05"):
                 self.state["units"][st.label] = {"unit": unit, "since": since, "attempt": attempt}
                 self.save()
-        limit = LONG_RUN_LIMIT_S if st.task == "T04" else None
+        limit = {"T04": LONG_RUN_LIMIT_S, "T05": T05_RUN_LIMIT_S}.get(st.task)
         status = self.poll(st, unit, how, limit=limit)
         outputs: dict[str, str] = {}
         fetched = {}
@@ -1441,11 +1773,12 @@ class Driver:
             filled = fill(args, self.values)
         except KeyError as exc:
             raise Stop(f"{st.label}: {exc.args[0]}") from None
+        prefix, cells_dir = ("t05", T05_CELLS_DIR) if st.task == "T05" else ("t04", CELLS_DIR)
         for rerun in (False, True):
-            unit = f"symbiont-t04-cell-{number}-{attempt}"
-            base = f"{CELLS_DIR}/cell-{number}-{attempt}"
+            unit = f"symbiont-{prefix}-cell-{number}-{attempt}"
+            base = f"{cells_dir}/cell-{number}-{attempt}"
             before = self.background(st, attempt, "background-before")
-            command = cell_command(number, attempt, self.values["L"], filled)
+            command = cell_command(number, attempt, self.values["L"], filled, st.task)
             started = self.ssh("lan", command)
             self.record(
                 st,
@@ -1669,16 +2002,38 @@ class Driver:
         record.write_text("\n".join(lines) + "\n")
         return names
 
+    def local_measurements(self, st: Step, attempt: int) -> None:
+        lines = measurements_report(self.fetched_text, self.values, REPO)
+        outputs = self.write_local(st, attempt, "measurements.txt", lines)
+        self.record(st, attempt, "measurements", 0, 0.0, outputs, "done")
+
     def local_record(self, st: Step, attempt: int) -> None:
-        lines = (self.out / "commands.jsonl").read_text().splitlines()
-        missing = []
-        for line in lines:
-            for name, digest in json.loads(line).get("outputs", {}).items():
+        """Every output must hold the digest of the last record that names it. A local step writes
+        its file under the same name at every attempt (write_local), so an earlier attempt of the
+        same step names a digest that the later attempt replaced: that record is superseded and
+        listed in the note, not a difference. Any other mismatch stops."""
+        entries = [
+            json.loads(line) for line in (self.out / "commands.jsonl").read_text().splitlines()
+        ]
+        last: dict[str, tuple[str, str]] = {}
+        for entry in entries:
+            for name, digest in entry.get("outputs", {}).items():
+                last[name] = (entry["label"], digest)
+        missing, superseded = [], []
+        for entry in entries:
+            for name, digest in entry.get("outputs", {}).items():
+                label, final = last[name]
+                if digest != final and label == entry["label"]:
+                    superseded.append(f"{name} of {label} attempt {entry['attempt']}")
+                    continue
                 path = self.out / name
                 if not path.exists() or hashlib.sha256(path.read_bytes()).hexdigest() != digest:
                     missing.append(name)
         status = "done" if not missing else "failed"
-        self.record(st, attempt, "record", 0 if not missing else 1, 0.0, {}, status)
+        note = "superseded by a later attempt: " + ", ".join(superseded) if superseded else None
+        self.record(st, attempt, "record", 0 if not missing else 1, 0.0, {}, status, note=note)
+        if note:
+            self.say(note)
         if missing:
             raise Stop("outputs differ from their record: " + ", ".join(missing))
 
@@ -1705,10 +2060,11 @@ CELL_NAMES = {
 }
 
 
-def cell_command(number: int, attempt: int, server_dir: str, args: str) -> str:
-    base = f"{CELLS_DIR}/cell-{number}-{attempt}"
+def cell_command(number: int, attempt: int, server_dir: str, args: str, task: str = "T04") -> str:
+    prefix, cells_dir = ("t05", T05_CELLS_DIR) if task == "T05" else ("t04", CELLS_DIR)
+    base = f"{cells_dir}/cell-{number}-{attempt}"
     return (
-        f"sudo -n systemd-run --quiet --unit=symbiont-t04-cell-{number}-{attempt} "
+        f"sudo -n systemd-run --quiet --unit=symbiont-{prefix}-cell-{number}-{attempt} "
         f"-p RemainAfterExit=yes --uid={defaults.ENGINE_USER} --gid={defaults.ENGINE_USER} "
         "-p SupplementaryGroups=render -p SupplementaryGroups=video "
         f"-p StandardOutput=file:{base}.json -p StandardError=file:{base}.stderr "
@@ -1908,6 +2264,48 @@ def apt_hosts(text: str) -> list[str]:
     return hosts
 
 
+def kernel_installs(text: str) -> list[str]:
+    """T05: a host package simulation that would bring a kernel (a question to the thread)."""
+    names = []
+    for line in text.splitlines():
+        m = re.match(r"^Inst (linux-(?:image|modules|headers)\S*)", line)
+        if m and m.group(1) not in names:
+            names.append(m.group(1))
+    return names
+
+
+def stateless_table(text: str) -> str:
+    """The stateless listing of the table of phase 02 in the output of ``box kvm ruleset``."""
+    out, inside = [], False
+    for line in text.splitlines():
+        if line.startswith("== "):
+            inside = line.startswith("== nft -s list table")
+            continue
+        if inside:
+            out.append(line)
+    return "\n".join(out).strip()
+
+
+def marks_differ(before: str, after: str) -> str | None:
+    """T05: what a second invocation must leave as it was (the plan's step 51)."""
+    try:
+        a, b = json.loads(before), json.loads(after)
+    except json.JSONDecodeError:
+        return "the marks are not readable"
+    for key in ("domains",):
+        for name, mark in (a.get(key) or {}).items():
+            other = (b.get(key) or {}).get(name) or {}
+            if mark.get("id") != other.get("id"):
+                return f"{name} has another domain id (restarted)"
+            if (other.get("uptime_s") or 0) <= (mark.get("uptime_s") or 0):
+                return f"{name}'s uptime did not grow (rebooted)"
+    if a.get("files") != b.get("files"):
+        return "an image file changed"
+    if a.get("ruleset_digest") != b.get("ruleset_digest"):
+        return "the ruleset changed"
+    return None
+
+
 def host_key_line(stderr: str) -> str | None:
     m = re.search(r"Server host key: (\S+) (SHA256:\S+)", stderr)
     return f"Server host key: {m.group(1)} {m.group(2)}" if m else None
@@ -1949,6 +2347,44 @@ def phase_verdict_t04(st: Step, code: int, finals: dict[str, dict[str, Any]]) ->
     return None
 
 
+PHASES_T05 = (*PHASES_T04, "06_kvm")
+
+
+def phase_verdict_t05(st: Step, code: int, finals: dict[str, dict[str, Any]]) -> str | None:
+    """T05: run/all and run/all-again end at phase 07; phase 02 runs once more in run/all."""
+
+    def status(phase: str) -> str | None:
+        return finals.get(phase, {}).get("status")
+
+    def msg(phase: str) -> str:
+        return finals.get(phase, {}).get("msg", "") or ""
+
+    bad = [p for p in PHASES_T05 if status(p) != "done"]
+    later = msg("07_vm_stacks")
+    if code != 1 or bad or "not implemented yet" not in later:
+        detail = "; ".join(f"{p}: {msg(p)}" for p in bad) or "none"
+        return f"exit {code}; not done: {detail}; phase 07: {later}"
+    if st.label == "run/all":
+        for phase in ("03_encryption", "04_engine", "05_models"):
+            if msg(phase) != IN_PLACE:
+                return f"{phase} ran again: {msg(phase) or 'done'}"
+        if msg("02_network") != IN_PLACE:
+            changed = (finals["02_network"].get("data") or {}).get("changed") or []
+            if changed != [defaults.NFTABLES_CONF]:
+                return f"phase 02 changed {changed}, the plan names {defaults.NFTABLES_CONF} only"
+        if msg("06_kvm") == IN_PLACE:
+            return "phase 06 was in place before it ran"
+    if st.label == "run/all-again":
+        for phase in ("02_network", "03_encryption", "04_engine", "05_models", "06_kvm"):
+            if msg(phase) != IN_PLACE:
+                return f"{phase} ran again: {msg(phase) or 'done'}"
+        data06 = finals["06_kvm"].get("data") or {}
+        if data06.get("image_fetched") or data06.get("fetched_bytes"):
+            return "phase 06 fetched bytes again"
+        # 01 may be "done" with its upgrade step where Ubuntu published upgrades (R5 of T04)
+    return None
+
+
 def phase_verdict(st: Step, code: int, events: list[dict[str, Any]]) -> str | None:
     """None when a run gave what the list expects, else the reason."""
     finals = {
@@ -1958,6 +2394,8 @@ def phase_verdict(st: Step, code: int, events: list[dict[str, Any]]) -> str | No
     }
     if st.task == "T04":
         return phase_verdict_t04(st, code, finals)
+    if st.task == "T05":
+        return phase_verdict_t05(st, code, finals)
     if ALL_RUN.match(st.label):
         bad = [
             p
@@ -2001,6 +2439,145 @@ def tree_digest(root: Path) -> str:
             rel = path.relative_to(root).as_posix()
             lines.append(f"{rel} {hashlib.sha256(path.read_bytes()).hexdigest()}")
     return hashlib.sha256("\n".join(sorted(lines)).encode()).hexdigest()
+
+
+# --- T05: the measurements of scope item 8 ------------------------------------------------------
+
+T04_CELL4 = "docs/runs/2026-11-20_T04/cell-4.json"
+
+
+def _json_or_none(text: str) -> Any:
+    try:
+        return json.loads(text)
+    except (json.JSONDecodeError, TypeError):
+        return None
+
+
+def _events(text: str) -> list[dict[str, Any]]:
+    out = []
+    for line in text.splitlines():
+        event = _json_or_none(line)
+        if isinstance(event, dict):
+            out.append(event)
+    return out
+
+
+def _ts(event: dict[str, Any]) -> dt.datetime:
+    return dt.datetime.strptime(event["ts"], "%Y-%m-%dT%H:%M:%S.%fZ")
+
+
+def step_seconds(events: list[dict[str, Any]], phase: str, step: str | None) -> float | None:
+    """From the first ``running`` of a step (or the phase, step None) to its ``done``."""
+    mine = [e for e in events if e.get("phase") == phase and e.get("step") == step]
+    start = next((e for e in mine if e.get("status") == "running"), None)
+    end = next((e for e in reversed(mine) if e.get("status") == "done"), None)
+    if start is None or end is None:
+        return None
+    return round((_ts(end) - _ts(start)).total_seconds(), 1)
+
+
+def _final(events: list[dict[str, Any]], phase: str) -> dict[str, Any]:
+    for e in reversed(events):
+        if e.get("phase") == phase and e.get("step") is None and e.get("data"):
+            return e["data"]
+    return {}
+
+
+def _mem_kib(text: str, key: str) -> int | None:
+    m = re.search(rf"^{key}:\s+(\d+) kB", text, flags=re.M)
+    return int(m.group(1)) * 1024 if m else None
+
+
+def journal_lines(text: str) -> int:
+    return len([x for x in text.splitlines() if x.strip() and not x.startswith("-- No entries")])
+
+
+def measurements_report(
+    fetched: Callable[..., str], values: dict[str, str], repo: Path
+) -> list[str]:
+    lines = ["T05: the measurements of the handoff's scope item 8 (reported, not asserted)", ""]
+    images = _json_or_none(fetched("probe/images")) or {}
+    lines.append("disk, bytes:")
+    lines.append(f"  available on / before the run (probe/df): {df_available(fetched('probe/df'))}")
+    lines.append(
+        f"  available on / after the run (probe/images): {images.get('available_on_root')}"
+    )
+    for name, info in (images.get("files") or {}).items():
+        lines.append(f"  {name}: virtual {info.get('virtual')}, allocated {info.get('allocated')}")
+    disks = 2 * defaults.VM_DISK_GB * 1024**3
+    base, cloud, models = (
+        defaults.VM_BASE_GB * 1024**3,
+        vmimage.CLOUD_IMAGE.size,
+        manifest_default_bytes(),
+    )
+    total, floor = disks + base + cloud + models, defaults.MIN_FREE_DISK_BYTES
+    lines += [
+        f"  what the two disks can grow to (2 x {defaults.VM_DISK_GB} GiB): {disks}",
+        f"  with the base's virtual {base} and the kept cloud image's {cloud}: {disks + base + cloud}",
+        f"  with the models' {models}: {total}, {'above' if total > floor else 'within'} the "
+        f"preflight's floor of {floor} by {abs(total - floor)}",
+        "",
+        "time, seconds (the progress events):",
+    ]
+    run_all = _events(fetched("run/all", "progress"))
+    for step in ("packages", "image", "base", "disks", "domains", "boot", "sockets"):
+        lines.append(f"  run/all, phase 06, step {step}: {step_seconds(run_all, '06_kvm', step)}")
+    passes = [
+        e
+        for e in run_all
+        if e.get("phase") == "06_kvm" and e.get("step") == "base" and e.get("status") == "running"
+    ]
+    base_done = [
+        e
+        for e in run_all
+        if e.get("phase") == "06_kvm" and e.get("step") == "base" and e.get("status") == "done"
+    ]
+    # each pass until the next begins; the last one until the step's done event
+    for first, end in zip(passes, passes[1:] + base_done[-1:], strict=False):
+        lines.append(f"    {first.get('msg')}: {round((_ts(end) - _ts(first)).total_seconds(), 1)}")
+    boot = _final(run_all, "06_kvm").get("boot_seconds") or {}
+    for key, seconds in sorted(boot.items()):
+        lines.append(f"  first boot of {key} until SSH answered by key: {seconds}")
+    lines.append(f"  phase 06 as a whole: {step_seconds(run_all, '06_kvm', None)}")
+    again = _events(fetched("run/all-again", "progress"))
+    if again:
+        whole = round((_ts(again[-1]) - _ts(again[0])).total_seconds(), 1)
+        lines.append(f"  the second invocation, its first to its last event: {whole}")
+        lines.append(f"    its phase 06: {step_seconds(again, '06_kvm', None)}")
+    lines += ["", "memory, bytes (MemAvailable):"]
+    lines.append(
+        f"  before the VMs (probe/meminfo): {_mem_kib(fetched('probe/meminfo'), 'MemAvailable')}"
+    )
+    vms = _json_or_none(fetched("probe/memory-vms")) or {}
+    lines.append(
+        f"  with both VMs running and fast loaded (probe/memory-vms): {vms.get('MemAvailable')}"
+    )
+    for name, qemu in sorted((vms.get("qemu") or {}).items()):
+        lines.append(f"    {name}'s QEMU: VmRSS {qemu.get('VmRSS')}, VmLck {qemu.get('VmLck')}")
+    answers = _json_or_none(fetched("measure/known-answers")) or {}
+    lines.append(f"  before the known answers: {answers.get('before')}")
+    for a in answers.get("answers") or []:
+        inst = a.get("instance") or {}
+        lines.append(
+            f"  after {a.get('entry')}'s answer (it stays loaded): {a.get('MemAvailable_after')}; "
+            f"pass {a.get('pass')} in {a.get('elapsed_s')} s; its instance VmRSS {inst.get('VmRSS')}"
+        )
+    lines.append(
+        f"  the kernel's out-of-memory lines: run {journal_lines(fetched('probe/oom'))}, "
+        f"requests {journal_lines(fetched('probe/oom-after-ka'))}"
+    )
+    lines += [
+        "",
+        "cell 4 (deep-moe, no device, one thread per physical core, flash attention off, depth 0):",
+    ]
+    counted = values.get("CELL4")
+    now = cell_rows(_json_or_none(fetched("cell/4", "json", int(counted))) or []) if counted else {}
+    before = cell_rows(json.loads((repo / T04_CELL4).read_text()))
+    for test in ("pp512", "tg128"):
+        lines.append(
+            f"  {test}: T05 beside the two VMs {fmt(now.get((test, 0)))}; T04 {fmt(before.get((test, 0)))}"
+        )
+    return lines
 
 
 # --- V1 and the fixtures --------------------------------------------------------------------------
@@ -2462,7 +3039,7 @@ def box_engine(what: str, *, runner=None, urlopen=None, out=None) -> int:
     host = _box_host(runner, urlopen)
     runner = host.runner
     key = _engine_key()
-    if what in ("status", "first-answer") and key is None:
+    if what in ("status", "first-answer", "known-answers") and key is None:
         print("the engine's key file holds no key", file=sys.stderr)
         return 1
     code = 0
@@ -2477,8 +3054,535 @@ def box_engine(what: str, *, runner=None, urlopen=None, out=None) -> int:
     elif what == "first-answer":
         data = first_answer(host, runner, key)
         code = 0 if data["pass"] else 1
+    elif what == "known-answers":
+        data, code = known_answers(host, runner, key)
     else:
         data = diag_sandbox(runner)
+    out.write(redact(json.dumps(data, indent=1, sort_keys=True, default=str)) + "\n")
+    return code
+
+
+# --- T05: the box side of phase 06 (verdicts and counts, never an identifier) ------------------
+
+# Run inside a VM over SSH: its routes, its IPv6, one resolution, the connections the box names
+# by label (the addresses come in its argument and are never printed), its uptime.
+VM_ISOLATION_PROBE = """
+import json, socket, subprocess, sys
+
+def connect(host, port):
+    try:
+        with socket.create_connection((host, int(port)), timeout=3):
+            return "connected"
+    except socket.timeout:
+        return "no answer"
+    except ConnectionRefusedError:
+        return "refused"
+    except OSError as exc:
+        return "unreachable" if exc.errno in (101, 113) else "error"
+
+def ip_json(*args):
+    out = subprocess.run(["ip", "-j", *args], capture_output=True, text=True).stdout
+    try:
+        return json.loads(out or "[]")
+    except ValueError:
+        return []
+
+def main(argv):
+    spec = json.loads(argv[1])
+    v4 = ip_json("-4", "route", "show", "default")
+    v6 = ip_json("-6", "route", "show", "default")
+    global6 = sum(len(i.get("addr_info", [])) for i in ip_json("-6", "addr", "show", "scope", "global"))
+    try:
+        socket.getaddrinfo(spec["name"], 443, proto=socket.IPPROTO_TCP)
+        resolved = True
+    except OSError:
+        resolved = False
+    conns = {label: connect(h, p) for label, (h, p) in spec["targets"].items()}
+    with open("/proc/uptime") as f:
+        uptime = float(f.read().split()[0])
+    print(json.dumps({
+        "default_routes_v4": len(v4),
+        "default_via_gateway": any(r.get("gateway") == spec["gateway"] for r in v4),
+        "default_routes_v6": len(v6),
+        "global_v6_addresses": global6,
+        "resolves_outside_name": resolved,
+        "connections": conns,
+        "uptime_s": uptime,
+    }, sort_keys=True))
+    return 0
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))
+"""
+
+OWN_ENGINE = "its gateway's engine port"
+
+
+def _vm_ssh(runner, machine, command: str, timeout: float = 120.0):
+    argv = kvm.ssh_argv(
+        machine, command, key=vmimage.login_key(), known_hosts=str(vmimage.known_hosts(Path(STATE)))
+    )
+    return runner.run(argv, timeout=timeout, ok_codes=(0, 1, 2, 3, 255))
+
+
+def _virsh(runner, *args: str):
+    return runner.run([*kvm.VIRSH, *args], timeout=60, ok_codes=(0, 1))
+
+
+def _qemu_memory(host, domain: str) -> dict[str, int] | None:
+    pid_text = host.read(Path(f"/run/libvirt/qemu/{domain}.pid"))
+    if not pid_text or not pid_text.strip().isdigit():
+        return None
+    text = host.read(host.proc_root / pid_text.strip() / "status") or ""
+    return engine._kib_fields(text, ("VmRSS", "VmHWM", "VmLck"))
+
+
+def _config():
+    from symbiont_install.config import load_config
+
+    return load_config(CONFIG)
+
+
+def kvm_networks(runner) -> tuple[dict[str, Any], int]:
+    out: dict[str, Any] = {}
+    code = 0
+    names = _virsh(runner, "net-list", "--all", "--name").stdout.split()
+    out["default_network_absent"] = "default" not in names
+    for key, machine in kvm.vms().items():
+        info = kvm.parse_net_info(_virsh(runner, "net-info", machine.network).stdout)
+        text = _virsh(runner, "net-dumpxml", machine.network).stdout
+        try:
+            verdicts = kvm.network_verdicts(text, machine)
+        except kvm.GuardError:
+            verdicts = {"readable": False}
+        state = {k: info.get(k) for k in ("active", "persistent", "autostart")}
+        out[key] = {"network": machine.network, **state, "verdicts": verdicts}
+        if not all(verdicts.values()) or any(v != "yes" for v in state.values()):
+            code = 3
+    if not out["default_network_absent"]:
+        code = 3
+    return out, code
+
+
+def kvm_domains(host, runner) -> tuple[dict[str, Any], int]:
+    cfg = _config()
+    out: dict[str, Any] = {}
+    code = 0
+    for key, machine in kvm.vms().items():
+        info = kvm.parse_dominfo(_virsh(runner, "dominfo", machine.domain).stdout)
+        text = _virsh(runner, "dumpxml", machine.domain).stdout
+        try:
+            kvm.refuse_other_networks(text, machine)
+            verdicts = kvm.domain_verdicts(
+                text, machine, cfg.vm_ram_gb, vmimage.disk_path(machine.domain)
+            )
+        except kvm.GuardError as exc:
+            verdicts = {"guard": False, "reason": str(exc)}
+        domid = _virsh(runner, "domid", machine.domain).stdout.strip()
+        out[key] = {
+            "domain": machine.domain,
+            "state": info.get("state"),
+            "autostart": info.get("autostart"),
+            "id": domid,
+            "verdicts": verdicts,
+            "qemu": _qemu_memory(host, machine.domain),
+        }
+        if info.get("state") != "running" or not all(v is True for v in verdicts.values()):
+            code = 3
+    return out, code
+
+
+def kvm_leases(runner) -> dict[str, Any]:
+    out = {}
+    for key, machine in kvm.vms().items():
+        text = _virsh(runner, "net-dhcp-leases", machine.network).stdout
+        rows = [line.split() for line in text.splitlines() if re.search(r"ipv4", line)]
+        ours = [
+            r
+            for r in rows
+            if machine.mac.lower() in (x.lower() for x in r)
+            and f"{machine.address}/" in " ".join(r)
+        ]
+        out[key] = {
+            "leases": len(rows),
+            "the_reservations_address_at_its_hardware_address": len(ours) == 1,
+        }
+    return out
+
+
+def kvm_images(host, runner) -> dict[str, Any]:
+    files = {"cloud image": vmimage.cloud_path(), "base": vmimage.base_path()}
+    for machine in kvm.vms().values():
+        files[f"disk of {machine.key}"] = vmimage.disk_path(machine.domain)
+    out: dict[str, Any] = {"files": {}}
+    for name, path in files.items():
+        info = (
+            _json_or_none(runner.run(vmimage.info_argv(path), timeout=60, ok_codes=(0, 1)).stdout)
+            or {}
+        )
+        out["files"][name] = {
+            "virtual": info.get("virtual-size"),
+            "allocated": info.get("actual-size"),
+        }
+    st = os.stat(defaults.VM_IMAGE_DIR)
+    out["image_dir"] = {"mode": oct(st.st_mode & 0o777), "owner": f"{st.st_uid}:{st.st_gid}"}
+    out["available_on_root"] = df_available(runner.run(["df", "-B1", "-T", "/"], timeout=30).stdout)
+    return out
+
+
+def kvm_image_packages() -> list[str]:
+    base = vmimage.read_record(Path(STATE)).get("base") or {}
+    packages = base.get("packages") or {}
+    lines = [f"simulations: {json.dumps(base.get('simulations'), sort_keys=True)}"]
+    lines += [f"named: {n} {packages.get(n)}" for n in vmimage.NAMED_IN_IMAGE]
+    lines += [f"{name} {version} ii" for name, version in sorted(packages.items())]
+    return lines
+
+
+def kvm_ruleset(runner) -> tuple[list[str], int]:
+    machines = kvm.vms()
+    stateless = runner.run(
+        ["nft", "-s", "list", "table", "inet", defaults.NFT_TABLE], timeout=30
+    ).stdout
+    stateful = runner.run(
+        ["nft", "list", "chain", "inet", defaults.NFT_TABLE, "input"], timeout=30
+    ).stdout
+    tables = runner.run(["nft", "list", "tables"], timeout=30).stdout.split("\n")
+    tables = [x.strip() for x in tables if x.strip()]
+    ruleset = runner.run(["nft", "list", "ruleset"], timeout=30).stdout
+    forward = runner.run(
+        ["nft", "-s", "list", "chain", "inet", defaults.NFT_TABLE, "forward"], timeout=30
+    ).stdout
+    verdicts = {
+        "guard_first": kvm.guard_first(stateful, machines),
+        "vault_bridge_in_no_forward_rule": machines["vault"].bridge not in forward,
+        "libvirt_tables_present": any(t != f"table inet {defaults.NFT_TABLE}" for t in tables),
+        "libvirt_chains": len(re.findall(r"\bchain LIBVIRT_", ruleset)),
+    }
+    lines = [
+        f"== nft -s list table inet {defaults.NFT_TABLE}",
+        stateless.rstrip(),
+        "== nft list tables",
+        *tables,
+    ]
+    lines += ["== verdicts", json.dumps(verdicts, sort_keys=True)]
+    ok = (
+        verdicts["guard_first"]
+        and verdicts["vault_bridge_in_no_forward_rule"]
+        and verdicts["libvirt_tables_present"]
+    )
+    return lines, 0 if ok else 3
+
+
+def kvm_guard(runner) -> dict[str, Any]:
+    listing = runner.run(
+        ["nft", "list", "chain", "inet", defaults.NFT_TABLE, "input"], timeout=30
+    ).stdout
+    count = kvm.guard_rule(listing, kvm.vms())
+    return {"guard_first": count is not None, "packets": count}
+
+
+_SS_LINE = re.compile(r"^\S+\s+\d+\s+\d+\s+(\S+):(\d+)\s+\S+\s*(.*)$")
+
+
+def ss_rows(text: str, proto: str) -> list[dict[str, Any]]:
+    """``ss -tlnpH`` or ``-ulnpH``: address, port and every process that holds the socket (a
+    socket of systemd that started its proxy is held by both), names only, no pid."""
+    rows = []
+    for line in text.splitlines():
+        m = _SS_LINE.match(line.strip())
+        if not m:
+            continue
+        holders = sorted(set(re.findall(r'\("([^"]+)",pid=\d+', m.group(3))))
+        rows.append(
+            {
+                "proto": proto,
+                "address": m.group(1).strip("[]"),
+                "port": int(m.group(2)),
+                "holders": holders,
+            }
+        )
+    return rows
+
+
+def kvm_listeners(runner) -> dict[str, Any]:
+    gateways = {m.gateway: m.key for m in kvm.vms().values()}
+    rows = []
+    for proto, flag in (("tcp", "-tlnpH"), ("udp", "-ulnpH")):
+        for row in ss_rows(runner.run(["ss", flag], timeout=30).stdout, proto):
+            if row["address"] in gateways or row["port"] in (53, 67, *kvm.ENGINE_PORTS):
+                rows.append(row)
+    held = {
+        f"{key} {port}": any(
+            r["address"] == m.gateway and r["port"] == port and "systemd" in r["holders"]
+            for r in rows
+        )
+        for key, m in kvm.vms().items()
+        for port in kvm.ENGINE_PORTS
+    }
+    return {"listeners": rows, "held_by_systemd": held}
+
+
+def _targets(host, runner, machine) -> dict[str, list]:
+    import socket as _socket
+    import urllib.parse
+
+    from symbiont_install import network
+
+    machines = kvm.vms()
+    other = machines["studio" if machine.key == "vault" else "vault"]
+    name = urllib.parse.urlsplit(defaults.INTERNET_PROBE_URLS[0]).hostname
+    targets: dict[str, list] = {}
+    try:
+        internet = _socket.getaddrinfo(name, 443, _socket.AF_INET, _socket.SOCK_STREAM)[0][4][0]
+        targets["the internet address (resolved on the host)"] = [internet, 443]
+    except OSError:
+        pass
+    cfg = _config()
+    targets["the box's LAN address"] = [network.lan_plan(cfg.lan_subnet).address, 22]
+    roles = network.read_roles(Path(STATE)) or {}
+    wan = roles.get("wan")
+    if wan:
+        links = (
+            _json_or_none(
+                runner.run(["ip", "-j", "-4", "addr", "show", "dev", wan], timeout=30).stdout
+            )
+            or []
+        )
+        locals_ = [
+            a.get("local") for link in links for a in link.get("addr_info", []) if a.get("local")
+        ]
+        if locals_:
+            targets["the box's WAN address"] = [locals_[0], 22]
+    targets["the other bridge's gateway"] = [other.gateway, 22]
+    targets["the other VM"] = [other.address, 22]
+    for port in kvm.ENGINE_PORTS:
+        targets[f"{OWN_ENGINE} {port}"] = [machine.gateway, port]
+    return targets
+
+
+def kvm_probe(host, runner, key: str, with_route: bool) -> tuple[dict[str, Any], int]:
+    """The VM over SSH by key with its known host key: versions, Docker, the isolation probe, the
+    engine's codes without the key, the apt hosts. Labels only, never an address."""
+    import shlex
+    import urllib.parse
+
+    machine = kvm.vm(key)
+    out: dict[str, Any] = {"vm": key}
+    first = _vm_ssh(runner, machine, "true", timeout=30)
+    out["ssh_by_key_with_the_known_host_key"] = first.returncode == 0
+    if first.returncode != 0:
+        return out, 3
+    facts = {}
+    for name, command in kvm.VM_FACTS.items():
+        if name == "machine_id":
+            continue
+        res = _vm_ssh(runner, machine, command)
+        text = res.stdout.strip() if res.returncode == 0 else ""
+        facts[name] = text.splitlines()[0] if text else None
+    out["facts"] = facts
+    roles = kvm.selected_roles(_config().models)
+    res = _vm_ssh(runner, machine, kvm.vm_engine_probe_command(machine, roles))
+    out["engine_without_the_key"] = _json_or_none(res.stdout) if res.returncode == 0 else None
+    sources = _vm_ssh(runner, machine, "cat /etc/apt/sources.list.d/ubuntu.sources").stdout
+    hosts = sorted(
+        {urllib.parse.urlsplit(u).hostname for u in re.findall(r"https?://\S+", sources)}
+    )
+    out["apt_hosts_ubuntu_only"] = bool(hosts) and all(
+        h == "ubuntu.com" or h.endswith(".ubuntu.com") for h in hosts
+    )
+    spec = {
+        "name": urllib.parse.urlsplit(defaults.INTERNET_PROBE_URLS[0]).hostname,
+        "gateway": machine.gateway,
+        "targets": _targets(host, runner, machine),
+    }
+    probe = shlex.join(["python3", "-I", "-c", VM_ISOLATION_PROBE, json.dumps(spec)])
+    added = None
+    if with_route:
+        add = _vm_ssh(runner, machine, f"sudo -n ip route add default via {machine.gateway}")
+        added = add.returncode == 0
+    try:
+        res = _vm_ssh(runner, machine, probe)
+        report = _json_or_none(res.stdout) if res.returncode == 0 else None
+    finally:
+        if with_route:
+            _vm_ssh(runner, machine, f"sudo -n ip route del default via {machine.gateway}")
+    out["isolation"] = report
+    if with_route:
+        after = _vm_ssh(runner, machine, "ip -j -4 route show default")
+        out["route_added_for_the_probe"] = added
+        out["default_routes_v4_after"] = len(_json_or_none(after.stdout) or [])
+    want = {str(engine.ROLES[r].port): {"health": 200, "models": 401} for r in roles}
+    code = 0
+    if out["engine_without_the_key"] != want or not out["apt_hosts_ubuntu_only"] or report is None:
+        code = 3
+    if facts.get("docker_service") != "active" or not all(facts.values()):
+        code = 3
+    if report is not None:
+        conns = report["connections"]
+        beyond = {k: v for k, v in conns.items() if not k.startswith(OWN_ENGINE)}
+        own = {k: v for k, v in conns.items() if k.startswith(OWN_ENGINE)}
+        if any(v != "connected" for v in own.values()):
+            code = 3
+        if machine.isolated:
+            routes_ok = report["default_routes_v4"] == (1 if with_route else 0)
+            reach = (
+                report["resolves_outside_name"]
+                or any(v == "connected" for v in beyond.values())
+                or report["default_routes_v6"] > 0
+                or report["global_v6_addresses"] > 0
+                or not routes_ok
+            )
+            out["verdict"] = "reaches beyond its bridge: " + ("yes" if reach else "no")
+            if reach or (with_route and (not added or out["default_routes_v4_after"] != 0)):
+                code = 3
+        else:
+            internet = conns.get("the internet address (resolved on the host)") == "connected"
+            out["verdict"] = "reaches the internet: " + ("yes" if internet else "no")
+            if not (internet and report["resolves_outside_name"] and report["default_via_gateway"]):
+                code = 3
+    return out, code
+
+
+def kvm_identity(host, runner) -> tuple[dict[str, Any], int]:
+    known = {}
+    path = vmimage.known_hosts(Path(STATE))
+    for line in (path.read_text(encoding="utf-8") if path.exists() else "").splitlines():
+        fields = line.split()
+        if len(fields) >= 3:
+            known[fields[0]] = fields[2]
+    ids, keys = {}, {}
+    for key, machine in kvm.vms().items():
+        ids[key] = _vm_ssh(runner, machine, "cat /etc/machine-id").stdout.strip()
+        pub = _vm_ssh(runner, machine, f"cat {vmimage.HOST_KEY}.pub").stdout.split()
+        keys[key] = pub[1] if len(pub) >= 2 else None
+    own = (host.read(Path("/etc/machine-id")) or "").strip()
+    out = {
+        "machine_ids_differ": len(set(ids.values())) == len(ids) and all(ids.values()),
+        "no_machine_id_is_the_hosts": own not in ids.values(),
+        "host_keys_differ": len(set(keys.values())) == len(keys) and all(keys.values()),
+        "each_host_key_equals_its_known_hosts_entry": all(
+            keys[k] is not None and keys[k] == known.get(m.domain) for k, m in kvm.vms().items()
+        ),
+    }
+    return out, 0 if all(out.values()) else 3
+
+
+def kvm_memory(host, runner) -> dict[str, Any]:
+    return {
+        "MemAvailable": engine.mem_available(host),
+        "qemu": {m.key: _qemu_memory(host, m.domain) for m in kvm.vms().values()},
+        "engine": engine_memory(host, runner),
+    }
+
+
+def kvm_marks(host, runner) -> dict[str, Any]:
+    import hashlib as _hashlib
+
+    domains = {}
+    for machine in kvm.vms().values():
+        domid = _virsh(runner, "domid", machine.domain).stdout.strip()
+        res = _vm_ssh(runner, machine, "cat /proc/uptime", timeout=30)
+        uptime = (
+            float(res.stdout.split()[0]) if res.returncode == 0 and res.stdout.split() else None
+        )
+        domains[machine.domain] = {"id": domid, "uptime_s": uptime}
+    files = {}
+    for name, path in (("cloud image", vmimage.cloud_path()), ("base", vmimage.base_path())):
+        try:
+            st = os.stat(path)
+            files[name] = {"inode": st.st_ino, "mtime_ns": st.st_mtime_ns}
+        except OSError:
+            files[name] = None
+    listing = runner.run(
+        ["nft", "-s", "list", "table", "inet", defaults.NFT_TABLE], timeout=30
+    ).stdout
+    digest = _hashlib.sha256(listing.encode()).hexdigest()
+    return {"domains": domains, "files": files, "ruleset_digest": digest}
+
+
+def kvm_serial_tail(host) -> list[str]:
+    lines = []
+    for machine in kvm.vms().values():
+        text = host.read(Path(vmimage.serial_log(machine.domain))) or ""
+        lines.append(f"== {machine.domain}")
+        lines += text.splitlines()[-200:]
+    return lines
+
+
+def known_answers(host, runner, key: str) -> tuple[dict[str, Any], int]:
+    """T05: deep-moe, then fast, through 8081 with the key beside the two VMs (C12)."""
+    out: dict[str, Any] = {"before": engine.mem_available(host), "answers": []}
+    for name in ("deep-moe", "fast"):
+        start = time.monotonic()
+        status, body = engine.request(
+            host.urlopen,
+            "POST",
+            engine.url("chat", "/v1/chat/completions"),
+            engine.chat_body(name),
+            key=key,
+            timeout=defaults.KNOWN_ANSWER_TIMEOUT_S,
+        )
+        elapsed = round(time.monotonic() - start, 3)
+        content = engine.chat_content(body) if status == 200 else None
+        ok, why = engine.judge(content) if status == 200 else (False, f"status {status}")
+        pid = engine.instance_pid(host, runner, name)
+        out["answers"].append(
+            {
+                "entry": name,
+                "status": status,
+                "pass": ok,
+                "why": why,
+                "elapsed_s": elapsed,
+                "content": (content or "")[: engine.ANSWER_MAX_CHARS],
+                "MemAvailable_after": engine.mem_available(host),
+                "instance": engine.process_memory(host, pid) if pid else None,
+            }
+        )
+    out["qemu"] = {m.key: _qemu_memory(host, m.domain) for m in kvm.vms().values()}
+    ok = all(a["pass"] for a in out["answers"])
+    return out, 0 if ok else 1
+
+
+def box_kvm(
+    what: str, name: str | None = None, with_route: bool = False, *, runner=None, out=None
+) -> int:
+    """``box kvm <what>``: verdicts and counts, masked like every output of the box side."""
+    out = out or sys.stdout
+    redact = _box_redactor()
+    host = _box_host(runner)
+    runner = host.runner
+    code = 0
+    if what == "networks":
+        data, code = kvm_networks(runner)
+    elif what == "domains":
+        data, code = kvm_domains(host, runner)
+    elif what == "leases":
+        data = kvm_leases(runner)
+    elif what == "images":
+        data = kvm_images(host, runner)
+    elif what == "image-packages":
+        out.write(redact("\n".join(kvm_image_packages())) + "\n")
+        return 0
+    elif what == "ruleset":
+        lines, code = kvm_ruleset(runner)
+        out.write(redact("\n".join(lines)) + "\n")
+        return code
+    elif what == "guard":
+        data = kvm_guard(runner)
+    elif what == "listeners":
+        data = kvm_listeners(runner)
+    elif what == "probe":
+        data, code = kvm_probe(host, runner, name or "", with_route)
+    elif what == "identity":
+        data, code = kvm_identity(host, runner)
+    elif what == "memory":
+        data = kvm_memory(host, runner)
+    elif what == "marks":
+        data = kvm_marks(host, runner)
+    else:
+        out.write(redact("\n".join(kvm_serial_tail(host))) + "\n")
+        return 0
     out.write(redact(json.dumps(data, indent=1, sort_keys=True, default=str)) + "\n")
     return code
 
@@ -2508,13 +3612,37 @@ def box_main(argv: list[str]) -> int:
     sub.add_parser("merge-wifi")
     sub.add_parser("drop-wifi")
     show = sub.add_parser("show")
-    show.add_argument("what", choices=("progress", "state", "network", "unlock", "engine"))
+    show.add_argument("what", choices=("progress", "state", "network", "unlock", "engine", "kvm"))
     show.add_argument("--from", dest="start", type=int, default=0)
     show.add_argument("--count", action="store_true")
     run = sub.add_parser("run")
     run.add_argument("argv", nargs=argparse.REMAINDER)
     eng = sub.add_parser("engine")
-    eng.add_argument("what", choices=("status", "probe", "memory", "first-answer", "diag-sandbox"))
+    eng.add_argument(
+        "what",
+        choices=("status", "probe", "memory", "first-answer", "diag-sandbox", "known-answers"),
+    )
+    kv = sub.add_parser("kvm")
+    kv.add_argument(
+        "what",
+        choices=(
+            "networks",
+            "domains",
+            "leases",
+            "images",
+            "image-packages",
+            "ruleset",
+            "guard",
+            "listeners",
+            "probe",
+            "identity",
+            "memory",
+            "marks",
+            "serial-tail",
+        ),
+    )
+    kv.add_argument("name", nargs="?", choices=kvm.INSTANCES)
+    kv.add_argument("--with-route", action="store_true")
     args = parser.parse_args(argv)
     try:
         return _box(args)
@@ -2568,6 +3696,14 @@ def _box(args: argparse.Namespace) -> int:
         return 0
     if args.cmd == "engine":
         return box_engine(args.what)
+    if args.cmd == "kvm":
+        if args.what == "probe" and not args.name:
+            print("kvm probe needs vault or studio", file=sys.stderr)
+            return 2
+        if args.with_route and not (args.what == "probe" and args.name == "vault"):
+            print("--with-route is for the Vault's probe only", file=sys.stderr)
+            return 2
+        return box_kvm(args.what, args.name, args.with_route)
     redact = _box_redactor()
     if args.cmd == "show":
         name = {
@@ -2576,6 +3712,7 @@ def _box(args: argparse.Namespace) -> int:
             "network": defaults.NETWORK_FILE,
             "unlock": defaults.UNLOCK_FILE,
             "engine": defaults.ENGINE_FILE,
+            "kvm": defaults.VM_FILE,
         }[args.what]
         path = Path(STATE) / name
         text = path.read_text(encoding="utf-8") if path.exists() else ""
@@ -2686,7 +3823,7 @@ def main(argv: list[str] | None = None, runner: Runner | None = None) -> int:
         p = argparse.ArgumentParser(prog="dev_install.py qube dhcp-discover")
         p.add_argument("--iface", required=True)
         return qube_discover(p.parse_args(argv[2:]).iface)
-    parser = argparse.ArgumentParser(description="The dev driver of T03 and T04 (see --list).")
+    parser = argparse.ArgumentParser(description="The dev driver of T03 to T05 (see --list).")
     parser.add_argument("--list", action="store_true", help="print the committed step lists")
     parser.add_argument("--task", choices=tuple(TASKS), help="the task whose list runs")
     parser.add_argument("--host")

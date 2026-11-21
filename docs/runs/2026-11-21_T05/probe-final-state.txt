@@ -1,0 +1,36 @@
+dhcpcd-base 1:10.0.6-1ubuntu3.2
+dnsmasq-base 2.91-0ubuntu0.24.04.2
+guestfs-tools 1.52.0-2ubuntu5
+iptables 1.8.10-3ubuntu2
+isc-dhcp-client 4.4.3-P1-4ubuntu2
+libvirt-clients 10.0.0-2ubuntu8.19
+libvirt-daemon-system 10.0.0-2ubuntu8.19
+libxml2-utils 2.9.14+dfsg-1.3ubuntu3.10
+qemu-system-x86 1:8.2.2+ds-0ubuntu1.18
+qemu-utils 1:8.2.2+ds-0ubuntu1.18
+7.0.0-43-generic
+Filesystem                        Type    1B-blocks         Used    Available Use% Mounted on
+/dev/mapper/ubuntu--vg-ubuntu--lv ext4 980650221568 137419984896 802242871296  15% /
+active
+active
+active
+active
+active
+active
+active
+active
+active
+active
+active
+active
+active
+ Name                  State    Autostart   Persistent
+--------------------------------------------------------
+ symbiont-studio-net   active   yes         yes
+ symbiont-vault-net    active   yes         yes
+
+ Id   Name              State
+---------------------------------
+ 1    symbiont-studio   running
+ 2    symbiont-vault    running
+

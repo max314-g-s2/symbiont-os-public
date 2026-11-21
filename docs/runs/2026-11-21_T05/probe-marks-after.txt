@@ -1,0 +1,23 @@
+{
+ "domains": {
+  "symbiont-studio": {
+   "id": "2",
+   "uptime_s": 296.77
+  },
+  "symbiont-vault": {
+   "id": "1",
+   "uptime_s": 298.0
+  }
+ },
+ "files": {
+  "base": {
+   "inode": 1573498,
+   "mtime_ns": 1795232194006225449
+  },
+  "cloud image": {
+   "inode": 1573497,
+   "mtime_ns": 1795232130604063221
+  }
+ },
+ "ruleset_digest": "481bb72db84635513d4745c11f702cdb2d3198bcf8627c7e554681c142cf287a"
+}

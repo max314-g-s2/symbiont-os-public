@@ -1,0 +1,13 @@
+<!-- Phase 06: the Vault's network, isolated, without a way out, ever (CLAUDE.md, G25). DHCP
+     serves exactly one reservation and no range; DNS is off: the VM reaches the engine by
+     address (row libvirt_isolated_dns). -->
+<network>
+  <name>{{ name }}</name>
+  <bridge name='{{ bridge }}' stp='on' delay='0'/>
+  <dns enable='no'/>
+  <ip address='{{ gateway }}' netmask='{{ netmask }}'>
+    <dhcp>
+      <host mac='{{ mac }}' name='{{ hostname }}' ip='{{ address }}'/>
+    </dhcp>
+  </ip>
+</network>

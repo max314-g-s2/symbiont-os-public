@@ -1,0 +1,54 @@
+<!-- Phase 06: a VM's domain, hardened as the row T05 has it (the plan's 4.9): Q35, virtio for
+     the one disk and the one network, no USB controller, no memory balloon, memory locked and
+     not shared; BIOS firmware, a serial console logged on the host, no display. -->
+<domain type='kvm'>
+  <name>{{ name }}</name>
+  <memory unit='GiB'>{{ memory_gib }}</memory>
+  <currentMemory unit='GiB'>{{ memory_gib }}</currentMemory>
+  <memoryBacking>
+    <nosharepages/>
+    <locked/>
+  </memoryBacking>
+  <vcpu placement='static'>{{ vcpus }}</vcpu>
+  <os>
+    <type arch='x86_64' machine='q35'>hvm</type>
+    <boot dev='hd'/>
+  </os>
+  <features>
+    <acpi/>
+    <apic/>
+  </features>
+  <cpu mode='host-passthrough' check='none'/>
+  <clock offset='utc'/>
+  <on_poweroff>destroy</on_poweroff>
+  <on_reboot>restart</on_reboot>
+  <on_crash>destroy</on_crash>
+  <pm>
+    <suspend-to-mem enabled='no'/>
+    <suspend-to-disk enabled='no'/>
+  </pm>
+  <devices>
+    <disk type='file' device='disk'>
+      <driver name='qemu' type='qcow2' discard='unmap'/>
+      <source file='{{ disk }}'/>
+      <target dev='vda' bus='virtio'/>
+    </disk>
+    <interface type='network'>
+      <mac address='{{ mac }}'/>
+      <source network='{{ network }}'/>
+      <model type='virtio'/>
+    </interface>
+    <controller type='usb' model='none'/>
+    <memballoon model='none'/>
+    <serial type='pty'>
+      <log file='{{ serial_log }}' append='on'/>
+      <target port='0'/>
+    </serial>
+    <console type='pty'>
+      <target type='serial' port='0'/>
+    </console>
+    <video>
+      <model type='none'/>
+    </video>
+  </devices>
+</domain>

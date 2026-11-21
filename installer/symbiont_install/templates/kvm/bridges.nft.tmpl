@@ -1,0 +1,33 @@
+# Phase 06: the bridges' part of phase 02's table (D75, D78). /etc/nftables.conf includes it
+# after it has defined the table again; a load is always a load of that file, never of this part
+# alone (a part loaded alone adds its rules a second time). Each insert goes to the head of the
+# input chain, so the chain starts with the guard, then the two jumps, then phase 02's rules.
+table inet {{ table }} {
+	# From the Vault's bridge: DHCP and the engine's ports on its gateway address, nothing else.
+	chain from_vault {
+		ct state established,related accept
+		udp sport 68 udp dport 67 accept
+		ip daddr {{ vault.gateway }} tcp dport { {{ ports }} } accept
+		counter drop
+	}
+
+	# From the Studio's bridge: DHCP, DNS and the engine's ports on its gateway address.
+	chain from_studio {
+		ct state established,related accept
+		udp sport 68 udp dport 67 accept
+		ip daddr {{ studio.gateway }} udp dport 53 accept
+		ip daddr {{ studio.gateway }} tcp dport 53 accept
+		ip daddr {{ studio.gateway }} tcp dport { {{ ports }} } accept
+		counter drop
+	}
+
+	# The Studio's way out (its NAT is libvirt's); nothing is forwarded from or to the Vault.
+	chain forward {
+		iifname "{{ studio.bridge }}" oifname "{{ wan.iface }}" ip saddr {{ studio.subnet }} accept
+	}
+}
+insert rule inet {{ table }} input iifname "{{ studio.bridge }}" jump from_studio
+insert rule inet {{ table }} input iifname "{{ vault.bridge }}" jump from_vault
+# G28: the engine's ports from every interface but loopback and the two bridges are dropped,
+# whatever address the packet names (a host on the LAN can address a bridge's gateway).
+insert rule inet {{ table }} input iifname != { "lo", "{{ vault.bridge }}", "{{ studio.bridge }}" } tcp dport { {{ ports }} } counter drop

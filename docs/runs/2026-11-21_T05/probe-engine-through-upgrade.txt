@@ -1,0 +1,16 @@
+MainPID=1204
+Id=symbiont-llm.service
+ActiveEnterTimestamp=Fri 2026-11-20 22:11:05 UTC
+
+MainPID=1202
+Id=symbiont-llm-embed.service
+ActiveEnterTimestamp=Fri 2026-11-20 22:11:06 UTC
+
+MainPID=1203
+Id=symbiont-llm-rerank.service
+ActiveEnterTimestamp=Fri 2026-11-20 22:11:06 UTC
+Start-Date: 2026-11-20  15:50:47
+End-Date: 2026-11-20  15:50:47
+Start-Date: 2026-11-21  03:34:46
+End-Date: 2026-11-21  03:35:15
+systemd 255 (255.4-1ubuntu8.19)

@@ -1,0 +1,2 @@
+crw-rw---- 1 root kvm 10, 232 Nov 20 22:11 /dev/kvm
+36

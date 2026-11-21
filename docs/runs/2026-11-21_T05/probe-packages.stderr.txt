@@ -1,0 +1,7 @@
+dpkg-query: no packages found matching qemu-system-x86
+dpkg-query: no packages found matching qemu-utils
+dpkg-query: no packages found matching libvirt-daemon-system
+dpkg-query: no packages found matching libvirt-clients
+dpkg-query: no packages found matching guestfs-tools
+dpkg-query: no packages found matching libxml2-utils
+dpkg-query: no packages found matching isc-dhcp-client

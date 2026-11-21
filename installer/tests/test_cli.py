@@ -55,19 +55,19 @@ class CliTest(unittest.TestCase):
         self.assertNotIn(MINIMAL["admin_password"], err)
 
     def test_placeholder_phase_fails_with_state_entry(self) -> None:
-        # Phase 06 is the first placeholder since T04 (phases 01 to 05 run real commands).
-        code, events, _ = self.run_cli("--config", str(self.config), "--phase", "06")
+        # Phase 07 is the first placeholder since T05 (phases 01 to 06 run real commands).
+        code, events, _ = self.run_cli("--config", str(self.config), "--phase", "07")
         self.assertEqual(code, cli.EXIT_PHASE_FAILED)
         self.assertEqual(events[-1]["status"], "failed")
-        self.assertIn("implemented in S5", events[-1]["msg"])
-        entry = StateStore(self.state_dir).phase("06_kvm")
+        self.assertIn("implemented in S6", events[-1]["msg"])
+        entry = StateStore(self.state_dir).phase("07_vm_stacks")
         self.assertEqual(entry["status"], "failed")
         progress = (self.state_dir / "progress.jsonl").read_text().splitlines()
         self.assertEqual([json.loads(line) for line in progress], events)
 
     def test_all_stops_at_the_first_failing_phase(self) -> None:
-        # 00 to 05 recorded as done, so no real phase runs on the test machine; 06 is the first
-        # placeholder and stops the run.
+        # 00 to 06 recorded as done, so no real phase runs on the test machine; 07 is the first
+        # placeholder and stops the run (T05).
         store = StateStore(self.state_dir)
         done = (
             "00_preflight",
@@ -76,15 +76,16 @@ class CliTest(unittest.TestCase):
             "03_encryption",
             "04_engine",
             "05_models",
+            "06_kvm",
         )
         for phase_id in done:
             store.mark_done(phase_id)
         code, events, _ = self.run_cli("--config", str(self.config), "--resume")
         self.assertEqual(code, cli.EXIT_PHASE_FAILED)
         self.assertEqual(
-            [(e["phase"], e["status"]) for e in events[:6]], [(p, "skipped") for p in done]
+            [(e["phase"], e["status"]) for e in events[:7]], [(p, "skipped") for p in done]
         )
-        self.assertEqual({e["phase"] for e in events[6:]}, {"06_kvm"})
+        self.assertEqual({e["phase"] for e in events[7:]}, {"07_vm_stacks"})
 
     def test_lock_held_by_another_run(self) -> None:
         store = StateStore(self.state_dir)
@@ -102,8 +103,9 @@ class CliTest(unittest.TestCase):
         self.assertIn("not valid JSON", err)
 
     def test_dry_run_writes_nothing(self) -> None:
-        # Phase 06 is the first placeholder since T04 (phases 01 to 05 run real commands).
-        code, events, _ = self.run_cli("--config", str(self.config), "--phase", "06", "--dry-run")
+        # Phase 07 is the first placeholder since T05: a dry run of a real phase detects the
+        # machine (D62, D79).
+        code, events, _ = self.run_cli("--config", str(self.config), "--phase", "07", "--dry-run")
         self.assertEqual(code, cli.EXIT_PHASE_FAILED)
         self.assertTrue(events)
         self.assertFalse(self.state_dir.exists())

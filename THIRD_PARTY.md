@@ -93,11 +93,20 @@ How SymbiontOS complies (Plan decision D5):
 |-----------|---------|-----|-----|
 | QEMU / KVM | GPL-2.0 | <https://www.qemu.org> | Vault and Studio VMs |
 | libvirt | LGPL-2.1-or-later | <https://libvirt.org> | VM and network management |
-| guestfs-tools (`virt-customize`) | GPL-2.0-or-later | <https://libguestfs.org> | VM base image preparation |
+| guestfs-tools (`virt-customize`, `virt-cat`) | GPL-2.0-or-later | <https://libguestfs.org> | VM base image preparation (phase 06) |
+| libguestfs (`libguestfs0t64`) | LGPL-2.1-or-later | <https://libguestfs.org> | the appliance under `virt-customize` |
+| supermin | GPL-2.0-or-later | <https://github.com/libguestfs/supermin> | builds the libguestfs appliance from the host's packages |
+| ISC DHCP client (`isc-dhcp-client`) | MPL-2.0 | <https://www.isc.org/dhcp/> | the libguestfs appliance's address during the base image's passes (phase 06) |
+| libxml2 (`xmllint`) | MIT | <https://gitlab.gnome.org/GNOME/libxml2> | the libvirt XML checked by `virt-xml-validate` on the box and in the tests |
+| SeaBIOS | LGPL-3.0-only | <https://www.seabios.org> | the VMs' firmware (comes with `qemu-system-x86`) |
+| iPXE ROMs (`ipxe-qemu`) | GPL-2.0-or-later | <https://ipxe.org> | the virtio NIC's option ROM (comes with `qemu-system-x86`) |
+| iptables (nf_tables variant) | GPL-2.0-or-later | <https://netfilter.org/projects/iptables/> | libvirt's own firewall rules for its networks |
 | cloud-init | Apache-2.0 or GPL-3.0 (dual) | <https://cloud-init.io> | VM first-boot configuration |
 | Ubuntu 24.04 (Noble) cloud image | various (Ubuntu) | <https://cloud-images.ubuntu.com> | VM base image |
 | Docker Engine (`docker.io`) | Apache-2.0 | <https://mobyproject.org> | container runtime inside the VMs |
 | Docker Compose v2 (`docker-compose-v2`) | Apache-2.0 | <https://github.com/docker/compose> | VM stacks |
+| containerd and runc | Apache-2.0 | <https://containerd.io>, <https://github.com/opencontainers/runc> | container runtime inside the VMs (come with `docker.io`) |
+| Python 3 venv (`python3-venv`) | PSF-2.0 | <https://www.python.org> | inside the VMs (D77) |
 
 ## VM containers (upstream registries)
 

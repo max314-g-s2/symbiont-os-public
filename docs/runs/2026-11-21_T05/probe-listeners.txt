@@ -1,0 +1,144 @@
+{
+ "held_by_systemd": {
+  "studio 8081": false,
+  "studio 8082": false,
+  "studio 8083": false,
+  "vault 8081": false,
+  "vault 8082": false,
+  "vault 8083": false
+ },
+ "listeners": [
+  {
+   "address": "192.168.100.1",
+   "owner": "systemd-socket-",
+   "port": 8081,
+   "proto": "tcp"
+  },
+  {
+   "address": "192.168.100.1",
+   "owner": "systemd-socket-",
+   "port": 8083,
+   "proto": "tcp"
+  },
+  {
+   "address": "192.168.100.1",
+   "owner": "systemd-socket-",
+   "port": 8082,
+   "proto": "tcp"
+  },
+  {
+   "address": "127.0.0.1",
+   "owner": "systemd-socket-",
+   "port": 8081,
+   "proto": "tcp"
+  },
+  {
+   "address": "127.0.0.1",
+   "owner": "systemd-socket-",
+   "port": 8082,
+   "proto": "tcp"
+  },
+  {
+   "address": "127.0.0.1",
+   "owner": "systemd-socket-",
+   "port": 8083,
+   "proto": "tcp"
+  },
+  {
+   "address": "10.10.10.1",
+   "owner": "dnsmasq",
+   "port": 53,
+   "proto": "tcp"
+  },
+  {
+   "address": "127.0.0.1",
+   "owner": "dnsmasq",
+   "port": 53,
+   "proto": "tcp"
+  },
+  {
+   "address": "192.168.200.1",
+   "owner": "systemd-socket-",
+   "port": 8083,
+   "proto": "tcp"
+  },
+  {
+   "address": "192.168.200.1",
+   "owner": "systemd-socket-",
+   "port": 8082,
+   "proto": "tcp"
+  },
+  {
+   "address": "192.168.200.1",
+   "owner": "systemd-socket-",
+   "port": 8081,
+   "proto": "tcp"
+  },
+  {
+   "address": "192.168.200.1",
+   "owner": "dnsmasq",
+   "port": 53,
+   "proto": "tcp"
+  },
+  {
+   "address": "<ipv6>%enp170s0",
+   "owner": "dnsmasq",
+   "port": 53,
+   "proto": "tcp"
+  },
+  {
+   "address": "::1",
+   "owner": "dnsmasq",
+   "port": 53,
+   "proto": "tcp"
+  },
+  {
+   "address": "192.168.200.1",
+   "owner": "dnsmasq",
+   "port": 53,
+   "proto": "udp"
+  },
+  {
+   "address": "127.0.0.1",
+   "owner": "dnsmasq",
+   "port": 53,
+   "proto": "udp"
+  },
+  {
+   "address": "10.10.10.1",
+   "owner": "dnsmasq",
+   "port": 53,
+   "proto": "udp"
+  },
+  {
+   "address": "0.0.0.0%virbr2",
+   "owner": "dnsmasq",
+   "port": 67,
+   "proto": "udp"
+  },
+  {
+   "address": "0.0.0.0%virbr1",
+   "owner": "dnsmasq",
+   "port": 67,
+   "proto": "udp"
+  },
+  {
+   "address": "0.0.0.0%enp170s0",
+   "owner": "dnsmasq",
+   "port": 67,
+   "proto": "udp"
+  },
+  {
+   "address": "::1",
+   "owner": "dnsmasq",
+   "port": 53,
+   "proto": "udp"
+  },
+  {
+   "address": "<ipv6>%enp170s0",
+   "owner": "dnsmasq",
+   "port": 53,
+   "proto": "udp"
+  }
+ ]
+}

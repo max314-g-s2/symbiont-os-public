@@ -116,6 +116,7 @@ class NetworkPhase(Phase):
             "resolver": {"port": defaults.RESOLVER_PORT},
             "ssh_port": defaults.SSH_PORT,
             "table": defaults.NFT_TABLE,
+            "parts": f"{defaults.NFT_PARTS_DIR}/*.nft",  # D75 item 1
             "wifi": {
                 "iface": defaults.WIFI_IFACE_NAME,
                 "ssid_yaml": yaml_quoted(wifi.ssid) if wifi else "",

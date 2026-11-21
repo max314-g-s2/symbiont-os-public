@@ -1,0 +1,12 @@
+<!-- Phase 06: the Studio's network, NAT, which the air-gap toggle of T08 removes. DHCP serves
+     exactly one reservation and no range; libvirt's dnsmasq answers DNS on the gateway. -->
+<network>
+  <name>{{ name }}</name>
+  <forward mode='nat'/>
+  <bridge name='{{ bridge }}' stp='on' delay='0'/>
+  <ip address='{{ gateway }}' netmask='{{ netmask }}'>
+    <dhcp>
+      <host mac='{{ mac }}' name='{{ hostname }}' ip='{{ address }}'/>
+    </dhcp>
+  </ip>
+</network>

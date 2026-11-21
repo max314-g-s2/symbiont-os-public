@@ -25,6 +25,11 @@ activated. Family of phases 04 and 05 (T04): `engine/` (the router's unit, the p
 unit for the embedding and reranker models, the proxy's socket and service, the start helper
 `wait-health`, the preset INI, the key file); each is rendered and checked in
 `installer/tests/test_t04_templates.py`, and phase 04 runs `systemd-analyze verify
---recursive-errors=one` on the units in a scratch directory before it installs them. Planned for
-later phases: `compose/` (Vault, Studio), `cloud-init/` (VMs), `libvirt/`
-(networks and domain XML), `nginx/`, `searxng/`.
+--recursive-errors=one` on the units in a scratch directory before it installs them. Families of
+phase 06 (T05): `libvirt/` (the Vault's isolated network, the Studio's NAT network, the domain
+XML of both VMs), `kvm/` (the bridges' part of the ruleset, the bridge sockets; the bridge proxies
+reuse `engine/proxy.service.tmpl`), `vm/` (the NoCloud seed inside each VM's disk, the VMs' SSH
+drop-in and sudoers line); each is rendered and checked in `installer/tests/test_t05_templates.py`,
+the XML with `xmllint`, and on the box `virt-xml-validate`, `nft -c -f` and `systemd-analyze
+verify` run before a file is activated. Planned for later phases: `compose/` (Vault, Studio),
+`nginx/`, `searxng/`.

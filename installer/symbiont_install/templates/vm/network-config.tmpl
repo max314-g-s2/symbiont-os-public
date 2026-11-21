@@ -1,0 +1,10 @@
+# Phase 06: the VM's one NIC by DHCP, matched by its hardware address; IPv6 off.
+version: 2
+ethernets:
+  nic0:
+    match:
+      macaddress: "{{ mac }}"
+    dhcp4: true
+    dhcp6: false
+    accept-ra: false
+    link-local: []
