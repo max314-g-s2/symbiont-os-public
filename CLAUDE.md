@@ -62,6 +62,9 @@ Suricata, Prometheus/Grafana, BorgBackup automation, Windows/macOS builds, Tails
   written into `docs/decision_log.md` is a single rounding of a value in a committed file or a pasted transcript.
 - Blocked means stop: write the blocker to `docs/STATUS.md` §3, set the task to blocked with the reason, push, open a
   draft pull request, end the session.
+- A wait that runs out is reported, not handled (D96): stop at that step and tell Max what was waited for, for how
+  long and what was seen instead; the companion thread diagnoses it. Never raise the value, repeat the step until it
+  passes, skip it, go around it or go on.
 - End of every session: rewrite `docs/STATUS.md` (sections 1 to 6; it is rewritten, never appended, under 200 lines),
   write the session's section of `docs/decision_log.md`, set the task's status in `docs/TASKS.md`, add a CHANGELOG line.
 - Tests: `cd installer && ../.venv/bin/python -m pytest -q`, never bare `pytest`; `ruff check .` and
