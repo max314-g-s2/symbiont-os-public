@@ -1,0 +1,15 @@
+== the pinned server's own slot count, a window of 4096: a task of 300 tokens that may write 600, and beside it a chat of 3400 that may write 500
+props: total_slots 4 | n_ctx of a slot 4096
+   task: status 500, started at 0 s and ended after 72 s; error: 'Context size has been exceeded.'
+   chat: status 500, started at 0 s and ended after 71 s; error: 'Context size has been exceeded.'
+   lines "failed to find free space in the KV cache": 11
+== the same two requests with one slot (--parallel 1)
+props: total_slots 1 | n_ctx of a slot 4096
+   task: status 200, started at 0 s and ended after 36 s; prompt 300 tokens, generated 600, truncated False
+   chat: status 200, started at 0 s and ended after 149 s; prompt 3400 tokens, generated 500, truncated False
+   lines "failed to find free space in the KV cache": 0
+== the engine's own read and write timeout set to 5 s (--timeout 5): one request without streaming that works for longer
+   status 200 after 78 s; prompt 2552 tokens, generated 400
+== memory of the window at 32768 tokens for the embedding model: 16-bit cache and 8-bit cache
+   cache f16: n_ctx_slot 32768, resident 4870824 kB
+   cache q8_0: n_ctx_slot 32768, resident 3152784 kB

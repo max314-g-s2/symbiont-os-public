@@ -1,0 +1,84 @@
+#!/usr/bin/env python3
+"""T06 companion thread, workspace only: build the blocks of Max's step 4 from the approved plan.
+
+Block A's body is taken from the plan's section 11 unchanged; only the first line differs (the
+digest check on arrival, as the T05 thread wrapped its block, and the copy of the output into a
+file). Block B is the plan's, unchanged. The report block joins block A's output and the six
+sentences of the plan into the one file the driver takes with --max-file.
+"""
+import hashlib
+import pathlib
+import re
+
+HERE = pathlib.Path(__file__).resolve().parent
+PORTS = "~/symbiont-archive/t06-max-ports.txt"
+
+plan = (HERE.parent / "plan" / "plan_round3.md").read_text()
+a = plan.index("\n## 11. ")
+b = plan.index("\n## 12. ", a)
+section = plan[a:b]
+blocks = re.findall(r"```bash\n(.*?)```", section, flags=re.S)
+A, B = blocks[0], blocks[1]
+lines = A.splitlines(keepends=True)
+assert lines[0] == "python3 -I - <<'PY'\n" and lines[-1] == "PY\n", (lines[0], lines[-1])
+body = "".join(lines[1:-1])
+
+
+def wrap(text: str, name: str, flags: str, tail: str) -> str:
+    """The T05 thread's first line: the body runs only if it arrived byte for byte."""
+    digest = hashlib.sha256(text.encode()).hexdigest()[:16]
+    first = (
+        f"python3 {flags} -c 'import hashlib, sys; s = sys.stdin.read(); "
+        f'ok = hashlib.sha256(s.encode()).hexdigest()[:16] == "{digest}"; '
+        'print("the block arrived unchanged:", "yes" if ok else "NO", file=sys.stderr); '
+        f'exec(compile(s, "{name}", "exec"), {{"__name__": "__main__"}}) if ok else '
+        'sys.exit("RESULT: STOP (the block arrived changed: copy it again)")\' '
+        f"<<'PY'{tail}\n"
+    )
+    return first + text + "PY\n"
+
+
+SENTENCES = [
+    "The browser showed its own dialog for name and password.",
+    "After it the chat page appeared, with no login form of Open WebUI.",
+    "The question was answered.",
+]
+flat = " ".join(section.split())
+for s in SENTENCES:
+    assert f'"{s}"' in flat, s  # the plan's own sentences, word for word
+
+report_body = (
+    "import pathlib\n"
+    'folder = pathlib.Path.home() / "symbiont-archive"\n'
+    'ports, report = folder / "t06-max-ports.txt", folder / "t06-max-report.txt"\n'
+    "LOOK = (\n" + "".join(f'    "{s}\\n"\n' for s in SENTENCES) + ")\n"
+    "report.unlink(missing_ok=True)\n"
+    'text = ports.read_text() if ports.is_file() else ""\n'
+    'if "RESULT: pass" not in text.splitlines():\n'
+    '    print("problem: the ports file holds no line RESULT: pass; no report was written")\n'
+    "else:\n"
+    "    report.write_text(text + LOOK + LOOK)  # the Vault's three lines, then the Studio's\n"
+    '    print(report.read_text(), end="")\n'
+    '    print(f"written: {len(report.read_text().splitlines())} lines in ~/symbiont-archive/t06-max-report.txt")\n'
+)
+precheck = (
+    'for t in python3 ssh xclip tee; do command -v "$t" >/dev/null || echo "problem: $t is not installed in this qube"; done; '
+    '[ -d ~/symbiont-archive ] && echo "the folder is there" || echo "problem: ~/symbiont-archive is not there"; '
+    '[ -n "$DISPLAY" ] && echo "this terminal has a display" || echo "problem: this terminal has no display (the clipboard needs one)"\n'
+)
+
+block_a = wrap(body, "ports", "-u -I", f" | tee {PORTS}")
+block_r = wrap(report_body, "report", "-I", "")
+out = {"blockA_step4.sh": block_a, "blockB_step4.sh": B, "report_step4.sh": block_r, "precheck_step4.sh": precheck}
+for name, text in out.items():
+    (HERE / name).write_text(text)
+
+tested = (HERE.parent / "planbed" / "blockB_thread.sh").read_text().replace("${CLEAR_AFTER:-300}", "300")
+print("block A: the approved body has", len(body.splitlines()), "lines,", len(body.encode()), "bytes, sha256", hashlib.sha256(body.encode()).hexdigest()[:16])
+print("block A as given: every line after the first up to the closing PY equals the plan's body:", "".join(block_a.splitlines(keepends=True)[1:-1]) == body)
+print("block B of the approved plan equals the form tested under the virtual X server:", B.strip() == tested.strip())
+for name, text in out.items():
+    print(
+        f"{name}: {len(text.splitlines())} lines, {len(text.encode())} bytes, sha256 {hashlib.sha256(text.encode()).hexdigest()[:16]}"
+        f" | non-ASCII: {sorted(set(c for c in text if ord(c) > 127))} | '!' in it: {'!' in text} | tabs: {chr(9) in text}"
+    )

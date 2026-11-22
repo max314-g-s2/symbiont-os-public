@@ -1,0 +1,24 @@
+context cache at the model's own window, MiB: 16 bits, 8 bits
+  fast: 5120, 2720
+  deep: 16384, 8704
+  deep-moe: 4608, 2448
+  embed: 3584, 1904
+  rerank: 4480, 2380
+cache at 16 bits: the two small servers at their own windows 9.31 GiB
+  beside two VMs of 12 GiB (D54): 58.55 GiB left for one chat model
+    fast: needs 26.84 GiB, room of 31.70
+    deep: needs 38.50 GiB, room of 20.05
+    deep-moe: needs 65.22 GiB, short by 6.67
+  beside the two VMs as measured (row t05_vm_memory): 57.63 GiB left for one chat model
+    fast: needs 26.84 GiB, room of 30.79
+    deep: needs 38.50 GiB, room of 19.14
+    deep-moe: needs 65.22 GiB, short by 7.58
+cache at 8 bits: the two small servers at their own windows 5.62 GiB
+  beside two VMs of 12 GiB (D54): 62.24 GiB left for one chat model
+    fast: needs 24.50 GiB, room of 37.74
+    deep: needs 31.00 GiB, room of 31.24
+    deep-moe: needs 63.11 GiB, short by 0.87
+  beside the two VMs as measured (row t05_vm_memory): 61.33 GiB left for one chat model
+    fast: needs 24.50 GiB, room of 36.83
+    deep: needs 31.00 GiB, room of 30.33
+    deep-moe: needs 63.11 GiB, short by 1.78

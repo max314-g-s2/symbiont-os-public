@@ -1,0 +1,20 @@
+#!/bin/bash
+# What "xclip -selection clipboard -loops 2" (the plan's block B) serves, under a virtual X server.
+# A paste by a toolkit asks first which formats there are (TARGETS) and then for the text: two requests.
+ask_targets() { timeout 3 xclip -selection clipboard -o -t TARGETS >/dev/null 2>&1 && echo "formats: answered" || echo "formats: NO ANSWER"; }
+ask_text() { out=$(timeout 3 xclip -selection clipboard -o 2>/dev/null) && echo "text: answered, ${#out} characters" || echo "text: NO ANSWER"; }
+echo "xclip $(xclip -version 2>&1 | head -n 1)"
+echo "== the plan's form: -loops 2"
+printf 'a-made-up-password-0001' | xclip -selection clipboard -loops 2; sleep 0.5
+echo "first paste (the Vault's dialog):  $(ask_targets); $(ask_text)"
+echo "second paste (the Studio's dialog): $(ask_targets); $(ask_text)"
+echo "owner still running: $(pgrep -x xclip >/dev/null && echo yes || echo no)"
+echo "== the same, when the application asks for the formats once more before the paste (a menu, a focus)"
+printf 'a-made-up-password-0001' | xclip -selection clipboard -loops 2; sleep 0.5
+echo "before the paste: $(ask_targets)"
+echo "first paste: $(ask_targets); $(ask_text)"
+echo "== a form without a count: served until it is cleared after a time"
+printf 'a-made-up-password-0001' | xclip -selection clipboard; ( sleep 4; pkill -x xclip ) & sleep 0.5
+for n in 1 2 3; do echo "paste $n: $(ask_targets); $(ask_text)"; done
+sleep 5
+echo "after the time: $(ask_text); owner still running: $(pgrep -x xclip >/dev/null && echo yes || echo no)"

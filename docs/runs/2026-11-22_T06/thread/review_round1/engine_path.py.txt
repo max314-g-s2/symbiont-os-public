@@ -1,0 +1,46 @@
+# From Open WebUI's container (its place on the network 'webui'): the engine's path through the
+# plan's nginx. The key arrives on standard input. Verdicts and codes only.
+import json, sys, time, urllib.request, urllib.error
+KEY = sys.stdin.readline().strip()
+CHUNK = sys.stdin.read()
+def call(method, url, body=None, key=True, timeout=300):
+    data = body if isinstance(body, (bytes, type(None))) else json.dumps(body).encode()
+    h = {"Content-Type": "application/json"} if data is not None else {}
+    if key: h["Authorization"] = "Bearer " + KEY
+    t = time.time()
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, data=data, headers=h, method=method), timeout=timeout) as r:
+            raw = r.read(); return r.status, raw, r.headers.get("Server", "-"), time.time() - t
+    except urllib.error.HTTPError as e:
+        return e.code, e.read(), e.headers.get("Server", "-"), time.time() - t
+    except Exception as e:
+        return type(e).__name__, b"", "-", time.time() - t
+def show(label, res, extra=""):
+    s, raw, server, dt = res
+    print(f"  {label}: {s} (answered by {server}, {dt:.1f} s){extra}")
+print("8081, the chat router's port")
+show("GET /v1/models with the key", call("GET", "http://nginx:8081/v1/models"))
+show("GET /v1/models without a key", call("GET", "http://nginx:8081/v1/models", key=False))
+show("POST /v1/models (another method on a passed route)", call("POST", "http://nginx:8081/v1/models", {}))
+show("GET /props", call("GET", "http://nginx:8081/props"))
+show("GET /slots", call("GET", "http://nginx:8081/slots"))
+show("GET /v1/chat/completions (another method)", call("GET", "http://nginx:8081/v1/chat/completions"))
+show("POST /v1/chat/completions, a small body", call("POST", "http://nginx:8081/v1/chat/completions", {"model": "fast", "messages": [{"role": "user", "content": "hello"}]}))
+big = {"model": "fast", "messages": [{"role": "user", "content": "x" * 1_500_000}]}
+show("POST /v1/chat/completions, a body of 1.5 MB", call("POST", "http://nginx:8081/v1/chat/completions", big))
+show("POST /v1/completions", call("POST", "http://nginx:8081/v1/completions", {"prompt": "x"}))
+show("GET /models", call("GET", "http://nginx:8081/models"))
+print("8082, embeddings")
+r = call("POST", "http://nginx:8082/v1/embeddings", {"model": "embed", "input": CHUNK})
+d = json.loads(r[1]) if r[0] == 200 else {}
+show("POST /v1/embeddings, the chunk", r, f"; values {len(d.get('data', [{}])[0].get('embedding', []))}, tokens by the server {d.get('usage', {}).get('prompt_tokens')}")
+show("GET /v1/models", call("GET", "http://nginx:8082/v1/models"))
+show("POST /tokenize", call("POST", "http://nginx:8082/tokenize", {"content": "x"}))
+print("8083, the reranker")
+r = call("POST", "http://nginx:8083/v1/rerank", {"model": "rerank", "query": "What is the partition function of the harmonic oscillator?", "documents": [CHUNK, "A recipe for bread: flour, water, salt and yeast."], "top_n": 2})
+d = json.loads(r[1]) if r[0] == 200 else {}
+show("POST /v1/rerank, the chunk and one other document", r, f"; results {len(d.get('results', []))}, tokens by the server {d.get('usage', {}).get('total_tokens')}")
+if "--twenty" in sys.argv:
+    docs = [CHUNK[:-(i + 1)] + f" variant {i}" for i in range(20)]
+    body = {"model": "rerank", "query": "What is the partition function of the harmonic oscillator?", "documents": docs, "top_n": 20}
+    show("POST /v1/rerank, 20 chunks in one call, as hybrid search sends them (10 and 10), through nginx", call("POST", "http://nginx:8083/v1/rerank", body, timeout=900))

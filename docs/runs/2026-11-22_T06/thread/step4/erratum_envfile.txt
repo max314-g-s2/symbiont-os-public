@@ -1,0 +1,6 @@
+The thread's own miss at the plan review, measured 2026-11-22 (UTC), workspace only.
+The approved plan's Vault compose text (planbed/out2/compose_vault.yml.in) with its env file not present,
+as CI's scripts/check-compose.py renders a template into an empty directory:
+  docker compose -f compose.yml config  ->  exit 1
+  "env file <path>/webui.env not found: stat <path>/webui.env: no such file or directory"
+At the plan review the thread ran the same command only in its bed, where the env file existed.

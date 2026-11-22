@@ -1,0 +1,19 @@
+## round 2: the daemon starts while the published address is not on the machine (a VM whose NIC has no lease yet); the Studio stack; 2026-11-21T23:47:32Z
+-- 25 s after the daemon's start, the address absent
+/symbiont-nginx-1 exited exit 128 restarts 0 error "failed to set up container networking: driver failed programming external connectivity on endpoint symbiont-nginx-1 (ab182a23f5a6b1eccae37836c096a0dea"
+/symbiont-open-webui-1 running exit 0 restarts 0 error ""
+/symbiont-docling-1 running exit 0 restarts 0 error ""
+/symbiont-searxng-1 running exit 0 restarts 0 error ""
+/symbiont-valkey-1 running exit 0 restarts 0 error ""
+-- 75 s after the address is back, no step taken
+/symbiont-nginx-1 exited exit 128 restarts 0 error "failed to set up container networking: driver failed programming external connectivity on endpoint symbiont-nginx-1 (ab182a23f5a6b1eccae37836c096a0dea"
+/symbiont-open-webui-1 running exit 0 restarts 0 error ""
+/symbiont-docling-1 running exit 0 restarts 0 error ""
+/symbiont-searxng-1 running exit 0 restarts 0 error ""
+/symbiont-valkey-1 running exit 0 restarts 0 error ""
+-- the daemon's log
+level=warning msg="Failed to allocate port" error="failed to bind host port 192.168.200.2:3001/tcp: cannot assign requested address"
+level=error msg="failed to start container" container=<id> error="failed to set up container networking: driver failed programming external connectivity on endpoint symbiont-nginx-1 (<id>): failed to bind host port 192.168.200.2:3001/tcp: cannot assign requested address"
+-- what brings it back: the phase's own step 7 (down, then up -d --pull never --wait)
+up: exit 0, 32 s
+through nginx without credentials: 401

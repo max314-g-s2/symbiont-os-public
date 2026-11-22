@@ -1,0 +1,24 @@
+"""Workspace only: block B in an interactive bash on a pty, then the terminal is closed (the pty's
+master end closed). Does the clearing job live on, and is the clipboard still served?"""
+import os, pty, select, subprocess, time
+env = {"HOME": "/tmp", "PATH": "/home/claude/t06-thread/planbed/fakebin:/usr/bin:/bin", "PS1": "PROMPT$ ", "TERM": "xterm", "HISTFILE": "/dev/null",
+       "DISPLAY": os.environ["DISPLAY"], "XAUTHORITY": os.environ.get("XAUTHORITY", "")}
+pid, fd = pty.fork()
+if pid == 0:
+    os.execvpe("bash", ["bash", "--norc", "--noprofile", "-i"], env)
+def pump(s):
+    end = time.time() + s
+    while time.time() < end:
+        r, _, _ = select.select([fd], [], [], 0.2)
+        if r:
+            try: os.read(fd, 65536)
+            except OSError: return
+def state(label):
+    job = subprocess.run(["pgrep", "-f", "sleep 300"], capture_output=True).returncode == 0
+    p = subprocess.run("timeout 3 xclip -selection clipboard -o", shell=True, capture_output=True, text=True)
+    print(f"{label}: the clearing job is alive: {'yes' if job else 'no'}; a paste: {'answered, ' + str(len(p.stdout)) + ' characters' if p.returncode == 0 else 'NO ANSWER'}")
+pump(1); os.write(fd, open("blockB_step4.sh", "rb").read()); pump(2)
+state("after block B, the terminal open")
+os.close(fd); time.sleep(1.5)
+state("after the terminal was closed")
+subprocess.run("pkill -f 'sleep 300'; pkill -x xclip", shell=True)

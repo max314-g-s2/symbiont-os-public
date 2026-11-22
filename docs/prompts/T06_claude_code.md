@@ -2,6 +2,14 @@
 
 Written by the T05 companion thread on 2026-11-21. Everything is pasted as it stands. Start Claude Code in `~/symbiont-os` on branch `task/T06` in plan mode. The three SSH aliases of docs/dev_link.md exist in the qube since T03. Max creates the branch from `main` after he has merged the T05 thread's closing packet, and opens the T06 companion thread first (`docs/prompts/T06_companion.md`).
 
+Corrected on 2026-11-22 by part 1 of the T06 thread's closing packet: erratum (k) of the T05 thread, a late input that Max brought to the T06 thread. The session received the block with three other lines in the place of the paragraph that begins "Of T01's capture archive" (116 lines, sha256 `bfdc578fba76223da8b937728e4baa54f83b2f32398a743717f3f05eada7ee31`):
+
+> You may read the reference build's compose files, nginx configuration and SearXNG settings in
+> T01's capture archive in the dev qube (~/symbiont-archive/reference-build-2026-11-18-run2/) for
+> structure. No literal of it enters the repository, and nothing under ~/symbiont-plan/ does.
+
+Those lines named the root of the capture archive, under which Max's own documents lie unredacted, and no item of it, and left open whether `~/symbiont-plan/` is read. The session got the corrected paragraph before its plan (`docs/prompts/T06_run_answers.md`, section 1). The block below carries it in place, so that no later kick-off is modelled on the first form; with it the block has 122 lines. The two paths in the paragraph are the T05 thread's, which marked them as not verified: by the session's plan (its section 1b) the tree lies on disk at `vm-isolated/compose/` and `vm-nat/compose/`, each with `compose.index.txt` beside it in the group's folder, not under `vm/`.
+
 ```
 Act for one task, locally on branch task/T06, created from main at its current head (the squash
 merge of the pull request "docs: T05 closing packet, D80 to D85, T06 handoff").
@@ -23,9 +31,15 @@ phases/p08_portforward.py), installer/tests/helpers.py, installer/tests/test_lit
 installer/tests/test_cli.py, installer/tests/test_phase_base.py,
 installer/tests/test_t05_templates.py, installer/tests/test_engine_bridges.py,
 scripts/check-compose.py, and scripts/dev_install.py with its tests (the driver you extend).
-You may read the reference build's compose files, nginx configuration and SearXNG settings in
-T01's capture archive in the dev qube (~/symbiont-archive/reference-build-2026-11-18-run2/) for
-structure. No literal of it enters the repository, and nothing under ~/symbiont-plan/ does.
+Of T01's capture archive in the dev qube (~/symbiont-archive/reference-build-2026-11-18-run2/)
+you may read one item, for structure: vm/compose, the compose directory of each of the reference
+build's VMs as a redacted tree, in vm-isolated/vm/compose/ (the Secure VM, forerunner of the
+Vault) and vm-nat/vm/compose/ (the Insecure VM, forerunner of the Studio; its nginx
+configuration and SearXNG settings should lie in that tree), each listed in the file
+vm/compose.index.txt of its group. If a file you expect is not there, ask the thread; do not
+search the archive. Read nothing else of it, and do not list or open its documents/ folder,
+which holds Max's own documents, unredacted. ~/symbiont-plan/ is not read in this task. No
+literal of the archive enters the repository.
 
 The box is reachable as: ssh symbiont-box-lan (key login, sudo -n); its router side as
 ssh symbiont-box; its initramfs as ssh symbiont-box-unlock, which only Max uses.

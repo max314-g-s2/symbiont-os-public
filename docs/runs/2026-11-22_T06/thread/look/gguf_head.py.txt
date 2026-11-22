@@ -1,0 +1,43 @@
+#!/usr/bin/env python3
+"""T06 companion thread, workspace only: read the metadata at the start of a GGUF file (a partial download is
+enough) and print the scalar entries that bear on the context. The file is data: nothing of it is executed."""
+import struct, sys
+data = open(sys.argv[1], "rb").read()
+pos = 0
+def take(fmt):
+    global pos
+    size = struct.calcsize(fmt)
+    if pos + size > len(data): raise EOFError
+    v = struct.unpack_from(fmt, data, pos); pos += size
+    return v[0]
+def string():
+    global pos
+    n = take("<Q")
+    if n > 1 << 24 or pos + n > len(data): raise EOFError
+    s = data[pos:pos + n]; pos += n
+    return s.decode("utf-8", "replace")
+SCALAR = {0: "<B", 1: "<b", 2: "<H", 3: "<h", 4: "<I", 5: "<i", 6: "<f", 7: "<?", 10: "<Q", 11: "<q", 12: "<d"}
+def value(t):
+    if t in SCALAR: return take(SCALAR[t])
+    if t == 8: return string()
+    if t == 9:
+        et = take("<I"); n = take("<Q")
+        out = []
+        for i in range(n):
+            v = value(et)
+            if i < 4: out.append(v)
+        return f"<array of {n}, first {out}>"
+    raise ValueError(f"type {t}")
+magic = data[:4]; pos = 4
+version = take("<I"); tensors = take("<Q"); kvs = take("<Q")
+print(f"magic {magic!r}, version {version}, tensors {tensors}, metadata entries {kvs}")
+want = ("general.architecture", "general.name", "general.basename", "general.size_label", "general.file_type", "context_length", "block_count", "embedding_length", "head_count", "key_length", "value_length", "expert", "feed_forward_length")
+read = 0
+try:
+    for _ in range(kvs):
+        k = string(); t = take("<I"); v = value(t); read += 1
+        if any(w in k for w in want):
+            print(f"  {k} = {v if not isinstance(v, str) else v[:80]!r}")
+except EOFError:
+    print(f"  (the first {len(data)} bytes end inside entry {read + 1} of {kvs})")
+print(f"entries read: {read}")

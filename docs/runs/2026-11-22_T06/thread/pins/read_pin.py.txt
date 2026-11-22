@@ -1,0 +1,222 @@
+#!/usr/bin/env python3
+"""Read an image pin at its registry (the T06 companion thread, D80).
+
+For registry/repository:tag or registry/repository@sha256:...: the digest the
+registry serves for the reference (the one a pull by digest names), the manifest
+of linux/amd64 inside it, the image id (the digest of that manifest's
+configuration, which `docker image inspect` shows as Id after a pull on
+linux/amd64 with the classic image store), the compressed size, the creation
+time and the labels of the configuration. Nothing is pulled; only manifests and
+the configuration blob are read. Every digest is recomputed over the bytes that
+the registry returned and compared with the name it was asked by.
+
+usage: read_pin.py [--json] [--tags N] ref [ref ...]
+"""
+
+import hashlib
+import json
+import re
+import sys
+import urllib.error
+import urllib.parse
+import urllib.request
+
+ACCEPT = ", ".join(
+    [
+        "application/vnd.oci.image.index.v1+json",
+        "application/vnd.docker.distribution.manifest.list.v2+json",
+        "application/vnd.oci.image.manifest.v1+json",
+        "application/vnd.docker.distribution.manifest.v2+json",
+    ]
+)
+HOSTS = {"docker.io": "registry-1.docker.io"}
+
+
+def split(ref):
+    m = re.fullmatch(r"([^/]+)/(.+?)(?:@(sha256:[0-9a-f]{64})|:([\w][\w.-]*))", ref)
+    if not m:
+        raise SystemExit(f"cannot read the reference {ref!r}")
+    reg, repo, digest, tag = m.groups()
+    return reg, repo, digest or tag
+
+
+def get(url, headers=None, want_headers=False):
+    req = urllib.request.Request(url, headers=headers or {})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        body = r.read()
+        return (body, r.headers) if want_headers else body
+
+
+class Registry:
+    def __init__(self, reg, repo):
+        self.reg, self.repo = reg, repo
+        self.host = HOSTS.get(reg, reg)
+        self.token = None
+        self.waits = 0
+
+    def _auth(self, www):
+        m = dict(re.findall(r'(\w+)="([^"]*)"', www))
+        q = {"service": m.get("service", ""), "scope": f"repository:{self.repo}:pull"}
+        url = m["realm"] + "?" + urllib.parse.urlencode(q)
+        self.token = json.loads(get(url))
+        self.token = self.token.get("token") or self.token.get("access_token")
+
+    def fetch(self, path, accept=ACCEPT):
+        url = f"https://{self.host}/v2/{self.repo}/{path}"
+        for attempt in (0, 1):
+            h = {"Accept": accept}
+            if self.token:
+                h["Authorization"] = f"Bearer {self.token}"
+            try:
+                return get(url, h, want_headers=True)
+            except urllib.error.HTTPError as e:
+                if e.code == 401 and attempt == 0:
+                    self._auth(e.headers.get("WWW-Authenticate", ""))
+                    continue
+                if e.code == 429 and self.waits < 6:  # the registry's limit for anonymous reads
+                    import time
+
+                    self.waits += 1
+                    time.sleep(20 * self.waits)
+                    return self.fetch(path, accept)
+                raise
+
+    def manifest(self, ref):
+        body, headers = self.fetch(f"manifests/{ref}")
+        digest = "sha256:" + hashlib.sha256(body).hexdigest()
+        served = headers.get("Docker-Content-Digest")
+        return json.loads(body), digest, served, headers.get("Content-Type"), len(body)
+
+    def blob(self, digest):
+        body, _ = self.fetch(f"blobs/{digest}", accept="*/*")
+        got = "sha256:" + hashlib.sha256(body).hexdigest()
+        if got != digest:
+            raise SystemExit(f"blob {digest} hashes to {got}")
+        return body
+
+    def tags(self, n):
+        out, last = [], None
+        while True:
+            path = "tags/list?n=1000" + (f"&last={urllib.parse.quote(last)}" if last else "")
+            body, headers = self.fetch(path)
+            page = json.loads(body).get("tags") or []
+            out += page
+            link = headers.get("Link", "")
+            if not page or 'rel="next"' not in link:
+                break
+            last = page[-1]
+        return out[-n:] if n else out
+
+
+def read(ref):
+    reg, repo, what = split(ref)
+    r = Registry(reg, repo)
+    top, top_digest, served, ctype, top_len = r.manifest(what)
+    res = {
+        "reference": ref,
+        "registry": reg,
+        "repository": repo,
+        "asked": what,
+        "digest": top_digest,
+        "digest_header": served,
+        "digest_matches_header": served in (None, top_digest),
+        "media_type": ctype,
+        "manifest_bytes": top_len,
+    }
+    if what.startswith("sha256:"):
+        res["digest_matches_asked"] = what == top_digest
+    man = top
+    if "manifests" in top:
+        plats = []
+        chosen = None
+        for m in top["manifests"]:
+            p = m.get("platform", {})
+            name = "/".join(x for x in (p.get("os"), p.get("architecture"), p.get("variant")) if x)
+            plats.append(name)
+            if p.get("os") == "linux" and p.get("architecture") == "amd64":
+                chosen = m
+        res["platforms"] = plats
+        if chosen is None:
+            raise SystemExit(f"{ref}: no linux/amd64 in {plats}")
+        man, d2, _, ctype2, _ = r.manifest(chosen["digest"])
+        if d2 != chosen["digest"]:
+            raise SystemExit(f"{ref}: the manifest of linux/amd64 hashes to {d2}")
+        res["amd64_manifest_digest"] = d2
+        res["amd64_media_type"] = ctype2
+    else:
+        res["platforms"] = ["(single manifest)"]
+        res["amd64_manifest_digest"] = top_digest
+    cfg_digest = man["config"]["digest"]
+    cfg = json.loads(r.blob(cfg_digest))
+    layers = man.get("layers", [])
+    res.update(
+        {
+            "image_id": cfg_digest,
+            "os_arch": f"{cfg.get('os')}/{cfg.get('architecture')}",
+            "created": cfg.get("created"),
+            "layers": len(layers),
+            "compressed_bytes": sum(layer.get("size", 0) for layer in layers),
+            "user": cfg.get("config", {}).get("User", ""),
+            "exposed": sorted((cfg.get("config", {}).get("ExposedPorts") or {}).keys()),
+            "entrypoint": cfg.get("config", {}).get("Entrypoint"),
+            "cmd": cfg.get("config", {}).get("Cmd"),
+            "env_names": sorted(e.split("=", 1)[0] for e in cfg.get("config", {}).get("Env") or []),
+            "env": cfg.get("config", {}).get("Env") or [],
+            "labels": cfg.get("config", {}).get("Labels") or {},
+            "volumes": sorted((cfg.get("config", {}).get("Volumes") or {}).keys()),
+            "healthcheck": cfg.get("config", {}).get("Healthcheck"),
+            "workdir": cfg.get("config", {}).get("WorkingDir"),
+        }
+    )
+    return res
+
+
+def main(argv):
+    as_json = "--json" in argv
+    argv = [a for a in argv if a != "--json"]
+    if argv and argv[0] == "--tags":
+        n = int(argv[1])
+        for ref in argv[2:]:
+            reg, repo = ref.split("/", 1)
+            tags = Registry(reg, repo).tags(n)
+            print(f"{ref}: the last {len(tags)} tags the registry lists: {' '.join(tags)}")
+        return
+    out = []
+    for ref in argv:
+        res = read(ref)
+        out.append(res)
+        if as_json:
+            continue
+        print(f"== {ref}")
+        for k in (
+            "digest",
+            "digest_matches_header",
+            "digest_matches_asked",
+            "media_type",
+            "platforms",
+            "amd64_manifest_digest",
+            "image_id",
+            "os_arch",
+            "created",
+            "layers",
+            "compressed_bytes",
+            "user",
+            "exposed",
+            "volumes",
+            "entrypoint",
+            "cmd",
+            "healthcheck",
+            "workdir",
+        ):
+            if k in res:
+                print(f"  {k}: {res[k]}")
+        for k, v in sorted(res["labels"].items()):
+            if k.startswith("org.opencontainers.image.") or k in ("version", "maintainer"):
+                print(f"  label {k}: {str(v)[:160]}")
+    if as_json:
+        json.dump(out, sys.stdout, indent=1, sort_keys=True)
+        print()
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

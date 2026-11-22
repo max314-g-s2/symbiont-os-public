@@ -1,0 +1,22 @@
+# From the place of a neighbour of Open WebUI on its Docker network (here: Docling's container, its
+# own unprivileged user), with no credential at all: the trusted header written by hand.
+import json, os, sys, urllib.request, urllib.error
+def call(method, path, headers, body=None):
+    req = urllib.request.Request("http://open-webui:8080" + path, data=None if body is None else json.dumps(body).encode(), headers=dict(headers, **({"Content-Type": "application/json"} if body is not None else {})), method=method)
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            return r.status, json.load(r)
+    except urllib.error.HTTPError as e:
+        return e.code, {}
+print("who runs this:", "uid", os.getuid(), "in container", os.uname().nodename[:4] + "...")
+s, me = call("POST", "/api/v1/auths/signin", {"X-Symbiont-Email": "researcher@vault.invalid"}, {"email": "", "password": ""})
+tok = me.get("token", "")
+print(f"sign-in with a hand-written trusted header and no credential: {s}; role {me.get('role')!r}; token of {len(tok)} characters")
+if tok:
+    s, cfg = call("GET", "/openai/config", {"Authorization": "Bearer " + tok})
+    keys = cfg.get("OPENAI_API_KEYS", [])
+    print(f"the engine connection's settings with that token: {s}; keys returned: {len(keys)}; first key has {len(keys[0]) if keys else 0} characters, equal to the engine's key: {bool(keys) and keys[0] == sys.stdin.read().strip()}")
+    s, users = call("GET", "/api/v1/users/?page=1", {"Authorization": "Bearer " + tok})
+    print(f"the user list with that token: {s}; users {users.get('total')}")
+s, me = call("POST", "/api/v1/auths/signin", {"X-Symbiont-Email": "mallory@vault.invalid"}, {"email": "", "password": ""})
+print(f"sign-in as a second, made-up user the same way: {s}; role {me.get('role')!r}")

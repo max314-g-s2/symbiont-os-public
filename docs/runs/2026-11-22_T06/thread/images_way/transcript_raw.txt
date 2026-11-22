@@ -1,0 +1,133 @@
+
+## the packages (Ubuntu archive, as in the VMs' base image)
+bd5c22d42d4ce3021958b7a8d627701597f61a1a9867ba83fe3c841f04991e3a  docker.io_29.1.3-0ubuntu3~24.04.2_amd64.deb
+192f3df16d0c832e1cbf2362889da56522267835cfb19541241b3dd0ed964039  docker-compose-v2_2.40.3+ds1-0ubuntu1~24.04.1_amd64.deb
+213089e5957d1ea6554b312f8e69869229017fc962ef4f6950228d7160fef2e9  containerd_2.2.1-0ubuntu1~24.04.4_amd64.deb
+6ddd64ed7ef1693dd95620a2b1148a4187ef4fe0819c3c3049fad9385ecfd5dc  runc_1.3.4-0ubuntu1~24.04.1_amd64.deb
+
+## two daemons on fresh data directories; the one in the Vault's place has no bridge and no address translation
+$ docker -H unix:///run/t06iw/studio/sock version --format client {{.Client.Version}}, server {{.Server.Version}}
+client 29.1.3, server 29.1.3
+$ docker -H unix:///run/t06iw/studio/sock compose version
+Docker Compose version 2.40.3+ds1-0ubuntu1~24.04.1
+$ docker -H unix:///run/t06iw/studio/sock info --format studio place: storage driver {{.Driver}}, {{.DriverStatus}}, images {{.Images}}
+studio place: storage driver overlayfs, [[driver-type io.containerd.snapshotter.v1]], images 0
+$ docker -H unix:///run/t06iw/vault/sock info --format vault place: storage driver {{.Driver}}, {{.DriverStatus}}, images {{.Images}}
+vault place: storage driver overlayfs, [[driver-type io.containerd.snapshotter.v1]], images 0
+containerd-snapshotter=true
+
+## 1. the pull by digest in the Studio's place, and what Docker calls the image
+$ docker -H unix:///run/t06iw/studio/sock pull -q valkey/valkey@sha256:c8e2d17498838af5d91e12eb7c11220b3434a7b7131a333e3af52ad5e0b80882
+docker.io/valkey/valkey@sha256:c8e2d17498838af5d91e12eb7c11220b3434a7b7131a333e3af52ad5e0b80882
+$ docker -H unix:///run/t06iw/studio/sock image inspect valkey/valkey@sha256:c8e2d17498838af5d91e12eb7c11220b3434a7b7131a333e3af52ad5e0b80882 --format Id={{.Id}}
+RepoTags={{.RepoTags}}
+RepoDigests={{.RepoDigests}}
+platform={{.Os}}/{{.Architecture}}
+Id=sha256:c8e2d17498838af5d91e12eb7c11220b3434a7b7131a333e3af52ad5e0b80882
+RepoTags=[valkey/valkey@sha256:c8e2d17498838af5d91e12eb7c11220b3434a7b7131a333e3af52ad5e0b80882]
+RepoDigests=[valkey/valkey@sha256:c8e2d17498838af5d91e12eb7c11220b3434a7b7131a333e3af52ad5e0b80882]
+platform=linux/amd64
+the Id equals the pulled digest: yes
+the Id equals the configuration digest that the registry names for linux/amd64: no
+$ docker -H unix:///run/t06iw/studio/sock image inspect sha256:60fbc356e84d1b67b74f41b146fe2d4c122d99e42f38f312416645d94fd15ee4 --format found by the configuration digest: {{.Id}}
+
+Error response from daemon: No such image: sha256:60fbc356e84d1b67b74f41b146fe2d4c122d99e42f38f312416645d94fd15ee4
+
+## 2. docker save by the digest reference; what the archive names
+$ docker -H unix:///run/t06iw/studio/sock save valkey/valkey@sha256:c8e2d17498838af5d91e12eb7c11220b3434a7b7131a333e3af52ad5e0b80882 -o /home/claude/t06-thread/images_way/work/xfer/image.tar
+archive: 24221696 bytes
+index.json names: application/vnd.oci.image.index.v1+json sha256:c8e2d17498838af5d91e12eb7c11220b3434a7b7131a333e3af52ad5e0b80882 annotations ['containerd.io/distribution.source.docker.io']
+manifest.json: Config blobs/sha256/60fbc356e84d1b67b74f41b146fe2d4c122d99e42f38f312416645d94fd15ee4 RepoTags None layers 7
+
+## 3. docker load in the Vault's place, which has pulled nothing
+$ docker -H unix:///run/t06iw/vault/sock load -i /home/claude/t06-thread/images_way/work/xfer/image.tar
+Loaded image ID: sha256:c8e2d17498838af5d91e12eb7c11220b3434a7b7131a333e3af52ad5e0b80882
+$ docker -H unix:///run/t06iw/vault/sock images -a --digests --no-trunc
+REPOSITORY   TAG       DIGEST    IMAGE ID                                                                  CREATED      SIZE
+<none>       <none>    <none>    sha256:c8e2d17498838af5d91e12eb7c11220b3434a7b7131a333e3af52ad5e0b80882   2 days ago   83.7MB
+$ docker -H unix:///run/t06iw/vault/sock image inspect sha256:c8e2d17498838af5d91e12eb7c11220b3434a7b7131a333e3af52ad5e0b80882 --format by the Id: Id={{.Id}} RepoTags={{.RepoTags}} RepoDigests={{.RepoDigests}}
+by the Id: Id=sha256:c8e2d17498838af5d91e12eb7c11220b3434a7b7131a333e3af52ad5e0b80882 RepoTags=[] RepoDigests=[]
+$ docker -H unix:///run/t06iw/vault/sock image inspect valkey/valkey@sha256:c8e2d17498838af5d91e12eb7c11220b3434a7b7131a333e3af52ad5e0b80882 --format by repository and digest: Id={{.Id}}
+
+Error response from daemon: No such image: valkey/valkey@sha256:c8e2d17498838af5d91e12eb7c11220b3434a7b7131a333e3af52ad5e0b80882
+
+## 4. a compose project that names repository and digest, pulls forbidden, before any tag
+$ docker -H unix:///run/t06iw/vault/sock compose up --pull never
+ Container proj-probe-1  Creating
+ Container proj-probe-1  Error response from daemon: No such image: valkey/valkey@sha256:c8e2d17498838af5d91e12eb7c11220b3434a7b7131a333e3af52ad5e0b80882
+Error response from daemon: No such image: valkey/valkey@sha256:c8e2d17498838af5d91e12eb7c11220b3434a7b7131a333e3af52ad5e0b80882
+exit code of compose up: 1
+
+## 5. a local tag in the same repository on the loaded Id, then the same project
+$ docker -H unix:///run/t06iw/vault/sock tag sha256:c8e2d17498838af5d91e12eb7c11220b3434a7b7131a333e3af52ad5e0b80882 valkey/valkey:symbiont-pin
+$ docker -H unix:///run/t06iw/vault/sock image inspect valkey/valkey@sha256:c8e2d17498838af5d91e12eb7c11220b3434a7b7131a333e3af52ad5e0b80882 --format by repository and digest: Id={{.Id}} RepoTags={{.RepoTags}} RepoDigests={{.RepoDigests}}
+by repository and digest: Id=sha256:c8e2d17498838af5d91e12eb7c11220b3434a7b7131a333e3af52ad5e0b80882 RepoTags=[valkey/valkey:symbiont-pin] RepoDigests=[valkey/valkey@sha256:c8e2d17498838af5d91e12eb7c11220b3434a7b7131a333e3af52ad5e0b80882]
+$ docker -H unix:///run/t06iw/vault/sock compose up --pull never
+ Container proj-probe-1  Creating
+ Container proj-probe-1  Created
+Attaching to probe-1
+[Kprobe-1 exited with code 0
+exit code of compose up: 0
+$ docker -H unix:///run/t06iw/vault/sock inspect proj-probe-1 --format the container: image {{.Image}}, named in its configuration as {{.Config.Image}}, exit code {{.State.ExitCode}}
+the container: image sha256:c8e2d17498838af5d91e12eb7c11220b3434a7b7131a333e3af52ad5e0b80882, named in its configuration as valkey/valkey@sha256:c8e2d17498838af5d91e12eb7c11220b3434a7b7131a333e3af52ad5e0b80882, exit code 0
+
+## 6. a tag in another repository does not make the reference resolve
+$ docker -H unix:///run/t06iw/vault/sock rmi valkey/valkey:symbiont-pin
+Untagged: valkey/valkey:symbiont-pin
+Deleted: sha256:c8e2d17498838af5d91e12eb7c11220b3434a7b7131a333e3af52ad5e0b80882
+$ docker -H unix:///run/t06iw/vault/sock load -i /home/claude/t06-thread/images_way/work/xfer/image.tar
+Loaded image ID: sha256:c8e2d17498838af5d91e12eb7c11220b3434a7b7131a333e3af52ad5e0b80882
+$ docker -H unix:///run/t06iw/vault/sock tag sha256:c8e2d17498838af5d91e12eb7c11220b3434a7b7131a333e3af52ad5e0b80882 example.invalid/other:pin
+$ docker -H unix:///run/t06iw/vault/sock image inspect valkey/valkey@sha256:c8e2d17498838af5d91e12eb7c11220b3434a7b7131a333e3af52ad5e0b80882 --format by repository and digest: Id={{.Id}}
+
+Error response from daemon: No such image: valkey/valkey@sha256:c8e2d17498838af5d91e12eb7c11220b3434a7b7131a333e3af52ad5e0b80882
+
+## 7. an archive whose content was changed is refused or gets another Id
+one bit of the last layer flipped; the names in the archive are unchanged
+$ docker -H unix:///run/t06iw/vault/sock rmi example.invalid/other:pin
+Untagged: example.invalid/other:pin
+Deleted: sha256:c8e2d17498838af5d91e12eb7c11220b3434a7b7131a333e3af52ad5e0b80882
+$ docker -H unix:///run/t06iw/vault/sock load -i /home/claude/t06-thread/images_way/work/xfer/tampered.tar
+Loaded image ID: sha256:c8e2d17498838af5d91e12eb7c11220b3434a7b7131a333e3af52ad5e0b80882
+Error unpacking image sha256:c8e2d17498838af5d91e12eb7c11220b3434a7b7131a333e3af52ad5e0b80882: apply layer error for "moby-dangling@sha256:c8e2d17498838af5d91e12eb7c11220b3434a7b7131a333e3af52ad5e0b80882": failed to extract layer sha256:d6d051b407621d48deebef4da33f1843469f5d5cb53ec4a7d722a5840e9ee634: NotFound: failed to get reader from content store: content digest sha256:6d77de482ff4c488f6f07a4e651a8f076e079af45b3cf1903e8c5a99cdb08b0b: not found
+exit code of the load: 0
+$ docker -H unix:///run/t06iw/vault/sock images -a --digests --no-trunc
+REPOSITORY   TAG       DIGEST    IMAGE ID                                                                  CREATED      SIZE
+<none>       <none>    <none>    sha256:c8e2d17498838af5d91e12eb7c11220b3434a7b7131a333e3af52ad5e0b80882   2 days ago   24.2MB
+
+## 8. the state after step 7: the Id is the pinned one although a layer is missing; what a container and a second load of the good archive do
+$ docker -H unix:///run/t06iw/vault/sock tag sha256:c8e2d17498838af5d91e12eb7c11220b3434a7b7131a333e3af52ad5e0b80882 valkey/valkey:symbiont-pin
+$ docker -H unix:///run/t06iw/vault/sock compose up --pull never
+ Container proj-probe-1  Creating
+ Container proj-probe-1  Error response from daemon: apply layer error for "": failed to extract layer sha256:d6d051b407621d48deebef4da33f1843469f5d5cb53ec4a7d722a5840e9ee634: NotFound: failed to get reader from content store: content digest sha256:6d77de482ff4c488f6f07a4e651a8f076e079af45b3cf1903e8c5a99cdb08b0b: not found
+Error response from daemon: apply layer error for "": failed to extract layer sha256:d6d051b407621d48deebef4da33f1843469f5d5cb53ec4a7d722a5840e9ee634: NotFound: failed to get reader from content store: content digest sha256:6d77de482ff4c488f6f07a4e651a8f076e079af45b3cf1903e8c5a99cdb08b0b: not found
+exit code of compose up: 1
+$ docker -H unix:///run/t06iw/vault/sock load -i /home/claude/t06-thread/images_way/work/xfer/image.tar
+Loaded image ID: sha256:c8e2d17498838af5d91e12eb7c11220b3434a7b7131a333e3af52ad5e0b80882
+exit code of the load: 0
+$ docker -H unix:///run/t06iw/vault/sock compose up --pull never
+ Container proj-probe-1  Creating
+ Container proj-probe-1  Created
+Attaching to probe-1
+[Kprobe-1 exited with code 0
+exit code of compose up: 0
+
+## 9. an archive cut in the middle (a transfer that ended early), on a Docker without the image
+$ docker -H unix:///run/t06iw/vault/sock rmi valkey/valkey:symbiont-pin
+Untagged: valkey/valkey:symbiont-pin
+Deleted: sha256:c8e2d17498838af5d91e12eb7c11220b3434a7b7131a333e3af52ad5e0b80882
+$ docker -H unix:///run/t06iw/vault/sock load -i /home/claude/t06-thread/images_way/work/xfer/cut.tar
+failed to ingest "blobs/sha256/9c5a366686b57262d2a640f7e144116c1269872ad5559eb3aaf64917ca04ff87": short read: expected 17202327 bytes but got 8245760: unexpected EOF
+exit code of the load: 1
+$ docker -H unix:///run/t06iw/vault/sock images -a --digests --no-trunc
+REPOSITORY   TAG       DIGEST    IMAGE ID   CREATED   SIZE
+$ docker -H unix:///run/t06iw/vault/sock load -i /home/claude/t06-thread/images_way/work/xfer/image.tar
+Loaded image ID: sha256:c8e2d17498838af5d91e12eb7c11220b3434a7b7131a333e3af52ad5e0b80882
+exit code of the load: 0
+$ docker -H unix:///run/t06iw/vault/sock tag sha256:c8e2d17498838af5d91e12eb7c11220b3434a7b7131a333e3af52ad5e0b80882 valkey/valkey:symbiont-pin
+$ docker -H unix:///run/t06iw/vault/sock compose up --pull never
+ Container proj-probe-1  Creating
+ Container proj-probe-1  Created
+Attaching to probe-1
+[Kprobe-1 exited with code 0
+exit code of compose up: 0

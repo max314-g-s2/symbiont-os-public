@@ -1,0 +1,26 @@
+0.00.000.904 I srv  llama_server: initializing ...
+0.00.010.452 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.010.470 W srv  server_prepa: embeddings enabled with n_batch (2048) > n_ubatch (512)
+0.00.010.470 W srv  server_prepa: setting n_batch = n_ubatch = 512 to avoid assertion failure
+0.00.010.580 I srv  init_listene: The UI is disabled
+0.00.010.590 I srv  init_listene: Use --ui/--no-ui (or deprecated --webui/--no-webui) to enable/disable
+0.00.012.145 I srv    load_model: loading model '/home/claude/t06-thread/engine/qwen3-reranker-0.6b-q8_0.gguf'
+0.00.323.713 W load: control-looking token: 128247 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.03.852.241 I cmn          init: llama threadpool init, n_threads = 2
+0.03.852.433 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+0.04.071.855 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+0.04.210.700 I srv    load_model: initializing, n_slots = 4, n_ctx_slot = 8192, kv_unified = 'true'
+0.04.210.857 W srv          init: --cache-idle-slots requires --cache-ram, disabling
+0.04.217.584 I srv  server_run_i: model loaded
+0.04.217.624 I srv  server_on_li: listening on http://127.0.0.1:18083
+0.04.645.089 I slot get_availabl: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+0.04.645.134 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+0.04.645.137 I slot get_availabl: id  1 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+0.04.645.140 I slot launch_slot_: id  1 | task 1 | processing task, is_child = 0
+0.04.645.156 I slot get_availabl: id  2 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+0.04.645.159 I slot launch_slot_: id  2 | task 2 | processing task, is_child = 0
+0.09.959.298 I slot print_timing: id  0 | task 0 | prompt processing, n_tokens =   1024, progress = 0.93, t =   5.31 s / 192.70 tokens per second
+0.11.496.642 I slot      release: id  0 | task 0 | stop processing: n_tokens = 1105, truncated = 0
+0.11.496.832 I slot      release: id  1 | task 1 | stop processing: n_tokens = 94, truncated = 0
+0.11.496.875 I slot      release: id  2 | task 2 | stop processing: n_tokens = 89, truncated = 0
+0.11.525.069 I srv    operator(): operator(): cleaning up before exit...

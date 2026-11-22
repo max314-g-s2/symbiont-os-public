@@ -1,0 +1,163 @@
+#!/usr/bin/env python3
+"""T06 companion thread, workspace only (2 CPU threads, the 0.6B model in place of a chat model; not the box).
+
+For O20: can the pinned llama-server (b12359) give every slot a window of its own, so that busy requests
+neither end each other nor share one window? Its help names `--kv-unified-per-slot N`: "context limit per
+parallel slot ... when set without -c/--ctx-size, the shared KV pool is sized to n_parallel*N".
+
+Predictions, written before the first run (2026-11-22, about 08:45 UTC):
+  a  `--parallel 2 --kv-unified-per-slot 4096` without -c: two slots, each with a window of 4096, a pool of 8192. 0.7
+  b  two requests at once, each under 4096 tokens and together above 4096: both end with status 200 and the log
+     has no line "failed to find free space in the KV cache". 0.85
+  c  a third request sent while the two are busy waits and ends with status 200. 0.85
+  d  one request of 4500 tokens is refused at once with status 400 and the slot's window in the message. 0.8
+  e  the resident size after the load grows by about one window's cache per slot: with a window of 16384 tokens
+     (16-bit cache) two slots hold about 1.7 to 1.9 GiB more than one. 0.7
+  f  the same two requests against two slots that are not unified (`--no-kv-unified -c 8192 --parallel 2`): both 200. 0.8
+
+usage: perslot_test.py <log directory>"""
+import json
+import subprocess
+import sys
+import threading
+import time
+import urllib.error
+import urllib.request
+
+SERVER = "/home/claude/t06-thread/engine/llama-b12359/llama-server"
+MODEL = "/home/claude/t06-thread/engine/Qwen3-Embedding-0.6B-Q8_0.gguf"
+PORT = 8092
+BASE = f"http://127.0.0.1:{PORT}"
+UNIT = "The calibration of the detector follows from the measured decay rate and the known branching ratio. "
+
+
+def call(path, body=None, timeout=1800):
+    data = None if body is None else json.dumps(body).encode()
+    req = urllib.request.Request(BASE + path, data=data, headers={"Content-Type": "application/json"}, method="POST" if data else "GET")
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return r.status, json.load(r)
+    except urllib.error.HTTPError as e:
+        try:
+            return e.code, json.load(e)
+        except Exception:
+            return e.code, {}
+    except Exception as e:
+        return 0, {"exc": repr(e)}
+
+
+def prompt_of(n):
+    return call("/tokenize", {"content": UNIT * (n // 10)})[1]["tokens"][:n]
+
+
+def rss_kb(pid):
+    for line in open(f"/proc/{pid}/status"):
+        if line.startswith("VmRSS:"):
+            return int(line.split()[1])
+    return 0
+
+
+def start(flags, log):
+    lf = open(log, "w")
+    p = subprocess.Popen([SERVER, "-m", MODEL, "--host", "127.0.0.1", "--port", str(PORT), "-t", "2", "--no-webui", "--cache-ram", "0"] + flags,
+                         stdout=lf, stderr=subprocess.STDOUT)
+    for _ in range(360):
+        if call("/health", timeout=5)[0] == 200:
+            return p
+        if p.poll() is not None:
+            break
+        time.sleep(0.5)
+    print("   the server did not come up; the last lines of its log:")
+    for line in open(log).read().splitlines()[-4:]:
+        print("     " + line[:200])
+    p.kill()
+    return None
+
+
+def load_line(log):
+    for line in open(log, errors="replace"):
+        if "n_ctx_slot" in line:
+            return line.strip().split("load_model: ")[-1]
+    return "(no line with n_ctx_slot in the log)"
+
+
+def at_once(requests, log):
+    """requests: (label, prompt tokens, tokens to write, seconds after the first before it is sent)"""
+    out, t0 = {}, time.time()
+
+    def run(label, n, n_predict, delay):
+        time.sleep(delay)
+        sent = time.time() - t0
+        st, j = call("/completion", {"prompt": prompt_of(n), "n_predict": n_predict, "cache_prompt": True})
+        err = (j.get("error") or {}).get("message") if isinstance(j, dict) else None
+        t = (j.get("timings") or {}) if isinstance(j, dict) else {}
+        out[label] = (f"{label}: sent at {sent:.0f} s, status {st} at {time.time() - t0:.0f} s; "
+                      + (f"error: {err!r}" if err else f"prompt {j.get('tokens_evaluated')} tokens, written {t.get('predicted_n')}, truncated {j.get('truncated')}"))
+
+    threads = [threading.Thread(target=run, args=r) for r in requests]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    for r in requests:
+        print("   " + out[r[0]])
+    text = open(log, errors="replace").read()
+    print("   lines \"failed to find free space in the KV cache\":", text.count("failed to find free space in the KV cache"),
+          "| lines \"Context size has been exceeded\":", text.count("Context size has been exceeded"))
+
+
+def case(title, flags, log, body):
+    print(f"== {title}: llama-server --cache-ram 0 {' '.join(flags)}")
+    p = start(flags, log)
+    if p is None:
+        return
+    try:
+        props = call("/props")[1]
+        print("   props: total_slots", props.get("total_slots"), "| n_ctx of a slot", (props.get("default_generation_settings") or {}).get("n_ctx"))
+        print("   the log's load line:", load_line(log))
+        print("   resident after the load:", rss_kb(p.pid), "kB")
+        body(log)
+    finally:
+        p.terminate()
+        try:
+            p.wait(timeout=30)
+        except subprocess.TimeoutExpired:
+            p.kill()
+
+
+def main():
+    d = sys.argv[1]
+    two = [("first", 3400, 300, 0.0), ("second", 3000, 300, 1.0)]
+    three = two + [("third", 600, 100, 3.0)]
+
+    def body_ab(log):
+        print("  two requests at once, each under the slot's window:")
+        at_once(two, log)
+        print("  three at once (two slots):")
+        at_once(three, log)
+        st, j = call("/completion", {"prompt": prompt_of(4500), "n_predict": 8})
+        print("  one request of 4500 tokens: status", st, "|", ((j.get("error") or {}).get("message") if isinstance(j, dict) else None))
+        t0 = time.time()
+        st, j = call("/completion", {"prompt": prompt_of(3900), "n_predict": 600})
+        t = (j.get("timings") or {}) if isinstance(j, dict) else {}
+        print(f"  one request of 3900 tokens that may write 600: status {st} after {time.time() - t0:.0f} s; written {t.get('predicted_n')}, truncated {j.get('truncated') if isinstance(j, dict) else None}, "
+              f"error {((j.get('error') or {}).get('message') if isinstance(j, dict) else None)!r}")
+
+    case("a to d: two slots, each limited to 4096, no -c", ["--parallel", "2", "--kv-unified-per-slot", "4096"], f"{d}/server_perslot_2x4096.log", body_ab)
+
+    def body_f(log):
+        print("  the same two requests at once:")
+        at_once(two, log)
+
+    case("f: two slots that are not unified, -c 8192", ["--parallel", "2", "--no-kv-unified", "-c", "8192"], f"{d}/server_nonunified_2x4096.log", body_f)
+
+    def nothing(log):
+        pass
+
+    case("e1: one slot, -c 16384", ["--parallel", "1", "-c", "16384"], f"{d}/server_mem_1x16384.log", nothing)
+    case("e2: two slots, each limited to 16384, no -c", ["--parallel", "2", "--kv-unified-per-slot", "16384"], f"{d}/server_mem_2x16384.log", nothing)
+    case("e3: four slots, each limited to 16384, no -c", ["--parallel", "4", "--kv-unified-per-slot", "16384"], f"{d}/server_mem_4x16384.log", nothing)
+
+
+if __name__ == "__main__":
+    main()

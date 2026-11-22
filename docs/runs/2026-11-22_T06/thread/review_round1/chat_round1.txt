@@ -1,0 +1,4 @@
+closed a dialog by its button: Okay, Let's Go!
+the question was answered on the page: True
+the page: {"url": "/c/8", "title": "What is the calibration consta... / Vault (Open WebUI)", "text": "Skip to main content Vault (Open WebUI) New Chat Ctrl+Shift+O Search Ctrl+K Notes Workspace Folders Chats Today What is the calibration constant? a few seconds ago Loading... researcher Response complete Chat Conversation What is the calibration constant? Nov 21, 10:43 PM fast The calibration constant is forty-seven point three. Nov 21, 10:43 PM fast What is the calibration constant? Vault (Open WebUI)"}
+responses of 400 and above: [(401, 'GET', '/api/version')]

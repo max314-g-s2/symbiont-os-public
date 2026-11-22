@@ -1,0 +1,46 @@
+#!/usr/bin/env python3
+"""The document's way as the plan's section 9 words it, through nginx with the pair: upload with
+process=true, the status route until it ends, the query on the file's collection, the deletion.
+usage: document_probe.py <host> <port> <user> <password file> <pdf> [--keep]"""
+import base64, http.client, json, sys, time, uuid
+HOST, PORT, USER, PWFILE, PDF = sys.argv[1], int(sys.argv[2]), sys.argv[3], sys.argv[4], sys.argv[5]
+PW = open(PWFILE).read().strip()
+BASIC = {"Authorization": "Basic " + base64.b64encode(f"{USER}:{PW}".encode()).decode()}
+SENTENCE = "The calibration constant of the Symbiont test document is forty-seven point three."
+QUERY = "What is the calibration constant of the Symbiont test document?"
+def call(method, path, headers, body=None, ctype="application/json", timeout=900):
+    c = http.client.HTTPConnection(HOST, PORT, timeout=timeout)
+    h = dict(headers)
+    data = body if isinstance(body, (bytes, type(None))) else json.dumps(body).encode()
+    if data is not None: h["Content-Type"] = ctype
+    t = time.time(); c.request(method, path, body=data, headers=h); r = c.getresponse(); raw = r.read()
+    try: parsed = json.loads(raw)
+    except ValueError: parsed = None
+    return r.status, parsed, raw, time.time() - t
+s, me, _, _ = call("POST", "/api/v1/auths/signin", BASIC, {"email": "", "password": ""})
+print(f"sign-in: {s}, role {me.get('role')!r}")
+T = {"Authorization": "Bearer " + me["token"]}
+boundary = uuid.UUID(int=7).hex
+pdf = open(PDF, "rb").read()
+body = (f"--{boundary}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"symbiont-test.pdf\"\r\nContent-Type: application/pdf\r\n\r\n").encode() + pdf + f"\r\n--{boundary}--\r\n".encode()
+s, f, raw, dt = call("POST", "/api/v1/files/?process=true", T, body, f"multipart/form-data; boundary={boundary}")
+print(f"upload: {s} in {dt:.1f} s; keys {sorted(f)[:12] if isinstance(f, dict) else raw[:200]}")
+fid = f["id"]
+t0 = time.time(); last = None
+while time.time() - t0 < 900:
+    s, st, raw, _ = call("GET", f"/api/v1/files/{fid}/process/status", T)
+    cur = (s, (st or {}).get("status") if isinstance(st, dict) else str(raw[:80]))
+    if cur != last: print(f"  status after {time.time() - t0:.0f} s: {cur}"); last = cur
+    if isinstance(st, dict) and st.get("status") in ("completed", "failed", "error"): break
+    time.sleep(2)
+s, meta, _, _ = call("GET", f"/api/v1/files/{fid}", T)
+content = ((meta or {}).get("data") or {}).get("content", "") if isinstance(meta, dict) else ""
+print(f"the file's extracted text: {len(content)} characters; holds the sentence: {SENTENCE in content}; holds a LaTeX line as written: {chr(92) + 'begin{equation}' in content}; error field: {((meta or {}).get('data') or {}).get('error')!r}")
+print("  first 300 characters:", content[:300].replace("\n", " | "))
+s, q, raw, dt = call("POST", "/api/v1/retrieval/query/doc", T, {"collection_name": f"file-{fid}", "query": QUERY, "k": 10, "hybrid": True})
+docs = (q or {}).get("documents", [[]])[0] if isinstance(q, dict) else []
+print(f"query: {s} in {dt:.1f} s; documents returned {len(docs)}; the sentence in them: {any(SENTENCE in d for d in docs)}; distances {[(round(x, 3) if isinstance(x, (int, float)) else x) for x in (q or {}).get('distances', [[]])[0][:5]] if isinstance(q, dict) else raw[:200]}")
+if "--keep" not in sys.argv:
+    s, _, _, _ = call("DELETE", f"/api/v1/files/{fid}", T); print(f"deleted: {s}")
+else:
+    print("kept:", fid)

@@ -1,0 +1,169 @@
+#!/usr/bin/env python3
+"""T06 companion thread: stand-in homes for the test of the check before the push.
+
+Builds <out>/home with what the check reads in the dev qube: ~/symbiont-os (a copy of the
+thread's clone at the base, with a branch task/T06 of a few commits), the archive of unredacted
+originals, the capture archive's documents/ folder with made-up names, a drafted body of the
+pull request, and an SSH configuration with one known host key made on the spot.
+
+Modes:
+  clean    files of the kinds T06 will add: compose and nginx templates with images by digest,
+           a record with sha256 values, tests with values of the documentation ranges
+  planted  the clean branch plus one commit, one uncommitted file and a body that carry every
+           value of the values file in every notation the check knows, a made-up document
+           name, and shapes outside the kept ranges
+The values file is read at run time; this script holds none of its values.
+
+Usage: standin.py <clone> <base> <values file> <out> clean|planted
+"""
+
+import ipaddress
+import os
+import pathlib
+import shutil
+import subprocess
+import sys
+
+clone, base, values_file, out, mode = sys.argv[1:6]
+out = pathlib.Path(out)
+shutil.rmtree(out, ignore_errors=True)
+home = out / "home"
+repo = home / "symbiont-os"
+home.mkdir(parents=True)
+vals = dict(
+    line.split("=", 1) for line in pathlib.Path(values_file).read_text().splitlines() if line.strip() and not line.startswith("#")
+)
+env = dict(os.environ, HOME=str(home), GIT_AUTHOR_NAME="standin", GIT_AUTHOR_EMAIL="standin@example.invalid",
+           GIT_COMMITTER_NAME="standin", GIT_COMMITTER_EMAIL="standin@example.invalid",
+           GIT_AUTHOR_DATE="2026-11-21T12:00:00Z", GIT_COMMITTER_DATE="2026-11-21T12:00:00Z")
+
+
+def git(*a):
+    return subprocess.run(["git", "-C", str(repo), *a], check=True, capture_output=True, text=True, env=env).stdout.strip()
+
+
+subprocess.run(["git", "clone", "-q", "--no-hardlinks", clone, str(repo)], check=True, env=env)
+git("checkout", "-q", "-B", "main", base)
+git("checkout", "-q", "-b", "task/T06")
+
+D1 = "sha256:" + "d5168bfbc28609eff5bea1b438dd864cf64d185cf6582c02244865e18385b901"
+D2 = "sha256:" + "7a480a1604fa3b42efeddc7db9527690d9f9bc903226136013e2bfe6b1a4dfb0"
+files = {
+    "installer/symbiont_install/templates/stack/compose-vault.yml.tmpl": f"""services:
+  nginx:
+    image: docker.io/library/nginx@{D2}
+    ports: ["{{{{ vm.address }}}}:3000:8080"]
+    secrets: [login_file]
+  open-webui:
+    image: ghcr.io/open-webui/open-webui@{D1}
+    environment:
+      WEBUI_NAME: "{{{{ instance.name }}}}"
+      WEBUI_AUTH_TRUSTED_EMAIL_HEADER: X-Symbiont-Email
+      WEBUI_SECRET_KEY_FILE: /run/secrets/session_file
+      OPENAI_API_BASE_URL: http://{{{{ gateway }}}}:8081/v1
+      OPENAI_API_KEY_FILE: /run/secrets/engine_file
+      RAG_OPENAI_API_KEY: "{{{{ engine_key }}}}"
+      PYTHONUNBUFFERED: "1"
+secrets:
+  login_file:
+    file: /etc/symbiont/stack/login
+""",
+    "installer/symbiont_install/templates/stack/nginx.conf.tmpl": """server {
+    listen 8080;
+    auth_basic "{{ instance.name }}";
+    auth_basic_user_file /run/secrets/login_file;
+    location / {
+        proxy_set_header X-Symbiont-Email $remote_user@{{ instance.domain }};
+        proxy_set_header Authorization "";
+        proxy_pass http://open-webui:8080;
+    }
+}
+""",
+    "installer/tests/test_p07_standin.py": '''"""Made-up values from the documentation ranges (qc H, D84)."""
+VM = "198.51.100.12"
+GATEWAY = "192.168.100.1"
+MAC = "00:00:5e:00:53:07"
+VM_MAC = "52:54:00:00:01:01"
+PIN = "%s"
+API_KEY_PLACEHOLDER = "example-not-a-secret"
+''' % D1,
+    "docs/runs/2026-11-22_T06/probe-images.txt": f"""vault: ghcr.io/open-webui/open-webui@{D1} id {D1} as pinned: yes
+vault: container address 172.18.0.3 gateway 172.18.0.1 published 192.168.100.2:3000
+studio: resolver 127.0.0.11 route default via 192.168.200.1
+""",
+    "docs/runs/2026-11-22_T06/commands.jsonl": '{"label": "probe/images", "outputs": {"probe-images.txt": "'
+    + "ab" * 32
+    + '"}, "exit": 0}\n{"label": "probe/login-stat", "outputs": {"probe-login-stat.txt": "'
+    + "cd" * 32
+    + '"}, "exit": 0}\n',
+    "docs/reference.md.add": f"| open_webui_pin | image of Open WebUI | ghcr.io/open-webui/open-webui@{D1} | [traced] | defaults.py | D80 |\n",
+}
+for path, text in files.items():
+    p = repo / path
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(text)
+git("add", "-A")
+git("commit", "-q", "-m", "T06 stand-in: templates, a test, a record\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>")
+(repo / "CHANGELOG.md").write_text((repo / "CHANGELOG.md").read_text() + "- T06 stand-in line.\n")
+git("commit", "-q", "-am", "T06 stand-in: the documents")
+
+arch = home / "symbiont-archive"
+(arch / "t06-fetched").mkdir(parents=True)
+(arch / "t06-fetched" / "probe-images.txt").write_text("vault login %s host %s at %s\n" % (vals["LOGIN"], vals["HOST"], vals["ADDR"]))
+docs = arch / "reference-build-2026-11-18-run2" / "documents"
+DOC_NAMES = {
+    "vm-isolated": [
+        "0f8fad5b-d9cb-469f-a165-70867728950e_Made Up Lecture-Notes 07.pdf",
+        "7c9e6679-7425-40de-944b-e07fc1f90ae7_Zweites erfundenes Skript.pdf",
+        "README.md",
+        "Quantenfeldtheorie.epub",
+    ],
+    "vm-nat": ["a.md", "invented-paper-on-nothing.tex"],
+}
+for group, names in DOC_NAMES.items():
+    (docs / group).mkdir(parents=True)
+    for n in names:
+        (docs / group / n).write_text("made up\n")
+body = "## T06: installer phases 07 and 08\n\nAcceptance 1 to 13, each with its result. Pins: ghcr.io/open-webui/open-webui@%s.\n" % D1
+ssh = home / ".ssh"
+ssh.mkdir(mode=0o700)
+subprocess.run(["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-C", "standin", "-f", str(ssh / "standin_host")], check=True)
+pub = (ssh / "standin_host.pub").read_text().split()
+(ssh / "known_hosts_box").write_text("symbiont-box-alias %s %s\n" % (pub[0], pub[1]))
+(ssh / "config").write_text(
+    "Host symbiont-box-lan\n  HostName 192.0.2.1\n  HostKeyAlias symbiont-box-alias\n  UserKnownHostsFile ~/.ssh/known_hosts_box\n"
+)
+os.chmod(ssh / "config", 0o600)
+
+if mode == "planted":
+    a = ipaddress.IPv4Address(vals["ADDR"])
+    o = [int(x) for x in vals["ADDR"].split(".")]
+    fp = subprocess.run(["ssh-keygen", "-l", "-f", str(ssh / "standin_host.pub")], capture_output=True, text=True).stdout.split()[1]
+    planted = "\n".join(
+        [
+            "login: ssh %s@box" % vals["LOGIN"],
+            "host: %s.lan" % vals["HOST"].upper(),
+            "dotted: %s:22" % vals["ADDR"],
+            "route: eth0\t%02X%02X%02X%02X\t00000000" % (o[3], o[2], o[1], o[0]),
+            "hex: 0x%02x%02x%02x%02x" % tuple(o),
+            "decimal: %d" % int(a),
+            "dashed: ip-%s.example" % vals["ADDR"].replace(".", "-"),
+            "mapped: ::ffff:%x:%x" % (o[0] << 8 | o[1], o[2] << 8 | o[3]),
+            "neighbour: via %d.%d.%d.1 dev wan" % tuple(o[:3]),
+            "keyfile: IdentityFile ~/.ssh/%s" % vals["KEYFILE"],
+            'wifi: ssid="%s"' % vals["SSID"],
+            "fingerprint: %s" % fp,
+            "document: see Made_Up Lecture Notes 07 and zweites-erfundenes-skript.pdf and Quantenfeldtheorie",
+            "generic names that the base holds or that are too short: README.md a.md",
+            "mac: 52:54:00:12:34:56 and v4 203.0.114.9 and uuid 0f8fad5b-d9cb-469f-a165-70867728950f",
+            "key = \"" + "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08" + "\"",
+            "",
+        ]
+    )
+    (repo / "docs" / "planted.md").write_text(planted)
+    git("add", "-A")
+    git("commit", "-q", "-m", "planted: the login %s in a message" % vals["LOGIN"])
+    (repo / "uncommitted-note.txt").write_text("host %s\n" % vals["HOST"])
+    body += "\nRun on %s as %s; see invented-paper-on-nothing.tex.\n" % (vals["HOST"], vals["LOGIN"])
+(arch / "t06-pr-body.md").write_text(body)
+print("head", git("rev-parse", "HEAD"), "commits", git("rev-list", "--count", base + "..HEAD"), "home", home)

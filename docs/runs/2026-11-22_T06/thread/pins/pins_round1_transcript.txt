@@ -1,0 +1,13 @@
+docker.io/library/nginx:1.30.7-alpine: as the plan has it
+    created 2026-11-18T16:35:59.216551159Z; user (root); exposed ['80/tcp']; revision label -; version label -; licence label -
+ghcr.io/open-webui/open-webui:v0.13.4: as the plan has it
+    created 2026-11-17T14:56:31.522228398Z; user 0:0; exposed ['8080/tcp']; revision label 0666e59d26a4; version label 0.13.4; licence label NOASSERTION
+ghcr.io/docling-project/docling-serve-cpu:v1.38.2: as the plan has it
+    created 2026-10-27T08:47:30.574299621Z; user 1001; exposed ['5001/tcp', '8080/tcp']; revision label 9c058dbb58f6; version label v1.38.2; licence label MIT
+docker.io/searxng/searxng:2026.11.21-c6ee3e9fd: as the plan has it
+    created 2026-11-21T10:15:04.784757392Z; user (root); exposed ['8080/tcp']; revision label c6ee3e9fd023; version label 2026.11.21-c6ee3e9fd; licence label AGPL-3.0-or-later
+docker.io/valkey/valkey:9.2.0-alpine: as the plan has it
+    created 2026-11-19T18:58:18.561129574Z; user (root); exposed ['6379/tcp']; revision label -; version label -; licence label -
+RESULT: the five pins are as the plan has them
+exit 0
+read at 2026-11-21T22:15:29Z

@@ -1,0 +1,181 @@
+#!/usr/bin/env python3
+"""T06 companion thread: derive the check before the push of task/T06 from the T05 thread's
+second version as it is committed (the fenced block of docs/prompts/T05_prepush_check.md,
+36212 bytes, sha256 85070631...ac61), by replacements that each must match exactly once.
+
+Three steps in one file, so that the chain is read in one place:
+1. the block as given is turned back into a template: what the T05 thread filled in for its own
+   push (branch, base, head, body, archive folder, the allowed hardware addresses, the digest of
+   the patterns) becomes a placeholder again;
+2. the third version's four changes, word for word from
+   docs/runs/2026-11-21_T05/thread/prepush/make_t05_v3.py.txt (a tuple of dotted addresses
+   allowed by name);
+3. what T06 adds: the names of the files under documents/ of T01's capture archive in the dev
+   qube, read at run time and searched by value (erratum (k) of the T05 thread: the kick-off
+   prompt named the archive's root, under which Max's own documents lie unredacted). A name
+   that the base already holds is left out, as a shape that the base holds is. The check prints
+   counts, paths of the repository and line numbers, never a name.
+
+The patterns that search by shape, the scanner's rule and its data are the second version's,
+byte for byte: the script asserts it.
+
+Usage: make_t06.py <docs/prompts/T05_prepush_check.md> <template out>
+"""
+
+import hashlib
+import pathlib
+import re
+import sys
+
+md = pathlib.Path(sys.argv[1]).read_text()
+blocks = re.findall(r"^```\n(.*?)^```\n", md, flags=re.S | re.M)
+assert len(blocks) == 1, len(blocks)
+block = blocks[0]
+assert hashlib.sha256(block.encode()).hexdigest() == "85070631cf1f913ff148f50d7a28e2bfc59a7bbcadec39b19df670eb1c29ac61"
+first, _, rest = block.partition("\n")
+assert first.startswith("cd ~/symbiont-os && python3 -I -c ") and rest.endswith("\nPY\n")
+src = rest[: -len("PY\n")]
+before = src
+
+
+def sub(old, new):
+    global src
+    assert src.count(old) == 1, (src.count(old), old[:70])
+    src = src.replace(old, new)
+
+
+# --- 1. back to a template --------------------------------------------------------------------
+sub(
+    'BRANCH, BASE, HEAD_EXPECTED = "task/T05", "883c0cb686f6d62121f8fff07d05150c0eb79d96", "3f1b1b6d8749eda46d26ba59464d690d635b1276"\n',
+    'BRANCH, BASE, HEAD_EXPECTED = "@BRANCH@", "@BASE@", "@HEAD@"\n',
+)
+sub('PUSHED = ""\n', 'PUSHED = "@PUSHED@"\n')
+sub('IGNORE_EXPECTED = ""\n', 'IGNORE_EXPECTED = "@IGNORE@"\n')
+sub(
+    'PR_BODY, PR_BODY_REQUIRED = pathlib.Path("~/symbiont-archive/t05-pr-body.md").expanduser(), True\n',
+    'PR_BODY, PR_BODY_REQUIRED = pathlib.Path("@PRBODY@").expanduser(), True\n',
+)
+sub('archive = home / "symbiont-archive" / "t05-fetched"\n', 'archive = home / "symbiont-archive" / "@ARCHIVE@"\n')
+sub(
+    'LOGIN, HOST, ADDR, KEYFILE, SSID = "<login>", "<host name>", "<router-side address>", "<name of the key file>", "<name of the Wi-Fi network>"\n',
+    'LOGIN, HOST, ADDR, KEYFILE, SSID = "@LOGIN@", "@HOST@", "@ADDR@", "@KEYFILE@", "@SSID@"\n',
+)
+sub('ALLOWED_MACS = (b"52:54:00:00:01:01", b"52:54:00:00:02:01", )\n', "ALLOWED_MACS = (@MACS@)\n")
+sub('TESTED = "caee9da62184a010"\n', 'TESTED = "@TESTED@"\n')
+
+# --- 2. the third version (make_t05_v3.py.txt) --------------------------------------------------
+sub("ALLOWED_MACS = (@MACS@)\n", "ALLOWED_MACS = (@MACS@)\nALLOWED_V4 = (@V4S@)\n")
+sub(
+    "            if not kept4(a):\n                found.append((V4N, m.group(1), m.start(), int(a) >> 8))\n",
+    "            if not kept4(a) and m.group(1) not in ALLOWED_V4:\n                found.append((V4N, m.group(1), m.start(), int(a) >> 8))\n",
+)
+sub(
+    """print(f"host keys of the installed system read from the qube's known hosts, searched by value: {len(SYSTEM_FPS)}")\n""",
+    """print(f"host keys of the installed system read from the qube's known hosts, searched by value: {len(SYSTEM_FPS)}")\n"""
+    """print(f"allowed by name, each after the thread's judgement: {len(ALLOWED_MACS)} hardware addresses, {len(ALLOWED_V4)} addresses")\n""",
+)
+sub(
+    """    and names_of(b"link/ether " + far_mac + b" brd ff:ff:ff:ff:ff:ff") == [MACN]\n""",
+    """    and names_of(b"link/ether " + far_mac + b" brd ff:ff:ff:ff:ff:ff") == [MACN]\n"""
+    """    and all(names_of(b"link/ether " + t + b" brd ff:ff:ff:ff:ff:ff") == [] for t in ALLOWED_MACS)\n"""
+    """    and all(names_of(b"nameserver " + t + b"\\n") == [] for t in ALLOWED_V4)\n""",
+)
+
+# --- 3. T06: the names under the archive's documents/ (erratum (k)) -----------------------------
+sub(
+    'archive = home / "symbiont-archive" / "@ARCHIVE@"\n',
+    'archive = home / "symbiont-archive" / "@ARCHIVE@"\n'
+    'DOCS = home / "symbiont-archive" / "@CAPTURE@" / "documents"\n',
+)
+sub(
+    "main_holds, main_nets = set(), set()\n",
+    "main_holds, main_nets = set(), set()\n"
+    'UPLOAD_PREFIX = re.compile(r"^[0-9A-Fa-f]{8}(?:-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}[_-]")\n'
+    'EDGE = (rb"(?<![0-9A-Za-z\\x80-\\xff])", rb"(?![0-9A-Za-z\\x80-\\xff])")\n'
+    "def doc_patterns(name):\n"
+    '    name = UPLOAD_PREFIX.sub("", name)\n'
+    '    stem = name.rsplit(".", 1)[0] if "." in name[1:] else name\n'
+    '    parts = [t for t in re.split(r"[^0-9A-Za-z\\u0080-\\uffff]+", stem) if t]\n'
+    "    found = []\n"
+    "    if len(name) >= 5:\n"
+    "        found.append(EDGE[0] + re.escape(os.fsencode(name)) + EDGE[1])\n"
+    "    if len(parts) >= 2 and sum(len(t) for t in parts) >= 10:\n"
+    '        found.append(EDGE[0] + rb"[^0-9A-Za-z\\x80-\\xff]{0,3}".join(re.escape(os.fsencode(t)) for t in parts) + EDGE[1])\n'
+    "    elif len(stem) >= 8:\n"
+    "        found.append(EDGE[0] + re.escape(os.fsencode(stem)) + EDGE[1])\n"
+    "    return found\n"
+    "doc_files = sorted(p for p in DOCS.rglob(\"*\") if p.is_file()) if DOCS.is_dir() else []\n"
+    "doc_pats = {}\n"
+    "for p in doc_files:\n"
+    "    for pat in doc_patterns(p.name):\n"
+    "        doc_pats.setdefault(pat, re.compile(pat, re.I))\n"
+    "doc_held = set()\n",
+)
+sub(
+    "for _, _, body in read_objects(main_blobs):\n"
+    "    for name, tok, _, net24 in shapes(body, True):\n"
+    "        main_holds.add((name, tok))\n"
+    "        main_nets.update(() if net24 is None else (net24,))\n",
+    "for _, _, body in read_objects(main_blobs):\n"
+    "    for name, tok, _, net24 in shapes(body, True):\n"
+    "        main_holds.add((name, tok))\n"
+    "        main_nets.update(() if net24 is None else (net24,))\n"
+    "    doc_held.update(pat for pat, rx in doc_pats.items() if pat not in doc_held and rx.search(body))\n"
+    'main_paths = git("ls-tree", "-r", "--name-only", "-z", BASE)\n'
+    "doc_held.update(pat for pat, rx in doc_pats.items() if rx.search(main_paths))\n"
+    "doc_search = [rx for pat, rx in sorted(doc_pats.items()) if pat not in doc_held]\n"
+    'DOCN = "a name under documents/ of the capture archive"\n',
+)
+sub(
+    "def shown(name):\n"
+    '    return name if not any(p.search(os.fsencode(name)) for p in value_pats.values()) else "<name withheld>"\n',
+    "def shown(name):\n"
+    '    return name if not any(p.search(os.fsencode(name)) for p in [*value_pats.values(), *doc_search]) else "<name withheld>"\n',
+)
+sub(
+    "    if values:\n"
+    "        for name, pat in value_pats.items():\n"
+    "            n = len(pat.findall(data)) if not only or name in only else 0\n"
+    "            if n:\n"
+    '                hits.append(f"  hit: {name} x{n} in {where}")\n',
+    "    if values:\n"
+    "        for name, pat in value_pats.items():\n"
+    "            n = len(pat.findall(data)) if not only or name in only else 0\n"
+    "            if n:\n"
+    '                hits.append(f"  hit: {name} x{n} in {where}")\n'
+    "        if not only:\n"
+    "            places = sorted(data.count(b\"\\n\", 0, m.start()) + 1 for rx in doc_search for m in rx.finditer(data))\n"
+    "            if places:\n"
+    '                hits.append(f"  hit: {DOCN} x{len(places)} in {where}, first at line {places[0]}")\n',
+)
+sub(
+    """print(f"host keys of the installed system read from the qube's known hosts, searched by value: {len(SYSTEM_FPS)}")\n""",
+    """print(f"host keys of the installed system read from the qube's known hosts, searched by value: {len(SYSTEM_FPS)}")\n"""
+    """print(f"names under documents/ of the capture archive, searched by value and never printed: {len(doc_files)} files, {len(doc_search)} patterns, {len(doc_held)} more left out because {base_shown} holds them")\n""",
+)
+sub(
+    "if not afiles:\n"
+    '    problems.append("no archive files found")\n',
+    "if not afiles:\n"
+    '    problems.append("no archive files found")\n'
+    "if not doc_files:\n"
+    '    problems.append("no file found under documents/ of the capture archive: its names were not searched")\n',
+)
+sub(
+    '    and names_of(b"-----BEGIN OPENSSH PRIVATE" + b" KEY-----") == [PRIV]\n',
+    '    and names_of(b"-----BEGIN OPENSSH PRIVATE" + b" KEY-----") == [PRIV]\n'
+    '    and [re.compile(p, re.I).search(t) is not None for p in doc_patterns("0f8fad5b-d9cb-469f-a165-70867728950e_Made Up Lecture-Notes 07.pdf")\n'
+    '         for t in (b"see made_up_lecture notes 07 there", b"file Made Up Lecture-Notes 07.pdf.", b"made up lecture notes 070", b"unmade up lecture notes 07")]\n'
+    "        == [False, True, False, False, True, True, False, False]\n"
+    '    and doc_patterns("a.md") == [] and len(doc_patterns("notes.txt")) == 1 and len(doc_patterns("Thermodynamik.pdf")) == 2\n',
+)
+
+# --- what must not have changed -----------------------------------------------------------------
+for start, end in (("GL = re.compile(", "DOC4 = [ipaddress.ip_network(n)"), ("def entropy(t):", "def read_ignore(rev):")):
+    assert src[src.index(start) : src.index(end)] == before[before.index(start) : before.index(end)], start
+for line in before.splitlines():
+    if re.match(r"^(TOKEN|CHAT_ID|HEXONLY|FPRINT|PUBKEY|PRIVKEY|MAC|V6|ROUTE|V4|UUID|SIGNATURE|HUNK) = ", line):
+        assert src.count(line + "\n") == 1, line[:40]
+assert "@TESTED@" in src and "@HEAD@" in src
+pathlib.Path(sys.argv[2]).write_text(src)
+print("written", sys.argv[2], len(src.encode()), "bytes,", src.count("\n"), "lines; the shapes, the scanner's rule and its data are the second version's")

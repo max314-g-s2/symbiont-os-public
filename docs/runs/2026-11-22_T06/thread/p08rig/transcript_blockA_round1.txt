@@ -1,0 +1,51 @@
+(a) the rig as the box should be: the router-side alias names the box's router-side address
+    LAN 3000: 401 with the Basic challenge
+    LAN 3001: 401 with the Basic challenge
+    LAN 5000: refused
+    router side 22 (control): CONNECTED
+    router side 3000: no answer
+    router side 3001: no answer
+    router side 5000: no answer
+    RESULT: pass
+(b) the filter opened by hand for port 3000 on the router's side (a fault to find): no listener there, so the box refuses
+    LAN 3000: 401 with the Basic challenge
+    LAN 3001: 401 with the Basic challenge
+    LAN 5000: refused
+    router side 22 (control): CONNECTED
+    router side 3000: refused
+    router side 3001: no answer
+    router side 5000: no answer
+    RESULT: pass
+(c) a listener on the router-side address and the filter open for it (a published port, the fault the step exists for)
+    LAN 3000: 401 with the Basic challenge
+    LAN 3001: 401 with the Basic challenge
+    LAN 5000: refused
+    router side 22 (control): CONNECTED
+    router side 3000: no answer
+    router side 3001: CONNECTED
+    router side 5000: no answer
+    RESULT: FAIL
+(d) the control does not answer (the router-side path is down)
+    LAN 3000: 401 with the Basic challenge
+    LAN 3001: 401 with the Basic challenge
+    LAN 5000: refused
+    router side 22 (control): no answer
+    router side 3000: no answer
+    router side 3001: no answer
+    router side 5000: no answer
+    RESULT: NO CONTROL
+(e) the alias names the LAN address
+    LAN 3000: 401 with the Basic challenge
+    LAN 3001: 401 with the Basic challenge
+    LAN 5000: refused
+    problem: no router-side address in the qube's SSH configuration
+    RESULT: NOT SHOWN
+(f) the Vault's stand-in is gone (a stack that is starting)
+    LAN 3000: no answer (ConnectionResetError)
+    LAN 3001: 401 with the Basic challenge
+    LAN 5000: refused
+    router side 22 (control): CONNECTED
+    router side 3000: no answer
+    router side 3001: no answer
+    router side 5000: no answer
+    RESULT: FAIL

@@ -1,0 +1,51 @@
+## the login bed; the T06 thread's workspace, 2026-11-21T21:41:23Z; Docker 29.1.3, compose 2.40.3+ds1-0ubuntu1~24.04.1
+images: 
+nginx: nginx version: nginx/1.30.7; configuration nginx_draft.conf, sha256 9b5e6e65c63e23d4; login file made with: openssl passwd -6 -stdin (OpenSSL 3.0.13)
+## a fresh instance: the volume removed, the stack started again
+health 200 through nginx after 22 s at most
+ok   no credentials: 401, challenge 'Basic realm="Vault"', server header 'nginx'
+ok   wrong password: 401
+ok   wrong name: 401
+ok   the pair: the page: 200, 14278 bytes
+ok   the page's configuration before any user: 200, name 'Vault (Open WebUI)', version '0.13.4', auth_trusted_header True, auth True, enable_signup True, onboarding True
+ok   the first sign-in makes the admin: 200, role 'admin', address equals <name>@vault.invalid: True, name field 'ada@vault.invalid', token of 441 characters, cookie set: True, cookie attributes ['httponly', 'max-age', 'path', 'samesite']
+ok   the session route with the token alone, no Basic: 200
+ok   an admin route with the token alone: 200, users 1
+ok   the session route with the token as a cookie, no Basic: 200
+ok   sign-up after the first admin: enable_signup False
+ok   a sign-up request is refused: 403, {'detail': 'You do not have permission to access this resource. Please contact y
+ok   a second sign-in is the same user: 200
+-- D88: made-up credentials
+ok   a made-up Bearer token on a route that needs no user: 401, answered by 'nginx', body starts b'<html>\r\n<head><title>401 Autho'
+ok   a made-up token cookie: 401
+ok   the same route with nothing: 401
+ok   sign-in with a made-up token and a trusted header of the client's own: 401
+ok   sign-in with a live session, a wrong Basic pair for another name and a header of the client's own: 401, 
+ok   a live session beside a wrong Basic pair for another name stays the session's user: 200
+ok   the pair with a trusted header of the client's own signs in the pair's name: 200
+ok   users after all of it: 1
+-- the WebSocket handshake of the page
+ok   handshake with nothing: HTTP/1.1 401 Unauthorized
+ok   handshake with the pair: HTTP/1.1 101 Switching Protocols
+ok   handshake with the token cookie alone: HTTP/1.1 101 Switching Protocols
+ok   handshake with a made-up cookie: HTTP/1.1 401 Unauthorized
+RESULT: pass (24 of 24)
+## the page in a headless Chromium (159.0.8154.6)
+mode pair: first response navigation ended: TimeoutError Page.goto: Timeout 90000ms exceeded.
+  requests: {"total": 227, "bearer": 15, "basic": 0, "neither": 212} | WebSockets opened: 1 ['ws/socket.io/?EIO=4&transport=websocket']
+  responses of 400 and above: 1 [(401, 'GET', '/api/version', 'Bearer of 9 characters', 'fetch')]
+  the page: {"url": "/", "title": "Vault (Open WebUI)", "password_inputs": 0, "email_inputs": 0, "chat_input": true, "token_stored": true} | cookies: ['token']
+  buttons: ['Open Sidebar', 'Search', 'User menu', 'Notifications', 'Open Sidebar', 'Search\nCtrl+K', 'Folders', 'New Folder', 'Chats', 'More', 'ada@vault.invalid', 'New Chat', 'Tabs', 'Get information on  in the UI']
+  text: Skip to main content Vault (Open WebUI) New Chat Ctrl+Shift+O Search Ctrl+K Notes Workspace Folders Chats ada@vault.invalid Hello, ada@vault.invalid Select a model Suggested Help me study vocabulary for a college entrance exam Give me ideas for what to do with
+mode none: first response 401
+  requests: {"total": 1, "bearer": 0, "basic": 0, "neither": 1} | WebSockets opened: 0 []
+  responses of 400 and above: 1 [(401, 'GET', '/', 'no Authorization header', 'document')]
+  the page: {"url": "/", "title": "401 Authorization Required", "password_inputs": 0, "email_inputs": 0, "chat_input": false, "token_stored": false} | cookies: []
+  buttons: []
+  text: 401 Authorization Required nginx
+mode wrong: first response 401
+  requests: {"total": 1, "bearer": 0, "basic": 0, "neither": 1} | WebSockets opened: 0 []
+  responses of 400 and above: 1 [(401, 'GET', '/', 'no Authorization header', 'document')]
+  the page: {"url": "/", "title": "401 Authorization Required", "password_inputs": 0, "email_inputs": 0, "chat_input": false, "token_stored": false} | cookies: []
+  buttons: []
+  text: 401 Authorization Required nginx

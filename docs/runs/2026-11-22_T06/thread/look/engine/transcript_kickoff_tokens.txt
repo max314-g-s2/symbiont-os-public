@@ -1,0 +1,15 @@
+tokens by the tokeniser of the manifest's Qwen3 0.6B model (files as on main at c99d87b):
+  docs/prompts/T06_claude_code.md: 1735 words, 10314 characters, 2700 tokens
+  docs/prompts/T06_companion.md: 507 words, 2872 characters, 753 tokens
+  docs/handoffs/handoff_2026-11-21_T06.md: 4781 words, 27790 characters, 7157 tokens
+  CLAUDE.md: 946 words, 6005 characters, 1519 tokens
+  docs/STATUS.md: 2574 words, 13697 characters, 4508 tokens
+  docs/qc_checklist.md: 2200 words, 13226 characters, 3263 tokens
+  docs/spec.md: 6202 words, 39692 characters, 10633 tokens
+  docs/decision_log.md: 40431 words, 244647 characters, 74621 tokens
+  docs/reference.md: 15952 words, 104156 characters, 37195 tokens
+  the session's approved plan and two of the thread's texts: plan_round3.md: 30928 tokens
+  the session's approved plan and two of the thread's texts: revision_round1.md: 4939 tokens
+  the session's approved plan and two of the thread's texts: revision_after_approval_R16.md: 1291 tokens
+the code session's kick-off alone: 2700 | with CLAUDE.md, STATUS and the handoff it has to read first: 15884
+the companion thread's kick-off alone: 753 | with STATUS, the handoff and the checklist it has to read first (the expectations file not counted): 15681

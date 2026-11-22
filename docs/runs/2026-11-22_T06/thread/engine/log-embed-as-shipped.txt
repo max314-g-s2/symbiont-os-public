@@ -1,0 +1,20 @@
+0.00.018.815 I srv  llama_server: initializing ...
+0.00.148.583 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.148.600 W srv  server_prepa: embeddings enabled with n_batch (2048) > n_ubatch (512)
+0.00.148.600 W srv  server_prepa: setting n_batch = n_ubatch = 512 to avoid assertion failure
+0.00.154.045 I srv  init_listene: The UI is disabled
+0.00.154.060 I srv  init_listene: Use --ui/--no-ui (or deprecated --webui/--no-webui) to enable/disable
+0.00.158.125 I srv    load_model: loading model '/home/claude/t06-thread/engine/Qwen3-Embedding-0.6B-Q8_0.gguf'
+0.00.586.364 W load: control-looking token: 128247 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.04.092.704 I cmn          init: llama threadpool init, n_threads = 2
+0.04.093.141 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+0.04.321.090 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+0.04.446.591 I srv    load_model: initializing, n_slots = 4, n_ctx_slot = 8192, kv_unified = 'true'
+0.04.446.718 W srv          init: --cache-idle-slots requires --cache-ram, disabling
+0.04.472.133 I srv  server_run_i: model loaded
+0.04.472.152 I srv  server_on_li: listening on http://127.0.0.1:18082
+0.04.992.185 I slot get_availabl: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+0.04.992.217 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+0.10.296.467 I slot print_timing: id  0 | task 0 | prompt processing, n_tokens =   1024, progress = 1.00, t =   5.30 s / 193.06 tokens per second
+0.10.350.866 I slot      release: id  0 | task 0 | stop processing: n_tokens = 1025, truncated = 0
+0.10.383.415 I srv    operator(): operator(): cleaning up before exit...

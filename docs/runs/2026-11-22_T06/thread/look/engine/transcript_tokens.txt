@@ -1,0 +1,12 @@
+counted with the tokeniser of the Qwen3 0.6B model of the manifest (the chat model's own is not in this workspace):
+  the 39 tool specifications of the replica's Studio, as compact JSON: 27087 bytes, 5852 tokens; as indented JSON: 8833 tokens
+  the system prompt of the profiles: 495 characters, 100 tokens; the question 'What is 17 times 3?': 9 tokens
+  by group (specs, tokens): {'knowledge and files': (8, 1196), 'memory': (8, 1008), 'calendar': (4, 833), 'automations': (5, 804), 'notes': (4, 710), 'other': (3, 512), 'chats and users': (3, 341), 'tasks': (2, 246), 'time': (2, 239)}
+  requests_K0/005.json: 1708 bytes, about 384 tokens of messages and tool specifications, max_tokens 1000
+  requests_K0/006.json: 27710 bytes, about 5977 tokens of messages and tool specifications, max_tokens None
+  requests_K0/007.json: 2093 bytes, about 444 tokens of messages and tool specifications, max_tokens None
+  requests_K0/008.json: 1393 bytes, about 316 tokens of messages and tool specifications, max_tokens None
+  requests_K2/013.json: 1708 bytes, about 384 tokens of messages and tool specifications, max_tokens 1000
+  requests_K2/014.json: 617 bytes, about 125 tokens of messages and tool specifications, max_tokens None
+  requests_K2/015.json: 2093 bytes, about 444 tokens of messages and tool specifications, max_tokens None
+  requests_K2/016.json: 1393 bytes, about 316 tokens of messages and tool specifications, max_tokens None

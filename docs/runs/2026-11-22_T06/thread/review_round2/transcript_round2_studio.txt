@@ -1,0 +1,57 @@
+## round 2: the revised plan's Studio stack, assembled as section 6.5 describes it; 2026-11-21T23:40:42Z
+nginx file sha256 4f24d499205cf03e; compose assembled sha256 16cbbb637d09423d; SearXNG's settings sha256 416a929122006b92
+adaptations of the bed: the Studio VM's address 192.168.200.2 and its gateway's are this machine's; SearXNG listens on IPv4 (GRANIAN_HOST, this kernel has no IPv6); SearXNG's engines have no way to the internet from here
+docker compose config -q: exit 0
+up: exit 0, 42 s
+docling running healthy 5001/tcp, 8080/tcp
+nginx running healthy 192.168.200.2:3001->80/tcp
+open-webui running healthy 8080/tcp
+searxng running  8080/tcp
+valkey running healthy 6379/tcp
+symbiont_webui: internal true; holds symbiont-nginx-1 symbiont-open-webui-1 
+symbiont_convert: internal true; holds symbiont-docling-1 symbiont-nginx-1 
+symbiont_cache: internal true; holds symbiont-valkey-1 symbiont-searxng-1 
+symbiont_edge: internal false; holds symbiont-nginx-1 symbiont-searxng-1 
+## the first request
+sign-in inside the container: 200; role 'admin'; address is <user>@<domain>: True; name 'researcher'; token of 441 characters; detail None
+users: 1
+config: {'auth': True, 'auth_trusted_header': True, 'enable_signup': False, 'enable_login_form': False, 'enable_api_keys': False, 'enable_web_search': True, 'enable_community_sharing': False, 'enable_channels': False, 'enable_user_webhooks': False, 'enable_memories': True, 'enable_direct_connections': None, 'enable_websocket': True, 'tether': True, 'enable_version_update_check': False}
+## the 24 probes with the Studio's domain
+-- the WebSocket handshake of the page
+ok   handshake with nothing: HTTP/1.1 401 Unauthorized
+ok   handshake with the pair: HTTP/1.1 101 Switching Protocols
+ok   handshake with the token cookie alone: HTTP/1.1 101 Switching Protocols
+ok   handshake with a made-up cookie: HTTP/1.1 401 Unauthorized
+RESULT: pass (24 of 24)
+## the Studio: the search path, the isolation, Tether, the document's way
+-- from Open WebUI's container: SearXNG's way through nginx
+  GET nginx:8080/search?q=harmonic+oscillator&format=json: (200, 'application/json', b'{"query": "harmonic oscillator", "results": [], "answers": [], "corrections": [], "infobox')
+  POST nginx:8080/search: 403
+  GET nginx:8080/ : 404 | GET nginx:8080/config: 404 | GET nginx:8080/stats: 404
+  searxng:8080 straight from Open WebUI: URLError | docling:5001 straight: URLError
+-- Open WebUI's own web search (its API, with a session), SearXNG without a way to the internet here
+  POST /api/v1/retrieval/process/web/search: 404 b'{"detail":"[ERROR: No results found from web search]"}'
+  retrieval config, web: {'ENABLE_WEB_SEARCH': True, 'WEB_SEARCH_ENGINE': 'searxng', 'SEARXNG_QUERY_URL': 'http://nginx:8080/search?q=<query>', 'WEB_SEARCH_RESULT_COUNT': 3, 'BYPASS_WEB_SEARCH_WEB_LOADER': True, 'BYPASS_WEB_SEARCH_EMBEDDING_AND_RETRIEVAL': True}
+  Tether's route in the Studio: WebSocket handshake with the pair: HTTP/1.1 101 Switching Protocols | with nothing: HTTP/1.1 401 Unauthorized
+  a plain GET on it with the pair: 200
+-- nginx's log: Open WebUI's requests on SearXNG's way
+"GET /search?q=harmonic+oscillator&format=json 200
+"POST /search 403
+"GET /search?q=harmonic+oscillator+partition+function&format=json 200
+-- D91's probe from inside SearXNG's container and from Docling's
+  from searxng: the name open-webui does not resolve; sign-in at open-webui:8080 with a hand-written header: URLError; at nginx:80: 401
+  from searxng through nginx: the engine without the key 401; Docling convert route 422; SearXNG search route 200
+  from docling: the name open-webui does not resolve; sign-in at open-webui:8080 with a hand-written header: URLError; at nginx:80: 401
+  from docling through nginx: the engine without the key 401; Docling convert route 422; SearXNG search route 200
+-- the document's way in the Studio
+sign-in: 200, role 'admin'
+upload: 200 in 0.0 s; keys ['created_at', 'data', 'filename', 'hash', 'id', 'meta', 'path', 'status', 'updated_at', 'user_id']
+  status after 21 s: (200, 'completed')
+the file's extracted text: 5237 characters; holds the sentence: True; holds a LaTeX line as written: True; error field: None
+query: 200 in 13.6 s; documents returned 3; the sentence in them: True; distances [0.999, 0.962, 0.959]
+deleted: 200
+symbiont-nginx-1 5.34MiB / 7.836GiB
+symbiont-docling-1 1.147GiB / 7.836GiB
+symbiont-valkey-1 9.793MiB / 7.836GiB
+symbiont-searxng-1 139.9MiB / 7.836GiB
+symbiont-open-webui-1 748.5MiB / 7.836GiB

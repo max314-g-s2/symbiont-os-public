@@ -4,3 +4,20 @@
 # Form file:rule:line, which holds in every commit (gitleaks 8.24.3, detect/detect.go).
 docs/runs/2026-11-20_T04/commands.jsonl:generic-api-key:36
 docs/runs/2026-11-20_T04/commands.jsonl:generic-api-key:39
+# D74: twelve false positives of the rule generic-api-key in two transcripts of the T06
+# thread's plan review (rounds 2 and 3, the wholeness test of a loaded image). The flagged
+# value is the amd64 manifest digest of the pinned Valkey image, which the registry publishes
+# (stacks.PINS; row stack_pin_valkey of docs/reference.md). It stands after the container
+# name symbiont-check-valkey, whose last three letters are a keyword of the rule.
+docs/runs/2026-11-22_T06/thread/review_round2/transcript_round2_wholeness.txt:generic-api-key:6
+docs/runs/2026-11-22_T06/thread/review_round2/transcript_round2_wholeness.txt:generic-api-key:26
+docs/runs/2026-11-22_T06/thread/review_round2/transcript_round2_wholeness.txt:generic-api-key:38
+docs/runs/2026-11-22_T06/thread/review_round2/transcript_round2_wholeness.txt:generic-api-key:45
+docs/runs/2026-11-22_T06/thread/review_round2/transcript_round2_wholeness.txt:generic-api-key:49
+docs/runs/2026-11-22_T06/thread/review_round2/transcript_round2_wholeness.txt:generic-api-key:59
+docs/runs/2026-11-22_T06/thread/review_round2/transcript_round2_wholeness.txt:generic-api-key:67
+docs/runs/2026-11-22_T06/thread/review_round3/transcript_round3_wholeness.txt:generic-api-key:9
+docs/runs/2026-11-22_T06/thread/review_round3/transcript_round3_wholeness.txt:generic-api-key:16
+docs/runs/2026-11-22_T06/thread/review_round3/transcript_round3_wholeness.txt:generic-api-key:23
+docs/runs/2026-11-22_T06/thread/review_round3/transcript_round3_wholeness.txt:generic-api-key:40
+docs/runs/2026-11-22_T06/thread/review_round3/transcript_round3_wholeness.txt:generic-api-key:52

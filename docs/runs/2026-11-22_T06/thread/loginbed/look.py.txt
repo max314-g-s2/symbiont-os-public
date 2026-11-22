@@ -1,0 +1,70 @@
+#!/usr/bin/env python3
+"""T06 companion thread: what the page of the pinned Open WebUI does behind the login, seen by a
+headless Chromium in the workspace (not Max's look in the qube's browser, which is the
+validation of V7; this is a consistency check before it).
+
+The browser answers nginx's challenge with the pair, as a user who typed it into the browser's
+own dialog; it then loads the page and waits. Reported: the responses with a status of 400 or
+above, whether the page asked for a password of its own, whether the chat input is there,
+whether the page's WebSocket opened, and what the page stored. No token is printed.
+
+usage: look.py <base url> <user> <password file> <screenshot out> [none|wrong]
+"""
+
+import json
+import sys
+
+from playwright.sync_api import sync_playwright
+
+BASE, USER, PWFILE, SHOT = sys.argv[1:5]
+MODE = sys.argv[5] if len(sys.argv) > 5 else "pair"
+PASSWORD = open(PWFILE).read().strip()
+
+with sync_playwright() as p:
+    browser = p.chromium.launch()
+    creds = None if MODE == "none" else {"username": USER, "password": PASSWORD if MODE == "pair" else "wrong-" + "x" * 12}
+    ctx = browser.new_context(http_credentials=creds, viewport={"width": 1280, "height": 800})
+    page = ctx.new_page()
+    bad, sockets, requests = [], [], {"total": 0, "bearer": 0, "basic": 0, "neither": 0}
+
+    def on_response(r):
+        if r.status >= 400:
+            a = r.request.headers.get("authorization", "")
+            kind = "Bearer of %d characters" % (len(a) - 7) if a.startswith("Bearer ") else "Basic" if a.startswith("Basic ") else "no Authorization header"
+            bad.append((r.status, r.request.method, r.url.replace(BASE, "")[:70], kind, r.request.resource_type))
+
+    def on_request(r):
+        a = r.headers.get("authorization", "")
+        requests["total"] += 1
+        requests["bearer" if a.startswith("Bearer ") else "basic" if a.startswith("Basic ") else "neither"] += 1
+
+    page.on("response", on_response)
+    page.on("request", on_request)
+    page.on("websocket", lambda ws: sockets.append(ws.url.replace("ws://", "").split("/", 1)[1][:40]))
+    try:
+        resp = page.goto(BASE + "/", wait_until="networkidle", timeout=90000)
+        first = resp.status if resp else None
+    except Exception as e:  # a refused challenge ends the navigation
+        first = "navigation ended: " + type(e).__name__ + " " + str(e).splitlines()[0][:80]
+    page.wait_for_timeout(6000)
+    info = page.evaluate(
+        """() => ({
+            url: location.pathname,
+            title: document.title,
+            password_inputs: document.querySelectorAll('input[type=password]').length,
+            email_inputs: document.querySelectorAll('input[type=email], input[autocomplete=email]').length,
+            chat_input: !!document.querySelector('#chat-input, [id^=chat-input], textarea[placeholder]'),
+            buttons: Array.from(document.querySelectorAll('button')).map(b => (b.innerText || b.getAttribute('aria-label') || '').trim()).filter(Boolean).slice(0, 14),
+            text: document.body ? document.body.innerText.replace(/\\s+/g, ' ').slice(0, 260) : '',
+            token_stored: !!localStorage.token,
+        })"""
+    )
+    cookies = sorted(c["name"] for c in ctx.cookies())
+    page.screenshot(path=SHOT)
+    print(f"mode {MODE}: first response {first}")
+    print("  requests:", json.dumps(requests), "| WebSockets opened:", len(sockets), sockets[:2])
+    print("  responses of 400 and above:", len(bad), sorted(set(bad))[:8])
+    print("  the page:", json.dumps({k: info[k] for k in ("url", "title", "password_inputs", "email_inputs", "chat_input", "token_stored")}), "| cookies:", cookies)
+    print("  buttons:", info["buttons"])
+    print("  text:", info["text"])
+    browser.close()

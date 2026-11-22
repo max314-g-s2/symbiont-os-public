@@ -1,0 +1,124 @@
+#!/usr/bin/env python3
+"""T06 companion thread: the login in front of the pinned Open WebUI, probed through nginx.
+
+What acceptance items 4 and 5 ask, what V7 and C4 ask of the backend, and what D88 adds: the
+session check, the trusted header only from a checked name, and three made-up credentials.
+Prints verdicts, status codes and counts; never a token, a hash or a password.
+
+usage: probe_login.py <host> <port> <user> <password file> <domain>
+"""
+
+import base64
+import http.client
+import json
+import os
+import socket
+import sys
+
+HOST, PORT, USER, PWFILE, DOMAIN = sys.argv[1], int(sys.argv[2]), sys.argv[3], sys.argv[4], sys.argv[5]
+PASSWORD = open(PWFILE).read().strip()
+HEADER = "X-Symbiont-Email"
+
+
+def basic(user, password):
+    return "Basic " + base64.b64encode(f"{user}:{password}".encode()).decode()
+
+
+def call(method, path, headers=None, body=None):
+    c = http.client.HTTPConnection(HOST, PORT, timeout=60)
+    h = dict(headers or {})
+    data = None
+    if body is not None:
+        data = json.dumps(body).encode()
+        h["Content-Type"] = "application/json"
+    c.request(method, path, body=data, headers=h)
+    r = c.getresponse()
+    raw = r.read()
+    try:
+        parsed = json.loads(raw)
+    except ValueError:
+        parsed = None
+    return r.status, {k.lower(): v for k, v in r.getheaders()}, parsed, raw
+
+
+def line(label, verdict, detail=""):
+    print(f"{'ok  ' if verdict else 'FAIL'} {label}{': ' + detail if detail else ''}")
+    return verdict
+
+
+GOOD = {"Authorization": basic(USER, PASSWORD)}
+results = []
+
+s, h, _, _ = call("GET", "/")
+results.append(line("no credentials", s == 401 and h.get("www-authenticate", "").startswith("Basic"), f"{s}, challenge {h.get('www-authenticate', '-')!r}, server header {h.get('server', '-')!r}"))
+s, h, _, _ = call("GET", "/", {"Authorization": basic(USER, "wrong-" + "x" * 12)})
+results.append(line("wrong password", s == 401, str(s)))
+s, h, _, _ = call("GET", "/", {"Authorization": basic("nobody", PASSWORD)})
+results.append(line("wrong name", s == 401, str(s)))
+s, h, _, raw = call("GET", "/", GOOD)
+results.append(line("the pair: the page", s == 200 and b"<html" in raw[:400].lower(), f"{s}, {len(raw)} bytes"))
+
+s, _, cfg, _ = call("GET", "/api/config", GOOD)
+feat = (cfg or {}).get("features", {})
+results.append(line("the page's configuration before any user", s == 200 and feat.get("auth_trusted_header") is True,
+                    f"{s}, name {cfg.get('name')!r}, version {cfg.get('version')!r}, auth_trusted_header {feat.get('auth_trusted_header')}, auth {feat.get('auth')}, enable_signup {feat.get('enable_signup')}, onboarding {cfg.get('onboarding')}"))
+
+s, h, me, _ = call("POST", "/api/v1/auths/signin", GOOD, {"email": "", "password": ""})
+token = (me or {}).get("token", "")
+cookie = h.get("set-cookie", "")
+results.append(line("the first sign-in makes the admin", s == 200 and me.get("role") == "admin" and me.get("email") == f"{USER}@{DOMAIN}",
+                    f"{s}, role {me.get('role') if me else None!r}, address equals <name>@{DOMAIN}: {bool(me) and me.get('email') == f'{USER}@{DOMAIN}'}, name field {me.get('name') if me else None!r}, token of {len(token)} characters, cookie set: {cookie.startswith('token=')}, cookie attributes {sorted(p.strip().split('=')[0].lower() for p in cookie.split(';')[1:])}"))
+uid = (me or {}).get("id")
+
+BEARER = {"Authorization": "Bearer " + token}
+s, _, who, _ = call("GET", "/api/v1/auths/", BEARER)
+results.append(line("the session route with the token alone, no Basic", s == 200 and who.get("id") == uid, str(s)))
+s, _, users, _ = call("GET", "/api/v1/users/?page=1", BEARER)
+total = (users or {}).get("total") if isinstance(users, dict) else None
+results.append(line("an admin route with the token alone", s == 200, f"{s}, users {total}"))
+s, _, _, _ = call("GET", "/api/v1/auths/", {"Cookie": "token=" + token})
+results.append(line("the session route with the token as a cookie, no Basic", s == 200, str(s)))
+
+s, _, cfg2, _ = call("GET", "/api/config", GOOD)
+results.append(line("sign-up after the first admin", s == 200 and cfg2["features"].get("enable_signup") is False, f"enable_signup {cfg2['features'].get('enable_signup')}"))
+s, _, body, _ = call("POST", "/api/v1/auths/signup", GOOD, {"name": "second", "email": f"second@{DOMAIN}", "password": "x" * 16})
+results.append(line("a sign-up request is refused", s in (400, 403), f"{s}, {str(body)[:80]}"))
+s, _, me2, _ = call("POST", "/api/v1/auths/signin", GOOD, {"email": "", "password": ""})
+results.append(line("a second sign-in is the same user", s == 200 and me2.get("id") == uid and me2.get("role") == "admin", str(s)))
+
+print("-- D88: made-up credentials")
+s, h, _, raw = call("GET", "/api/config", {"Authorization": "Bearer made-up-token-0000000000000000"})
+results.append(line("a made-up Bearer token on a route that needs no user", s == 401, f"{s}, answered by {h.get('server', '-')!r}, body starts {raw[:30]!r}"))
+s, h, _, _ = call("GET", "/api/config", {"Cookie": "token=made-up-token-0000000000000000"})
+results.append(line("a made-up token cookie", s == 401, str(s)))
+s, _, _, _ = call("GET", "/api/config")
+results.append(line("the same route with nothing", s == 401, str(s)))
+s, _, body, _ = call("POST", "/api/v1/auths/signin", {"Authorization": "Bearer made-up-token-0000000000000000", HEADER: f"mallory@{DOMAIN}"}, {"email": "", "password": ""})
+results.append(line("sign-in with a made-up token and a trusted header of the client's own", s == 401, str(s)))
+s, _, body, _ = call("POST", "/api/v1/auths/signin", {"Cookie": "token=" + token, "Authorization": basic("mallory", "wrong-" + "x" * 12), HEADER: f"mallory@{DOMAIN}"}, {"email": "", "password": ""})
+results.append(line("sign-in with a live session, a wrong Basic pair for another name and a header of the client's own", s == 401, f"{s}, {str(body)[:60] if body else ''}"))
+s, _, body, _ = call("GET", "/api/v1/auths/", {"Cookie": "token=" + token, "Authorization": basic("mallory", "wrong-" + "x" * 12), HEADER: f"mallory@{DOMAIN}"})
+results.append(line("a live session beside a wrong Basic pair for another name stays the session's user", s == 200 and body.get("id") == uid, f"{s}"))
+s, _, body, _ = call("POST", "/api/v1/auths/signin", dict(GOOD, **{HEADER: f"mallory@{DOMAIN}"}), {"email": "", "password": ""})
+results.append(line("the pair with a trusted header of the client's own signs in the pair's name", s == 200 and body.get("id") == uid, f"{s}"))
+s, _, users, _ = call("GET", "/api/v1/users/?page=1", BEARER)
+total = (users or {}).get("total") if isinstance(users, dict) else None
+results.append(line("users after all of it", total == 1, f"{total}"))
+
+
+def handshake(headers):
+    key = base64.b64encode(os.urandom(16)).decode()
+    req = "GET /ws/socket.io/?EIO=4&transport=websocket HTTP/1.1\r\nHost: %s:%d\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: %s\r\nSec-WebSocket-Version: 13\r\n" % (HOST, PORT, key)
+    req += "".join(f"{k}: {v}\r\n" for k, v in headers.items()) + "\r\n"
+    with socket.create_connection((HOST, PORT), timeout=20) as sk:
+        sk.sendall(req.encode())
+        first = sk.recv(200).split(b"\r\n")[0].decode(errors="replace")
+    return first
+
+
+print("-- the WebSocket handshake of the page")
+for label, hd, want in (("with nothing", {}, "401"), ("with the pair", GOOD, "101"), ("with the token cookie alone", {"Cookie": "token=" + token}, "101"), ("with a made-up cookie", {"Cookie": "token=made-up"}, "401")):
+    first = handshake(hd)
+    results.append(line(f"handshake {label}", f" {want} " in first, first))
+
+print(f"RESULT: {'pass' if all(results) else 'FAIL'} ({sum(results)} of {len(results)})")

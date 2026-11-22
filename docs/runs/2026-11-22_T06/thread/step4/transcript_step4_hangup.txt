@@ -1,0 +1,2 @@
+after block B, the terminal open: the clearing job is alive: yes; a paste: answered, 23 characters
+after the terminal was closed: the clearing job is alive: no; a paste: answered, 23 characters

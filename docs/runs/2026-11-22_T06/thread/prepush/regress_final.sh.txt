@@ -1,0 +1,27 @@
+#!/bin/bash
+# T06 companion thread, workspace only: the check before the push, with the guard for zero host keys,
+# and for another count than T05's check read, on the stand-ins. Usage: regress_final.sh <private dir>. Holds no value; the fill reads the values file.
+# The wrapper lets the stand-in's own SSH configuration be read (ssh takes the home of the passwd entry,
+# not $HOME), so that the host key path runs: three keys per stand-in (one made by standin.py, two added for this test).
+P=$1; T=$(dirname "$(readlink -f "$0")")
+BASE_REAL=e37d7bf3d4f6166b43377515ce06489134be4980
+mkdir -p "$P/fakebin" "$P/fakebin1"
+printf '#!/bin/sh\nexec /usr/bin/ssh -F "$HOME/.ssh/config" -o UserKnownHostsFile="$HOME/.ssh/known_hosts_box" "$@"\n' > "$P/fakebin/ssh"; chmod +x "$P/fakebin/ssh"
+run() { # name standin base alphas head-or-empty path-prefix
+  local name=$1 home=$P/$2/home base=$3 alphas=$4 head=$5 prefix=$6
+  [ -n "$head" ] || head=$(git -C "$home/symbiont-os" rev-parse HEAD)
+  python3 -I "$T/fill_t06.py" "$T/t06_template.py.txt" "$P/g_$name.sh" "$P/values.env" BRANCH=task/T06 BASE=$base PUSHED= 'PRBODY=~/symbiont-archive/t06-pr-body.md' ARCHIVE=t06-fetched CAPTURE=reference-build-2026-11-18-run2 MACS= V4S= ALPHAS=$alphas HOSTKEYS=3 HEAD=$head > "$P/g_$name.fill" || { echo "$name: the fill failed"; return; }
+  (cd / && env -i HOME="$home" PATH=$prefix/usr/local/bin:/usr/bin:/bin bash "$P/g_$name.sh" > "$P/g_$name.out" 2>&1); local rc=$?
+  echo "== $name: exit $rc | $(tail -1 "$P/g_$name.out") | hits $(grep -c '^  hit:' "$P/g_$name.out") problems $(grep -c '^  problem:' "$P/g_$name.out") candidates $(grep -c '^  candidate' "$P/g_$name.out") | $(grep '^host keys' "$P/g_$name.out" | sed 's/.*searched by value: /host keys /') | $(python3 -I "$P/check_values.py" "$P/g_$name.out" | tail -1)"
+}
+base_of() { git -C "$P/$1/home/symbiont-os" merge-base main task/T06; }
+W=$P/fakebin:
+run clean        standin-clean   "$(base_of standin-clean)"   a58bba2cc561bddb "" "$W"
+run planted      standin-planted "$(base_of standin-planted)" a58bba2cc561bddb "" "$W"
+run alpha_no     standin-alpha   "$(base_of standin-alpha)"   ""               "" "$W"
+run alpha_yes    standin-alpha   "$(base_of standin-alpha)"   a58bba2cc561bddb "" "$W"
+run final_own    standin-final   $BASE_REAL                    a58bba2cc561bddb "" "$W"
+run final_max    standin-final   $BASE_REAL                    a58bba2cc561bddb 34d1d46efa5e9b7d1a0740b78db02cb607050777 "$W"
+run final_nokeys standin-final   $BASE_REAL                    a58bba2cc561bddb "" ""
+printf '#!/bin/sh\nexec /usr/bin/ssh -F "$HOME/.ssh/config" -o UserKnownHostsFile="$HOME/.ssh/known_hosts_one" "$@"\n' > "$P/fakebin1/ssh"; chmod +x "$P/fakebin1/ssh"
+run final_onekey standin-final   $BASE_REAL                    a58bba2cc561bddb "" "$P/fakebin1:"

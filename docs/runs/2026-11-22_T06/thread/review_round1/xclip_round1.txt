@@ -1,0 +1,13 @@
+xclip xclip version 0.13
+== the plan's form: -loops 2
+first paste (the Vault's dialog):  formats: answered; text: answered, 23 characters
+second paste (the Studio's dialog): formats: answered; text: answered, 23 characters
+owner still running: yes
+== the same, when the application asks for the formats once more before the paste (a menu, a focus)
+before the paste: formats: answered
+first paste: formats: answered; text: answered, 23 characters
+== a form without a count: served until it is cleared after a time
+paste 1: formats: answered; text: answered, 23 characters
+paste 2: formats: answered; text: answered, 23 characters
+paste 3: formats: answered; text: answered, 23 characters
+after the time: text: NO ANSWER; owner still running: no

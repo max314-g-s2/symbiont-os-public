@@ -1,0 +1,39 @@
+python3 -u -I -c 'import hashlib, sys; s = sys.stdin.read(); ok = hashlib.sha256(s.encode()).hexdigest()[:16] == "a4968cb51d10d475"; print("the block arrived unchanged:", "yes" if ok else "NO", file=sys.stderr); exec(compile(s, "ports", "exec"), {"__name__": "__main__"}) if ok else sys.exit("RESULT: STOP (the block arrived changed: copy it again)")' <<'PY' | tee ~/symbiont-archive/t06-max-ports.txt
+import http.client, socket, subprocess
+LAN, PORTS, CONTROL = "10.10.10.1", (3000, 3001, 5000), 22
+def router_side():
+    out = subprocess.run(["ssh", "-G", "symbiont-box"], capture_output=True, text=True).stdout
+    names = [l.split(" ", 1)[1].strip() for l in out.splitlines() if l.startswith("hostname ")]
+    return names[0] if names and not names[0].startswith("10.10.10.") else None
+def challenge(port):
+    try:
+        c = http.client.HTTPConnection(LAN, port, timeout=5)
+        c.request("GET", "/")
+        r = c.getresponse()
+        basic = (r.getheader("WWW-Authenticate") or "").startswith("Basic ")
+        return f"{r.status} {'with' if basic else 'without'} the Basic challenge"
+    except ConnectionRefusedError:
+        return "refused"
+    except OSError as exc:
+        return f"no answer ({type(exc).__name__})"
+def attempt(addr, port):
+    s = socket.socket(); s.settimeout(5)
+    try:
+        code = s.connect_ex((addr, port))
+    except OSError:
+        code = -1
+    finally:
+        s.close()
+    return "CONNECTED" if code == 0 else ("refused" if code == 111 else "no answer")
+lan = {p: challenge(p) for p in PORTS}
+for p in PORTS: print(f"LAN {p}: {lan[p]}")
+addr = router_side()
+if addr is None:
+    print("problem: no router-side address in the qube's SSH configuration"); print("RESULT: NOT SHOWN")
+else:
+    ctl = attempt(addr, CONTROL); print(f"router side {CONTROL} (control): {ctl}")
+    rs = {p: attempt(addr, p) for p in PORTS}
+    for p in PORTS: print(f"router side {p}: {rs[p]}")
+    ok = all(lan[p].startswith("401 with") for p in (3000, 3001)) and all(v == "no answer" for v in rs.values())
+    print("RESULT: " + ("pass" if ok and ctl == "CONNECTED" else ("FAIL" if not ok else "NO CONTROL")))
+PY

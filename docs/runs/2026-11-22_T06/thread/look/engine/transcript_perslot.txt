@@ -1,0 +1,37 @@
+== a to d: two slots, each limited to 4096, no -c: llama-server --cache-ram 0 --parallel 2 --kv-unified-per-slot 4096
+   props: total_slots 2 | n_ctx of a slot 4096
+   the log's load line: initializing, n_slots = 2, n_ctx_slot = 4096, kv_unified = 'false'
+   resident after the load: 2117688 kB
+  two requests at once, each under the slot's window:
+   first: sent at 0 s, status 200 at 140 s; prompt 3400 tokens, written 300, truncated False
+   second: sent at 1 s, status 200 at 141 s; prompt 3000 tokens, written 300, truncated False
+   lines "failed to find free space in the KV cache": 0 | lines "Context size has been exceeded": 0
+  three at once (two slots):
+   first: sent at 0 s, status 200 at 85 s; prompt 3400 tokens, written 300, truncated False
+   second: sent at 1 s, status 200 at 87 s; prompt 3000 tokens, written 300, truncated False
+   third: sent at 3 s, status 200 at 92 s; prompt 600 tokens, written 100, truncated False
+   lines "failed to find free space in the KV cache": 0 | lines "Context size has been exceeded": 0
+  one request of 4500 tokens: status 400 | request (4500 tokens) exceeds the available context size (4096 tokens), try increasing it
+  one request of 3900 tokens that may write 600: status 200 after 51 s; written 196, truncated True, error None
+== f: two slots that are not unified, -c 8192: llama-server --cache-ram 0 --parallel 2 --no-kv-unified -c 8192
+   props: total_slots 2 | n_ctx of a slot 4096
+   the log's load line: initializing, n_slots = 2, n_ctx_slot = 4096, kv_unified = 'false'
+   resident after the load: 2118148 kB
+  the same two requests at once:
+   first: sent at 0 s, status 200 at 140 s; prompt 3400 tokens, written 300, truncated False
+   second: sent at 1 s, status 200 at 140 s; prompt 3000 tokens, written 300, truncated False
+   lines "failed to find free space in the KV cache": 0 | lines "Context size has been exceeded": 0
+== e1: one slot, -c 16384: llama-server --cache-ram 0 --parallel 1 -c 16384
+   props: total_slots 1 | n_ctx of a slot 16384
+   the log's load line: initializing, n_slots = 1, n_ctx_slot = 16384, kv_unified = 'false'
+   resident after the load: 3035540 kB
+== e2: two slots, each limited to 16384, no -c: llama-server --cache-ram 0 --parallel 2 --kv-unified-per-slot 16384
+   props: total_slots 2 | n_ctx of a slot 16384
+   the log's load line: initializing, n_slots = 2, n_ctx_slot = 16384, kv_unified = 'false'
+   resident after the load: 4870720 kB
+== e3: four slots, each limited to 16384, no -c: llama-server --cache-ram 0 --parallel 4 --kv-unified-per-slot 16384
+   the server did not come up; the last lines of its log:
+     0.00.011.102 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+     0.00.012.616 I srv    load_model: loading model '/home/claude/t06-thread/engine/Qwen3-Embedding-0.6B-Q8_0.gguf'
+     0.00.232.155 W common_fit_params: failed to fit params to free device memory: was unable to fit model into system memory by reducing context, abort
+     0.00.347.692 W load: control-looking token: 128247 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden

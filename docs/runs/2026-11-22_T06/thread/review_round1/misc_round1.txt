@@ -1,0 +1,32 @@
+-- Tether's route in the Vault (D89)
+  GET with the pair: 403
+  GET with a session token: 403
+  GET with nothing: 403
+  WebSocket handshake, the route, with the pair: HTTP/1.1 403 Forbidden; with the token: HTTP/1.1 403 Forbidden
+  WebSocket handshake, with a query, with the pair: HTTP/1.1 403 Forbidden; with the token: HTTP/1.1 403 Forbidden
+  WebSocket handshake, with a trailing slash, with the pair: HTTP/1.1 403 Forbidden; with the token: HTTP/1.1 403 Forbidden
+  WebSocket handshake, doubled slash, with the pair: HTTP/1.1 403 Forbidden; with the token: HTTP/1.1 403 Forbidden
+  WebSocket handshake, with a dot segment, with the pair: HTTP/1.1 403 Forbidden; with the token: HTTP/1.1 403 Forbidden
+  WebSocket handshake, percent-encoded letter, with the pair: HTTP/1.1 403 Forbidden; with the token: HTTP/1.1 403 Forbidden
+  WebSocket handshake, another case, with the pair: HTTP/1.1 403 Forbidden; with the token: HTTP/1.1 403 Forbidden
+  WebSocket handshake, a path below it, with the pair: HTTP/1.1 403 Forbidden; with the token: HTTP/1.1 403 Forbidden
+-- the internal location and the health server
+  /_symbiont/session asked from outside with the pair: 404
+  the same with a session token: 404
+  port 8099 on the VM's address: ConnectionRefusedError
+  port 8080 on the VM's address: ConnectionRefusedError
+  port 8081 on the VM's address: ConnectionRefusedError
+  port 8082 on the VM's address: ConnectionRefusedError
+  port 8083 on the VM's address: ConnectionRefusedError
+  port 5001 on the VM's address: ConnectionRefusedError
+  port 80 on the VM's address: ConnectionRefusedError
+-- what Open WebUI answers itself, passed through nginx
+  an admin route with the pair but no token: 401; WWW-Authenticate from Open WebUI: None
+  /api/version/updates with a token (OFFLINE_MODE): 200 b'{"current":"0.13.4","latest":"0.13.4"}'
+  /api/version with the pair: 200 b'{"version":"0.13.4","deployment_id":""}'
+  /health with nothing: 401
+  /manifest.json with nothing: 401
+  /static/favicon.png with nothing: 401
+  response headers of the page: ['server', 'x-process-time']; server 'nginx/1.30.7'
+  a cross-origin preflight with the pair: 200; allow-origin 'http://evil.example'; allow-credentials 'true'
+  a cross-origin GET with a token: 200; allow-origin 'http://evil.example'; allow-credentials 'true'

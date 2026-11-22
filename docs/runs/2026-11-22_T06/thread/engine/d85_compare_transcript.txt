@@ -1,0 +1,11 @@
+## D85, the batch and the result; the T06 thread's workspace, 2026-11-21T21:46:27Z, 2 CPU threads
+the chunk of 1024 tokens: 1025 tokens; as shipped 200, batch 4096 200; cosine between the two instances 0.999839
+its first half: 514 tokens; as shipped 200, batch 4096 200; cosine between the two instances 0.999827
+the whole source: 4670 tokens; as shipped 200, batch 4096 200; cosine between the two instances 0.999890
+the source twice: as shipped 400 request (9340 tokens) exceeds the available context size (8192 tokens), try increasing it; batch 4096 400 request (9340 tokens) exceeds the available context size (8192 tokens), try increasing it
+cosine of the chunk and its first half (as shipped): 0.9811
+cosine of the chunk and the whole source (as shipped): 0.9293
+      1 setting n_batch = n_ubatch = 512
+rerank, four documents (the chunk, bread, one sentence, the whole source):
+  as shipped: (200, {0: 0.99787, 3: 0.99451, 2: 0.8155, 1: 3e-05})
+  batch 4096: (200, {0: 0.99787, 3: 0.99464, 2: 0.8155, 1: 3e-05})

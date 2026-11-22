@@ -1,0 +1,79 @@
+## round 2: the plan's wholeness test (section 6.3, steps 4 to 6) in a daemon that never pulled; 2026-11-21T23:40:06Z
+# A. the good archive: load, the test by the Id on the nameless image, the tag, the reading by repository@digest
+$ docker load -i /home/claude/t06-thread/images_way/work2/xfer/image.tar
+    Loaded image ID: sha256:e99efc1c5573be5e444c9ddeef424ad65f15b5e948206159274a2ca1c01f5541
+    exit 0
+$ docker create --pull never --network none --name symbiont-check-valkey sha256:e99efc1c5573be5e444c9ddeef424ad65f15b5e948206159274a2ca1c01f5541
+    1c855084e2ded969813629f27ef6d7da93ce90a2992b3cd050120f30d3f13f57
+    exit 0
+$ docker rm symbiont-check-valkey
+    symbiont-check-valkey
+    exit 0
+$ docker tag sha256:e99efc1c5573be5e444c9ddeef424ad65f15b5e948206159274a2ca1c01f5541 valkey/valkey:symbiont-pin
+    exit 0
+$ docker image inspect --format {{.Id}} {{json .RepoDigests}} valkey/valkey@sha256:e99efc1c5573be5e444c9ddeef424ad65f15b5e948206159274a2ca1c01f5541
+    sha256:e99efc1c5573be5e444c9ddeef424ad65f15b5e948206159274a2ca1c01f5541 ["valkey/valkey@sha256:e99efc1c5573be5e444c9ddeef424ad65f15b5e948206159274a2ca1c01f5541"]
+    exit 0
+# B. the damaged archive (one bit flipped in the last layer): load, the test, the removal by Id, the good archive again
+$ docker image rm -f sha256:e99efc1c5573be5e444c9ddeef424ad65f15b5e948206159274a2ca1c01f5541
+    Untagged: valkey/valkey:symbiont-pin
+    Deleted: sha256:e99efc1c5573be5e444c9ddeef424ad65f15b5e948206159274a2ca1c01f5541
+    exit 0
+$ docker load -i /home/claude/t06-thread/images_way/work2/xfer/tampered.tar
+    Loaded image ID: sha256:e99efc1c5573be5e444c9ddeef424ad65f15b5e948206159274a2ca1c01f5541
+    Error unpacking image sha256:e99efc1c5573be5e444c9ddeef424ad65f15b5e948206159274a2ca1c01f5541: apply layer error for "moby-dangling@sha256:e99efc1c5573be5e444c9ddeef424ad65f15b5e948206159274a2ca1c01f5541": failed to extract la
+    exit 0
+$ docker create --pull never --network none --name symbiont-check-valkey sha256:e99efc1c5573be5e444c9ddeef424ad65f15b5e948206159274a2ca1c01f5541
+    Error response from daemon: apply layer error for "": failed to extract layer sha256:d6d051b407621d48deebef4da33f1843469f5d5cb53ec4a7d722a5840e9ee634: NotFound: failed to get reader from content store: content digest sha256:6d
+    exit 1
+$ docker rm symbiont-check-valkey
+    Error response from daemon: No such container: symbiont-check-valkey
+    exit 1
+$ docker image rm -f sha256:e99efc1c5573be5e444c9ddeef424ad65f15b5e948206159274a2ca1c01f5541
+    Deleted: sha256:e99efc1c5573be5e444c9ddeef424ad65f15b5e948206159274a2ca1c01f5541
+    exit 0
+$ docker load -i /home/claude/t06-thread/images_way/work2/xfer/image.tar
+    Loaded image ID: sha256:e99efc1c5573be5e444c9ddeef424ad65f15b5e948206159274a2ca1c01f5541
+    exit 0
+$ docker create --pull never --network none --name symbiont-check-valkey sha256:e99efc1c5573be5e444c9ddeef424ad65f15b5e948206159274a2ca1c01f5541
+    a4d7471d0f946071e887e9587c5dd221a00e6b8444b9a85c57b8e3dd15a0ec27
+    exit 0
+$ docker rm symbiont-check-valkey
+    symbiont-check-valkey
+    exit 0
+# C. a run that was cut between the creation and the removal of the test container: the next run's test on a whole image
+$ docker create --pull never --network none --name symbiont-check-valkey sha256:e99efc1c5573be5e444c9ddeef424ad65f15b5e948206159274a2ca1c01f5541
+    1da73e28e9666991a2c71d26859db610feb4ae688bc98dcf3c139410bc1e93d0
+    exit 0
+  (the cut: nothing removes it; the next run begins)
+$ docker create --pull never --network none --name symbiont-check-valkey sha256:e99efc1c5573be5e444c9ddeef424ad65f15b5e948206159274a2ca1c01f5541
+    Error response from daemon: Conflict. The container name "/symbiont-check-valkey" is already in use by container "1da73e28e9666991a2c71d26859db610feb4ae688bc98dcf3c139410bc1e93d0". You have to remove (or rename) that container
+    exit 1
+  the plan's answer to a failed test: remove the image by its Id, load the verified archive once more, test again
+$ docker image rm -f sha256:e99efc1c5573be5e444c9ddeef424ad65f15b5e948206159274a2ca1c01f5541
+    Deleted: sha256:e99efc1c5573be5e444c9ddeef424ad65f15b5e948206159274a2ca1c01f5541
+    exit 0
+$ docker load -i /home/claude/t06-thread/images_way/work2/xfer/image.tar
+    Loaded image ID: sha256:e99efc1c5573be5e444c9ddeef424ad65f15b5e948206159274a2ca1c01f5541
+    exit 0
+$ docker create --pull never --network none --name symbiont-check-valkey sha256:e99efc1c5573be5e444c9ddeef424ad65f15b5e948206159274a2ca1c01f5541
+    Error response from daemon: Conflict. The container name "/symbiont-check-valkey" is already in use by container "1da73e28e9666991a2c71d26859db610feb4ae688bc98dcf3c139410bc1e93d0". You have to remove (or rename) that container
+    exit 1
+  containers left: symbiont-check-valkey Created;
+# D. the same with the leftover removed first
+$ docker rm -f symbiont-check-valkey
+    symbiont-check-valkey
+    exit 0
+$ docker create --pull never --network none --name symbiont-check-valkey sha256:e99efc1c5573be5e444c9ddeef424ad65f15b5e948206159274a2ca1c01f5541
+    3c118dab44d462a088de904af3ee311473a2130d8b5d891711cb30a3c9ef53fc
+    exit 0
+$ docker rm symbiont-check-valkey
+    symbiont-check-valkey
+    exit 0
+# E. events of this daemon
+          3 container create
+          4 container destroy
+          3 image delete
+          4 image load
+          1 image tag
+          1 image untag

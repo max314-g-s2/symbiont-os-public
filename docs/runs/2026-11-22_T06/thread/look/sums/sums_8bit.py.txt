@@ -1,0 +1,31 @@
+#!/usr/bin/env python3
+"""T06 companion thread: the memory sums at each model's own window with a 16-bit and an 8-bit context cache.
+Arithmetic from recorded figures; nothing above a window of 8192 is measured on the box.
+Inputs: the first quick-add addendum's table (buffers at 8192 in MiB, own windows), D51 (min_ram in GiB at 8192),
+rows k9_mem_total, t04_small_servers_mem, t05_vm_memory, D54 (2 GiB for the host, assumed)."""
+from fractions import Fraction as F
+Q8 = F(34, 64)                      # a q8_0 block: 34 bytes for 32 values, against 64 bytes at 16 bits
+BOX = F(9386, 100)                  # GiB, row k9_mem_total
+HOST = F(2)                         # GiB, D54, assumed
+SMALL_AT_8192 = F(319, 100)         # GiB, both small servers right after their start, row t04_small_servers_mem
+VMS = {"two VMs of 12 GiB (D54)": F(24), "the two VMs as measured (row t05_vm_memory)": F(2491, 100)}
+# name: (min_ram GiB at 8192, growing buffer MiB at 8192, own window, buffer that is taken as not growing)
+CHAT = {"fast": (22, 160, 262144, 0), "deep": (23, 512, 262144, 0), "deep-moe": (61, 288, 131072, 36)}
+SMALL = {"embed": (896, 32768), "rerank": (896, 40960)}
+def gib(mib): return F(mib, 1024)
+def cache(mib_at_8192, window, factor): return F(mib_at_8192) * F(window, 8192) * factor
+print("context cache at the model's own window, MiB: 16 bits, 8 bits")
+for n, (_, b, w, _fixed) in CHAT.items():
+    print(f"  {n}: {float(cache(b, w, 1)):.0f}, {float(cache(b, w, Q8)):.0f}")
+for n, (b, w) in SMALL.items():
+    print(f"  {n}: {float(cache(b, w, 1)):.0f}, {float(cache(b, w, Q8)):.0f}")
+for label, factor in (("16 bits", F(1)), ("8 bits", Q8)):
+    small = SMALL_AT_8192 + sum(gib(cache(b, w, factor) - b) for b, w in SMALL.values())
+    print(f"cache at {label}: the two small servers at their own windows {float(small):.2f} GiB")
+    for vl, vm in VMS.items():
+        left = BOX - vm - HOST - small
+        print(f"  beside {vl}: {float(left):.2f} GiB left for one chat model")
+        for n, (ram, b, w, _fixed) in CHAT.items():
+            need = F(ram) + gib(cache(b, w, factor) - b)
+            d = left - need
+            print(f"    {n}: needs {float(need):.2f} GiB, {'room of' if d >= 0 else 'short by'} {abs(float(d)):.2f}")

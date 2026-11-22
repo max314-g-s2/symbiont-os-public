@@ -1,0 +1,12 @@
+#!/bin/bash
+# Why an xclip is still listed after block B's failure branch: look at each stage.
+export PATH=/home/claude/t06-thread/planbed/fakebin:$PATH
+list() { echo "  $1: $(pgrep -x -a xclip | sed 's/^[0-9]* //' | tr '\n' ';' ) [count $(pgrep -x -c xclip)]"; }
+list "at the start"
+( set -o pipefail; FAKE_SSH=down ssh x | xclip -selection clipboard ) 2>/dev/null; echo "  the pipeline's status: $?"
+list "after the failed pipeline, before the pkill"
+pkill -x xclip; echo "  pkill's status: $?"; sleep 0.3
+list "0.3 s after the pkill"
+out=$(timeout 3 xclip -selection clipboard -o 2>&1); echo "  a paste: status $?, text: ${out:0:60}"
+list "after the paste"
+sleep 3.5; list "3.5 s later"

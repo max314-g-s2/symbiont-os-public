@@ -1,0 +1,50 @@
+#!/usr/bin/env python3
+"""A stand-in for the chat router on the gateway's port 8081 (no chat model fits this workspace):
+checks the key, logs every request line it gets, answers the model list and a chat request."""
+import json, sys, time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+KEY = open(sys.argv[3]).read().strip()
+LOG = open(sys.argv[4], "a", buffering=1)
+MODELS = ["fast", "fast-vision", "deep", "deep-moe"]
+DUMP = sys.argv[5]
+COUNT = 0
+class H(BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+    def log_message(self, *a): pass
+    def _send(self, code, obj, ctype="application/json"):
+        body = obj if isinstance(obj, bytes) else json.dumps(obj).encode()
+        self.send_response(code); self.send_header("Content-Type", ctype); self.send_header("Content-Length", str(len(body))); self.end_headers(); self.wfile.write(body)
+    def _any(self):
+        n = int(self.headers.get("Content-Length") or 0); body = self.rfile.read(n) if n else b""
+        auth = self.headers.get("Authorization", "")
+        keyed = auth == "Bearer " + KEY
+        try:
+            jb = json.loads(body) if body else {}
+        except ValueError:
+            jb = {}
+        if self.command == 'POST' and body:
+            global COUNT
+            COUNT += 1
+            open(f'{DUMP}/{COUNT:03d}.json', 'wb').write(body)
+        LOG.write(f"{time.strftime('%H:%M:%S')} {self.command} {self.path} key:{'right' if keyed else ('none' if not auth else 'other')} body:{len(body)} model:{jb.get('model')} stream:{jb.get('stream')}\n")
+        if not keyed:
+            return self._send(401, {"error": {"message": "Invalid API Key", "type": "authentication_error", "code": 401}})
+        if self.command == "GET" and self.path == "/v1/models":
+            return self._send(200, {"object": "list", "data": [{"id": m, "object": "model", "created": 0, "owned_by": "llamacpp"} for m in MODELS]})
+        if self.command == "POST" and self.path == "/v1/chat/completions":
+            req = json.loads(body or b"{}")
+            text = "The calibration constant is forty-seven point three." if "calibration" in json.dumps(req) else "Stand-in answer fifty-one."
+            if req.get("stream"):
+                self.send_response(200); self.send_header("Content-Type", "text/event-stream"); self.send_header("Transfer-Encoding", "chunked"); self.end_headers()
+                def chunk(s):
+                    b = s.encode(); self.wfile.write(b"%x\r\n" % len(b) + b + b"\r\n"); self.wfile.flush()
+                for piece in text.split(" "):
+                    chunk("data: " + json.dumps({"id": "c1", "object": "chat.completion.chunk", "model": req.get("model"), "choices": [{"index": 0, "delta": {"content": piece + " "}, "finish_reason": None}]}) + "\n\n"); time.sleep(0.05)
+                chunk("data: " + json.dumps({"id": "c1", "object": "chat.completion.chunk", "model": req.get("model"), "choices": [{"index": 0, "delta": {}, "finish_reason": "stop"}]}) + "\n\n"); chunk("data: [DONE]\n\n")
+                self.wfile.write(b"0\r\n\r\n"); return
+            return self._send(200, {"id": "c1", "object": "chat.completion", "model": req.get("model"), "choices": [{"index": 0, "message": {"role": "assistant", "content": text}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 1, "completion_tokens": 1, "total_tokens": 2}})
+        if self.command == "GET" and self.path == "/slow":
+            time.sleep(70); return self._send(200, {"slow": True})
+        return self._send(404, {"error": {"message": "not in the stand-in", "code": 404}})
+    do_GET = do_POST = do_DELETE = do_PUT = _any
+ThreadingHTTPServer((sys.argv[1], int(sys.argv[2])), H).serve_forever()

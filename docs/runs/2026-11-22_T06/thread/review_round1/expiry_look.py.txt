@@ -1,0 +1,49 @@
+#!/usr/bin/env python3
+"""What the page does when its token ends while it is open (the plan: 'not verified, reported only').
+The browser holds the pair, as after the user's first dialog."""
+import json, sys, time
+from playwright.sync_api import sync_playwright
+BASE, USER, PWFILE, SHOT, WAIT = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4], int(sys.argv[5])
+PASSWORD = open(PWFILE).read().strip()
+with sync_playwright() as p:
+    browser = p.chromium.launch()
+    ctx = browser.new_context(http_credentials={"username": USER, "password": PASSWORD}, viewport={"width": 1280, "height": 900})
+    page = ctx.new_page()
+    events = []
+    t0 = time.time()
+    def on_response(r):
+        a = r.request.headers.get("authorization", "")
+        kind = "Bearer" if a.startswith("Bearer ") else "Basic" if a.startswith("Basic ") else "none"
+        if r.status >= 400 or "/auths/signin" in r.url or r.url.rstrip("/").endswith("/auth"):
+            events.append((round(time.time() - t0), r.status, r.request.method, r.url.replace(BASE, "")[:48], kind, (r.headers.get("www-authenticate") or "")[:12]))
+    page.on("response", on_response)
+    page.on("dialog", lambda d: (events.append((round(time.time() - t0), "dialog", d.type, d.message[:60])), d.dismiss()))
+    try: page.goto(BASE + "/", wait_until="domcontentloaded", timeout=90000)
+    except Exception as e: print("navigation:", type(e).__name__)
+    page.wait_for_selector("#chat-input", timeout=90000); page.wait_for_timeout(3000)
+    for name in ("Okay, Let's Go!",):
+        b = page.get_by_role("button", name=name)
+        if b.count() and b.first.is_visible(): b.first.click()
+    tok1 = page.evaluate("() => localStorage.token || ''")
+    print(f"signed in after {time.time() - t0:.0f} s; a token of {len(tok1)} characters is stored; now idle for {WAIT} s")
+    page.wait_for_timeout(WAIT * 1000)
+    mark = len(events)
+    print("events while idle:", events[:mark][-8:])
+    page.locator("#chat-input").click(); page.keyboard.type("What is the calibration constant?"); page.keyboard.press("Enter")
+    try:
+        page.wait_for_function("() => document.body.innerText.includes('forty-seven point three')", timeout=45000); answered = True
+    except Exception:
+        answered = False
+    page.wait_for_timeout(6000)
+    tok2 = page.evaluate("() => localStorage.token || ''")
+    info = page.evaluate("() => ({path: location.pathname.slice(0, 6), password_inputs: document.querySelectorAll('input[type=password]').length, chat_input: !!document.querySelector('#chat-input'), text: document.body.innerText.replace(/\\s+/g, ' ').slice(0, 300)})")
+    page.screenshot(path=SHOT)
+    print("after the token's end, a question typed: answered on the page:", answered, "| the stored token changed:", tok1 != tok2, "| token stored:", bool(tok2))
+    print("events after the question:", events[mark:][:14])
+    print("the page:", json.dumps(info))
+    if not answered:
+        page.reload(wait_until="domcontentloaded"); page.wait_for_timeout(8000)
+        tok3 = page.evaluate("() => localStorage.token || ''")
+        info = page.evaluate("() => ({path: location.pathname.slice(0, 6), chat_input: !!document.querySelector('#chat-input'), password_inputs: document.querySelectorAll('input[type=password]').length, text: document.body.innerText.replace(/\\s+/g, ' ').slice(0, 200)})")
+        print("after a reload of the page: token changed:", tok3 != tok1, "| the page:", json.dumps(info))
+    browser.close()

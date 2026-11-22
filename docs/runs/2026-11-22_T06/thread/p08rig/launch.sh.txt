@@ -1,0 +1,27 @@
+#!/bin/bash
+# The T06 companion thread, after docs/runs/2026-11-21_T05/thread/plan_review/sockets/launch.sh.txt:
+# a private systemd as PID 1 on an overlay root, here inside the rig's box namespace, so that
+# its units see the box's interfaces and the ruleset. The listeners are enabled with
+# `systemctl enable`, as phase 08 would enable them, and the instance is then started: what is
+# active afterwards came up with the boot and with no further step.
+# usage: launch.sh <units directory> <rig opt directory>
+U=$1 O=$2
+exec ip netns exec box unshare --pid --fork --mount --propagation private -- bash -c '
+set -u
+U='"$U"' O='"$O"'
+mkdir -p /ovl && mount -t tmpfs tmpfs /ovl || { echo "tmpfs failed"; exit 1; }
+mkdir -p /ovl/up /ovl/work /ovl/root
+mount -t overlay overlay -o lowerdir=/,upperdir=/ovl/up,workdir=/ovl/work /ovl/root || { echo "overlay failed"; exit 1; }
+mount -t proc proc /ovl/root/proc
+mount --rbind /sys /ovl/root/sys
+mount --rbind /dev /ovl/root/dev
+mount -t tmpfs tmpfs /ovl/root/run
+mount -t tmpfs tmpfs /ovl/root/tmp
+mkdir -p /ovl/root/etc/systemd/system /ovl/root/opt/t06rig
+cp "$U"/* /ovl/root/etc/systemd/system/
+cp "$O"/* /ovl/root/opt/t06rig/ && chmod 0755 /ovl/root/opt/t06rig /ovl/root/opt/t06rig/*
+for u in systemd-udevd.service systemd-udevd-kernel.socket systemd-udevd-control.socket systemd-udev-trigger.service systemd-tmpfiles-setup.service systemd-tmpfiles-setup-dev.service systemd-tmpfiles-setup-dev-early.service ldconfig.service systemd-journal-catalog-update.service systemd-networkd.service systemd-networkd.socket systemd-resolved.service systemd-timesyncd.service docker.socket docker.service containerd.service; do ln -sf /dev/null /ovl/root/etc/systemd/system/$u; done
+( cd /ovl/root/etc/systemd/system && ls *.socket 2>/dev/null | grep "^symbiont" | xargs -r systemctl --root=/ovl/root enable 2>&1 | sed "s/^/enable: /" )
+mount --make-rshared /ovl/root || echo "make-rshared failed"
+cd /ovl/root && exec env container=other chroot /ovl/root /usr/lib/systemd/systemd --system --unit=t06.target --log-target=console --log-level=info --show-status=no
+'

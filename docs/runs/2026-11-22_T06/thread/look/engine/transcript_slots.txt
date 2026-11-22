@@ -1,0 +1,15 @@
+props: total_slots 4 | n_ctx of a slot 8192
+== two requests at once, as a new chat sends them: the chat's prompt of 7447 tokens, and a short task (300 tokens) that may generate 1000
+   task: status 200 after 200 s; prompt 300 tokens (cached 1299), predicted 1000, truncated False, stop 'limit'
+   chat: status 200 after 137 s; prompt 7447 tokens (cached 7510), predicted 64, truncated False, stop 'limit'
+props: total_slots 4 | n_ctx of a slot 8192
+== one request alone, as the Studio's second attempt: a prompt of 7447 tokens, 64 tokens to generate
+   chat: status 200 after 134 s; prompt 7447 tokens (cached 7510), predicted 64, truncated False, stop 'limit'
+props: total_slots 4 | n_ctx of a slot 8192
+== two requests at once after the change: the chat's prompt of 150 tokens, and the short task
+   task: status 200 after 74 s; prompt 300 tokens (cached 1299), predicted 1000, truncated False, stop 'limit'
+   chat: status 200 after 23 s; prompt 150 tokens (cached 449), predicted 300, truncated False, stop 'limit'
+props: total_slots 4 | n_ctx of a slot 8192
+== two requests at once, the chat still generating when the two together reach 8192: the chat's prompt of 7447 tokens with 600 to generate, and the short task (300 tokens) that may generate 1000
+   task: status 500 after 212 s; error: 'Context size has been exceeded.'
+   chat: status 500 after 211 s; error: 'Context size has been exceeded.'

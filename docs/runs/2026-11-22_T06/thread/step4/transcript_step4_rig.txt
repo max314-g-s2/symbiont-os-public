@@ -1,0 +1,165 @@
+(a) the rig as the box should be: the router-side alias names the box's router-side address
+    [stderr] the block arrived unchanged: yes
+    LAN 3000: 401 with the Basic challenge
+    LAN 3001: 401 with the Basic challenge
+    LAN 5000: refused
+    router side 22 (control): CONNECTED
+    router side 3000: no answer
+    router side 3001: no answer
+    router side 5000: no answer
+    RESULT: pass
+    -> the ports file: 8 lines, equal to what the block printed: yes
+(a) the report block after it
+    the block arrived unchanged: yes
+    LAN 3000: 401 with the Basic challenge
+    LAN 3001: 401 with the Basic challenge
+    LAN 5000: refused
+    router side 22 (control): CONNECTED
+    router side 3000: no answer
+    router side 3001: no answer
+    router side 5000: no answer
+    RESULT: pass
+    The browser showed its own dialog for name and password.
+    After it the chat page appeared, with no login form of Open WebUI.
+    The question was answered.
+    The browser showed its own dialog for name and password.
+    After it the chat page appeared, with no login form of Open WebUI.
+    The question was answered.
+    written: 14 lines in ~/symbiont-archive/t06-max-report.txt
+    -> a report file exists: yes, 14 lines, sha256 dd3f2ddb9f3d2fb8
+(a) the report block a second time (the report is rebuilt, not lengthened)
+    the block arrived unchanged: yes
+    LAN 3000: 401 with the Basic challenge
+    LAN 3001: 401 with the Basic challenge
+    LAN 5000: refused
+    router side 22 (control): CONNECTED
+    router side 3000: no answer
+    router side 3001: no answer
+    router side 5000: no answer
+    RESULT: pass
+    The browser showed its own dialog for name and password.
+    After it the chat page appeared, with no login form of Open WebUI.
+    The question was answered.
+    The browser showed its own dialog for name and password.
+    After it the chat page appeared, with no login form of Open WebUI.
+    The question was answered.
+    written: 14 lines in ~/symbiont-archive/t06-max-report.txt
+    -> a report file exists: yes, 14 lines, sha256 dd3f2ddb9f3d2fb8
+(a) block A pasted into an interactive bash, bracketed paste
+    the block arrived unchanged: yes
+    LAN 3000: 401 with the Basic challenge
+    LAN 3001: 401 with the Basic challenge
+    LAN 5000: refused
+    router side 22 (control): CONNECTED
+    router side 3000: no answer
+    router side 3001: no answer
+    router side 5000: no answer
+    RESULT: pass
+    PROMPT$ exit
+    exit
+    history expansion on in that shell: not asked
+    -> the ports file after the paste: 8 lines, sha256 95cf5a44835b72da
+(a) block A pasted into an interactive bash, plain paste (line by line)
+    the block arrived unchanged: yes
+    
+    LAN 3000: 401 with the Basic challenge
+    LAN 3001: 401 with the Basic challenge
+    LAN 5000: refused
+    router side 22 (control): CONNECTED
+    router side 3000: no answer
+    router side 3001: no answer
+    router side 5000: no answer
+    RESULT: pass
+    PROMPT$ 
+    PROMPT$ exit
+    exit
+    history expansion on in that shell: not asked
+    -> the ports file after the paste: 8 lines, sha256 95cf5a44835b72da
+(a) the report block pasted into an interactive bash, bracketed and plain
+    PROMPT$ exit
+    exit
+    history expansion on in that shell: not asked
+    PROMPT$ exit
+    exit
+    history expansion on in that shell: not asked
+    -> the report file: 14 lines, sha256 dd3f2ddb9f3d2fb8
+(a) block A with one character of its body changed (5000 written as 5001)
+    lines that differ from the block: 1
+    [stderr] the block arrived unchanged: NO
+    [stderr] RESULT: STOP (the block arrived changed: copy it again)
+    -> the ports file: 0 lines, equal to what the block printed: yes
+(a) the report block after the changed block
+    the block arrived unchanged: yes
+    problem: the ports file holds no line RESULT: pass; no report was written
+    -> a report file exists: no
+(b) the filter opened by hand for port 3000 on the router's side (a fault to find): no listener there, so the box refuses
+    [stderr] the block arrived unchanged: yes
+    LAN 3000: 401 with the Basic challenge
+    LAN 3001: 401 with the Basic challenge
+    LAN 5000: refused
+    router side 22 (control): CONNECTED
+    router side 3000: refused
+    router side 3001: no answer
+    router side 5000: no answer
+    RESULT: FAIL
+    -> the ports file: 8 lines, equal to what the block printed: yes
+(b) the report block after a FAIL
+    the block arrived unchanged: yes
+    problem: the ports file holds no line RESULT: pass; no report was written
+    -> a report file exists: no
+(c) a listener on the router-side address and the filter open for it (a published port, the fault the step exists for)
+    [stderr] the block arrived unchanged: yes
+    LAN 3000: 401 with the Basic challenge
+    LAN 3001: 401 with the Basic challenge
+    LAN 5000: refused
+    router side 22 (control): CONNECTED
+    router side 3000: no answer
+    router side 3001: CONNECTED
+    router side 5000: no answer
+    RESULT: FAIL
+    -> the ports file: 8 lines, equal to what the block printed: yes
+(d) the control does not answer (the router-side path is down)
+    [stderr] the block arrived unchanged: yes
+    LAN 3000: 401 with the Basic challenge
+    LAN 3001: 401 with the Basic challenge
+    LAN 5000: refused
+    router side 22 (control): no answer
+    router side 3000: no answer
+    router side 3001: no answer
+    router side 5000: no answer
+    RESULT: NO CONTROL
+    -> the ports file: 8 lines, equal to what the block printed: yes
+(e) the alias names the LAN address
+    [stderr] the block arrived unchanged: yes
+    LAN 3000: 401 with the Basic challenge
+    LAN 3001: 401 with the Basic challenge
+    LAN 5000: refused
+    problem: no router-side address in the qube's SSH configuration
+    RESULT: NOT SHOWN
+    -> the ports file: 5 lines, equal to what the block printed: yes
+(f) the Vault's stand-in is gone (a stack that is starting)
+    [stderr] the block arrived unchanged: yes
+    LAN 3000: no answer (ConnectionResetError)
+    LAN 3001: 401 with the Basic challenge
+    LAN 5000: refused
+    router side 22 (control): CONNECTED
+    router side 3000: no answer
+    router side 3001: no answer
+    router side 5000: no answer
+    RESULT: FAIL
+    -> the ports file: 8 lines, equal to what the block printed: yes
+(g) the dev link is down (the qube's LAN interface down): what the LAN lines say
+    [stderr] the block arrived unchanged: yes
+    LAN 3000: no answer (TimeoutError)
+    LAN 3001: no answer (TimeoutError)
+    LAN 5000: no answer (TimeoutError)
+    router side 22 (control): CONNECTED
+    router side 3000: no answer
+    router side 3001: no answer
+    router side 5000: no answer
+    RESULT: FAIL
+    -> the ports file: 8 lines, equal to what the block printed: yes
+
+real	2m10.558s
+user	0m1.196s
+sys	0m0.516s

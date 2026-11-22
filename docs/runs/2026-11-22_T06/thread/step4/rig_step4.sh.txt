@@ -1,0 +1,83 @@
+#!/bin/bash
+# T06 companion thread, workspace only: the blocks of Max's step 4 as he gets them (block A in its
+# wrapper, the report block), run from the qube's place in the rig of the plan review: the LAN cable
+# to the box and an uplink of its own on which the box's router-side address is reached.
+# The rig's set-up and the six cases are those of p08rig/blocka_rig.sh.
+set -u
+R=/home/claude/t06-thread/p08rig; S=/home/claude/t06-thread/step4; H=$S/home; cd "$R"
+nsx() { local n=$1; shift; ip netns exec "$n" "$@"; }
+rm -rf "$H"; mkdir -p "$H/symbiont-archive"
+./topo.sh down 2>/dev/null; pkill -9 -f '^/usr/lib/systemd/systemd --system --unit=t06.target' 2>/dev/null
+./topo.sh up || exit 1
+nsx box nft -f "$R/etc/nftables.conf" || exit 1
+ip link add up0 netns qube type veth peer name q0 netns router
+ip -n qube addr add 192.0.2.2/24 dev up0; ip -n qube link set up0 up
+ip -n router addr add 192.0.2.1/24 dev q0; ip -n router link set q0 up
+nsx router sysctl -q -w net.ipv4.ip_forward=1
+ip -n qube route replace default via 192.0.2.1
+ip -n box route add 192.0.2.0/24 via 198.51.100.1
+cp "$R/opt/standin_nginx.py" "$R/opt/control_listener.py"
+nsx box python3 -I "$R/opt/control_listener.py" 0.0.0.0 22 control-22 >/dev/null 2>&1 &
+./launch.sh "$R/units_plan" "$R/opt" >"$S/systemd.console" 2>&1 &
+for _ in $(seq 1 80); do SPID=$(pgrep -f '^/usr/lib/systemd/systemd --system --unit=t06.target' | head -1); [ -n "$SPID" ] && break; sleep 0.25; done
+IN="nsenter --target $SPID --mount --net --pid --root --wd --"
+for _ in $(seq 1 240); do [ "$($IN systemctl is-active t06.target 2>/dev/null)" = active ] && break; sleep 0.25; done
+ip -n box addr add 10.10.10.1/24 dev lan0; sleep 1.5
+nsx vaultvm python3 -I "$R/opt/standin_nginx.py" 192.168.100.2 3000 Vault >/dev/null 2>&1 &
+nsx studiovm python3 -I "$R/opt/standin_nginx.py" 192.168.200.2 3001 Studio >/dev/null 2>&1 &
+sleep 1
+mkdir -p /root/.ssh; [ -e /root/.ssh/config ] && cp /root/.ssh/config /root/.ssh/config.t06keep
+P=$H/symbiont-archive/t06-max-ports.txt; RP=$H/symbiont-archive/t06-max-report.txt
+sha() { sha256sum "$1" | cut -c1-16; }
+run() {  # the block as a file, standard output and error apart, then the file it wrote
+	local block=${1:-$S/blockA_step4.sh}
+	nsx qube env HOME="$H" bash "$block" >"$S/run.out" 2>"$S/run.err"
+	sed 's/^/    [stderr] /' "$S/run.err"; sed 's/^/    /' "$S/run.out"
+	echo "    -> the ports file: $(wc -l <"$P") lines, equal to what the block printed: $(cmp -s "$P" "$S/run.out" && echo yes || echo NO)"
+}
+report() { nsx qube env HOME="$H" bash "$S/report_step4.sh" 2>&1 | sed 's/^/    /'; echo "    -> a report file exists: $([ -f "$RP" ] && echo "yes, $(wc -l <"$RP") lines, sha256 $(sha "$RP")" || echo no)"; }
+case_cfg() { printf 'Host symbiont-box\n    HostName %s\nHost symbiont-box-lan\n    HostName 10.10.10.1\n' "$1" >/root/.ssh/config; }
+echo "(a) the rig as the box should be: the router-side alias names the box's router-side address"
+case_cfg 198.51.100.2; run
+echo "(a) the report block after it"
+report
+echo "(a) the report block a second time (the report is rebuilt, not lengthened)"
+report
+echo "(a) block A pasted into an interactive bash, bracketed paste"
+rm -f "$P"; nsx qube python3 -I "$S/pty_paste.py" "$S/blockA_step4.sh" "$H" yes '\nRESULT: ' | sed 's/^/    /'
+echo "    -> the ports file after the paste: $(wc -l <"$P") lines, sha256 $(sha "$P")"
+echo "(a) block A pasted into an interactive bash, plain paste (line by line)"
+rm -f "$P"; nsx qube python3 -I "$S/pty_paste.py" "$S/blockA_step4.sh" "$H" no '\nRESULT: ' | sed 's/^/    /'
+echo "    -> the ports file after the paste: $(wc -l <"$P") lines, sha256 $(sha "$P")"
+echo "(a) the report block pasted into an interactive bash, bracketed and plain"
+nsx qube python3 -I "$S/pty_paste.py" "$S/report_step4.sh" "$H" yes '\n(written|problem): ' | tail -n 3 | sed 's/^/    /'
+nsx qube python3 -I "$S/pty_paste.py" "$S/report_step4.sh" "$H" no '\n(written|problem): ' | tail -n 3 | sed 's/^/    /'
+echo "    -> the report file: $(wc -l <"$RP") lines, sha256 $(sha "$RP")"
+echo "(a) block A with one character of its body changed (5000 written as 5001)"
+sed '3s/5000/5001/' "$S/blockA_step4.sh" >"$S/blockA_changed.sh"; echo "    lines that differ from the block: $(diff "$S/blockA_step4.sh" "$S/blockA_changed.sh" | grep -c '^>')"
+run "$S/blockA_changed.sh"
+echo "(a) the report block after the changed block"
+report
+echo "(b) the filter opened by hand for port 3000 on the router's side (a fault to find): no listener there, so the box refuses"
+nsx box nft insert rule inet symbiont input iifname wan0 tcp dport 3000 accept
+run
+echo "(b) the report block after a FAIL"
+report
+nsx box nft flush ruleset; nsx box nft -f "$R/etc/nftables.conf"
+echo "(c) a listener on the router-side address and the filter open for it (a published port, the fault the step exists for)"
+nsx box nft insert rule inet symbiont input iifname wan0 tcp dport 3001 accept
+nsx box python3 -I "$R/opt/control_listener.py" 198.51.100.2 3001 leak >/dev/null 2>&1 & sleep 0.5
+run
+nsx box nft flush ruleset; nsx box nft -f "$R/etc/nftables.conf"
+echo "(d) the control does not answer (the router-side path is down)"
+ip -n qube link set up0 down; run; ip -n qube link set up0 up; ip -n qube route replace default via 192.0.2.1
+echo "(e) the alias names the LAN address"
+case_cfg 10.10.10.1; run
+echo "(f) the Vault's stand-in is gone (a stack that is starting)"
+case_cfg 198.51.100.2; pkill -f "standin_nginx.py 192.168.100.2 3000"; sleep 0.5; run
+echo "(g) the dev link is down (the qube's LAN interface down): what the LAN lines say"
+ip -n qube link set enu1 down
+run
+[ -e /root/.ssh/config.t06keep ] && mv /root/.ssh/config.t06keep /root/.ssh/config || rm -f /root/.ssh/config
+kill -9 "$SPID" 2>/dev/null; sleep 0.5; pkill -9 -f systemd-socket-proxyd 2>/dev/null; pkill -9 -f systemd-journald 2>/dev/null
+pkill -f "$R/opt/standin_nginx.py" 2>/dev/null; pkill -f "$R/opt/control_listener.py" 2>/dev/null; ./topo.sh down

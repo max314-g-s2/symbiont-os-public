@@ -1,0 +1,88 @@
+#!/bin/bash
+# The T06 companion thread: D85 against the pinned engine build (b12359, the CPU archive of D52)
+# and the two small models of the manifest, in the workspace (2 CPU threads, no GPU; not the
+# box). A chunk as the retrieval settings cut it: 1024 tokens of cl100k_base of LaTeX-heavy
+# text, counted with the tiktoken of the pinned Open WebUI image. Each server is started as its
+# unit starts it (symbiont-llm-server.service.tmpl at c99d87b), once as shipped and once per
+# candidate of the batch option.
+set -u
+E=/home/claude/t06-thread/engine
+BIN=$E/llama-b12359/llama-server
+export LD_LIBRARY_PATH=$E/llama-b12359
+printf '# a placeholder key of the experiment\nexample-not-a-secret\n' >"$E/keyfile"
+KEY=example-not-a-secret
+OW=ghcr.io/open-webui/open-webui@sha256:d5168bfbc28609eff5bea1b438dd864cf64d185cf6582c02244865e18385b901
+
+python3 -I - "$E/latex_source.txt" <<'PY'
+import sys
+paras = [
+    r"The partition function of the canonical ensemble is $Z(\beta)=\sum_{n} e^{-\beta E_n}$, and the free energy follows as $F=-k_B T\ln Z$. For the harmonic oscillator, $E_n=\hbar\omega\left(n+\tfrac{1}{2}\right)$, so that",
+    r"\begin{equation}\label{eq:z} Z(\beta)=\frac{e^{-\beta\hbar\omega/2}}{1-e^{-\beta\hbar\omega}}=\frac{1}{2\sinh\left(\beta\hbar\omega/2\right)}, \qquad \langle E\rangle=-\frac{\partial\ln Z}{\partial\beta}=\frac{\hbar\omega}{2}\coth\left(\frac{\beta\hbar\omega}{2}\right). \end{equation}",
+    r"In the path-integral picture the propagator reads $K(x_b,t_b;x_a,t_a)=\int\mathcal{D}[x(t)]\,\exp\left\{\frac{i}{\hbar}\int_{t_a}^{t_b}\!dt\,L(x,\dot{x})\right\}$ with $L=\tfrac{1}{2}m\dot{x}^2-V(x)$, and the Wick rotation $t\to-i\tau$ turns it into the density matrix $\rho(x_b,x_a;\beta)$.",
+    r"\begin{align} \nabla\cdot\mathbf{E}&=\frac{\rho}{\varepsilon_0}, & \nabla\times\mathbf{B}-\mu_0\varepsilon_0\frac{\partial\mathbf{E}}{\partial t}&=\mu_0\mathbf{J},\\ \nabla\cdot\mathbf{B}&=0, & \nabla\times\mathbf{E}+\frac{\partial\mathbf{B}}{\partial t}&=0. \end{align}",
+    r"The fluorescence signal after a pulse of width $\sigma_t$ decays as $I(t)=I_0\,e^{-t/\tau}\ast\frac{1}{\sqrt{2\pi}\sigma_t}e^{-t^2/2\sigma_t^2}$, with the quantum yield $\Phi=\frac{k_r}{k_r+k_{nr}}$ and the lifetime $\tau=(k_r+k_{nr})^{-1}$; cf. Eq.~\eqref{eq:z} and Table~\ref{tab:rates}.",
+]
+text = "\n\n".join(paras[i % len(paras)] + f" % paragraph {i}" for i in range(40))
+open(sys.argv[1], "w").write(text)
+PY
+# the chunk: the first 1024 tokens of cl100k_base, cut by the tokeniser of the pinned image
+docker run --rm --network none -i --entrypoint python "$OW" -c '
+import sys, tiktoken
+e = tiktoken.get_encoding("cl100k_base"); t = e.encode(sys.stdin.read())
+sys.stdout.write(e.decode(t[:1024]))
+sys.stderr.write("the source has %d tokens of cl100k_base; the chunk is cut at 1024 (tiktoken %s)\n" % (len(t), tiktoken.__version__))
+' <"$E/latex_source.txt" >"$E/chunk_1024.txt"
+echo "the chunk: $(wc -c <"$E/chunk_1024.txt") bytes, sha256 $(sha256sum "$E/chunk_1024.txt" | cut -c1-16)"
+
+ask() { # port, json file, path -> status and a short body
+	curl -s -m 600 -o "$E/resp.json" -w '%{http_code}' -H "Authorization: Bearer $KEY" -H 'Content-Type: application/json' --data-binary @"$2" "http://127.0.0.1:$1$3"
+}
+run_server() { # name, port, model, flag, extra options...
+	local name=$1 port=$2 model=$3 flag=$4; shift 4
+	"$BIN" --host 127.0.0.1 --port "$port" --api-key-file "$E/keyfile" -m "$E/$model" "$flag" --device none -c 8192 --cache-ram 0 --no-webui "$@" >"$E/log-$name.txt" 2>&1 &
+	SP=$!
+	for _ in $(seq 1 120); do [ "$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$port/health")" = 200 ] && return 0; kill -0 $SP 2>/dev/null || return 1; sleep 0.5; done
+	return 1
+}
+rss() { awk '/^VmRSS|^RssAnon|^RssFile/{printf "%s %.2f GiB  ", $1, $2/1048576}' "/proc/$1/status"; }
+
+python3 -I - "$E" <<'PY'
+import json, pathlib, sys
+E = pathlib.Path(sys.argv[1]); chunk = (E / "chunk_1024.txt").read_text()
+(E / "tok.json").write_text(json.dumps({"content": chunk}))
+(E / "emb.json").write_text(json.dumps({"input": chunk, "model": "embed"}))
+(E / "emb_small.json").write_text(json.dumps({"input": "The harmonic oscillator has equally spaced levels.", "model": "embed"}))
+(E / "rr.json").write_text(json.dumps({"model": "rerank", "query": "What is the partition function of the harmonic oscillator?", "documents": [chunk, "A recipe for bread: flour, water, salt and yeast.", "The harmonic oscillator has equally spaced levels."]}))
+PY
+
+for variant in "as-shipped" "ub-2048:-ub 2048" "b-2048-ub-2048:-b 2048 -ub 2048" "ub-4096:-b 4096 -ub 4096" "ub-8192:-b 8192 -ub 8192"; do
+	name=${variant%%:*}; opts=""; [ "$variant" != "$name" ] && opts=${variant#*:}
+	for role in embed rerank; do
+		if [ $role = embed ]; then port=18082 model=Qwen3-Embedding-0.6B-Q8_0.gguf flag=--embedding; else port=18083 model=qwen3-reranker-0.6b-q8_0.gguf flag=--rerank; fi
+		# shellcheck disable=SC2086
+		if ! run_server "$role-$name" $port $model $flag $opts; then echo "$role, $name: the server did not start: $(tail -2 "$E/log-$role-$name.txt" | tr '\n' ' ' | cut -c1-200)"; continue; fi
+		batch=$(grep -o -E 'setting n_batch = n_ubatch = [0-9]+|n_batch *= *[0-9]+|n_ubatch *= *[0-9]+|n_ctx_slot *= *[0-9]+|n_ctx_seq[^,]*|n_parallel[^,]*= *[0-9]+' "$E/log-$role-$name.txt" | sort -u | tr '\n' ';')
+		tc=$(ask $port "$E/tok.json" /tokenize); ntok=$(python3 -I -c "import json; print(len(json.load(open('$E/resp.json')).get('tokens', [])))" 2>/dev/null)
+		if [ $role = embed ]; then
+			t0=$(date +%s.%N); c=$(ask $port "$E/emb.json" /v1/embeddings); t1=$(date +%s.%N)
+			detail=$(python3 -I -c "
+import json, math
+d = json.load(open('$E/resp.json'))
+if 'data' in d:
+    v = d['data'][0]['embedding']; print('a vector of %d values, all finite: %s, tokens by the server %s' % (len(v), all(math.isfinite(x) for x in v), d.get('usage', {}).get('prompt_tokens')))
+else:
+    print('error: ' + str(d.get('error', d))[:150])")
+		else
+			t0=$(date +%s.%N); c=$(ask $port "$E/rr.json" /v1/rerank); t1=$(date +%s.%N)
+			detail=$(python3 -I -c "
+import json
+d = json.load(open('$E/resp.json'))
+if 'results' in d:
+    r = sorted(d['results'], key=lambda x: -x['relevance_score']); print('order of the three documents by score: %s, tokens by the server %s' % ([x['index'] for x in r], d.get('usage', {}).get('total_tokens')))
+else:
+    print('error: ' + str(d.get('error', d))[:150])")
+		fi
+		printf '%-7s %-16s options [%s]  log: %s\n    the chunk as this server counts it: %s tokens (status %s); the request: %s in %.1f s; %s\n    %s\n' "$role" "$name" "$opts" "$batch" "$ntok" "$tc" "$c" "$(echo "$t1 - $t0" | bc)" "$detail" "$(rss $SP)"
+		kill $SP 2>/dev/null; wait $SP 2>/dev/null
+	done
+done

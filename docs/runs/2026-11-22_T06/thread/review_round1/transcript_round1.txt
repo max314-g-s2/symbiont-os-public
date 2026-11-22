@@ -1,0 +1,55 @@
+## the plan's Vault stack in the T06 thread's replica of the VMs' Docker; 2026-11-21T23:04:32Z
+plan: plan_round1.md, sha256 ed8d031d0d6b6318; nginx block sha256 dcbbcb7c51c2484d; compose block with section 7's variables sha256 b279b770b50611ef
+Docker 29.1.3
+compose 2.40.3+ds1-0ubuntu1~24.04.1
+adaptations of the bed: the VM's address 192.168.100.2 and the gateway's 192.168.100.1 are addresses of this machine; the engine's ports 8082 and 8083 are the pinned build's two small servers with the unit's flags, 8081 is a stand-in (no chat model here); nothing in the plan's two files is changed
+## 1. a fresh instance: up -d --pull never --wait --wait-timeout 900
+exit 0, 37 s
+docling running healthy 5001/tcp, 8080/tcp
+nginx running healthy 192.168.100.2:3000->80/tcp
+open-webui running healthy 8080/tcp
+/symbiont-nginx-1: image sha256:4d1d4ce08432dc7dfe4af762cb224ce6b5273ae878f41e020ea2425d02ea91a4; networks symbiont_edge symbiont_webui 
+/symbiont-open-webui-1: image sha256:aa90751262a383d1279d76542fadab3a80c28b527f5415e9ed774182062525c1; networks symbiont_webui 
+/symbiont-docling-1: image sha256:7b31b3c2efa17534dfcffb61665b71bbc959ad309b5b7ed82c3bbdcc63cc3d58; networks symbiont_webui 
+## 2. the first request (section 6.4), inside Open WebUI's container
+sign-in inside the container: 200; role 'admin'; address is <user>@<domain>: True; name 'researcher'; token of 441 characters; detail None
+users: 1
+config: {'auth': True, 'auth_trusted_header': True, 'enable_signup': False, 'enable_login_form': False, 'enable_api_keys': False, 'enable_web_search': False, 'enable_community_sharing': False, 'enable_channels': False, 'enable_user_webhooks': False, 'enable_memories': False, 'enable_direct_connections': None, 'enable_websocket': True, 'tether': True, 'enable_version_update_check': False}
+## 3. the 24 probes through nginx on the VM's address
+ok   no credentials: 401, challenge 'Basic realm="SymbiontOS Vault"', server header 'nginx/1.30.7'
+ok   wrong password: 401
+ok   wrong name: 401
+ok   the pair: the page: 200, 14278 bytes
+ok   the page's configuration before any user: 200, name 'Vault (Open WebUI)', version '0.13.4', auth_trusted_header True, auth True, enable_signup False, onboarding None
+ok   the first sign-in makes the admin: 200, role 'admin', address equals <name>@vault.invalid: True, name field 'researcher', token of 441 characters, cookie set: True, cookie attributes ['httponly', 'max-age', 'path', 'samesite']
+ok   the session route with the token alone, no Basic: 200
+ok   an admin route with the token alone: 200, users 1
+ok   the session route with the token as a cookie, no Basic: 200
+ok   sign-up after the first admin: enable_signup False
+ok   a sign-up request is refused: 403, {'detail': 'You do not have permission to access this resource. Please contact y
+ok   a second sign-in is the same user: 200
+-- D88: made-up credentials
+ok   a made-up Bearer token on a route that needs no user: 401, answered by 'nginx/1.30.7', body starts b'<html>\r\n<head><title>401 Autho'
+ok   a made-up token cookie: 401
+ok   the same route with nothing: 401
+ok   sign-in with a made-up token and a trusted header of the client's own: 401
+ok   sign-in with a live session, a wrong Basic pair for another name and a header of the client's own: 401, 
+ok   a live session beside a wrong Basic pair for another name stays the session's user: 200
+ok   the pair with a trusted header of the client's own signs in the pair's name: 200
+ok   users after all of it: 1
+-- the WebSocket handshake of the page
+ok   handshake with nothing: HTTP/1.1 401 Unauthorized
+ok   handshake with the pair: HTTP/1.1 101 Switching Protocols
+ok   handshake with the token cookie alone: HTTP/1.1 101 Switching Protocols
+ok   handshake with a made-up cookie: HTTP/1.1 401 Unauthorized
+RESULT: pass (24 of 24)
+## 4. from Docling's container, no credential, a hand-written trusted header
+who runs this: uid 1001 in container 0e0c...
+sign-in with a hand-written trusted header and no credential: 200; role 'admin'; token of 441 characters
+the engine connection's settings with that token: 200; keys returned: 1; first key has 64 characters, equal to the engine's key: True
+the user list with that token: 200; users 1
+sign-in as a second, made-up user the same way: 200; role 'pending'
+## 5. idle memory of the containers
+symbiont-nginx-1 6.5MiB / 7.836GiB
+symbiont-open-webui-1 727.3MiB / 7.836GiB
+symbiont-docling-1 866.9MiB / 7.836GiB

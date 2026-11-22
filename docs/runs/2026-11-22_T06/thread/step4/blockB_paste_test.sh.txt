@@ -1,0 +1,16 @@
+#!/bin/bash
+# T06 companion thread, workspace only: block B as Max gets it (both lines, 300 s), pasted into an
+# interactive bash under a virtual X server, with a stand-in for ssh; then the clipboard is asked
+# from beside the shell, as the browser's dialog asks it.
+S=/home/claude/t06-thread/step4; H=$S/home
+export PTY_PATH_PREFIX=/home/claude/t06-thread/planbed/fakebin
+ASK='for n in 1 2 3; do out=$(timeout 3 xclip -selection clipboard -o 2>/dev/null) && echo "paste $n: answered, ${#out} characters, equal to the made-up password: $([ "$out" = a-made-up-password-0002 ] && echo yes || echo no)" || echo "paste $n: NO ANSWER"; done; echo "the clearing job is waiting: $(pgrep -f "sleep 300" >/dev/null && echo yes || echo no); an xclip that holds the clipboard is running: $([ "$(ps -C xclip -o stat= | grep -vc Z)" -gt 0 ] && echo yes || echo no)"'
+echo "xclip $(xclip -version 2>&1 | head -n 1)"
+for mode in yes no; do
+	echo "== the box answers; bracketed paste: $mode"
+	PTY_MARK="the password is in" PTY_CHECK="$ASK" python3 -I "$S/pty_paste.py" "$S/blockB_step4.sh" "$H" "$mode" '\n\[[0-9]+\] [0-9]+'
+	pkill -f 'sleep 300'; pkill -x xclip; sleep 0.3
+done
+echo "== the box does not answer; bracketed paste: yes"
+FAKE_SSH=down PTY_MARK="ssh: connect" PTY_CHECK="$ASK" python3 -I "$S/pty_paste.py" "$S/blockB_step4.sh" "$H" yes '\n\[[0-9]+\] [0-9]+'
+pkill -f 'sleep 300'; pkill -x xclip

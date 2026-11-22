@@ -1,0 +1,23 @@
+8081, the chat router's port
+  GET /v1/models with the key: 200 (answered by nginx, 0.0 s)
+  GET /v1/models without a key: 401 (answered by nginx, 0.0 s)
+  POST /v1/models (another method on a passed route): 403 (answered by nginx, 0.0 s)
+  GET /props: 404 (answered by nginx, 0.0 s)
+  GET /slots: 404 (answered by nginx, 0.0 s)
+  GET /v1/chat/completions (another method): 403 (answered by nginx, 0.0 s)
+  POST /v1/chat/completions, a small body: 200 (answered by nginx, 0.0 s)
+  POST /v1/chat/completions, a body of 1.5 MB: 200 (answered by nginx, 0.0 s)
+  POST /v1/completions: 404 (answered by nginx, 0.0 s)
+  GET /models: 404 (answered by nginx, 0.0 s)
+8082, embeddings
+  POST /v1/embeddings, the chunk: 200 (answered by nginx, 5.4 s); values 1024, tokens by the server 1025
+  GET /v1/models: 404 (answered by nginx, 0.0 s)
+  POST /tokenize: 404 (answered by nginx, 0.0 s)
+8083, the reranker
+  POST /v1/rerank, the chunk and one other document: 200 (answered by nginx, 6.8 s); results 2, tokens by the server 1199
+  POST /v1/rerank, 20 chunks in one call, as hybrid search sends them (10 and 10), through nginx: 200 (answered by nginx, 131.4 s)
+  GET /health on nginx:5001: 404
+  GET /v1/convert/file: 403
+  POST /v1/convert/source: 404
+  POST /v1/convert/file with 60 MB: 413
+  docling:5001 straight from Open WebUI: URLError

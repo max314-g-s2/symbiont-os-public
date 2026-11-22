@@ -1,0 +1,48 @@
+#!/bin/bash
+# The plan's block A, unchanged, run from the qube's place in the rig: the LAN cable to the box and,
+# as in the dev qube, an uplink of its own on which the box's router-side address is reached.
+set -u
+R=/home/claude/t06-thread/p08rig; cd "$R"
+nsx() { local n=$1; shift; ip netns exec "$n" "$@"; }
+./topo.sh down 2>/dev/null; pkill -9 -f '^/usr/lib/systemd/systemd --system --unit=t06.target' 2>/dev/null
+./topo.sh up || exit 1
+nsx box nft -f "$R/etc/nftables.conf" || exit 1
+ip link add up0 netns qube type veth peer name q0 netns router
+ip -n qube addr add 192.0.2.2/24 dev up0; ip -n qube link set up0 up
+ip -n router addr add 192.0.2.1/24 dev q0; ip -n router link set q0 up
+nsx router sysctl -q -w net.ipv4.ip_forward=1
+ip -n qube route replace default via 192.0.2.1
+ip -n box route add 192.0.2.0/24 via 198.51.100.1
+cp "$R/opt/standin_nginx.py" "$R/opt/control_listener.py"
+nsx box python3 -I "$R/opt/control_listener.py" 0.0.0.0 22 control-22 >/dev/null 2>&1 &
+./launch.sh "$R/units_plan" "$R/opt" >"$R/systemd.console.a" 2>&1 &
+for _ in $(seq 1 80); do SPID=$(pgrep -f '^/usr/lib/systemd/systemd --system --unit=t06.target' | head -1); [ -n "$SPID" ] && break; sleep 0.25; done
+IN="nsenter --target $SPID --mount --net --pid --root --wd --"
+for _ in $(seq 1 240); do [ "$($IN systemctl is-active t06.target 2>/dev/null)" = active ] && break; sleep 0.25; done
+ip -n box addr add 10.10.10.1/24 dev lan0; sleep 1.5
+nsx vaultvm python3 -I "$R/opt/standin_nginx.py" 192.168.100.2 3000 Vault >/dev/null 2>&1 &
+nsx studiovm python3 -I "$R/opt/standin_nginx.py" 192.168.200.2 3001 Studio >/dev/null 2>&1 &
+sleep 1
+mkdir -p /root/.ssh; [ -e /root/.ssh/config ] && cp /root/.ssh/config /root/.ssh/config.t06keep
+run() { nsx qube bash "$R/blockA_plan.sh" 2>&1 | sed 's/^/    /'; }
+case_cfg() { printf 'Host symbiont-box\n    HostName %s\nHost symbiont-box-lan\n    HostName 10.10.10.1\n' "$1" >/root/.ssh/config; }
+echo "(a) the rig as the box should be: the router-side alias names the box's router-side address"
+case_cfg 198.51.100.2; run
+echo "(b) the filter opened by hand for port 3000 on the router's side (a fault to find): no listener there, so the box refuses"
+nsx box nft insert rule inet symbiont input iifname wan0 tcp dport 3000 accept
+run
+nsx box nft flush ruleset; nsx box nft -f "$R/etc/nftables.conf"
+echo "(c) a listener on the router-side address and the filter open for it (a published port, the fault the step exists for)"
+nsx box nft insert rule inet symbiont input iifname wan0 tcp dport 3001 accept
+nsx box python3 -I "$R/opt/control_listener.py" 198.51.100.2 3001 leak >/dev/null 2>&1 & sleep 0.5
+run
+nsx box nft flush ruleset; nsx box nft -f "$R/etc/nftables.conf"
+echo "(d) the control does not answer (the router-side path is down)"
+ip -n qube link set up0 down; run; ip -n qube link set up0 up; ip -n qube route replace default via 192.0.2.1
+echo "(e) the alias names the LAN address"
+case_cfg 10.10.10.1; run
+echo "(f) the Vault's stand-in is gone (a stack that is starting)"
+case_cfg 198.51.100.2; pkill -f "standin_nginx.py 192.168.100.2 3000"; sleep 0.5; run
+[ -e /root/.ssh/config.t06keep ] && mv /root/.ssh/config.t06keep /root/.ssh/config || rm -f /root/.ssh/config
+kill -9 "$SPID" 2>/dev/null; sleep 0.5; pkill -9 -f systemd-socket-proxyd 2>/dev/null; pkill -9 -f systemd-journald 2>/dev/null
+pkill -f "$R/opt/standin_nginx.py" 2>/dev/null; pkill -f "$R/opt/control_listener.py" 2>/dev/null; ./topo.sh down

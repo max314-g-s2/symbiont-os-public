@@ -1,0 +1,16 @@
+cd ~/symbiont-os && python3 -I - <<'PY'
+import hashlib, re, string, subprocess
+std = string.digits + string.ascii_uppercase + string.ascii_lowercase
+shape = re.compile(r"(?<![A-Za-z0-9_-])[A-Za-z0-9_-]{40,}(?![A-Za-z0-9_-])")
+for path in ("installer/symbiont_install/phases/p07_vm_stacks.py", "installer/tests/test_p07_vm_stacks.py"):
+    text = subprocess.run(["git", "show", "HEAD:" + path], capture_output=True, text=True).stdout
+    rows = [(n, row) for n, row in enumerate(text.split("\n"), 1) if re.match(r"\s*(SALT_CHARS|ALPHABET) = ", row)]
+    if not rows:
+        print(f"problem: no line SALT_CHARS = or ALPHABET = in {path}")
+    for n, row in rows:
+        for t in shape.findall(row) or [None]:
+            if t is None:
+                print(f"{path} line {n}: no long token on this line")
+            else:
+                print(f"{path} line {n}: {len(t)} characters, {len(set(t))} different; the 62 letters and digits, each once: {sorted(t) == sorted(std)}; in the order 0-9, A-Z, a-z: {t == std}; sha256 {hashlib.sha256(t.encode()).hexdigest()[:16]}")
+PY

@@ -1,0 +1,57 @@
+#!/usr/bin/env python3
+"""Render phase 02's base ruleset and phase 06's part for the bridges with the installer's own
+templates at the clone's head, with the rig's interface names (the T06 companion thread).
+
+usage: render_ruleset.py <clone> <out directory>
+Writes <out>/nftables.conf (with the include line pointing at <out>/nftables.d/*.nft) and
+<out>/nftables.d/06-bridges.nft, and prints their sha256 without the provenance header's stamp.
+"""
+
+import hashlib
+import ipaddress
+import pathlib
+import re
+import sys
+
+clone, out = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
+sys.path.insert(0, str(clone / "installer"))
+
+from symbiont_install import defaults  # noqa: E402
+from symbiont_install.templates import render_template  # noqa: E402
+
+lan = ipaddress.ip_network(defaults.LAN_SUBNET)
+parts = out / "nftables.d"
+parts.mkdir(parents=True, exist_ok=True)
+base = render_template(
+    "nftables/nftables.conf.tmpl",
+    {
+        "table": defaults.NFT_TABLE,
+        "lan": {"iface": "lan0", "subnet": str(lan)},
+        "wan": {"iface": "wan0"},
+        "ssh_port": defaults.SSH_PORT,
+        "parts": f"{parts}/*.nft",
+    },
+)
+
+
+def view(name):
+    net = ipaddress.ip_network(getattr(defaults, f"{name.upper()}_SUBNET"))
+    return {"gateway": str(net.network_address + 1), "bridge": defaults.VM_BRIDGES[name], "subnet": str(net)}
+
+
+ports = (defaults.PORT_ENGINE_CHAT, defaults.PORT_ENGINE_EMBEDDINGS, defaults.PORT_ENGINE_RERANK)
+part = render_template(
+    "kvm/bridges.nft.tmpl",
+    {
+        "table": defaults.NFT_TABLE,
+        "ports": ", ".join(str(p) for p in ports),
+        "vault": view("vault"),
+        "studio": view("studio"),
+        "wan": {"iface": "wan0"},
+    },
+)
+(out / "nftables.conf").write_text(base)
+(parts / defaults.NFT_BRIDGES_PART).write_text(part)
+for label, text in (("nftables.conf", base), (defaults.NFT_BRIDGES_PART, part)):
+    body = "\n".join(line for line in text.splitlines() if not re.search(r"[Gg]enerated|rendered", line))
+    print(f"{label}: {len(text.splitlines())} lines, sha256 without the header's stamp {hashlib.sha256(body.encode()).hexdigest()[:16]}")

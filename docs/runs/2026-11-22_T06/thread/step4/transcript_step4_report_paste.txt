@@ -1,0 +1,41 @@
+-- bracketed paste: yes
+    the block arrived unchanged: yes
+    LAN 3000: 401 with the Basic challenge
+    LAN 3001: 401 with the Basic challenge
+    LAN 5000: refused
+    router side 22 (control): CONNECTED
+    router side 3000: no answer
+    router side 3001: no answer
+    router side 5000: no answer
+    RESULT: pass
+    The browser showed its own dialog for name and password.
+    After it the chat page appeared, with no login form of Open WebUI.
+    The question was answered.
+    The browser showed its own dialog for name and password.
+    After it the chat page appeared, with no login form of Open WebUI.
+    The question was answered.
+    written: 14 lines in ~/symbiont-archive/t06-max-report.txt
+    PROMPT$ exit
+    exit
+    -> the report file: 14 lines, sha256 dd3f2ddb9f3d2fb8
+-- bracketed paste: no
+    the block arrived unchanged: yes
+    LAN 3000: 401 with the Basic challenge
+    LAN 3001: 401 with the Basic challenge
+    LAN 5000: refused
+    router side 22 (control): CONNECTED
+    router side 3000: no answer
+    router side 3001: no answer
+    router side 5000: no answer
+    RESULT: pass
+    The browser showed its own dialog for name and password.
+    After it the chat page appeared, with no login form of Open WebUI.
+    The question was answered.
+    The browser showed its own dialog for name and password.
+    After it the chat page appeared, with no login form of Open WebUI.
+    The question was answered.
+    written: 14 lines in ~/symbiont-archive/t06-max-report.txt
+    PROMPT$ 
+    PROMPT$ exit
+    exit
+    -> the report file: 14 lines, sha256 dd3f2ddb9f3d2fb8

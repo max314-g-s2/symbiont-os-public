@@ -1,0 +1,32 @@
+the source has 4639 tokens of cl100k_base; the chunk is cut at 1024 (tiktoken 0.13.0)
+the chunk: 2528 bytes, sha256 3e90cf695023d14c
+embed   as-shipped       options []  log: n_ctx_slot = 8192;setting n_batch = n_ubatch = 512;
+    the chunk as this server counts it: 1024 tokens (status 200); the request: 200 in 5.4 s; a vector of 1024 values, all finite: True, tokens by the server 1025
+    VmRSS: 2.05 GiB  RssAnon: 1.45 GiB  RssFile: 0.60 GiB  
+rerank  as-shipped       options []  log: n_ctx_slot = 8192;setting n_batch = n_ubatch = 512;
+    the chunk as this server counts it: 1024 tokens (status 200); the request: 200 in 6.9 s; order of the three documents by score: [0, 2, 1], tokens by the server 1288
+    VmRSS: 2.05 GiB  RssAnon: 1.45 GiB  RssFile: 0.60 GiB  
+embed   ub-2048          options [-ub 2048]  log: n_ctx_slot = 8192;
+    the chunk as this server counts it: 1024 tokens (status 200); the request: 200 in 5.7 s; a vector of 1024 values, all finite: True, tokens by the server 1025
+    VmRSS: 2.09 GiB  RssAnon: 1.49 GiB  RssFile: 0.60 GiB  
+rerank  ub-2048          options [-ub 2048]  log: n_ctx_slot = 8192;
+    the chunk as this server counts it: 1024 tokens (status 200); the request: 200 in 6.8 s; order of the three documents by score: [0, 2, 1], tokens by the server 1288
+    VmRSS: 2.11 GiB  RssAnon: 1.51 GiB  RssFile: 0.60 GiB  
+embed   b-2048-ub-2048   options [-b 2048 -ub 2048]  log: n_ctx_slot = 8192;
+    the chunk as this server counts it: 1024 tokens (status 200); the request: 200 in 5.6 s; a vector of 1024 values, all finite: True, tokens by the server 1025
+    VmRSS: 2.09 GiB  RssAnon: 1.49 GiB  RssFile: 0.60 GiB  
+rerank  b-2048-ub-2048   options [-b 2048 -ub 2048]  log: n_ctx_slot = 8192;
+    the chunk as this server counts it: 1024 tokens (status 200); the request: 200 in 7.0 s; order of the three documents by score: [0, 2, 1], tokens by the server 1288
+    VmRSS: 2.11 GiB  RssAnon: 1.51 GiB  RssFile: 0.60 GiB  
+embed   ub-4096          options [-b 4096 -ub 4096]  log: n_ctx_slot = 8192;
+    the chunk as this server counts it: 1024 tokens (status 200); the request: 200 in 5.7 s; a vector of 1024 values, all finite: True, tokens by the server 1025
+    VmRSS: 2.10 GiB  RssAnon: 1.49 GiB  RssFile: 0.60 GiB  
+rerank  ub-4096          options [-b 4096 -ub 4096]  log: n_ctx_slot = 8192;
+    the chunk as this server counts it: 1024 tokens (status 200); the request: 200 in 7.3 s; order of the three documents by score: [0, 2, 1], tokens by the server 1288
+    VmRSS: 2.12 GiB  RssAnon: 1.51 GiB  RssFile: 0.60 GiB  
+embed   ub-8192          options [-b 8192 -ub 8192]  log: n_ctx_slot = 8192;
+    the chunk as this server counts it: 1024 tokens (status 200); the request: 200 in 5.6 s; a vector of 1024 values, all finite: True, tokens by the server 1025
+    VmRSS: 2.10 GiB  RssAnon: 1.49 GiB  RssFile: 0.60 GiB  
+rerank  ub-8192          options [-b 8192 -ub 8192]  log: n_ctx_slot = 8192;
+    the chunk as this server counts it: 1024 tokens (status 200); the request: 200 in 6.9 s; order of the three documents by score: [0, 2, 1], tokens by the server 1288
+    VmRSS: 2.12 GiB  RssAnon: 1.51 GiB  RssFile: 0.60 GiB  

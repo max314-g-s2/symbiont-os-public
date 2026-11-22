@@ -1,0 +1,11 @@
+# The thread's draft of a phase 08 listener (D83), to be replaced by the plan's unit: the
+# Vault's port on the LAN address. FreeBind: the socket binds before the LAN port holds its address.
+[Unit]
+Description=T06 thread experiment: the Vault's port on the LAN address
+
+[Socket]
+ListenStream=10.10.10.1:3000
+FreeBind=yes
+
+[Install]
+WantedBy=sockets.target

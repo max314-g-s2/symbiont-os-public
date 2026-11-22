@@ -1,0 +1,49 @@
+#!/usr/bin/env python3
+"""A born-digital test PDF as the plan's section 9 describes it (PDF 1.4, Helvetica, written with the
+standard library, three pages of plain text with LaTeX-heavy lines; the second page holds the
+sentence the query looks for). Deterministic: no date, no id."""
+import sys
+SENTENCE = "The calibration constant of the Symbiont test document is forty-seven point three."
+LATEX = [
+    r"The partition function is $Z(\beta)=\sum_{n} e^{-\beta E_n}$ and $F=-k_B T\ln Z$.",
+    r"\begin{equation} Z(\beta)=\frac{1}{2\sinh\left(\beta\hbar\omega/2\right)} \end{equation}",
+    r"The propagator reads $K(x_b,t_b;x_a,t_a)=\int\mathcal{D}[x(t)]\,e^{iS/\hbar}$.",
+    r"\begin{align} \nabla\cdot\mathbf{E}&=\frac{\rho}{\varepsilon_0}, & \nabla\cdot\mathbf{B}&=0 \end{align}",
+    r"The lifetime is $\tau=(k_r+k_{nr})^{-1}$ and the yield $\Phi=\frac{k_r}{k_r+k_{nr}}$.",
+]
+def page_lines(n):
+    lines = [f"Symbiont test document, page {n}", ""]
+    for i in range(18):
+        lines.append(LATEX[(i + n) % len(LATEX)])
+        if n == 2 and i == 8:
+            lines.append(SENTENCE)
+    return lines
+def esc(s):
+    return s.replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)")
+objs = []
+def add(body):
+    objs.append(body); return len(objs)
+font = add(b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>")
+pages_id = len(objs) + 1 + 2 * int(sys.argv[2]) if len(sys.argv) > 2 else None
+NPAGES = int(sys.argv[2]) if len(sys.argv) > 2 else 3
+kids = []
+content_ids = []
+for n in range(1, NPAGES + 1):
+    stream = "BT /F1 10 Tf 50 780 Td 14 TL\n" + "".join(f"({esc(l)}) Tj T*\n" for l in page_lines(n if NPAGES == 3 else (2 if n == 2 else 1 + n % 3))) + "ET\n"
+    data = stream.encode("latin-1")
+    cid = add(b"<< /Length %d >>\nstream\n" % len(data) + data + b"endstream")
+    content_ids.append(cid)
+pages_obj_id = len(objs) + NPAGES + 1
+for cid in content_ids:
+    kids.append(add(b"<< /Type /Page /Parent %d 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 %d 0 R >> >> /Contents %d 0 R >>" % (pages_obj_id, font, cid)))
+pid = add(b"<< /Type /Pages /Kids [" + b" ".join(b"%d 0 R" % k for k in kids) + b"] /Count %d >>" % NPAGES)
+assert pid == pages_obj_id
+cat = add(b"<< /Type /Catalog /Pages %d 0 R >>" % pid)
+out = bytearray(b"%PDF-1.4\n")
+offsets = []
+for i, body in enumerate(objs, 1):
+    offsets.append(len(out)); out += b"%d 0 obj\n" % i + body + b"\nendobj\n"
+xref = len(out)
+out += b"xref\n0 %d\n0000000000 65535 f \n" % (len(objs) + 1) + b"".join(b"%010d 00000 n \n" % o for o in offsets)
+out += b"trailer\n<< /Size %d /Root %d 0 R >>\nstartxref\n%d\n%%%%EOF\n" % (len(objs) + 1, cat, xref)
+open(sys.argv[1], "wb").write(out)

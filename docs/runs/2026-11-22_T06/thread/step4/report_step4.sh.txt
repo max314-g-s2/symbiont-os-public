@@ -1,0 +1,18 @@
+python3 -I -c 'import hashlib, sys; s = sys.stdin.read(); ok = hashlib.sha256(s.encode()).hexdigest()[:16] == "d7ee7da86612cc09"; print("the block arrived unchanged:", "yes" if ok else "NO", file=sys.stderr); exec(compile(s, "report", "exec"), {"__name__": "__main__"}) if ok else sys.exit("RESULT: STOP (the block arrived changed: copy it again)")' <<'PY'
+import pathlib
+folder = pathlib.Path.home() / "symbiont-archive"
+ports, report = folder / "t06-max-ports.txt", folder / "t06-max-report.txt"
+LOOK = (
+    "The browser showed its own dialog for name and password.\n"
+    "After it the chat page appeared, with no login form of Open WebUI.\n"
+    "The question was answered.\n"
+)
+report.unlink(missing_ok=True)
+text = ports.read_text() if ports.is_file() else ""
+if "RESULT: pass" not in text.splitlines():
+    print("problem: the ports file holds no line RESULT: pass; no report was written")
+else:
+    report.write_text(text + LOOK + LOOK)  # the Vault's three lines, then the Studio's
+    print(report.read_text(), end="")
+    print(f"written: {len(report.read_text().splitlines())} lines in ~/symbiont-archive/t06-max-report.txt")
+PY

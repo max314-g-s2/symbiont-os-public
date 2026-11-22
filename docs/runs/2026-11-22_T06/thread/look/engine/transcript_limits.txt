@@ -1,0 +1,6 @@
+props: total_slots 4 | n_ctx of a slot 8192
+== one request alone whose prompt is larger than the context: 9000 tokens
+   chat: status 400 after 0 s; error: 'request (9000 tokens) exceeds the available context size (8192 tokens), try increasing it'
+props: total_slots 4 | n_ctx of a slot 8192
+== one request alone whose answer would pass the context: a prompt of 7447 tokens, 1200 tokens to generate
+   chat: status 200 after 359 s; prompt 7447 tokens (cached 8191), predicted 745, truncated True, stop 'limit'

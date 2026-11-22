@@ -1,0 +1,101 @@
+import os, pathlib, re, subprocess, sys
+BASE, HEAD_EXPECTED, LEFT_OUT = "@BASE@", "@HEAD@", @LEFTOUT@
+home = pathlib.Path(os.path.expanduser("~"))
+DOCS = home / "symbiont-archive" / "@CAPTURE@" / "documents"
+SIGNATURE = re.compile(rb"^gpgsig(?:-sha256)? .*\n(?: .*\n)*", re.M)
+def git(*args, data=None, check=True):
+    return subprocess.run(["git", *args], input=data, capture_output=True, check=check).stdout
+def read_objects(shas):
+    out = git("cat-file", "--batch", data=("\n".join(shas) + "\n").encode()) if shas else b""
+    pos = 0
+    for sha in shas:
+        nl = out.index(b"\n", pos)
+        head = out[pos:nl].split()
+        size = int(head[2])
+        yield sha, head[1].decode(), out[nl + 1 : nl + 1 + size]
+        pos = nl + 1 + size + 1
+UPLOAD_PREFIX = re.compile(r"^[0-9A-Fa-f]{8}(?:-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}[_-]")
+EDGE = (rb"(?<![0-9A-Za-z\x80-\xff])", rb"(?![0-9A-Za-z\x80-\xff])")
+WHOLE = "a whole file name"
+PARTS = "the parts of a name without its ending, with up to 3 other characters between two parts"
+STEM = "a name without its ending"
+def doc_patterns(name):
+    name = UPLOAD_PREFIX.sub("", name)
+    stem = name.rsplit(".", 1)[0] if "." in name[1:] else name
+    parts = [t for t in re.split("[^0-9A-Za-z%s-%s]+" % (chr(0x80), chr(0xFFFF)), stem) if t]
+    found = []
+    if len(name) >= 5:
+        found.append((WHOLE, EDGE[0] + re.escape(os.fsencode(name)) + EDGE[1]))
+    if len(parts) >= 2 and sum(len(t) for t in parts) >= 10:
+        found.append((PARTS, EDGE[0] + rb"[^0-9A-Za-z\x80-\xff]{0,3}".join(re.escape(os.fsencode(t)) for t in parts) + EDGE[1]))
+    elif len(stem) >= 8:
+        found.append((STEM, EDGE[0] + re.escape(os.fsencode(stem)) + EDGE[1]))
+    return found
+doc_files = sorted(p for p in DOCS.rglob("*") if p.is_file()) if DOCS.is_dir() else []
+pats = {}
+for p in doc_files:
+    for kind, pat in doc_patterns(p.name):
+        entry = pats.setdefault(pat, [set(), re.compile(pat, re.I), 0])
+        entry[0].add(kind)
+        entry[2] += 1
+def masked(path):
+    for _, rx, _ in pats.values():
+        path = rx.sub(b"<name>", path)
+    return path.decode("utf-8", "replace")
+def places(rx, data):
+    found = []
+    for m in rx.finditer(data):
+        start = data.rfind(b"\n", 0, m.start()) + 1
+        found.append((data.count(b"\n", 0, m.start()) + 1, m.start() - start + 1, m.end() - start))
+    return found
+def first(found):
+    return "%d place(s), the first at line %d, bytes %d to %d of the line" % (len(found), *found[0])
+blob_paths = {}
+for e in git("ls-tree", "-r", "-z", BASE).split(b"\0"):
+    if e and e.split()[1] == b"blob":
+        blob_paths.setdefault(e.split(b"\t", 1)[0].split()[2].decode(), []).append(e.split(b"\t", 1)[1])
+held = {}
+for sha, _, body in read_objects(list(blob_paths)):
+    for pat, (_, rx, _) in pats.items():
+        found = places(rx, body)
+        if found:
+            held.setdefault(pat, {"files": [], "paths": [], "new": []})["files"].append((blob_paths[sha], found))
+main_paths = git("ls-tree", "-r", "--name-only", "-z", BASE)
+for pat, (_, rx, _) in pats.items():
+    if rx.search(main_paths):
+        h = held.setdefault(pat, {"files": [], "paths": [], "new": []})
+        for path in main_paths.split(b"\0"):
+            h["paths"] += ["%s (the name at bytes %d to %d of the path)" % (masked(path), m.start() + 1, m.end()) for m in rx.finditer(path)]
+lines = git("rev-list", "--objects", BASE + "..HEAD").decode("utf-8", "surrogateescape").splitlines()
+new = dict((line.partition(" ")[0], line.partition(" ")[2]) for line in lines)
+for sha, typ, body in read_objects(list(new)):
+    path = os.fsencode(new[sha])
+    if typ == "commit":
+        header, _, message = body.partition(b"\n\n")
+        body = SIGNATURE.sub(b"", header + b"\n") + b"\n" + message
+    for pat, h in held.items():
+        rx = pats[pat][1]
+        if rx.search(path):
+            h["new"].append("the path of %s %s: %s" % (typ, sha[:7], masked(path)))
+        found = places(rx, body) if typ in ("blob", "commit") else []
+        if found:
+            h["new"].append("%s %s%s: %s" % (typ, sha[:7], (" " + masked(path)) if path else "", first(found)))
+branch = git("branch", "--show-current").decode().strip()
+head = git("rev-parse", "HEAD").decode().strip()
+print(f"branch {branch} at {head[:7]}" + ("" if head == HEAD_EXPECTED else ", which is not " + HEAD_EXPECTED[:7]) + f"; base {BASE[:7]}; {len(new)} objects new on the branch")
+print(f"names under documents/ of the capture archive, never printed: {len(doc_files)} files, {len(pats)} patterns, {len(held)} of them found in {BASE[:7]}" + ("" if len(held) == LEFT_OUT else f", NOT the {LEFT_OUT} that the check left out"))
+for i, pat in enumerate(sorted(held), 1):
+    kinds, _, count = pats[pat]
+    h = held[pat]
+    print(f"pattern {i}: {' and '.join(sorted(kinds))}, from {count} file(s) under documents/")
+    print(f"  in the content of {len(h['files'])} file(s) of {BASE[:7]}:")
+    for paths_of, found in sorted(h["files"]):
+        more = "" if len(paths_of) == 1 else " (the same content at %d more path(s))" % (len(paths_of) - 1)
+        print(f"    {masked(paths_of[0])}{more}: {first(found)}")
+    print(f"  in {len(h['paths'])} path(s) of {BASE[:7]}:")
+    for line in h["paths"]:
+        print("    " + line)
+    print(f"  in objects new on the branch: {len(h['new'])}")
+    for line in h["new"]:
+        print("    " + line)
+print("RESULT: listed, nothing changed")

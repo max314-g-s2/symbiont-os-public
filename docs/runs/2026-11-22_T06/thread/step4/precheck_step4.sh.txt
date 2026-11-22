@@ -1,0 +1,1 @@
+for t in python3 ssh xclip tee; do command -v "$t" >/dev/null || echo "problem: $t is not installed in this qube"; done; [ -d ~/symbiont-archive ] && echo "the folder is there" || echo "problem: ~/symbiont-archive is not there"; [ -n "$DISPLAY" ] && echo "this terminal has a display" || echo "problem: this terminal has no display (the clipboard needs one)"

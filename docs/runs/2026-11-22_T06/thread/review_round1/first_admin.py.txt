@@ -1,0 +1,27 @@
+# The request of the plan's section 6.4, as the plan words it: inside Open WebUI's container, the values on
+# standard input, nothing printed but verdicts.
+import json, sys, urllib.request, urllib.error
+v = json.load(sys.stdin)
+req = urllib.request.Request("http://127.0.0.1:8080/api/v1/auths/signin", data=json.dumps({"email": "", "password": ""}).encode(),
+    headers={"Content-Type": "application/json", "X-Symbiont-Email": f"{v['user']}@{v['domain']}", "X-Symbiont-Name": v["user"]}, method="POST")
+try:
+    with urllib.request.urlopen(req, timeout=60) as r:
+        status, body = r.status, json.load(r)
+except urllib.error.HTTPError as e:
+    status, body = e.code, {"detail": e.read().decode(errors="replace")[:200]}
+tok = body.get("token", "")
+print(f"sign-in inside the container: {status}; role {body.get('role')!r}; address is <user>@<domain>: {body.get('email') == v['user'] + '@' + v['domain']}; name {body.get('name')!r}; token of {len(tok)} characters; detail {body.get('detail')!r}")
+if tok:
+    def get(path):
+        q = urllib.request.Request("http://127.0.0.1:8080" + path, headers={"Authorization": "Bearer " + tok})
+        with urllib.request.urlopen(q, timeout=60) as r:
+            return json.load(r)
+    users = get("/api/v1/users/?page=1")
+    print("users:", users.get("total") if isinstance(users, dict) else len(users))
+    cfg = get("/api/config")
+    f = cfg.get("features", {})
+    print("config:", {k: f.get(k) for k in ("auth", "auth_trusted_header", "enable_signup", "enable_login_form", "enable_api_keys", "enable_web_search", "enable_community_sharing", "enable_channels", "enable_user_webhooks", "enable_memories", "enable_direct_connections", "enable_websocket", "tether", "enable_version_update_check")})
+    print("config feature keys:", sorted(f))
+    admin = get("/api/v1/auths/admin/config")
+    print("admin config:", {k: admin.get(k) for k in ("ENABLE_SIGNUP", "JWT_EXPIRES_IN", "ENABLE_API_KEYS", "ENABLE_COMMUNITY_SHARING", "ENABLE_USER_WEBHOOKS", "ENABLE_CHANNELS", "ENABLE_MEMORIES", "DEFAULT_USER_ROLE", "SHOW_ADMIN_DETAILS")})
+    print("admin config keys:", sorted(admin))

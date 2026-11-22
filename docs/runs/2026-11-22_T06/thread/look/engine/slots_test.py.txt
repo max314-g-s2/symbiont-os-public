@@ -1,0 +1,49 @@
+#!/usr/bin/env python3
+"""T06 companion thread, workspace only (2 CPU threads, a 0.6B model in place of the chat model; not the box):
+the pinned llama-server (b12359) started with the context the router's preset gives every chat model
+(-c 8192, the prompt cache in RAM off) and no word on slots, as the unit and the preset have none.
+What its slots share, and what two requests at once do when together they pass 8192 tokens."""
+import json, sys, threading, time, urllib.request, urllib.error
+BASE = "http://127.0.0.1:8090"
+def call(path, body=None, timeout=900):
+    data = None if body is None else json.dumps(body).encode()
+    req = urllib.request.Request(BASE + path, data=data, headers={"Content-Type": "application/json"}, method="POST" if data else "GET")
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return r.status, json.load(r)
+    except urllib.error.HTTPError as e:
+        try: return e.code, json.load(e)
+        except Exception: return e.code, {}
+props = call("/props")[1]
+print("props: total_slots", props.get("total_slots"), "| n_ctx of a slot", (props.get("default_generation_settings") or {}).get("n_ctx"))
+unit = "The calibration of the detector follows from the measured decay rate and the known branching ratio. "
+def prompt_of(tokens):
+    text = unit * (tokens // 10)
+    toks = call("/tokenize", {"content": text})[1]["tokens"][:tokens]
+    return toks
+def run(label, toks, n_predict, out):
+    t0 = time.time()
+    st, j = call("/completion", {"prompt": toks, "n_predict": n_predict, "cache_prompt": True, "temperature": 0.8})
+    err = (j.get("error") or {}).get("message") if isinstance(j, dict) else None
+    tim = j.get("timings", {}) if isinstance(j, dict) else {}
+    out[label] = f"{label}: status {st} after {time.time()-t0:.0f} s; " + (f"error: {err!r}" if err else f"prompt {j.get('tokens_evaluated')} tokens (cached {j.get('tokens_cached')}), predicted {tim.get('predicted_n')}, truncated {j.get('truncated')}, stop {j.get('stop_type')!r}")
+def case(title, specs, stagger=0.0):
+    print("== " + title)
+    out, th = {}, []
+    for label, n_prompt, n_predict in specs:
+        t = threading.Thread(target=run, args=(label, prompt_of(n_prompt), n_predict, out)); th.append(t); t.start(); time.sleep(stagger)
+    for t in th: t.join()
+    for label, _, _ in specs: print("   " + out[label])
+which = sys.argv[1]
+if which == "alone":
+    case("one request alone, as the Studio's second attempt: a prompt of 7447 tokens, 64 tokens to generate", [("chat", 7447, 64)])
+elif which == "pair":
+    case("two requests at once, as a new chat sends them: the chat's prompt of 7447 tokens, and a short task (300 tokens) that may generate 1000", [("task", 300, 1000), ("chat", 7447, 64)], stagger=1.0)
+elif which == "pair_small":
+    case("two requests at once after the change: the chat's prompt of 150 tokens, and the short task", [("task", 300, 1000), ("chat", 150, 300)], stagger=1.0)
+elif which == "pair_both_busy":
+    case("two requests at once, the chat still generating when the two together reach 8192: the chat's prompt of 7447 tokens with 600 to generate, and the short task (300 tokens) that may generate 1000", [("task", 300, 1000), ("chat", 7447, 600)], stagger=1.0)
+elif which == "too_long":
+    case("one request alone whose prompt is larger than the context: 9000 tokens", [("chat", 9000, 64)])
+elif which == "long":
+    case("one request alone whose answer would pass the context: a prompt of 7447 tokens, 1200 tokens to generate", [("chat", 7447, 1200)])

@@ -1,0 +1,26 @@
+#!/usr/bin/env python3
+"""T06 companion thread, workspace only (2 CPU threads, the 0.6B model in place of a chat model): two requests at
+once whose tokens together pass the window, with the pinned server's own slot count and with one slot."""
+import json, sys, threading, time, urllib.request, urllib.error
+BASE = "http://127.0.0.1:8090"
+def call(path, body=None, timeout=900):
+    data = None if body is None else json.dumps(body).encode()
+    req = urllib.request.Request(BASE + path, data=data, headers={"Content-Type": "application/json"}, method="POST" if data else "GET")
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r: return r.status, json.load(r)
+    except urllib.error.HTTPError as e:
+        try: return e.code, json.load(e)
+        except Exception: return e.code, {}
+props = call("/props")[1]
+print("props: total_slots", props.get("total_slots"), "| n_ctx of a slot", (props.get("default_generation_settings") or {}).get("n_ctx"))
+unit = "The calibration of the detector follows from the measured decay rate and the known branching ratio. "
+def prompt_of(n): return call("/tokenize", {"content": unit * (n // 10)})[1]["tokens"][:n]
+out = {}
+def run(label, toks, n_predict):
+    t0 = time.time(); st, j = call("/completion", {"prompt": toks, "n_predict": n_predict, "cache_prompt": True})
+    err = (j.get("error") or {}).get("message") if isinstance(j, dict) else None
+    out[label] = f"{label}: status {st}, started at 0 s and ended after {time.time()-t0:.0f} s; " + (f"error: {err!r}" if err else f"prompt {j.get('tokens_evaluated')} tokens, generated {j.get('timings', {}).get('predicted_n')}, truncated {j.get('truncated')}")
+th = [threading.Thread(target=run, args=("task", prompt_of(300), 600)), threading.Thread(target=run, args=("chat", prompt_of(3400), 500))]
+th[0].start(); time.sleep(1.0); th[1].start()
+for t in th: t.join()
+print("   " + out["task"]); print("   " + out["chat"])

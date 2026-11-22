@@ -1,0 +1,15 @@
+kill %1; sleep 1; jobs; echo "jobs left: $(jobs | wc -l)"
+[1]+  Terminated              python3 -c '
+import getpass, json, os, sys
+path = os.path.expanduser("~/.ssh/made_up_file.json")
+ssid = input("Network name: ")
+psk = getpass.getpass("Password (not shown): ")
+fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+with os.fdopen(fd, "w", encoding="utf-8") as f:
+    json.dump({"ssid": ssid, "psk": psk}, f)
+print("FILE_WRITTEN")
+'
+jobs left: 0
+PROMPT$ exit
+exit
+-> the file was written: False | a python3 of that job still runs: False

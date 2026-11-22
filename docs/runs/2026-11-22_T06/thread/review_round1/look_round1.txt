@@ -1,0 +1,12 @@
+mode pair: first response navigation ended: TimeoutError Page.goto: Timeout 90000ms exceeded.
+  requests: {"total": 229, "bearer": 17, "basic": 0, "neither": 212} | WebSockets opened: 1 ['ws/socket.io/?EIO=4&transport=websocket']
+  responses of 400 and above: 1 [(401, 'GET', '/api/version', 'Bearer of 9 characters', 'fetch')]
+  the page: {"url": "/", "title": "Vault (Open WebUI)", "password_inputs": 0, "email_inputs": 0, "chat_input": true, "token_stored": true} | cookies: ['token']
+  buttons: ['Open Sidebar', 'Search', 'User menu', 'Notifications', 'Open Sidebar', 'Search\nCtrl+K', 'Folders', 'New Folder', 'Chats', 'More', 'researcher', 'New Chat', 'Tabs', 'Get information on fast in the UI']
+  text: Skip to main content Vault (Open WebUI) New Chat Ctrl+Shift+O Search Ctrl+K Notes Workspace Folders Chats researcher fast fast Suggested Help me study vocabulary for a college entrance exam Give me ideas for what to do with my kids' art Explain options trading
+mode none: first response 401
+  requests: {"total": 1, "bearer": 0, "basic": 0, "neither": 1} | WebSockets opened: 0 []
+  responses of 400 and above: 1 [(401, 'GET', '/', 'no Authorization header', 'document')]
+  the page: {"url": "/", "title": "401 Authorization Required", "password_inputs": 0, "email_inputs": 0, "chat_input": false, "token_stored": false} | cookies: []
+  buttons: []
+  text: 401 Authorization Required nginx/1.30.7

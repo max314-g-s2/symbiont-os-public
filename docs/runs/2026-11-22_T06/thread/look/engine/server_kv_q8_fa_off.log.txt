@@ -1,0 +1,15 @@
+0.00.001.297 I srv  llama_server: initializing ...
+0.00.016.370 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.016.625 I srv  init_listene: The UI is disabled
+0.00.016.637 I srv  init_listene: Use --ui/--no-ui (or deprecated --webui/--no-webui) to enable/disable
+0.00.016.826 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.018.692 I srv    load_model: loading model '/home/claude/t06-thread/engine/Qwen3-Embedding-0.6B-Q8_0.gguf'
+0.00.238.819 E llama_init_from_model: quantized V cache requires flash_attn to be enabled
+0.00.272.544 E common_fit_params: encountered an error while trying to fit params to free device memory: failed to create llama_context from model
+0.00.395.225 W load: control-looking token: 128247 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.00.693.876 E llama_init_from_model: quantized V cache requires flash_attn to be enabled
+0.00.693.896 E cmn  common_init_: failed to create context with model '/home/claude/t06-thread/engine/Qwen3-Embedding-0.6B-Q8_0.gguf'
+0.00.693.900 E cmn  common_init_: failed to create context with model '/home/claude/t06-thread/engine/Qwen3-Embedding-0.6B-Q8_0.gguf'
+0.00.693.907 E srv    load_model: failed to create_context with model '/home/claude/t06-thread/engine/Qwen3-Embedding-0.6B-Q8_0.gguf'
+0.00.693.909 I srv    operator(): operator(): cleaning up before exit...
+0.00.695.090 E srv  server_run_i: exiting due to model loading error

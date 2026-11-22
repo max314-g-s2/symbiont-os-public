@@ -1,0 +1,16 @@
+## round 2: the Studio stack across a stop and start of the daemon (as a reboot of the VM), no compose command; 2026-11-21T23:45:45Z
+daemon stopped after 6s
+through nginx with the pair, seconds after the daemon's start and what answered: [(0, 'ConnectionRefusedError'), (2, '502'), (16, '200')]
+/symbiont-nginx-1 running health healthy restarts 0
+/symbiont-open-webui-1 running health starting restarts 0
+/symbiont-docling-1 running health healthy restarts 0
+/symbiont-searxng-1 running health - restarts 0
+/symbiont-valkey-1 running health healthy restarts 0
+creation times: all five unchanged
+nginx's log lines 'host not found in upstream' since: 0
+## what docker image rm -f does to an image that a running container of the project uses
+valkey's container runs from sha256:e99efc1c5573be5e444c9ddeef424ad65f15b5e948206159274a2ca1c01f5541
+Error response from daemon: conflict: unable to delete e99efc1c5573 (cannot be forced) - image is being used by running container 027ab2098a97
+exit 1
+afterwards: Id sha256:e99efc1c5573be5e444c9ddeef424ad65f15b5e948206159274a2ca1c01f5541 RepoTags=[valkey/valkey:symbiont-pin valkey/valkey@sha256:e99efc1c5573be5e444c9ddeef424ad65f15b5e948206159274a2ca1c01f5541] RepoDigests=[valkey/valkey@sh
+the container: running

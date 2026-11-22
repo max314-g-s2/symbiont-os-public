@@ -1,0 +1,34 @@
+jobs | head -n 1
+[1]+  Stopped                 python3 -c '
+PROMPT$ kill %1
+
+[1]+  Stopped                 python3 -c '
+import getpass, json, os, sys
+path = os.path.expanduser("~/.ssh/made_up_file.json")
+ssid = input("Network name: ")
+psk = getpass.getpass("Password (not shown): ")
+fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+with os.fdopen(fd, "w", encoding="utf-8") as f:
+    json.dump({"ssid": ssid, "psk": psk}, f)
+print("FILE_WRITTEN")
+'
+PROMPT$ jobs
+[1]+  Terminated              python3 -c '
+import getpass, json, os, sys
+path = os.path.expanduser("~/.ssh/made_up_file.json")
+ssid = input("Network name: ")
+psk = getpass.getpass("Password (not shown): ")
+fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+with os.fdopen(fd, "w", encoding="utf-8") as f:
+    json.dump({"ssid": ssid, "psk": psk}, f)
+print("FILE_WRITTEN")
+'
+PROMPT$ echo "jobs left: $(jobs | wc -l)"
+jobs left: 0
+PROMPT$ exit
+exit
+-> the file was written: False | a python3 of that job still runs: True
+jobs left: 0
+PROMPT$ exit
+exit
+-> the file was written: False | a python3 of that job still runs: False

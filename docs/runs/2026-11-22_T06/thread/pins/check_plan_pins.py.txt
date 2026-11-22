@@ -1,0 +1,28 @@
+#!/usr/bin/env python3
+"""T06 companion thread: the plan's five pins read at their registries (D80).
+For each line of the plan's table: the tag is read (index digest, the manifest of linux/amd64,
+the configuration digest, layers, compressed bytes) and compared with the plan's values; then the
+reference the plan pulls by (repository@amd64 manifest digest) is read by itself and its
+configuration compared. usage: check_plan_pins.py <table file>"""
+import json, subprocess, sys
+
+ok_all = True
+for line in open(sys.argv[1]):
+    ref, man, cfg, idx, layers, size = line.split()
+    repo = ref.rsplit(":", 1)[0]
+    a = json.loads(subprocess.run([sys.executable, "read_pin.py", "--json", ref], capture_output=True, text=True, check=True).stdout)[0]
+    b = json.loads(subprocess.run([sys.executable, "read_pin.py", "--json", f"{repo}@{man}"], capture_output=True, text=True, check=True).stdout)[0]
+    checks = {
+        "index digest of the tag": a["digest"] == idx,
+        "manifest of linux/amd64": a["amd64_manifest_digest"] == man,
+        "configuration digest": a["image_id"] == cfg,
+        "layers": a["layers"] == int(layers),
+        "compressed bytes": a["compressed_bytes"] == int(size),
+        "the reference that is pulled is served and hashes to its name": b["digest"] == man and b.get("digest_matches_asked") is True,
+        "its configuration": b["image_id"] == cfg and b["os_arch"] == "linux/amd64",
+    }
+    ok = all(checks.values()); ok_all &= ok
+    lab = a["labels"]
+    print(f"{ref}: {'as the plan has it' if ok else 'DIFFERS: ' + ', '.join(k for k, v in checks.items() if not v)}")
+    print(f"    created {a['created']}; user {a['user'] or '(root)'}; exposed {a['exposed']}; revision label {lab.get('org.opencontainers.image.revision', '-')[:12]}; version label {lab.get('org.opencontainers.image.version', '-')}; licence label {lab.get('org.opencontainers.image.licenses', '-')}")
+print("RESULT:", "the five pins are as the plan has them" if ok_all else "A PIN DIFFERS")

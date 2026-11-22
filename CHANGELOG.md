@@ -102,3 +102,18 @@ All notable changes to SymbiontOS are recorded here. The format follows
   proxies with no rule (D83); the defaults and pins of D80 and the dev driver's T06 list; run
   on the K9 with Max's two looks and one reboot unlocked over SSH, recorded under
   `docs/runs/2026-11-22_T06/`.
+- Quick-adds of the T06 thread (documents only, PRs #16 and #17): decisions D93 to D96 (the
+  window of every model is the model's own, no limit without a source in the real world, the
+  weights at four bits with the context cache at 8 and flash attention on, a wait reports and
+  ends nothing), their addenda under `docs/sync_addenda/`, two items of the checklist and two
+  lines of CLAUDE.md. Decided and recorded here; built by the task that follows T06.
+- Closing packet of T06, part 1 (documents only): decisions D86 to D92 (Local Deep Research
+  left out of T06, the engine's path through nginx in both instances, the login by the pair or
+  by a session Open WebUI confirms, Tether's route refused in the Vault, no batch option for
+  the two small servers, Open WebUI alone with nginx on its network, the legacy function
+  calling) and D97 to D100 (the session of 24 hours, the bound of D49 kept for v0.1, bigger
+  documents by the Library's way, this project's own work as the representative use), the
+  open questions O17 to O20 and the concerns C13 to C16, the measured rows of T06 in
+  `docs/reference.md`, the review of the pull request and the look, the thread's own readings
+  under `docs/runs/2026-11-22_T06/thread/`, and the answers, revisions and blocks as they
+  were given under `docs/prompts/`.

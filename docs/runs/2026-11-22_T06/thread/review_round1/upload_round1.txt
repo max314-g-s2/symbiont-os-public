@@ -1,0 +1,5 @@
+  upload of 30 MB with a session token (the session check, body not buffered): 200 in 0.2 s (server header nginx/1.30.7)
+  upload of 49 MB with a session token: 200 in 0.2 s (server header nginx/1.30.7)
+  upload of 60 MB with a session token (above the limit): 413 in 0.0 s (server header nginx/1.30.7)
+  upload of 30 MB with a made-up token: 401 in 0.0 s (server header nginx/1.30.7)
+  the uploaded files are deleted again

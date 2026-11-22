@@ -1,0 +1,26 @@
+#!/bin/bash
+# Workspace only: set the profile of "fast" in the replica's Studio, ask Max's question through the page
+# in a headless browser, and show what reached the stand-in engine.
+# usage: variant.sh <label> <meta json> <extra params json>
+set -u
+T=/home/claude/t06-thread; . $T/ubd/env.sh
+PROMPT=$(python3 -I -c "
+import pathlib,re
+p=pathlib.Path('$T/plan/plan_round3.md').read_text(); a=p.index('The system prompt of every profile'); m=re.search(r'\`\`\`text\n(.*?)\n\`\`\`', p[a:], flags=re.S); print(m.group(1), end='')")
+python3 -I -c "
+import json,sys
+params={'system': sys.argv[1]}; params.update(json.loads(sys.argv[3]))
+print(json.dumps({'email':'researcher@studio.invalid','meta':json.loads(sys.argv[2]),'params':params}))" "$PROMPT" "$2" "$3" | docker exec -i symbiont-open-webui-1 python3 -I -c "$(cat $T/look/profile_set.py)" | sed 's/^/  /'
+mkdir -p $T/look/requests_$1; rm -f $T/look/requests/*.json; : > $T/look/router_dump.log
+(cd $T/look && timeout 300 python3 chat_look2.py http://192.168.200.2:3001 researcher ../planbed/bed_password studio_chat_$1.png "What is 17 times 3?" "fifty-one" 2>&1 | grep -E "answered|Error" | cut -c1-200 | sed 's/^/  /')
+sleep 15
+cp $T/look/requests/*.json $T/look/requests_$1/ 2>/dev/null
+python3 -I - "$T/look/requests" <<'PYA'
+import json, pathlib, sys
+for f in sorted(pathlib.Path(sys.argv[1]).glob('*.json')):
+    raw = f.read_bytes(); j = json.loads(raw); tools = j.get('tools') or []
+    roles = [(m.get('role'), len(m.get('content') if isinstance(m.get('content'), str) else json.dumps(m.get('content')))) for m in j.get('messages', [])]
+    first = j['messages'][0].get('content') if j.get('messages') else ''
+    kind = 'title' if 'concise title' in str(first) else 'follow-ups' if 'Predict 3-5' in str(first) else 'tags' if 'broad tags' in str(first) else 'the chat itself'
+    print(f"  {f.name}: {len(raw):6d} bytes, stream {j.get('stream')}, {kind}: messages {roles}, tool specs {len(tools)} ({len(json.dumps(tools)) if tools else 0} bytes)")
+PYA

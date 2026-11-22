@@ -1,0 +1,15 @@
+== A one slot, the prompt cache off: llama-server --parallel 1 --cache-ram 0
+   slots: 1 | window of a slot: 16384
+   1 the conversation, 2000 tokens: status 200; prompt 2000 tokens, read anew 2000, taken from a kept state 0, reading took 13.7 s
+   2 another request in between, 600 tokens: status 200; prompt 600 tokens, read anew 600, taken from a kept state 0, reading took 2.9 s
+   3 the conversation's next turn, 2100 tokens: status 200; prompt 2100 tokens, read anew 2100, taken from a kept state 0, reading took 16.0 s
+== B one slot, the prompt cache at the server's default: llama-server --parallel 1
+   slots: 1 | window of a slot: 16384
+   1 the conversation, 2000 tokens: status 200; prompt 2000 tokens, read anew 2000, taken from a kept state 0, reading took 13.6 s
+   2 another request in between, 600 tokens: status 200; prompt 600 tokens, read anew 600, taken from a kept state 0, reading took 2.8 s
+   3 the conversation's next turn, 2100 tokens: status 200; prompt 2100 tokens, read anew 100, taken from a kept state 2000, reading took 1.2 s
+== C the server's own slot count, the prompt cache off: llama-server --cache-ram 0
+   slots: 4 | window of a slot: 16384
+   1 the conversation, 2000 tokens: status 200; prompt 2000 tokens, read anew 2000, taken from a kept state 0, reading took 13.8 s
+   2 another request in between, 600 tokens: status 200; prompt 600 tokens, read anew 600, taken from a kept state 0, reading took 2.8 s
+   3 the conversation's next turn, 2100 tokens: status 200; prompt 2100 tokens, read anew 100, taken from a kept state 2000, reading took 1.2 s

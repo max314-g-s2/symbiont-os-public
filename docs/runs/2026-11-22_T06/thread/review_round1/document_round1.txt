@@ -1,0 +1,8 @@
+sign-in: 200, role 'admin'
+upload: 200 in 0.0 s; keys ['created_at', 'data', 'filename', 'hash', 'id', 'meta', 'path', 'status', 'updated_at', 'user_id']
+  status after 0 s: (200, 'processing')
+  status after 20 s: (200, 'completed')
+the file's extracted text: 5237 characters; holds the sentence: True; holds a LaTeX line as written: True; error field: None
+  first 300 characters: Symbiont test document, page 1 |  | \begin{equation} Z(\beta)=\frac{1}{2\sinh\left(\beta\hbar\omega/2\right)} \end{equation} The propagator reads $K(x\_b,t\_b;x\_a,t\_a)=\int\mathcal{D}[x(t)]\,e^{iS/\hbar}$. \begin{align} \nabla\cdot\mathbf{E}&amp;=\frac{\rho}{\varepsilon\_0}, &amp; \nabla\cdot\mathbf{B
+query: 200 in 14.3 s; documents returned 3; the sentence in them: True; distances [0.999, 0.962, 0.959]
+deleted: 200

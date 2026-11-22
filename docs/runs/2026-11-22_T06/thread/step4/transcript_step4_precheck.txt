@@ -1,0 +1,10 @@
+the folder is there
+problem: this terminal has no display (the clipboard needs one)
+the folder is there
+this terminal has a display
+problem: python3 is not installed in this qube
+problem: ssh is not installed in this qube
+problem: xclip is not installed in this qube
+problem: tee is not installed in this qube
+the folder is there
+problem: this terminal has no display (the clipboard needs one)

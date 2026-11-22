@@ -1,0 +1,5 @@
+signed in after 6 s; a token of 441 characters is stored; now idle for 55 s
+events while idle: [(2, 401, 'GET', '/api/version', 'Bearer', 'Basic realm='), (2, 200, 'POST', '/api/v1/auths/signin', 'none', ''), (17, 200, 'POST', '/api/v1/auths/signin', 'none', ''), (32, 200, 'POST', '/api/v1/auths/signin', 'none', ''), (47, 200, 'POST', '/api/v1/auths/signin', 'none', '')]
+after the token's end, a question typed: answered on the page: True | the stored token changed: True | token stored: True
+events after the question: [(62, 200, 'POST', '/api/v1/auths/signin', 'none', '')]
+the page: {"path": "/", "password_inputs": 0, "chat_input": true, "text": "Skip to main content Vault (Open WebUI) New Chat Ctrl+Shift+O Search Ctrl+K Notes Workspace Folders Chats Today What is the calibration constant? a few seconds ago 1m What is the calibration constant? 2 minutes ago 1m What is the calibration constant? 2 minutes ago 2m Loading... researcher fast fast"}

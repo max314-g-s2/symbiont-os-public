@@ -1,0 +1,36 @@
+"""Workspace only: a Python prompt that waits for input (the shape of the stopped job in Max's terminal,
+a made-up path in a scratch home), suspended with Ctrl+Z in an interactive bash; then `kill %1`."""
+import os, pty, re, select, shutil, time
+home = "/home/claude/t06-thread/look/jobs/home"; shutil.rmtree(home, ignore_errors=True); os.makedirs(home + "/.ssh")
+code = '''python3 -c '
+import getpass, json, os, sys
+path = os.path.expanduser("~/.ssh/made_up_file.json")
+ssid = input("Network name: ")
+psk = getpass.getpass("Password (not shown): ")
+fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+with os.fdopen(fd, "w", encoding="utf-8") as f:
+    json.dump({"ssid": ssid, "psk": psk}, f)
+print("FILE_WRITTEN")
+'
+'''
+pid, fd = pty.fork()
+if pid == 0:
+    os.execvpe("bash", ["bash", "--norc", "--noprofile", "-i"], {"HOME": home, "PATH": "/usr/bin:/bin", "PS1": "PROMPT$ ", "TERM": "xterm", "HISTFILE": "/dev/null"})
+out = b""
+def pump(s):
+    global out
+    end = time.time() + s
+    while time.time() < end:
+        r, _, _ = select.select([fd], [], [], 0.2)
+        if r:
+            try: out += os.read(fd, 65536)
+            except OSError: return
+def send(b, wait=1.5):
+    os.write(fd, b); pump(wait)
+pump(1); send(code.encode(), 2); send(b"a-made-up-name\n", 1)       # the name typed, the password prompt open
+send(b"\x1a", 1.5)                                                   # Ctrl+Z
+mark = len(out)
+send(b"jobs | head -n 1\n"); send(b"kill %1\n", 2); send(b"jobs\n"); send(b"echo \"jobs left: $(jobs | wc -l)\"\n"); send(b"exit\n", 1)
+text = re.sub(rb"\x1b\[[0-9;?]*[A-Za-z]", b"", out[mark:]).replace(b"\r", b"").decode()
+print(text.strip())
+print("-> the file was written:", os.path.exists(home + "/.ssh/made_up_file.json"), "| a python3 of that job still runs:", __import__("subprocess").run(["pgrep", "-f", "made_up_file"], capture_output=True).returncode == 0)

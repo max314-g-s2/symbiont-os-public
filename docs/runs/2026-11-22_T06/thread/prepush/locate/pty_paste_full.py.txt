@@ -1,0 +1,75 @@
+#!/usr/bin/env python3
+"""Workspace only (after the T05 thread's pty_paste.py): feed a block to an interactive bash on a pty,
+as a terminal paste does, and show what the shell printed from the block's first own line on.
+Usage: pty_paste.py <block> <home> <bracketed: yes or no> <regex that ends the wait>"""
+import os
+import pty
+import re
+import select
+import subprocess
+import sys
+import time
+
+block, home, bracketed, done = sys.argv[1:5]
+data = open(block, "rb").read()
+env = {"HOME": home, "PATH": "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin", "LC_ALL": "C.UTF-8", "TERM": "xterm-256color", "PS1": "PROMPT$ ", "HISTFILE": "/dev/null"}
+for name in ("DISPLAY", "XAUTHORITY", "FAKE_SSH"):
+    if os.environ.get(name):
+        env[name] = os.environ[name]
+if os.environ.get("PTY_PATH_PREFIX"):
+    env["PATH"] = os.environ["PTY_PATH_PREFIX"] + ":" + env["PATH"]
+pid, fd = pty.fork()
+if pid == 0:
+    os.execvpe("bash", ["bash", "--norc", "--noprofile", "-i"], env)
+out = b""
+MARK = os.environ.get("PTY_MARK", "the block arrived unchanged:").encode()
+
+
+def clean(raw: bytes) -> bytes:
+    return re.sub(rb"\x1b\[[0-9;?]*[A-Za-z]", b"", raw).replace(b"\r", b"")
+
+
+def ended() -> bool:
+    text = clean(out)
+    at = text.rfind(b"\n" + MARK)
+    return at >= 0 and re.search(done.encode(), text[at:]) is not None
+
+
+def pump(seconds: float, stop_when_ended: bool = False) -> None:
+    global out
+    end = time.time() + seconds
+    while time.time() < end:
+        r, _, _ = select.select([fd], [], [], 0.2)
+        if r:
+            try:
+                chunk = os.read(fd, 65536)
+            except OSError:
+                return
+            if not chunk:
+                return
+            out += chunk
+        if stop_when_ended and ended():
+            return
+
+
+pump(1.5)
+payload = (b"\x1b[200~" + data + b"\x1b[201~") if bracketed == "yes" else data
+sent = 0
+while sent < len(payload):
+    _, w, _ = select.select([], [fd], [], 0.2)
+    if w:
+        sent += os.write(fd, payload[sent : sent + 1024])
+    pump(0.01)
+os.write(fd, b"\n")
+pump(90, stop_when_ended=True)
+pump(1.5)
+check = os.environ.get("PTY_CHECK")  # run beside the shell while it is still open, as a paste into another window is
+checked = subprocess.run(["bash", "-c", check], capture_output=True, text=True).stdout if check else ""
+os.write(fd, b"exit\n")
+pump(2)
+text = clean(out)
+at = text.rfind(b"\n" + MARK)
+tail = text[at + 1 :] if at >= 0 else text[-1500:]
+print(tail.decode("utf-8", "replace").rstrip())
+if checked:
+    print(checked.rstrip())

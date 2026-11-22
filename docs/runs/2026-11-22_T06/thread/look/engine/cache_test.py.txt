@@ -1,0 +1,90 @@
+#!/usr/bin/env python3
+"""T06 companion thread, workspace only (2 CPU threads, the 0.6B model in place of a chat model).
+
+What "the prompt cache off" costs, on the pinned server: a conversation P is read, a different request Q
+(Open WebUI's title, follow-up or tags request) comes in between, then the conversation's next turn P2 = P + more.
+How many tokens of P2 does the server read anew?
+
+Predictions, written before the run (2026-11-22):
+  A  one slot, --cache-ram 0 (the unit's cache setting, with one slot): all of P2 anew.
+  B  one slot, the cache at the server's default: about the added tokens only.
+  C  the server's own slot count (4), --cache-ram 0 (the unit as installed today): about the added tokens only,
+     because Q goes to another slot.
+"""
+import json, subprocess, sys, time, urllib.request, urllib.error
+
+SERVER = "/home/claude/t06-thread/engine/llama-b12359/llama-server"
+MODEL = "/home/claude/t06-thread/engine/Qwen3-Embedding-0.6B-Q8_0.gguf"
+PORT = 8091
+BASE = f"http://127.0.0.1:{PORT}"
+
+
+def call(path, body=None, timeout=900):
+    data = None if body is None else json.dumps(body).encode()
+    req = urllib.request.Request(BASE + path, data=data, headers={"Content-Type": "application/json"},
+                                 method="POST" if data else "GET")
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return r.status, json.load(r)
+    except urllib.error.HTTPError as e:
+        try:
+            return e.code, json.load(e)
+        except Exception:
+            return e.code, {}
+    except Exception as e:  # not up yet
+        return 0, {"exc": repr(e)}
+
+
+def toks(unit, n):
+    return call("/tokenize", {"content": unit * (n // 8 + 8)})[1]["tokens"][:n]
+
+
+def one(label, prompt):
+    st, j = call("/completion", {"prompt": prompt, "n_predict": 4, "cache_prompt": True})
+    t = j.get("timings") or {}
+    print(f"   {label}: status {st}; prompt {j.get('tokens_evaluated')} tokens, "
+          f"read anew {t.get('prompt_n')}, taken from a kept state {t.get('cache_n')}, "
+          f"reading took {float(t.get('prompt_ms') or 0) / 1000:.1f} s")
+    return t
+
+
+def run(name, flags, log):
+    print(f"== {name}: llama-server {' '.join(flags)}")
+    with open(log, "w") as lf:
+        p = subprocess.Popen([SERVER, "-m", MODEL, "--host", "127.0.0.1", "--port", str(PORT), "-c", "16384",
+                              "-t", "2", "--no-webui"] + flags, stdout=lf, stderr=subprocess.STDOUT)
+    try:
+        for _ in range(240):
+            if call("/health")[0] == 200:
+                break
+            time.sleep(0.5)
+        else:
+            print("   the server did not come up")
+            return
+        props = call("/props")[1]
+        print("   slots:", props.get("total_slots"), "| window of a slot:",
+              (props.get("default_generation_settings") or {}).get("n_ctx"))
+        conv = toks("The calibration of the detector follows from the measured decay rate and the branching ratio. ", 2000)
+        more = toks("A second run with the source removed gives the background that is subtracted. ", 100)
+        task = toks("### Task: write a short title for the conversation below, in at most five words, as JSON. ", 600)
+        one("1 the conversation, 2000 tokens", conv)
+        one("2 another request in between, 600 tokens", task)
+        one("3 the conversation's next turn, 2100 tokens", conv + more)
+    finally:
+        p.terminate()
+        try:
+            p.wait(timeout=20)
+        except Exception:
+            p.kill()
+        time.sleep(1.0)
+
+
+if __name__ == "__main__":
+    which = sys.argv[1:] or ["A", "B", "C"]
+    logdir = "/home/claude/t06-thread/look/engine"
+    if "A" in which:
+        run("A one slot, the prompt cache off", ["--parallel", "1", "--cache-ram", "0"], f"{logdir}/server_cache_A.log")
+    if "B" in which:
+        run("B one slot, the prompt cache at the server's default", ["--parallel", "1"], f"{logdir}/server_cache_B.log")
+    if "C" in which:
+        run("C the server's own slot count, the prompt cache off", ["--cache-ram", "0"], f"{logdir}/server_cache_C.log")

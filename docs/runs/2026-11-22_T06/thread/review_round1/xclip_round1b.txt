@@ -1,0 +1,11 @@
+== the box answers
+the password is in this qube's clipboard; it is cleared in 5 minutes
+paste 1: answered, 23 characters, equal to the made-up password: yes
+paste 2: answered, 23 characters, equal to the made-up password: yes
+paste 3: answered, 23 characters, equal to the made-up password: yes
+paste 4: answered, 23 characters, equal to the made-up password: yes
+after the time: NO ANSWER; an xclip still running: no
+== the box does not answer
+ssh: connect to host symbiont-box-lan port 22: No route to host
+problem: the password was not read; there is nothing to paste
+paste: NO ANSWER; an xclip still running: yes

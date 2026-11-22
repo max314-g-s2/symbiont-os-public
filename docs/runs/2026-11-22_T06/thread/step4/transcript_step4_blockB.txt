@@ -1,0 +1,31 @@
+xclip xclip version 0.13
+== the box answers; bracketed paste: yes
+the password is in this qube's clipboard; it is cleared in 5 minutes
+[1] 1105
+PROMPT$ exit
+exit
+paste 1: answered, 23 characters, equal to the made-up password: yes
+paste 2: answered, 23 characters, equal to the made-up password: yes
+paste 3: answered, 23 characters, equal to the made-up password: yes
+the clearing job is waiting: yes; an xclip that holds the clipboard is running: yes
+== the box answers; bracketed paste: no
+the password is in this qube's clipboard; it is cleared in 5 minutes
+PROMPT$ ( sleep 300; pkill -x xclip ) >/dev/null 2>&1 &
+[1] 1137
+PROMPT$ 
+PROMPT$ exit
+exit
+paste 1: answered, 23 characters, equal to the made-up password: yes
+paste 2: answered, 23 characters, equal to the made-up password: yes
+paste 3: answered, 23 characters, equal to the made-up password: yes
+the clearing job is waiting: yes; an xclip that holds the clipboard is running: yes
+== the box does not answer; bracketed paste: yes
+ssh: connect to host symbiont-box-lan port 22: No route to host
+problem: the password was not read; there is nothing to paste
+[1] 1170
+PROMPT$ exit
+exit
+paste 1: NO ANSWER
+paste 2: NO ANSWER
+paste 3: NO ANSWER
+the clearing job is waiting: yes; an xclip that holds the clipboard is running: no

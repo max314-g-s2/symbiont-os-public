@@ -1,0 +1,10 @@
+#!/bin/bash
+export PATH=/home/claude/t06-thread/planbed/fakebin:$PATH
+paste() { out=$(timeout 3 xclip -selection clipboard -o 2>/dev/null) && echo "answered, ${#out} characters, equal to the made-up password: $([ "$out" = a-made-up-password-0002 ] && echo yes || echo no)" || echo "NO ANSWER"; }
+echo "== the box answers"
+CLEAR_AFTER=6 bash blockB_thread.sh; sleep 0.5
+for n in 1 2 3 4; do echo "paste $n: $(paste)"; done
+sleep 7; echo "after the time: $(paste); an xclip still running: $(pgrep -x xclip >/dev/null && echo yes || echo no)"
+echo "== the box does not answer"
+FAKE_SSH=down CLEAR_AFTER=2 bash blockB_thread.sh 2>&1; sleep 0.5
+echo "paste: $(paste); an xclip still running: $(pgrep -x xclip >/dev/null && echo yes || echo no)"

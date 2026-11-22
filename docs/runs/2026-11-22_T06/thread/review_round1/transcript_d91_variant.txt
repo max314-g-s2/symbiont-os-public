@@ -1,0 +1,72 @@
+## the thread's variant for D91 in the same replica; 2026-11-21T23:05:35Z
+difference to the plan's two files: Open WebUI on a network 'front' with nginx alone; Docling on a network 'extract' with nginx alone; nginx gains a server on 5001 that passes POST /v1/convert/file to docling:5001 (50 MB, 600 s); DOCLING_SERVER_URL is http://nginx:5001
+  compose: 12c12
+  compose: <       - "/opt/symbiont/stack/nginx.conf:/etc/nginx/conf.d/default.conf:ro"
+  compose: ---
+  compose: >       - "/opt/symbiont/stack/nginx-d91.conf:/etc/nginx/conf.d/default.conf:ro"
+  compose: 15c15,16
+  compose: <       - "webui"
+  compose: ---
+  compose: >       - "front"
+  compose: >       - "extract"
+  compose: 19a21,22
+  compose: >       docling:
+  compose: >         condition: "service_started"
+  compose: 67c70
+  compose: <       DOCLING_SERVER_URL: "http://docling:5001"
+  compose: ---
+  compose: >       DOCLING_SERVER_URL: "http://nginx:5001"
+  compose: 85,88c88
+  compose: <       - "webui"
+  compose: <     depends_on:
+  compose: <       docling:
+  compose: <         condition: "service_started"
+  compose: ---
+  compose: >       - "front"
+  compose: 109c109
+  compose: <       - "webui"
+  compose: ---
+  compose: >       - "extract"
+  compose: 121c121,123
+  compose: <   webui:
+  compose: ---
+  compose: >   front:
+  compose: >     internal: true
+  compose: >   extract:
+  nginx: 110a111,123
+  nginx: > 
+  nginx: > # D91 (the thread's variant for the test): Docling's path. Published nowhere; Open WebUI on the
+  nginx: > # network 'front' uses it. One route (open_webui/retrieval/loaders/main.py line 264 at the pin).
+  nginx: > server {
+  nginx: >     listen 5001;
+  nginx: >     client_max_body_size 50m;
+  nginx: >     proxy_http_version 1.1;
+  nginx: >     proxy_request_buffering off;
+  nginx: >     proxy_read_timeout 600s;
+  nginx: >     proxy_send_timeout 600s;
+  nginx: >     location = /v1/convert/file { limit_except POST { deny all; } proxy_pass http://docling:5001; }
+  nginx: >     location / { return 404; }
+  nginx: > }
+up: exit 0, 32 s
+/symbiont-nginx-1: networks symbiont_edge symbiont_extract symbiont_front 
+/symbiont-open-webui-1: networks symbiont_front 
+/symbiont-docling-1: networks symbiont_extract 
+sign-in inside the container: 200; role 'admin'; address is <user>@<domain>: True; name 'researcher'; token of 441 characters; detail None
+users: 1
+-- from Docling's container
+  the name open-webui does not resolve from Docling (gaierror)
+  the name nginx resolves from Docling: True
+  sign-in at open-webui:8080 with a hand-written header: URLError
+  sign-in at nginx:80 with a hand-written header and no pair: 401
+  the engine path at nginx:8081 without the key: 401
+-- the document's way
+sign-in: 200, role 'admin'
+upload: 200 in 0.0 s; keys ['created_at', 'data', 'filename', 'hash', 'id', 'meta', 'path', 'status', 'updated_at', 'user_id']
+  status after 1 s: (200, 'processing')
+  status after 21 s: (200, 'completed')
+the file's extracted text: 5237 characters; holds the sentence: True; holds a LaTeX line as written: True; error field: None
+  first 300 characters: Symbiont test document, page 1 |  | \begin{equation} Z(\beta)=\frac{1}{2\sinh\left(\beta\hbar\omega/2\right)} \end{equation} The propagator reads $K(x\_b,t\_b;x\_a,t\_a)=\int\mathcal{D}[x(t)]\,e^{iS/\hbar}$. \begin{align} \nabla\cdot\mathbf{E}&amp;=\frac{\rho}{\varepsilon\_0}, &amp; \nabla\cdot\mathbf{B
+query: 200 in 13.8 s; documents returned 3; the sentence in them: True; distances [0.999, 0.968, 0.957]
+deleted: 200
+-- the 24 probes
+RESULT: pass (24 of 24)

@@ -1,0 +1,135 @@
+#!/bin/bash
+# The T06 companion thread: how an image pinned by digest travels from a Docker that pulls
+# (the Studio VM's place) into a Docker that never pulls (the Vault VM's place), and what each
+# of them calls the image afterwards. Workspace only: two daemons from the packages the VMs hold
+# (docs/runs/2026-11-21_T05/probe-image-packages.txt), unpacked under /opt/ubd and started on
+# fresh data directories. Nothing here ran on the box.
+#
+# usage: images_way.sh <work directory> <repository> <digest of the tag's index> <configuration digest>
+set -u
+W=$1 R=$2 D=$3 C=$4
+export PATH=/opt/ubd/usr/bin:/usr/sbin:/usr/bin:/sbin:/bin
+export DOCKER_CONFIG=$W/config
+mkdir -p "$W/config/cli-plugins" "$W/xfer" /run/t06iw
+ln -sf /opt/ubd/usr/libexec/docker/cli-plugins/docker-compose "$W/config/cli-plugins/docker-compose"
+say() { printf '\n## %s\n' "$*"; }
+run() { printf '$ %s\n' "$*"; "$@" 2>&1 | sed 's/[[:space:]]*$//'; return "${PIPESTATUS[0]}"; }
+
+start() { # name, extra daemon options
+	local n=$1; shift
+	rm -rf "$W/data-$n" "/run/t06iw/$n"; mkdir -p "/run/t06iw/$n"
+	nohup dockerd --data-root "$W/data-$n" --exec-root "/run/t06iw/$n/exec" --pidfile "/run/t06iw/$n/pid" \
+		--host "unix:///run/t06iw/$n/sock" "$@" >"$W/dockerd-$n.log" 2>&1 &
+	for _ in $(seq 60); do docker -H "unix:///run/t06iw/$n/sock" info >/dev/null 2>&1 && return 0; sleep 0.5; done
+	echo "daemon $n did not start"; return 1
+}
+stop() { for n in studio vault; do [ -f "/run/t06iw/$n/pid" ] && kill "$(cat "/run/t06iw/$n/pid")" 2>/dev/null; done; sleep 2; }
+trap stop EXIT
+
+S="docker -H unix:///run/t06iw/studio/sock"
+V="docker -H unix:///run/t06iw/vault/sock"
+
+say "the packages (Ubuntu archive, as in the VMs' base image)"
+for p in docker.io docker-compose-v2 containerd runc; do
+	f=$(ls /home/claude/t06-thread/ubd/debs/${p}_*.deb); printf '%s  %s\n' "$(sha256sum "$f" | cut -d' ' -f1)" "$(basename "$f")"
+done
+
+say "two daemons on fresh data directories; the one in the Vault's place has no bridge and no address translation"
+start studio || exit 1
+start vault --bridge none --iptables=false || exit 1
+run $S version --format 'client {{.Client.Version}}, server {{.Server.Version}}'
+run $S compose version
+run $S info --format 'studio place: storage driver {{.Driver}}, {{.DriverStatus}}, images {{.Images}}'
+run $V info --format 'vault place: storage driver {{.Driver}}, {{.DriverStatus}}, images {{.Images}}'
+grep -o 'containerd-snapshotter=[a-z]*' "$W/dockerd-vault.log" | head -1
+
+say "1. the pull by digest in the Studio's place, and what Docker calls the image"
+run $S pull -q "$R@$D"
+run $S image inspect "$R@$D" --format 'Id={{.Id}}
+RepoTags={{.RepoTags}}
+RepoDigests={{.RepoDigests}}
+platform={{.Os}}/{{.Architecture}}'
+printf 'the Id equals the pulled digest: %s\n' "$([ "$($S image inspect "$R@$D" --format '{{.Id}}')" = "$D" ] && echo yes || echo no)"
+printf 'the Id equals the configuration digest that the registry names for linux/amd64: %s\n' "$([ "$($S image inspect "$R@$D" --format '{{.Id}}')" = "$C" ] && echo yes || echo no)"
+run $S image inspect "$C" --format 'found by the configuration digest: {{.Id}}'
+
+say "2. docker save by the digest reference; what the archive names"
+run $S save "$R@$D" -o "$W/xfer/image.tar"
+printf 'archive: %s bytes\n' "$(stat -c %s "$W/xfer/image.tar")"
+rm -rf "$W/xfer/x"; mkdir -p "$W/xfer/x"; tar -xf "$W/xfer/image.tar" -C "$W/xfer/x"
+python3 -I - "$W/xfer/x" <<'PY'
+import json, sys, pathlib
+x = pathlib.Path(sys.argv[1])
+idx = json.loads((x / "index.json").read_text())
+for m in idx["manifests"]:
+    print("index.json names:", m["mediaType"], m["digest"], "annotations", sorted((m.get("annotations") or {}).keys()))
+man = json.loads((x / "manifest.json").read_text())
+for m in man:
+    print("manifest.json: Config", m["Config"], "RepoTags", m["RepoTags"], "layers", len(m["Layers"]))
+PY
+
+say "3. docker load in the Vault's place, which has pulled nothing"
+run $V load -i "$W/xfer/image.tar"
+run $V images -a --digests --no-trunc
+run $V image inspect "$D" --format 'by the Id: Id={{.Id}} RepoTags={{.RepoTags}} RepoDigests={{.RepoDigests}}'
+run $V image inspect "$R@$D" --format 'by repository and digest: Id={{.Id}}'
+
+say "4. a compose project that names repository and digest, pulls forbidden, before any tag"
+mkdir -p "$W/proj"
+cat >"$W/proj/compose.yml" <<EOF
+services:
+  probe:
+    image: $R@$D
+    pull_policy: never
+    network_mode: none
+    entrypoint: ["true"]
+EOF
+(cd "$W/proj" && run $V compose up --pull never; echo "exit code of compose up: $?")
+
+say "5. a local tag in the same repository on the loaded Id, then the same project"
+run $V tag "$D" "$R:symbiont-pin"
+run $V image inspect "$R@$D" --format 'by repository and digest: Id={{.Id}} RepoTags={{.RepoTags}} RepoDigests={{.RepoDigests}}'
+(cd "$W/proj" && run $V compose up --pull never; echo "exit code of compose up: $?")
+run $V inspect proj-probe-1 --format 'the container: image {{.Image}}, named in its configuration as {{.Config.Image}}, exit code {{.State.ExitCode}}'
+(cd "$W/proj" && $V compose down >/dev/null 2>&1)
+
+say "6. a tag in another repository does not make the reference resolve"
+run $V rmi "$R:symbiont-pin"
+run $V load -i "$W/xfer/image.tar"
+run $V tag "$D" "example.invalid/other:pin"
+run $V image inspect "$R@$D" --format 'by repository and digest: Id={{.Id}}'
+
+say "7. an archive whose content was changed is refused or gets another Id"
+python3 -I - "$W/xfer/x" "$W/xfer/tampered.tar" <<'PY'
+import json, pathlib, sys, tarfile
+x, out = pathlib.Path(sys.argv[1]), sys.argv[2]
+man = json.loads((x / "manifest.json").read_text())[0]
+layer = x / man["Layers"][-1]
+data = bytearray(layer.read_bytes())
+data[len(data) // 2] ^= 0x01
+layer.write_bytes(bytes(data))
+with tarfile.open(out, "w") as t:
+    for p in sorted(x.rglob("*")):
+        t.add(p, arcname=str(p.relative_to(x)), recursive=False)
+print("one bit of the last layer flipped; the names in the archive are unchanged")
+PY
+run $V rmi "example.invalid/other:pin"
+run $V load -i "$W/xfer/tampered.tar"; echo "exit code of the load: $?"
+run $V images -a --digests --no-trunc
+
+say "8. the state after step 7: the Id is the pinned one although a layer is missing; what a container and a second load of the good archive do"
+run $V tag "$D" "$R:symbiont-pin"
+(cd "$W/proj" && run $V compose up --pull never; echo "exit code of compose up: $?")
+(cd "$W/proj" && $V compose down >/dev/null 2>&1)
+run $V load -i "$W/xfer/image.tar"; echo "exit code of the load: $?"
+(cd "$W/proj" && run $V compose up --pull never; echo "exit code of compose up: $?")
+(cd "$W/proj" && $V compose down >/dev/null 2>&1)
+
+say "9. an archive cut in the middle (a transfer that ended early), on a Docker without the image"
+run $V rmi "$R:symbiont-pin"
+head -c $(( $(stat -c %s "$W/xfer/image.tar") / 2 )) "$W/xfer/image.tar" > "$W/xfer/cut.tar"
+run $V load -i "$W/xfer/cut.tar"; echo "exit code of the load: $?"
+run $V images -a --digests --no-trunc
+run $V load -i "$W/xfer/image.tar"; echo "exit code of the load: $?"
+run $V tag "$D" "$R:symbiont-pin"
+(cd "$W/proj" && run $V compose up --pull never; echo "exit code of compose up: $?")

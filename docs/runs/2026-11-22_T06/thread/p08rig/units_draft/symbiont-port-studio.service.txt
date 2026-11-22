@@ -1,0 +1,32 @@
+# The thread's draft of a phase 08 proxy (D83), to be replaced by the plan's unit: it leads to
+# the VM's address and the port its nginx publishes, from the host's own namespace.
+[Unit]
+Description=T06 thread experiment: the proxy of the Studio's port
+
+[Service]
+ExecStart=/usr/lib/systemd/systemd-socket-proxyd 192.168.200.2:3001
+DynamicUser=yes
+UMask=0077
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+RestrictAddressFamilies=AF_INET AF_INET6
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+RemoveIPC=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM

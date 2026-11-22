@@ -1,0 +1,4 @@
+the password is in this qube's clipboard; it is cleared in 5 minutes
+before step 5: a paste is answered, 23 characters
+the clipboard is cleared
+after step 5: a paste gets no answer
