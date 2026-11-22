@@ -22,6 +22,9 @@ manages the box over SSH. Target user: a non-programmer researcher. Target buyer
 - Library: sources (TeX, EPUB) go through pandoc, never through OCR; PDFs go through the two-stage PaddleOCR-VL
   pipeline by default with Docling classic as fallback; both engines stay selectable per job.
 - Dangerous actions (shutdown, chain reset, USB allow, model delete) require an explicit confirmation flag in the API and a confirmation dialog in the UI.
+- No chosen limits (D94): every limit in code, in a configuration or in a plan (a size, a count, a time, a window, a floor) names the real-world constraint it comes from: the thing itself first
+  (the model, the file, the protocol), then the hardware. Our own containers are sized so that the real limit can be reached. Competing real limits, and anything a user would have to accept
+  (how long to wait, how much to send), are questions to Max, never a default. The window of a model is the model's own (D93).
 
 ## Repository map
 installer/ (python package, phases, templates, models.json) · verify/ (air-gap tests 1..12 + full checks) ·
