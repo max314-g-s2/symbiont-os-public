@@ -1,0 +1,94 @@
+Startup finished in 6.132s (firmware) + 1.653s (loader) + 5min 52.443s (kernel) + 3.502s (userspace) = 6min 3.731s 
+graphical.target reached after 3.474s in userspace.
+1.949s symbiont-llm-embed.service
+1.945s symbiont-llm-rerank.service
+ 971ms symbiont-llm.service
+ 654ms systemd-networkd.service
+ 593ms systemd-binfmt.service
+ 589ms systemd-timesyncd.service
+ 357ms unbound.service
+ 353ms e2scrub_reap.service
+ 342ms virtlogd.service
+ 342ms boot-efi.mount
+ 324ms systemd-networkd-wait-online@enp170s0:no-carrier.service
+ 269ms thermald.service
+ 178ms dev-mapper-ubuntu\x2d\x2dvg\x2dubuntu\x2d\x2dlv.device
+ 133ms nftables.service
+ 133ms systemd-journal-flush.service
+ 113ms apport.service
+  85ms user@1000.service
+  75ms rsyslog.service
+  71ms systemd-udev-trigger.service
+  65ms update-notifier-download.service
+  63ms udisks2.service
+  55ms systemd-fsck@dev-disk-by\x2duuid-<id>.service
+  54ms lvm2-monitor.service
+  49ms systemd-fsck@dev-disk-by\x2duuid-<id>.service
+  48ms systemd-cryptsetup@dm_crypt\x2d0.service
+  47ms libvirtd.socket
+  44ms polkit.service
+  41ms keyboard-setup.service
+  40ms ModemManager.service
+  40ms systemd-udevd.service
+  36ms upower.service
+  35ms dev-hugepages.mount
+  34ms apparmor.service
+  34ms dev-mqueue.mount
+  33ms dnsmasq.service
+  33ms systemd-journald.service
+  33ms grub-common.service
+  32ms sys-kernel-debug.mount
+  32ms multipathd.service
+  32ms libvirtd.service
+  31ms sys-kernel-tracing.mount
+  30ms ssh.service
+  29ms systemd-remount-fs.service
+  29ms virtlockd.service
+  28ms systemd-logind.service
+  27ms systemd-random-seed.service
+  23ms kmod-static-nodes.service
+  22ms systemd-modules-load.service
+  22ms modprobe@configfs.service
+  21ms grub-initrd-fallback.service
+  20ms modprobe@drm.service
+  20ms libvirt-guests.service
+  18ms modprobe@fuse.service
+  18ms systemd-tmpfiles-setup.service
+  17ms lxd-installer.socket
+  17ms dbus.service
+  16ms bolt.service
+  16ms systemd-tmpfiles-setup-dev-early.service
+  15ms setvtrgb.service
+  15ms plymouth-read-write.service
+  14ms proc-sys-fs-binfmt_misc.mount
+  14ms plymouth-quit.service
+  14ms systemd-sysctl.service
+  14ms modprobe@dm_mod.service
+  11ms modprobe@efi_pstore.service
+  11ms systemd-machined.service
+  11ms qemu-kvm.service
+   9ms systemd-update-utmp.service
+   9ms sysstat.service
+   9ms boot.mount
+   9ms wpa_supplicant.service
+   8ms modprobe@loop.service
+   6ms sys-fs-fuse-connections.mount
+   6ms sys-kernel-config.mount
+   6ms systemd-user-sessions.service
+   5ms swap.img.swap
+   5ms systemd-update-utmp-runlevel.service
+   5ms systemd-tmpfiles-setup-dev.service
+   4ms console-setup.service
+   4ms finalrd.service
+   4ms user-runtime-dir@1000.service
+   4ms sysstat-collect.service
+   3ms ufw.service
+   3ms plymouth-quit-wait.service
+  37us blk-availability.service
+The time when unit became active or started is printed after the "@" character.
+The time the unit took to start is printed after the "+" character.
+
+graphical.target @3.474s
+`-multi-user.target @3.474s
+  `-symbiont-llm-embed.service @1.523s +1.949s
+    `-run-credentials-symbiont\x2dllm\x2dembed.service.mount @1.539s

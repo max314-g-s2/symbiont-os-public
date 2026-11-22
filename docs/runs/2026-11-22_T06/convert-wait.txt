@@ -1,0 +1,8 @@
+{
+ "max_docling": "1.424GiB / 11.68GiB",
+ "min_MemAvailable": 9587331072,
+ "running_at_the_first_poll": false,
+ "samples": 1,
+ "seconds": 189.9,
+ "status": "success"
+}

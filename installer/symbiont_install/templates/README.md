@@ -31,5 +31,11 @@ XML of both VMs), `kvm/` (the bridges' part of the ruleset, the bridge sockets; 
 reuse `engine/proxy.service.tmpl`), `vm/` (the NoCloud seed inside each VM's disk, the VMs' SSH
 drop-in and sudoers line); each is rendered and checked in `installer/tests/test_t05_templates.py`,
 the XML with `xmllint`, and on the box `virt-xml-validate`, `nft -c -f` and `systemd-analyze
-verify` run before a file is activated. Planned for later phases: `compose/` (Vault, Studio),
-`nginx/`, `searxng/`.
+verify` run before a file is activated. Families of phases 07 and 08 (T06): `stack/` (the two
+compose files `compose-vault.yml.tmpl` and `compose-studio.yml.tmpl`, nginx's configuration with
+its SearXNG server for the Studio, nginx's users file, Open WebUI's and SearXNG's environment
+files, SearXNG's settings, the two retrieval paragraphs and the system prompt, the last three
+rendered without a header because they are texts for Open WebUI's API) and `portforward/` (the
+socket and the proxy of each published port, D83); each is rendered and checked in
+`installer/tests/test_t06_templates.py`; `scripts/check-compose.py` renders the two compose files
+through `symbiont_install.stacks` and CI runs `docker compose config` on them.

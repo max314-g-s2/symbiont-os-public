@@ -1,0 +1,117 @@
+{
+ "available_on_root": 772425220096,
+ "studio": {
+  "containers": {
+   "ok": true,
+   "only_nginx_published_on_the_vm_address": true,
+   "services": {
+    "docling": {
+     "created": "2026-11-22T00:41:01.156925555Z",
+     "healthy": true,
+     "pinned_image": true,
+     "running": true
+    },
+    "nginx": {
+     "created": "2026-11-22T00:41:01.708133238Z",
+     "healthy": true,
+     "pinned_image": true,
+     "running": true
+    },
+    "open-webui": {
+     "created": "2026-11-22T00:41:01.15657065Z",
+     "healthy": true,
+     "pinned_image": true,
+     "running": true
+    },
+    "searxng": {
+     "created": "2026-11-22T00:41:01.157037585Z",
+     "healthy": null,
+     "pinned_image": true,
+     "running": true
+    },
+    "valkey": {
+     "created": "2026-11-22T00:41:01.155195901Z",
+     "healthy": true,
+     "pinned_image": true,
+     "running": true
+    }
+   },
+   "webui_network_nginx_and_open_webui_only": true
+  },
+  "images": {
+   "events": {},
+   "other_images": 0,
+   "pins": {
+    "docling": {
+     "pinned_id": true,
+     "size": 2217562310
+    },
+    "nginx": {
+     "pinned_id": true,
+     "size": 26070144
+    },
+    "open-webui": {
+     "pinned_id": true,
+     "size": 1645065090
+    },
+    "searxng": {
+     "pinned_id": true,
+     "size": 103044856
+    },
+    "valkey": {
+     "pinned_id": true,
+     "size": 24206429
+    }
+   },
+   "store": "containerd"
+  },
+  "settings_ok": true
+ },
+ "vault": {
+  "containers": {
+   "ok": true,
+   "only_nginx_published_on_the_vm_address": true,
+   "services": {
+    "docling": {
+     "created": "2026-11-22T00:40:27.805412999Z",
+     "healthy": true,
+     "pinned_image": true,
+     "running": true
+    },
+    "nginx": {
+     "created": "2026-11-22T00:40:28.260603585Z",
+     "healthy": true,
+     "pinned_image": true,
+     "running": true
+    },
+    "open-webui": {
+     "created": "2026-11-22T00:40:27.8062072Z",
+     "healthy": true,
+     "pinned_image": true,
+     "running": true
+    }
+   },
+   "webui_network_nginx_and_open_webui_only": true
+  },
+  "images": {
+   "events": {},
+   "other_images": 0,
+   "pins": {
+    "docling": {
+     "pinned_id": true,
+     "size": 2217562310
+    },
+    "nginx": {
+     "pinned_id": true,
+     "size": 26070144
+    },
+    "open-webui": {
+     "pinned_id": true,
+     "size": 1645065090
+    }
+   },
+   "store": "containerd"
+  },
+  "settings_ok": true
+ }
+}

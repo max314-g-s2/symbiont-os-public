@@ -110,21 +110,48 @@ How SymbiontOS complies (Plan decision D5):
 
 ## VM containers (upstream registries)
 
-The Vault VM never reaches a registry; its images are copied from the host with `docker save`
-over the isolated bridge.
+The Vault VM never reaches a registry; its images are carried from the Studio VM with `docker save`,
+through the host and over the isolated bridge, and loaded there (phase 07, T06). Every image is
+pinned by its linux/amd64 manifest digest (D80; the digests in `installer/symbiont_install/stacks.py`
+and in `docs/reference.md`, rows `stack_pin_*`). Each licence below is the one of the project's own
+licence file at the pinned release.
 
-| Component | License | URL | Image | Instances |
+| Component | License | URL | Image and release | Instances |
 |-----------|---------|-----|-------|-----------|
-| Open WebUI | Open WebUI License (see above) | <https://github.com/open-webui/open-webui> | `ghcr.io/open-webui/open-webui` | Vault, Studio |
-| nginx | BSD-2-Clause | <https://nginx.org> | `docker.io/library/nginx` | Vault, Studio |
-| Docling / docling-serve | MIT | <https://github.com/docling-project/docling-serve> | `quay.io/docling-project/docling-serve` | Vault, Studio |
-| Docling models (layout, table structure, CodeFormula) | *verify* per model card in S6 | <https://huggingface.co/docling-project> | fetched into the image or volume | Vault, Studio |
-| SearXNG | AGPL-3.0-or-later | <https://github.com/searxng/searxng> | `docker.io/searxng/searxng` | Studio |
-| Valkey | BSD-3-Clause | <https://valkey.io> | `docker.io/valkey/valkey` | Studio |
-| Local Deep Research | MIT | <https://github.com/LearningCircuit/local-deep-research> | `docker.io/localdeepresearch/local-deep-research` | Studio (default on, D20) |
+| Open WebUI | Open WebUI License (see above; `LICENSE` line 1, branding clause lines 20 to 34 at v0.13.4) | <https://github.com/open-webui/open-webui> | `ghcr.io/open-webui/open-webui`, v0.13.4 (2026-11-17) | Vault, Studio |
+| nginx | BSD-2-Clause (`LICENSE` lines 1 to 8 at release-1.30.7) | <https://nginx.org> | `docker.io/library/nginx`, 1.30.7-alpine (2026-11-18) | Vault, Studio |
+| docling-serve (CPU variant) | MIT (`LICENSE` line 1 at v1.38.2) | <https://github.com/docling-project/docling-serve> | `ghcr.io/docling-project/docling-serve-cpu`, v1.38.2 (2026-10-27), with Docling 2.142.1 | Vault, Studio |
+| SearXNG | AGPL-3.0 (`LICENSE` lines 1 and 2 at `c6ee3e9`; the image's label says or-later) | <https://github.com/searxng/searxng> | `docker.io/searxng/searxng`, 2026.11.21-c6ee3e9fd | Studio |
+| Valkey | BSD-3-Clause (`COPYING` line 1 at 9.2.0) | <https://valkey.io> | `docker.io/valkey/valkey`, 9.2.0-alpine (2026-11-19) | Studio |
+| Local Deep Research | MIT | <https://github.com/LearningCircuit/local-deep-research> | not shipped by T06: at 2.0.2 it requires accounts of its own (the T06 thread's answer before the plan) | none |
 
 SearXNG runs unmodified. If SymbiontOS ever ships a modified SearXNG, the AGPL-3.0 requires
 offering the modified source to the users who interact with it over the network.
+
+### Components the images bring by name
+
+The models and files inside the pinned images, by the names of their cache directories as
+`probe/model-dirs-studio` read them in the running containers (T06 run, 2026-11-22), each licence
+from the model card's front matter at the revision the image's cache records. The Vault runs the
+same images (the same digests). A row tagged [stub] is one whose licence this session did not read
+at its source.
+
+| Component | License | URL | Image, directory, revision | Instances |
+|-----------|---------|-----|-------|-----------|
+| docling-layout-heron (layout) | Apache-2.0 (model card line 2 at `8f39ad3`) | <https://huggingface.co/docling-project/docling-layout-heron> | docling-serve-cpu v1.38.2, `/opt/app-root/src/.cache/docling/models`, `8f39ad3c0b4c58e9c2d2c84a38465abf757272d8` | Vault, Studio |
+| docling-layout-heron-onnx (layout) | Apache-2.0 (model card line 2 at `40bde04`) | <https://huggingface.co/docling-project/docling-layout-heron-onnx> | the same, `40bde044036bb181c130ddf6c51792187268748f` | Vault, Studio |
+| docling-models (TableFormer) | CDLA-Permissive-2.0 (model card line 2 at `fc0f2d4`) | <https://huggingface.co/docling-project/docling-models> | the same, `fc0f2d45e2218ea24bce5045f58a389aed16dc23` | Vault, Studio |
+| DocumentFigureClassifier-v2.5 (picture classifier) | MIT (model card line 2 at `f859dfb`) | <https://huggingface.co/docling-project/DocumentFigureClassifier-v2.5> | the same, `f859dfbff5c9916cd996942d4b0db7fa25808220` | Vault, Studio |
+| RapidOCR models (`RapidOcr`) | [stub] (no revision recorded in the cache; not read at a source) | <https://github.com/RapidAI/RapidOCR> | docling-serve-cpu v1.38.2, the same directory | Vault, Studio |
+| EasyOCR models (`EasyOcr`) | [stub] (no revision recorded in the cache; not read at a source) | <https://github.com/JaidedAI/EasyOCR> | docling-serve-cpu v1.38.2, the same directory | Vault, Studio |
+| all-MiniLM-L6-v2 (sentence-transformers) | Apache-2.0 (model card line 5 at `1110a24`) | <https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2> | open-webui v0.13.4, `/app/backend/data/cache/embedding/models`, `1110a243fdf4706b3f48f1d95db1a4f5529b4d41` | Vault, Studio |
+| bge-micro-v2 (TaylorAI) | MIT (model card line 2604 at `3edf6d7`) | <https://huggingface.co/TaylorAI/bge-micro-v2> | the same, `3edf6d7de0faa426b09780416fe61009f26ae589` | Vault, Studio |
+| faster-whisper-base (Systran) | MIT (model card line 105 at `ebe41f7`) | <https://huggingface.co/Systran/faster-whisper-base> | open-webui v0.13.4, `/app/backend/data/cache/whisper/models`, `ebe41f70d5b6dfa9166e2c581c45c9c0cfc57b66` | Vault, Studio |
+| tiktoken `cl100k_base` encoding | [stub] (one file in the image's tiktoken cache; tiktoken itself is MIT; the encoding file's terms not read at a source) | <https://github.com/openai/tiktoken> | open-webui v0.13.4 | Vault, Studio |
+
+The engine's retrieval uses none of the image's own embedding or reranking models: Open WebUI
+embeds through the engine's `embed` server and reranks through its `rerank` server (the plan's
+section 7).
 
 ## Library pipeline (inside each VM)
 

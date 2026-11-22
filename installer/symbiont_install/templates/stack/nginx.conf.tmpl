@@ -1,0 +1,112 @@
+# Phase 07: nginx in front of Open WebUI (the T06 plan, section 5; D15, D26, D88, D89, D91, G32).
+server_tokens off;
+map $http_upgrade $symbiont_connection {
+    default upgrade;
+    ''      close;
+}
+# Open WebUI gets the client's Bearer token, never Basic credentials (the password stays here).
+map $http_authorization $symbiont_upstream_auth {
+    "~*^Basic "  "";
+    default      $http_authorization;
+}
+
+# The published server: Basic, or a session Open WebUI confirms (D88).
+server {
+    listen {{ nginx_port }};
+    server_name _;
+{{ upstream_settings }}
+    auth_basic_user_file {{ users }};
+
+    # Sign-in: Basic only; the trusted header from the name Basic established, nothing else.
+    location = /api/v1/auths/signin {
+        auth_basic "{{ realm }}";
+        proxy_pass http://{{ webui }};
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Authorization "";
+        proxy_set_header Cookie "";
+        proxy_set_header {{ email_header }} "$remote_user@{{ domain }}";
+        proxy_set_header {{ name_header }} $remote_user;
+    }
+    # Sign-up and LDAP: Basic only, and no trusted header.
+    location ~ ^/api/v1/auths/(signup|ldap)$ {
+        auth_basic "{{ realm }}";
+        proxy_pass http://{{ webui }};
+        proxy_set_header Host $host;
+        proxy_set_header Authorization "";
+        proxy_set_header {{ email_header }} "";
+        proxy_set_header {{ name_header }} "";
+    }
+{{ tether_location }}
+    # Everything else: Basic or a confirmed session; never a trusted header.
+    location / {
+        satisfy any;
+        auth_basic "{{ realm }}";
+        auth_request /_symbiont/session;
+        proxy_pass http://{{ webui }};
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $symbiont_connection;
+        proxy_set_header Authorization $symbiont_upstream_auth;
+        proxy_set_header {{ email_header }} "";
+        proxy_set_header {{ name_header }} "";
+    }
+    # The session check: the request's Bearer token and cookies, nothing else (D88).
+    location = /_symbiont/session {
+        internal;
+        proxy_pass http://{{ webui }}/api/v1/auths/;
+        proxy_method GET;
+        proxy_pass_request_body off;
+        proxy_set_header Content-Length "";
+        proxy_set_header Host $host;
+        proxy_set_header Authorization $symbiont_upstream_auth;
+        proxy_set_header {{ email_header }} "";
+        proxy_set_header {{ name_header }} "";
+    }
+}
+
+# The health check, inside the container only (compose's healthcheck).
+server {
+    listen 127.0.0.1:{{ health_port }};
+    location = / { return 204; }
+}
+
+# The ways from Open WebUI's network to the services behind nginx (G32, D91): published nowhere;
+# each passes exactly the routes Open WebUI calls at the pin.
+# Docling (Open WebUI's loader, retrieval/loaders/main.py line 264).
+server {
+    listen {{ docling_port }};
+{{ upstream_settings }}
+    location = /v1/convert/file { limit_except POST { deny all; } proxy_pass http://{{ docling }}; }
+    location / { return 404; }
+}
+# The engine's chat router, gateway port {{ ports.chat }}.
+server {
+    listen {{ ports.chat }};
+{{ upstream_settings }}
+    location = /v1/models { limit_except GET { deny all; } proxy_pass http://{{ gateway }}:{{ ports.chat }}; }
+    location = /v1/chat/completions { limit_except POST { deny all; } proxy_pass http://{{ gateway }}:{{ ports.chat }}; }
+    location = /models { limit_except GET { deny all; } proxy_pass http://{{ gateway }}:{{ ports.chat }}; }
+    location = /models/sse { limit_except GET { deny all; } proxy_pass http://{{ gateway }}:{{ ports.chat }}; }
+    location = /models/load { limit_except POST { deny all; } proxy_pass http://{{ gateway }}:{{ ports.chat }}; }
+    location = /models/unload { limit_except POST { deny all; } proxy_pass http://{{ gateway }}:{{ ports.chat }}; }
+    location / { return 404; }
+}
+# Embeddings, gateway port {{ ports.embed }}.
+server {
+    listen {{ ports.embed }};
+{{ upstream_settings }}
+    location = /v1/embeddings { limit_except POST { deny all; } proxy_pass http://{{ gateway }}:{{ ports.embed }}; }
+    location / { return 404; }
+}
+# Reranker, gateway port {{ ports.rerank }}.
+server {
+    listen {{ ports.rerank }};
+{{ upstream_settings }}
+    location = /v1/rerank { limit_except POST { deny all; } proxy_pass http://{{ gateway }}:{{ ports.rerank }}; }
+    location / { return 404; }
+}
+{{ search_server }}

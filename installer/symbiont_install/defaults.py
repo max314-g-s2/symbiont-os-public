@@ -221,6 +221,58 @@ ENGINE_BRIDGE_PROXIES = {
 NFT_PARTS_DIR = "/etc/symbiont/nftables.d"
 NFT_BRIDGES_PART = "06-bridges.nft"
 
+# --- Phases 07 and 08 (D80: each value named in the T06 plan and approved by its thread) -------
+
+# Phase 07, the stacks. Inside each VM: the compose project's directory (root 0700) and name. On
+# the host: the phase's record in STATE_DIR and the directory an archive passes through on its way
+# into the Vault (root 0700); in each VM the account's directory for an archive (0700).
+STACK_DIR = "/opt/symbiont/stack"
+STACK_PROJECT = "symbiont"
+STACK_FILE = "stacks.json"
+STACK_IMAGE_DIR = "/var/lib/symbiont/images"
+VM_IMAGE_TMP = "/var/tmp/symbiont-images"  # noqa: S108 - inside a VM, the account's own 0700
+# The per-install secrets of the stacks in SECRETS_DIR (root 0600, D8): nginx's users line, the
+# session secret of each Open WebUI and SearXNG's secret.
+STACK_SECRET_FILES = {
+    "htpasswd": "stack-htpasswd",
+    "vault": "stack-vault-session",
+    "studio": "stack-studio-session",
+    "search": "stack-studio-search",
+}
+# The login (D15, D26, D88): the header nginx sets from the name Basic authentication established,
+# the user's display name beside it, and the internal domains.
+TRUSTED_EMAIL_HEADER = "X-Symbiont-Email"
+TRUSTED_NAME_HEADER = "X-Symbiont-Name"
+INTERNAL_DOMAINS = {"vault": "vault.invalid", "studio": "studio.invalid"}
+# G29: a session with an end. An assumption: a working day; the page signs in again by itself
+# through the trusted header while the browser holds the Basic credentials.
+SESSION_LIFETIME = "12h"
+# nginx (row ref_build_nginx_settings): the body limit and the read and send timeouts of every
+# server; Docling may convert for as long as a request may wait.
+NGINX_BODY_LIMIT = "50m"
+NGINX_TIMEOUT_S = 600
+DOCLING_SYNC_WAIT_S = 600
+# Retrieval (row ref_build_rag_settings).
+RAG_CHUNK_TOKENS = 1024
+RAG_CHUNK_OVERLAP = 100
+RAG_TOP_K = 10
+RAG_TOKEN_ENCODING = "cl100k_base"  # noqa: S105 - a tokeniser's name, no secret
+# Phase 08: the socket proxies of the Vault's and the Studio's ports on the LAN address (D83).
+PORT_PROXIES = {"vault": "symbiont-port-vault", "studio": "symbiont-port-studio"}
+# Limits in seconds, assumptions of the session: one pull in the Studio; one scp leg of an archive;
+# one docker save or load; docker compose up --wait of one stack; the settings script.
+STACK_PULL_TIMEOUT_S = 1800
+STACK_COPY_TIMEOUT_S = 1800
+STACK_LOAD_TIMEOUT_S = 900
+STACK_START_TIMEOUT_S = 900
+STACK_API_TIMEOUT_S = 600
+# Free bytes needed per compressed byte still to pull: the thread's replica measured 3.41 to 3.92
+# bytes on disk per compressed byte for the five pinned images (round 1 of the plan review, R5).
+STACK_SPACE_FACTOR = 4
+# The local tag a loaded image gets in its own repository in the Vault, so that
+# <repository>@<digest> resolves after docker load (round 1, R2).
+STACK_LOCAL_TAG = "symbiont-pin"
+
 # --- Progress and state ----------------------------------------------------------------------
 
 LOG_TAIL_LINES = 50  # Plan Section 6, rule 4

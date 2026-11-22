@@ -10,7 +10,7 @@ DUMPED_VAULT = """<network>
   <name>symbiont-vault-net</name>
   <uuid>00000000-0000-0000-0000-000000000000</uuid>
   <bridge name='virbr1' stp='on' delay='0'/>
-  <mac address='52:54:00:00:00:00'/>
+  <mac address='00:00:5e:00:53:00'/>
   <dns enable='no'/>
   <ip address='{gw}' netmask='255.255.255.0'>
     <dhcp>
@@ -57,7 +57,7 @@ class GuardTest(unittest.TestCase):
             "name": ("symbiont-vault-net", "other-net"),
             "bridge": ("virbr1", "virbr9"),
             "gateway": (f"address='{self.vault.gateway}'", "address='192.0.2.1'"),
-            "reservation_matches": ("52:54:00:00:01:01", "52:54:00:00:09:09"),
+            "reservation_matches": ("52:54:00:00:01:01", "00:00:5e:00:53:09"),
             "dns_off": ("<dns enable='no'/>", ""),
             "no_range": ("</dhcp>", "<range start='192.0.2.10' end='192.0.2.20'/></dhcp>"),
         }
@@ -65,7 +65,7 @@ class GuardTest(unittest.TestCase):
             with self.subTest(verdict=verdict):
                 verdicts = kvm.network_verdicts(self.text.replace(old, new), self.vault)
                 self.assertEqual(sorted(k for k, ok in verdicts.items() if not ok), [verdict])
-        two = self.text.replace("</dhcp>", "<host mac='52:54:00:00:01:02' ip='x'/></dhcp>")
+        two = self.text.replace("</dhcp>", "<host mac='00:00:5e:00:53:02' ip='x'/></dhcp>")
         self.assertFalse(kvm.network_verdicts(two, self.vault)["one_reservation"])
 
     def test_the_studio_wants_nat(self) -> None:

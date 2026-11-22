@@ -1,0 +1,81 @@
+{
+ "host": {
+  "MemAvailable": 50479693824,
+  "SwapFree": 8589930496,
+  "units": [
+   {
+    "processes": [
+     {
+      "RssAnon": 57090048,
+      "RssFile": 67002368,
+      "VmHWM": 150650880,
+      "VmRSS": 124092416,
+      "VmSwap": 0,
+      "drm": [],
+      "process": "main"
+     },
+     {
+      "RssAnon": 19409924096,
+      "RssFile": 20607574016,
+      "VmHWM": 40210956288,
+      "VmRSS": 40017498112,
+      "VmSwap": 0,
+      "drm": [],
+      "process": "instance fast"
+     }
+    ],
+    "unit": "symbiont-llm.service"
+   },
+   {
+    "processes": [
+     {
+      "RssAnon": 1044582400,
+      "RssFile": 704057344,
+      "VmHWM": 1748639744,
+      "VmRSS": 1748639744,
+      "VmSwap": 0,
+      "drm": [],
+      "process": "main"
+     }
+    ],
+    "unit": "symbiont-llm-embed.service"
+   },
+   {
+    "processes": [
+     {
+      "RssAnon": 1043570688,
+      "RssFile": 703684608,
+      "VmHWM": 1747255296,
+      "VmRSS": 1747255296,
+      "VmSwap": 0,
+      "drm": [],
+      "process": "main"
+     }
+    ],
+    "unit": "symbiont-llm-rerank.service"
+   }
+  ]
+ },
+ "vms": {
+  "studio": {
+   "MemAvailable": 9844072448,
+   "MemTotal": 12542197760,
+   "containers": {
+    "symbiont-docling-1": "1.116GiB / 11.68GiB",
+    "symbiont-nginx-1": "11.25MiB / 11.68GiB",
+    "symbiont-open-webui-1": "1.058GiB / 11.68GiB",
+    "symbiont-searxng-1": "103.1MiB / 11.68GiB",
+    "symbiont-valkey-1": "4.754MiB / 11.68GiB"
+   }
+  },
+  "vault": {
+   "MemAvailable": 9971449856,
+   "MemTotal": 12542193664,
+   "containers": {
+    "symbiont-docling-1": "1.101GiB / 11.68GiB",
+    "symbiont-nginx-1": "12.42MiB / 11.68GiB",
+    "symbiont-open-webui-1": "978.2MiB / 11.68GiB"
+   }
+  }
+ }
+}

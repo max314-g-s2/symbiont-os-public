@@ -40,6 +40,7 @@ discover; then ``--resume``); 5 a lost connection in the middle of a step (``--r
 from __future__ import annotations
 
 import argparse
+import base64
 import contextlib
 import datetime as dt
 import hashlib
@@ -52,6 +53,7 @@ import secrets
 import shlex
 import signal
 import socket
+import stat
 import struct
 import subprocess
 import sys
@@ -65,7 +67,7 @@ from typing import IO, Any, Protocol
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "installer"))
 
-from symbiont_install import defaults, engine, kvm, vmimage  # noqa: E402
+from symbiont_install import defaults, engine, kvm, stacks, vmimage  # noqa: E402
 
 TREE = "/opt/symbiont/tree"
 CONFIG = "/opt/symbiont/config.json"
@@ -326,6 +328,8 @@ MARKS = (
     # T05
     "writing:vm-route",
     "writing:requests",
+    # T06
+    "writing:convert",
 )
 HOWS = ("router", "lan", "unlock", "local", "max", "ask")
 SPLIT_MARKER = "split point"
@@ -362,7 +366,15 @@ CODES_T05: dict[str, tuple[int, ...]] = {
     "box/reboot": (0, 255),
     "wait/unlock": (255,),
 }
-CODES_BY_TASK = {"T03": CODES, "T04": CODES_T04, "T05": CODES_T05}
+CODES_T06: dict[str, tuple[int, ...]] = {
+    "probe/router-side": (0, 255),
+    "probe/oom": (0, 1),
+    "probe/oom-after-ka": (0, 1),
+    "dry/d92": (1,),
+    "box/reboot": (0, 255),
+    "wait/unlock": (255,),
+}
+CODES_BY_TASK = {"T03": CODES, "T04": CODES_T04, "T05": CODES_T05, "T06": CODES_T06}
 
 
 def codes_for(st: Step) -> tuple[int, ...]:
@@ -373,6 +385,8 @@ ALL_RUN = re.compile(r"^run/all")
 STDIN_STEPS = {
     "upload/tree": "archive",
     "upload/tree-2": "archive",
+    "upload/tree-d92": "archive",
+    "upload/tree-r18": "archive",
     "config/write": "unlock key",
     "config/merge-wifi": "wifi file",
 }
@@ -636,7 +650,9 @@ STEPS_T04 = parse_table(STEP_TABLE_T04, "T04")
 
 # --- T05: phase 06, the probes, the second invocation, the measurements, the reboot -----------
 
-T05_RUN_LIMIT_S = 4 * 3600.0  # the phase's own limits sum to 12000 s, 3.3 h (the T05 plan, R1)
+# The phase's own limits sum to 19800 s, 5.5 h, by the code (row vm_limits_s); this limit ends the
+# driver's polling only: the unit goes on and --resume attaches again (D84).
+T05_RUN_LIMIT_S = 4 * 3600.0
 T05_CELLS_DIR = f"{STATE}/t05-cells"
 
 LIST_HEADER_T05 = """\
@@ -838,10 +854,273 @@ local/record                writing:repo     local   record
 """
 
 STEPS_T05 = parse_table(STEP_TABLE_T05, "T05")
+
+# --- T06: phases 07 and 08, the probes, Max's look, the second invocation, the reboot ----------
+
+T06_RUN_LIMIT_S = 4 * 3600.0  # ends the driver's polling only; the unit goes on (as T05)
+# The state value that holds each before-reading of ``stack marks``.
+MARKS_VALUE = {"probe/marks-before": "STACK_MARKS", "probe/marks-d92-before": "STACK_MARKS_D92"}
+T06_READY_WAIT_S = 900.0  # part 7: both VMs and every service of both stacks after a boot
+T06_CELLS_DIR = f"{STATE}/t06-cells"
+
+LIST_HEADER_T06 = """\
+dev_install.py: the T06 step list (phases 07 and 08, the probes, Max's look, the second invocation, the measurements, the reboot). Every command reaches the box as
+  ssh -o BatchMode=yes -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=4 <alias> '<command>'
+aliases: router = --host (symbiont-box, probed once), lan = --lan-host (symbiont-box-lan, every other step), unlock = --unlock-host (symbiont-box-unlock)
+placeholders: @T@, @C@, @S@, @B@, @COMMIT@, @UNIT@, @RUNSTART@, @M@, @L@, @CORES@, @UNITS@, @SOCKETS@, @PROXIES@, @BSOCKETS@, @BPROXIES@ as in T05
+              @RUN2START@ = the UTC time run/all-again started   @UNIT@=symbiont-install-t06-<slug>-<attempt>
+              @SINCE@ = the UTC time the last max step began (R16 C1's window starts at Max's first look)
+start <p>: as in T05 (polled every 15 s, then @B@ show progress --from <count>, show state, show network, run -- journalctl -u @UNIT@, show engine, show kvm),
+           plus @B@ show stack; --resume re-attaches; run/all and run/all-again have a limit of 4 h from their start (the driver's polling only; exit 3,
+           the unit is left running); neither alias answering for 600 s is the stop "the box is lost" (exit 3)
+cell <n> <args>: as in T05, its folder @S@/t06-cells and its unit symbiont-t06-<slug>-<attempt>; the background check before and after it
+hows: router, lan, unlock (as in T03), local (dev qube), max (Max runs the plan's blocks A and B in the qube, writes block A's output and his
+      sentences into a file; exit 4, then --resume --max-file <file>)
+marks: read-only; writing:upload (/opt/symbiont/tree only); writing:install (a phase of symbiont-install, with the changes the T06 plan names);
+       writing:requests (requests through Open WebUI or the engine that write: sign-ins, an upload and its deletion, known-answer requests);
+       writing:convert (one asynchronous conversion in the Vault's Docling, its task file in @S@); writing:engine (systemctl stop and start of the
+       engine's units, sockets and proxies, the bridges' included); writing:cells (@S@/t06-cells and the cell's transient unit); writing:reboot;
+       writing:repo (files in the clone)
+the secrets: the engine's key, the dev config's password, nginx's users hash and the session secrets never leave the box: every output after
+       upload/tree comes through @B@, which masks them and the config's values; only stat touches the secret files; the box side prints
+       verdicts and counts, never an address, a container or image identifier beyond the pins, a key, a hash or a token
+redaction on fetch: as in T05
+"""
+
+STEP_TABLE_T06 = """\
+
+label                       mark             how     command
+== part 1: the starting state (read-only; T05's box side) ==
+probe/connect               read-only        lan     true
+    expect: exit 0; 255 = the box does not answer (exit 1)
+probe/id                    read-only        lan     id
+    expect: uid=<n>(<login>) ... sudo among the groups; fills the login for redaction
+probe/hostname              read-only        lan     hostname
+    expect: one line; fills the host name for redaction; never written under the run folder
+probe/router-side           read-only        router  true
+    expect: exit 0 (SSH on the WAN side, O11) or 255; reported once
+probe/stack                 read-only        lan     @B@ run -- sh -c "dpkg-query -W -f='\\${Package} \\${Version}\\n' systemd openssl nftables mesa-vulkan-drivers; uname -r"
+    expect: as T05 left it; openssl installed (else a stop, exit 3: the users hash needs it)
+probe/df                    read-only        lan     df -B1 -T /
+    expect: ext4, about 802242871296 available (STATUS 1)
+probe/meminfo               read-only        lan     grep -E '^(MemTotal|MemAvailable|SwapTotal|SwapFree):' /proc/meminfo
+    expect: the four lines
+probe/state                 read-only        lan     @B@ show state
+    expect: 00 to 06 done
+probe/units                 read-only        lan     @B@ run -- sh -c 'systemctl is-active @UNITS@ @SOCKETS@ @BSOCKETS@; systemctl is-enabled @UNITS@ @SOCKETS@ @BSOCKETS@'
+    expect: active twelve times, enabled twelve times; any other line stops (exit 3)
+probe/engine-times-before   read-only        lan     @B@ run -- systemctl show -p Id -p ActiveEnterTimestamp @UNITS@
+    expect: the three units' timestamps
+probe/status                read-only        lan     @B@ engine status
+    expect: 8081, 8082, 8083: /health 200, /v1/models 401, 401, 200; exit 1 on a differing code
+probe/virsh-list            read-only        lan     @B@ run -- virsh --connect qemu:///system list
+    expect: both domains running
+probe/vm-disks-before       read-only        lan     @B@ kvm images
+    expect: each VM's disk allocated before the run, the base, the cloud image, the bytes available on /
+probe/dev-config            read-only        lan     sudo -n stat -c '%a %U:%G %s' /opt/symbiont/config.json
+    expect: 600 root:root <bytes>; the file is never printed
+probe/ruleset               read-only        lan     @B@ kvm ruleset
+    expect: the stateless table as T05 left it; libvirt's tables present
+probe/listening             read-only        lan     sudo -n ss -tlnpH
+    expect: nothing on 3000, 3001, 5000; addresses redacted
+== part 2: the tree, this task's box side, the long run ==
+upload/tree                 writing:upload   lan     sudo -n sh -c 'install -d -m 0700 /opt/symbiont && rm -rf /opt/symbiont/tree.new && install -d -m 0700 /opt/symbiont/tree.new && tar -x --no-same-owner -C /opt/symbiont/tree.new -f - && rm -rf /opt/symbiont/tree && mv /opt/symbiont/tree.new /opt/symbiont/tree'
+    expect: exit 0 (stdin: git archive of @COMMIT@ with bootstrap.sh, installer, scripts/dev_install.py)
+probe/tree                  read-only        lan     @B@ tree-digest
+    expect: the digest the driver computes from the same archive
+probe/memory                read-only        lan     @B@ engine memory
+    expect: MemAvailable and SwapFree; per engine process VmRSS, VmHWM, VmSwap, RssAnon and RssFile (C12)
+probe/chunk                 read-only        lan     @B@ engine chunk
+    expect: D90: 200 on 8082 and 8083 with each server's token count and both servers' VmRSS after; a refusal stops with the server's message (exit 3)
+probe/vm-docker-vault       read-only        lan     @B@ stack facts vault
+    expect: Docker and compose versions, the image store containerd (the classic store stops for the thread, exit 3), 0 images, the free bytes of /, MemTotal, MemAvailable, uptime
+probe/vm-docker-studio      read-only        lan     @B@ stack facts studio
+    expect: the same for the Studio
+dry/preflight               read-only        lan     sudo -n @T@/bootstrap.sh --config @C@ --phase preflight --dry-run
+    expect: JSON lines; every required check passes; exit 0
+run/all                     writing:install  lan     start all
+    expect: exit 1: 00 done; 01 in place (or done with its upgrade step, reported); 02 to 06 "already in place, nothing to do" (04 in place, D90); 07 done (the T06 plan's 6.1, its verify passed); 08 done; 09 "not implemented yet"; limit 4 h
+== part 3: after the run (read-only unless marked; every output through @B@) ==
+probe/engine-times-after    read-only        lan     @B@ run -- systemctl show -p Id -p ActiveEnterTimestamp @UNITS@
+    expect: all three timestamps equal to probe/engine-times-before's (D90; else a stop, exit 3)
+probe/chunk-cl100k          read-only        lan     @B@ stack chunk-tokens
+    expect: the chunk's count of cl100k_base tokens by tiktoken inside the Studio's Open WebUI container (added after the approval, named to Max)
+probe/images-vault          read-only        lan     @B@ stack images vault --since '@RUNSTART@'
+    expect: the three pins with their ids (verdicts), named by their local tag, sizes; no other image; image events since run/all: load 3, tag 3, pull 0 (exit 3 on a differing id or a pull)
+probe/images-studio         read-only        lan     @B@ stack images studio --since '@RUNSTART@'
+    expect: the five pins with their ids, sizes; pull 5, save 3
+probe/containers-vault      read-only        lan     @B@ stack containers vault
+    expect: nginx, open-webui, docling running and healthy from their pins; only nginx published, on the VM's address; Open WebUI's network nginx's and its own only (D91); creation times; a container not running with its exit code and the kind of its error (exit 3)
+probe/containers-studio     read-only        lan     @B@ stack containers studio
+    expect: the five, the same verdicts
+probe/model-dirs-studio     read-only        lan     @B@ stack model-dirs studio
+    expect: the model directories inside Docling's and Open WebUI's containers with the revisions their caches record (for THIRD_PARTY.md)
+probe/webui-port            read-only        lan     @B@ stack webui-port
+    expect: per VM 8080 on the VM's address from the host and from inside the VM: refused or no answer, never connected (else the row's stop, exit 3)
+probe/isolation-vault       read-only        lan     @B@ stack isolation vault
+    expect: D91: from inside Docling's container the sign-in with a hand-written header at open-webui:8080 gets no answer (else exit 3)
+probe/isolation-studio      read-only        lan     @B@ stack isolation studio
+    expect: the same from Docling's and from SearXNG's container
+probe/login-vault           writing:requests lan     @B@ stack login vault
+    expect: 401, 401, 200 with role admin and researcher@vault.invalid; sign-up off; D88: a made-up Bearer 401, a made-up token cookie 401, a made-up Bearer with a header of its own 401 on / and on the sign-in, the user count 1 before and after; Tether 403 (exit 3 otherwise)
+probe/login-studio          writing:requests lan     @B@ stack login studio
+    expect: the same with researcher@studio.invalid; Tether not 403 (its code reported)
+probe/settings-vault        read-only        lan     @B@ stack settings vault
+    expect: every setting of the plan's section 7 true; the G31 list as verdicts; the version route's latest equal to current (exit 3 on a false verdict)
+probe/settings-studio       read-only        lan     @B@ stack settings studio
+    expect: every setting true; both bypass toggles on; the engines SearXNG did not register, from its log (reported)
+probe/chat-vault            writing:requests lan     @B@ stack chat vault
+    expect: T02's prompt 1 to fast through nginx and Open WebUI: the judge passes (exit 3 otherwise)
+probe/chat-studio           writing:requests lan     @B@ stack chat studio
+    expect: the same
+probe/document-vault        writing:requests lan     @B@ stack document vault
+    expect: uploaded, converted by Docling, embedded (the embedding unit's slot lines counted), found by the query, deleted; the reranker's slot lines and Open WebUI's two rerank error counts reported (exit 3 on a false verdict)
+probe/document-studio       writing:requests lan     @B@ stack document studio
+    expect: the same
+probe/vm-vault              read-only        lan     @B@ kvm probe vault
+    expect: as T05: no default route, no resolution, nothing beyond its bridge, with the stack running (exit 3 on any reach)
+probe/lan-ports             read-only        lan     @B@ stack lan-ports
+    expect: from the box's own LAN address: 3000 and 3001 401 with the Basic challenge, 5000 refused (exit 3 otherwise)
+probe/port-units            read-only        lan     @B@ run -- sh -c 'systemctl is-active symbiont-port-vault.socket symbiont-port-studio.socket; systemctl is-enabled symbiont-port-vault.socket symbiont-port-studio.socket'
+    expect: active twice, enabled twice; any other line stops (exit 3)
+probe/listeners             read-only        lan     @B@ kvm listeners
+    expect: as T05, plus 3000 and 3001 on the LAN address held by systemd
+probe/ruleset-after         read-only        lan     @B@ kvm ruleset
+    expect: the stateless table equal to probe/ruleset's: phase 08 added no rule (else a stop, exit 3)
+probe/oom                   read-only        lan     @B@ run -- journalctl -k --since '@RUNSTART@' --grep 'Out of memory|oom-kill|Killed process' --no-pager
+    expect: the kernel's lines since run/all started: no entry (exit 1)
+== split point (fallback of the handoff): everything below moves to a second session ==
+== part 4: Max ==
+max/ports-and-look          read-only        max     the plan's blocks A and B, run by Max in the dev qube
+    expect: exit 4: the session asks Max for block A and his look in the browser; he writes block A's output and his three sentences per instance into a file
+== part 4b: R16 (D92): the readings before the change, the profiles written, Max's step again ==
+upload/tree-d92             writing:upload   lan     sudo -n sh -c 'install -d -m 0700 /opt/symbiont && rm -rf /opt/symbiont/tree.new && install -d -m 0700 /opt/symbiont/tree.new && tar -x --no-same-owner -C /opt/symbiont/tree.new -f - && rm -rf /opt/symbiont/tree && mv /opt/symbiont/tree.new /opt/symbiont/tree'
+    expect: exit 0 (stdin: git archive of @COMMIT@ with D92 and R16's box side); upload/tree repeated, only /opt/symbiont/tree changes (named to Max)
+probe/tree-d92              read-only        lan     @B@ tree-digest
+    expect: the digest the driver computes from the same archive
+probe/look-journal          read-only        lan     @B@ stack look-journal --since '@SINCE@'
+    expect: R16 C1, since Max's step began: per model child its load line (n_slots, n_ctx_slot, kv_unified), the lines "failed to find a memory slot", "failed to find free space in the KV cache", "purging slot", the engine's errors and the slots' launches and releases with their times, and at each failure the count of busy tasks; only the matched part of a line is printed, every other line counted
+probe/usage-vault           read-only        lan     @B@ stack usage vault
+    expect: R16 C2: per chat of the admin, per answer its time, model, done, error yes or no and the numbers of its stored usage; no text; the sign-in inside the container that probe/settings-vault makes
+probe/usage-studio          read-only        lan     @B@ stack usage studio
+    expect: the same for the Studio
+probe/marks-d92-before      read-only        lan     @B@ stack marks
+    expect: R16 C3: the reading to compare with after the change
+probe/engine-times-d92-before read-only      lan     @B@ run -- systemctl show -p Id -p ActiveEnterTimestamp @UNITS@
+    expect: the three timestamps equal to probe/engine-times-before's (else a stop, exit 3)
+dry/d92                     read-only        lan     sudo -n @T@/bootstrap.sh --config @C@ --phase all --dry-run
+    expect: exit 1: 01 to 06 and 08 "already in place, nothing to do"; 07 a dry run, no VM touched; 09 not implemented; any other phase not in place (an upgrade of phase 01 among them) stops here for the thread (exit 3)
+run/d92                     writing:install  lan     start all
+    expect: exit 1: 01 to 06 and 08 "already in place, nothing to do"; 07 done with the profiles written and nothing else (nothing pulled, carried, tested, written as a file or started); 09 not implemented; limit 4 h
+probe/marks-d92-after       read-only        lan     @B@ stack marks
+    expect: equal to probe/marks-d92-before's: no container made anew, no file or unit changed (else a stop, exit 3)
+probe/engine-times-d92-after read-only       lan     @B@ run -- systemctl show -p Id -p ActiveEnterTimestamp @UNITS@
+    expect: equal to probe/engine-times-before's (else a stop, exit 3)
+probe/settings-vault-d92    read-only        lan     @B@ stack settings vault
+    expect: every setting of the plan's section 7 true; every profile's function_calling legacy (D92); exit 3 otherwise
+probe/settings-studio-d92   read-only        lan     @B@ stack settings studio
+    expect: the same for the Studio
+max/look-d92                read-only        max     the thread's blocks, run by Max in the dev qube
+    expect: exit 4: Max's step again with the thread's blocks; he writes block A's output and his sentences per instance into a file
+local/max-report            writing:repo     local   max-report
+    expect: max-ports.txt (block A's output, its last line RESULT: pass) and max-look.txt (his sentences), each with its sha256 in the record
+probe/usage-vault-2         read-only        lan     @B@ stack usage vault
+    expect: R16 C2 once more, with Max's new answers
+probe/usage-studio-2        read-only        lan     @B@ stack usage studio
+    expect: the same for the Studio
+== part 5: the second invocation ==
+probe/marks-before          read-only        lan     @B@ stack marks
+    expect: per VM the containers' creation times and image ids; the stat lines of the host's secret files and of each users file; the digests of phase 08's units; T05's kvm marks
+run/all-again               writing:install  lan     start all
+    expect: exit 1: 00 done; 01 to 08 "already in place, nothing to do" (01 may be done with its upgrade step); 09 not implemented; limit 4 h
+probe/marks-after           read-only        lan     @B@ stack marks
+    expect: equal to probe/marks-before's (else a stop, exit 3)
+probe/images-again-studio   read-only        lan     @B@ stack images studio --since '@RUN2START@'
+    expect: pull 0, save 0 since run/all-again started
+probe/images-again-vault    read-only        lan     @B@ stack images vault --since '@RUN2START@'
+    expect: pull 0, load 0, tag 0 since run/all-again started
+== part 6: the measurements ==
+measure/stack-memory        read-only        lan     @B@ stack memory
+    expect: per VM MemTotal, MemAvailable and each container's memory, the stacks idle; the host's memory probe
+measure/known-answers       writing:requests lan     @B@ engine known-answers
+    expect: deep-moe, then fast, pass beside the running stacks; MemAvailable before, with deep-moe loaded and after; exit 1 on a failure (the row's stop, with the memory figures)
+probe/oom-after-ka          read-only        lan     @B@ run -- journalctl -k --since '@KASTART@' --grep 'Out of memory|oom-kill|Killed process' --no-pager
+    expect: the kernel's lines since the requests began: no entry (exit 1)
+cells/stop                  writing:engine   lan     sudo -n systemctl stop @BSOCKETS@ @BPROXIES@ @SOCKETS@ @PROXIES@ @UNITS@
+    expect: exit 0
+probe/cells-before          read-only        lan     @B@ run -- sh -c 'systemctl is-active @UNITS@ @SOCKETS@ @BSOCKETS@; cat /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor | sort | uniq -c; ss -tlnH; grep MemAvailable /proc/meminfo'
+    expect: inactive twelve times; 18 performance; nothing on 8081 to 8083; an "active" line stops (exit 3)
+cells/dir                   writing:cells    lan     sudo -n install -d -m 0700 @S@/t06-cells
+    expect: exit 0
+cell/4                      writing:cells    lan     cell 4 -m @M@/gpt-oss-120b-MXFP4.gguf -p 512 -n 128 -r 3 -o json -dev none -t @CORES@ -fa 0 -d 0
+    expect: two results, build 12359, devices none, n_threads @CORES@; beside T04's 11.34 and T05's 11.31 tok/s; a disturbed cell runs once more
+convert/start               writing:convert  lan     @B@ stack convert-start vault
+    expect: a 40-page form of the test document sent to the Vault's Docling asynchronously; its task accepted
+cell/4-converting           writing:cells    lan     cell 4 -m @M@/gpt-oss-120b-MXFP4.gguf -p 512 -n 128 -r 3 -o json -dev none -t @CORES@ -fa 0 -d 0
+    expect: the same cell while Docling converts in the Vault
+convert/wait                read-only        lan     @B@ stack convert-wait vault
+    expect: done; its duration; the Vault VM's MemAvailable and Docling's memory during it (sampled); running at the cell's start and end
+cells/clean                 writing:cells    lan     sudo -n rm -r @S@/t06-cells
+    expect: exit 0 (every file fetched before)
+probe/cells-after           read-only        lan     @B@ run -- sh -c 'systemctl is-active @UNITS@ @SOCKETS@ @BSOCKETS@; cat /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor | sort | uniq -c; ss -tlnH; grep MemAvailable /proc/meminfo'
+    expect: as probe/cells-before
+cells/start                 writing:engine   lan     sudo -n systemctl start @SOCKETS@ @BSOCKETS@ @UNITS@
+    expect: exit 0 (the proxies start with the first connection)
+probe/status-after-cells    read-only        lan     @B@ engine status
+    expect: as probe/status
+probe/df-after              read-only        lan     @B@ run -- df -B1 -T /
+    expect: the bytes available after
+probe/vm-disks              read-only        lan     @B@ kvm images
+    expect: each VM's disk allocated after
+local/measurements          writing:repo     local   measurements
+    expect: measurements.txt: scope item 8 beside T04's and T05's values
+== part 7: the reboot ==
+box/reboot                  writing:reboot   lan     sudo -n systemctl reboot
+    expect: sent once, whatever ssh returns
+wait/unlock                 read-only        unlock  true
+    expect: "Server host key: <type> SHA256:<fp>", exit 255; equal to phase 03's fingerprint, else a stop (C6); then exit 4: Max unlocks from his own terminal (block 11 of docs/dev_link.md), then --resume
+wait/lan                    read-only        lan     true
+    expect: exit 0 (every 10 s, up to 600 s after --resume)
+wait/stacks                 read-only        lan     @B@ stack wait-ready
+    expect: both VMs answer and every service of both stacks runs (healthy where it has a check) within 900 s; the seconds; for a container not running its exit code and the kind of its error (exit 3 past the limit)
+probe/after-boot-containers-vault read-only  lan     @B@ stack containers vault
+    expect: as probe/containers-vault, with the creation times of probe/marks-after (restarted, not made anew)
+probe/after-boot-containers-studio read-only lan     @B@ stack containers studio
+    expect: the same for the Studio
+probe/after-boot-login-vault writing:requests lan    @B@ stack login vault
+    expect: as probe/login-vault
+probe/after-boot-login-studio writing:requests lan   @B@ stack login studio
+    expect: as probe/login-studio
+probe/after-boot-chat-vault writing:requests lan     @B@ stack chat vault
+    expect: as probe/chat-vault
+probe/after-boot-chat-studio writing:requests lan    @B@ stack chat studio
+    expect: as probe/chat-studio
+probe/after-boot-ports      read-only        lan     @B@ stack lan-ports
+    expect: as probe/lan-ports
+probe/after-boot-vault      read-only        lan     @B@ kvm probe vault
+    expect: as probe/vm-vault
+probe/after-boot-analyze    read-only        lan     @B@ run -- sh -c 'systemd-analyze; systemd-analyze blame --no-pager; systemd-analyze critical-chain --no-pager'
+    expect: the boot's times; no unit of this task in the critical chain; disk ids masked
+== part 7b: R18, the engine's journal behind R17's count (the read-only step named by R18) ==
+upload/tree-r18             writing:upload   lan     sudo -n sh -c 'install -d -m 0700 /opt/symbiont && rm -rf /opt/symbiont/tree.new && install -d -m 0700 /opt/symbiont/tree.new && tar -x --no-same-owner -C /opt/symbiont/tree.new -f - && rm -rf /opt/symbiont/tree && mv /opt/symbiont/tree.new /opt/symbiont/tree'
+    expect: exit 0 (stdin: git archive of @COMMIT@ with R18's box side); upload/tree repeated, only /opt/symbiont/tree changes (named to Max)
+probe/tree-r18              read-only        lan     @B@ tree-digest
+    expect: the digest the driver computes from the same archive
+probe/look-journal-r18      read-only        lan     @B@ stack look-journal --previous-boot --since '2026-11-22 05:10:00 UTC' --until '2026-11-22 05:22:00 UTC'
+    expect: the boot before this one, 05:10 to 05:22 UTC: per task of fast its slot, its start, how its slot was chosen, the tokens read anew and written, n_tokens at its release; reported, not asserted; a journal that cannot be read says so (read false) and the list goes on
+== part 8: the state for T06b ==
+probe/final-state           read-only        lan     @B@ stack final
+    expect: per VM the images with ids and sizes, the containers, the settings' verdicts; the bytes available on /
+local/record                writing:repo     local   record
+    expect: commands.jsonl (label, mark, how, command as sent with placeholders, exit code, duration, UTC time, sha256 of each output)
+"""
+
+STEPS_T06 = parse_table(STEP_TABLE_T06, "T06")
 TASKS: dict[str, tuple[str, str, tuple[Step, ...]]] = {
     "T03": (LIST_HEADER, STEP_TABLE, STEPS),
     "T04": (LIST_HEADER_T04, STEP_TABLE_T04, STEPS_T04),
     "T05": (LIST_HEADER_T05, STEP_TABLE_T05, STEPS_T05),
+    "T06": (LIST_HEADER_T06, STEP_TABLE_T06, STEPS_T06),
 }
 # T05: steps that run only when the session names them with --only (a diagnosis after a stop).
 ONLY_T05 = {"diag/serial", "diag/engine-journal"}
@@ -903,7 +1182,7 @@ def fill(command: str, values: dict[str, str]) -> str:
     # The longer names first, so that @BSOCKETS@ is not read as @B@ followed by "SOCKETS@".
     for key, value in sorted(PLACEHOLDERS.items(), key=lambda kv: -len(kv[0])):
         command = command.replace(key, value)
-    for key in ("LAN", "WAN", "UNIT", "SINCE", "L", "CORES", "RUNSTART", "KASTART"):
+    for key in ("LAN", "WAN", "UNIT", "SINCE", "L", "CORES", "RUNSTART", "RUN2START", "KASTART"):
         if f"@{key}@" in command:
             if key not in values:
                 raise KeyError(f"@{key}@ has no value yet")
@@ -929,10 +1208,12 @@ def fetch_commands(unit: str, since: int, task: str = "T03") -> dict[str, str]:
         "network": f"{BOX} show network",
         "journal": f"{BOX} run -- journalctl -u {unit} -o cat --no-pager",
     }
-    if task in ("T04", "T05"):
+    if task in ("T04", "T05", "T06"):
         commands["engine"] = f"{BOX} show engine"
-    if task == "T05":
+    if task in ("T05", "T06"):
         commands["kvm"] = f"{BOX} show kvm"
+    if task == "T06":
+        commands["stack"] = f"{BOX} show stack"
     return commands
 
 
@@ -1202,6 +1483,7 @@ class Driver:
         runner: Runner,
         unlock_key: Path | None = None,
         wifi_file: Path | None = None,
+        max_file: Path | None = None,
         out_root: Path = RUNS,
         fetched: Path | None = None,
         clock: Callable[[], dt.datetime] = utc_now,
@@ -1220,6 +1502,7 @@ class Driver:
         self.runner = runner
         self.unlock_key = unlock_key
         self.wifi_file = wifi_file
+        self.max_file = max_file
         self.out_root = out_root
         self.fetched = fetched or Path(FETCHED.format(task=task.lower())).expanduser()
         self.clock = clock
@@ -1296,7 +1579,7 @@ class Driver:
             "host": self.values.get("HOST"),
             "home": self.home,
         }
-        if self.task == "T05":
+        if self.task in ("T05", "T06"):
             names["kept"] = engine.VM_SUBNETS
         return names
 
@@ -1400,7 +1683,7 @@ class Driver:
             self.record(st, 0, st.command, None, 0.0, {}, "skipped: runs only with --only")
             self.say(f"-- {st.label} skipped (runs only with --only)")
             return
-        if st.task == "T05" and st.label == "measure/known-answers":
+        if st.task in ("T05", "T06") and st.label == "measure/known-answers":
             self.values["KASTART"] = self.clock().strftime("%Y-%m-%d %H:%M:%S UTC")
         attempt = self.state["attempts"].get(st.label, 0) + 1
         self.state["attempts"][st.label] = attempt
@@ -1416,6 +1699,18 @@ class Driver:
                 self.say(
                     "Max: run the thread's block for the probe from the dev link in the qube, "
                     "paste its output to the session, then --resume"
+                )
+            elif st.task == "T06" and st.label == "max/look-d92":
+                self.say(
+                    "Max: run the thread's blocks for the second look in the qube, look at both "
+                    "instances in the browser, write block A's output and your sentences per "
+                    "instance into a file, then --resume --max-file <file>"
+                )
+            elif st.task == "T06":
+                self.say(
+                    "Max: run blocks A and B of the T06 plan's section 11 in the qube, look at both "
+                    "instances in the browser, write block A's output and your three sentences per "
+                    "instance into a file, then --resume --max-file <file>"
                 )
             else:
                 self.say(f"Max: run in the qube from the clone: {st.command}; then --resume")
@@ -1530,7 +1825,7 @@ class Driver:
                 raise Stop(
                     f"purging snapd would also remove {', '.join(unnamed)}: a question to the thread"
                 )
-        elif st.label == "probe/tree":
+        elif st.label in ("probe/tree", "probe/tree-d92", "probe/tree-r18"):
             expected = self.archive()[1]
             if text.strip() != expected:
                 raise Stop("the tree on the box differs from the archive of the commit")
@@ -1544,6 +1839,8 @@ class Driver:
             self.after_t04(st, text)
         elif st.task == "T05":
             self.after_t05(st, text)
+        elif st.task == "T06":
+            self.after_t06(st, text)
 
     def after_t05(self, st: Step, text: str) -> None:
         lines = [line.strip() for line in text.splitlines() if line.strip()]
@@ -1588,6 +1885,78 @@ class Driver:
             "RULESET"
         ):
             raise Stop("the ruleset loaded at boot differs from the one after the run")
+
+    def after_t06(self, st: Step, text: str) -> None:
+        lines = [line.strip() for line in text.splitlines() if line.strip()]
+        if st.label == "probe/stack":
+            if not any(line.startswith("openssl ") for line in lines):
+                raise Stop("probe/stack: openssl is not installed; phase 07's users hash needs it")
+        elif st.label in ("probe/units", "probe/port-units"):
+            odd = [line for line in lines if line not in ("active", "enabled")]
+            if odd:
+                raise Stop(f"{st.label}: not every unit is active and enabled: {odd}")
+        elif st.label == "probe/engine-times-before":
+            self.values["ENGINE_TIMES"] = text.strip()
+        elif st.label in (
+            "probe/engine-times-after",
+            "probe/engine-times-d92-before",
+            "probe/engine-times-d92-after",
+        ):
+            if text.strip() != self.values.get("ENGINE_TIMES"):
+                raise Stop(f"{st.label}: an engine unit was restarted (D90 expects none)")
+        elif st.label == "probe/ruleset":
+            self.values["RULESET"] = stateless_table(text)
+        elif st.label == "probe/ruleset-after":
+            if stateless_table(text) != self.values.get("RULESET"):
+                raise Stop("the ruleset changed: phase 08 must add no rule (D83)")
+        elif st.label in ("probe/marks-before", "probe/marks-d92-before"):
+            self.values[MARKS_VALUE[st.label]] = text
+        elif st.label in ("probe/marks-after", "probe/marks-d92-after"):
+            name = MARKS_VALUE[st.label.replace("-after", "-before")]
+            before = _json_or_none(self.values.get(name, "")) or {}
+            after = _json_or_none(text) or {}
+            for part in ("stack", "users_files", "secrets", "units"):
+                if before.get(part) != after.get(part):
+                    raise Stop(f"{st.label}: the invocation changed the {part} (a container anew?)")
+            why = marks_differ(json.dumps(before.get("kvm")), json.dumps(after.get("kvm")))
+            if why:
+                raise Stop(f"{st.label}: {why}")
+        elif st.label == "dry/d92":
+            why = dry_verdict_d92(text)
+            if why:
+                raise Stop(f"dry/d92: {why}; run/d92 waits for the thread")
+        elif st.label in ("probe/settings-vault-d92", "probe/settings-studio-d92"):
+            settings = (_json_or_none(text) or {}).get("settings") or {}
+            profiles = {k: v for k, v in settings.items() if k.startswith("profile ")}
+            odd = sorted(k for k, v in profiles.items() if v.get("function_calling") is not True)
+            if not profiles or odd:
+                raise Stop(f"{st.label}: a profile not in the legacy mode (D92): {odd or 'none'}")
+        elif st.label.startswith("probe/images-again"):
+            events = (_json_or_none(text) or {}).get("events") or {}
+            moved = {k: v for k, v in events.items() if k in ("pull", "load", "tag", "save") and v}
+            if moved:
+                raise Stop(f"{st.label}: the second invocation moved images: {moved}")
+        elif st.label in ("probe/cells-before", "probe/cells-after") and "active" in lines:
+            raise Stop(f"{st.label}: an engine unit is active during the cells")
+
+    def local_max_report(self, st: Step, attempt: int) -> None:
+        """Max's block A and his sentences, from --max-file, into the run folder with their
+        sha256 (handoff scope item 7)."""
+        if self.max_file is None or not self.max_file.exists():
+            raise Stop(
+                "local/max-report needs --max-file with block A's output and the sentences", 2
+            )
+        text = redact_text(self.max_file.read_text(encoding="utf-8"), **self.names())
+        lines = text.splitlines()
+        cut = next((i for i, line in enumerate(lines) if line.startswith("RESULT:")), None)
+        if cut is None:
+            raise Stop("local/max-report: block A's RESULT line is missing from --max-file")
+        outputs = self.write_local(st, attempt, "max-ports.txt", lines[: cut + 1])
+        outputs |= self.write_local(st, attempt, "max-look.txt", lines[cut + 1 :])
+        result = lines[cut]
+        self.record(st, attempt, "max-report", 0, 0.0, outputs, "done", note=result)
+        if result.strip() != "RESULT: pass":
+            raise Stop(f"Max's block A: {result} (acceptance item 9; a question to the thread)")
 
     def after_t04(self, st: Step, text: str) -> None:
         lines = [line.strip() for line in text.splitlines() if line.strip()]
@@ -1639,7 +2008,7 @@ class Driver:
             self.values["UNIT"] = unit
             self.say(f"re-attached to {unit}, which still runs")
         else:
-            prefix = {"T04": "t04-", "T05": "t05-"}.get(st.task, "")
+            prefix = {"T04": "t04-", "T05": "t05-", "T06": "t06-"}.get(st.task, "")
             unit = f"symbiont-install-{prefix}{st.slug.removeprefix('run-')}-{attempt}"
             self.values["UNIT"] = unit
             count = self.ssh(how, COUNT_COMMAND)
@@ -1649,8 +2018,10 @@ class Driver:
                     5,
                 )
             since = int(count.stdout.decode().strip() or "0")
-            if st.task in ("T04", "T05") and st.label == "run/all":
+            if st.task in ("T04", "T05", "T06") and st.label == "run/all":
                 self.values["RUNSTART"] = self.clock().strftime("%Y-%m-%d %H:%M:%S UTC")
+            if st.task == "T06" and st.label == "run/all-again":
+                self.values["RUN2START"] = self.clock().strftime("%Y-%m-%d %H:%M:%S UTC")
             command = start_command(st.phase, unit)
             started = self.ssh(how, command)
             self.record(
@@ -1664,10 +2035,12 @@ class Driver:
             )
             if started.returncode != 0:
                 raise Stop(f"{st.label}: the unit did not start (exit {started.returncode})")
-            if st.task in ("T04", "T05"):
+            if st.task in ("T04", "T05", "T06"):
                 self.state["units"][st.label] = {"unit": unit, "since": since, "attempt": attempt}
                 self.save()
-        limit = {"T04": LONG_RUN_LIMIT_S, "T05": T05_RUN_LIMIT_S}.get(st.task)
+        limit = {"T04": LONG_RUN_LIMIT_S, "T05": T05_RUN_LIMIT_S, "T06": T06_RUN_LIMIT_S}.get(
+            st.task
+        )
         status = self.poll(st, unit, how, limit=limit)
         outputs: dict[str, str] = {}
         fetched = {}
@@ -1773,12 +2146,13 @@ class Driver:
             filled = fill(args, self.values)
         except KeyError as exc:
             raise Stop(f"{st.label}: {exc.args[0]}") from None
-        prefix, cells_dir = ("t05", T05_CELLS_DIR) if st.task == "T05" else ("t04", CELLS_DIR)
+        prefix, cells_dir = cell_place(st.task)
+        name = st.slug if st.task == "T06" else f"cell-{number}"
         for rerun in (False, True):
-            unit = f"symbiont-{prefix}-cell-{number}-{attempt}"
-            base = f"{cells_dir}/cell-{number}-{attempt}"
+            unit = f"symbiont-{prefix}-{name}-{attempt}"
+            base = f"{cells_dir}/{name}-{attempt}"
             before = self.background(st, attempt, "background-before")
-            command = cell_command(number, attempt, self.values["L"], filled, st.task)
+            command = cell_command(number, attempt, self.values["L"], filled, st.task, name)
             started = self.ssh("lan", command)
             self.record(
                 st,
@@ -2003,7 +2377,8 @@ class Driver:
         return names
 
     def local_measurements(self, st: Step, attempt: int) -> None:
-        lines = measurements_report(self.fetched_text, self.values, REPO)
+        report = measurements_report_t06 if st.task == "T06" else measurements_report
+        lines = report(self.fetched_text, self.values, REPO)
         outputs = self.write_local(st, attempt, "measurements.txt", lines)
         self.record(st, attempt, "measurements", 0, 0.0, outputs, "done")
 
@@ -2060,11 +2435,26 @@ CELL_NAMES = {
 }
 
 
-def cell_command(number: int, attempt: int, server_dir: str, args: str, task: str = "T04") -> str:
-    prefix, cells_dir = ("t05", T05_CELLS_DIR) if task == "T05" else ("t04", CELLS_DIR)
-    base = f"{cells_dir}/cell-{number}-{attempt}"
+def cell_place(task: str) -> tuple[str, str]:
+    return {"T05": ("t05", T05_CELLS_DIR), "T06": ("t06", T06_CELLS_DIR)}.get(
+        task, ("t04", CELLS_DIR)
+    )
+
+
+def cell_command(
+    number: int,
+    attempt: int,
+    server_dir: str,
+    args: str,
+    task: str = "T04",
+    name: str | None = None,
+) -> str:
+    """The cell's transient unit; T06 names a cell by its step, so that one cell runs twice."""
+    prefix, cells_dir = cell_place(task)
+    name = name or f"cell-{number}"
+    base = f"{cells_dir}/{name}-{attempt}"
     return (
-        f"sudo -n systemd-run --quiet --unit=symbiont-{prefix}-cell-{number}-{attempt} "
+        f"sudo -n systemd-run --quiet --unit=symbiont-{prefix}-{name}-{attempt} "
         f"-p RemainAfterExit=yes --uid={defaults.ENGINE_USER} --gid={defaults.ENGINE_USER} "
         "-p SupplementaryGroups=render -p SupplementaryGroups=video "
         f"-p StandardOutput=file:{base}.json -p StandardError=file:{base}.stderr "
@@ -2396,6 +2786,8 @@ def phase_verdict(st: Step, code: int, events: list[dict[str, Any]]) -> str | No
         return phase_verdict_t04(st, code, finals)
     if st.task == "T05":
         return phase_verdict_t05(st, code, finals)
+    if st.task == "T06":
+        return phase_verdict_t06(st, code, finals)
     if ALL_RUN.match(st.label):
         bad = [
             p
@@ -2578,6 +2970,1341 @@ def measurements_report(
             f"  {test}: T05 beside the two VMs {fmt(now.get((test, 0)))}; T04 {fmt(before.get((test, 0)))}"
         )
     return lines
+
+
+# --- T06: the verdicts of the runs, the measurements, the test document and the chunk -----------
+
+PHASES_T06 = (*PHASES_T05, "07_vm_stacks", "08_portforward")
+T05_CELL4 = "docs/runs/2026-11-21_T05/cell-4.json"
+
+
+def phase_verdict_t06(st: Step, code: int, finals: dict[str, dict[str, Any]]) -> str | None:
+    """T06: run/all and run/all-again end at phase 09; 02 to 06 stay in place (04 too, D90)."""
+
+    def status(phase: str) -> str | None:
+        return finals.get(phase, {}).get("status")
+
+    def msg(phase: str) -> str:
+        return finals.get(phase, {}).get("msg", "") or ""
+
+    bad = [p for p in PHASES_T06 if status(p) != "done"]
+    later = msg("09_security")
+    if code != 1 or bad or "not implemented yet" not in later:
+        detail = "; ".join(f"{p}: {msg(p)}" for p in bad) or "none"
+        return f"exit {code}; not done: {detail}; phase 09: {later}"
+    if st.label == "run/all":
+        for phase in ("02_network", "03_encryption", "04_engine", "05_models", "06_kvm"):
+            if msg(phase) != IN_PLACE:
+                return f"{phase} ran again: {msg(phase) or 'done'}"
+        for phase in ("07_vm_stacks", "08_portforward"):
+            if msg(phase) == IN_PLACE:
+                return f"{phase} was in place before it ran"
+    if st.label == "run/all-again":
+        for phase in PHASES_T06[2:]:
+            if msg(phase) != IN_PLACE:
+                return f"{phase} ran again: {msg(phase) or 'done'}"
+    if st.label == "run/d92":
+        for phase in (*PHASES_T06[1:7], "08_portforward"):
+            if msg(phase) != IN_PLACE:
+                return f"{phase} ran again: {msg(phase) or 'done'}"
+        return d92_verdict(finals.get("07_vm_stacks", {}))
+    return None
+
+
+def d92_verdict(final: dict[str, Any]) -> str | None:
+    """R16 E: phase 07 wrote the profiles and nothing else."""
+    if final.get("msg") == IN_PLACE:
+        return "07_vm_stacks was in place: no profile was written"
+    data = final.get("data") or {}
+    moved = {k: data.get(k) for k in ("pulled", "carried", "tested", "started") if data.get(k)}
+    files = {k: v for k, v in (data.get("files") or {}).items() if v}
+    if moved or files:
+        return f"07_vm_stacks did more than the profiles: {moved or ''} {files or ''}".strip()
+    written = {k: (v or {}).get("written") or [] for k, v in (data.get("settings") or {}).items()}
+    other = sorted({w for ws in written.values() for w in ws if not w.startswith("profile ")})
+    if other:
+        return f"07_vm_stacks wrote more than the profiles: {', '.join(other)}"
+    if not any(written.values()):
+        return "07_vm_stacks wrote no profile"
+    return None
+
+
+def dry_verdict_d92(text: str) -> str | None:
+    """R16 E's guard: 01 to 06 and 08 in place, 07 only a dry run, 09 not implemented."""
+    finals: dict[str, dict[str, Any]] = {}
+    for line in text.splitlines():
+        event = _json_or_none(line)
+        final = isinstance(event, dict) and event.get("step") is None and event.get("phase")
+        if final and event.get("status") in ("done", "failed"):
+            finals[event["phase"]] = event
+    odd = [
+        p
+        for p in (*PHASES_T06[1:7], "08_portforward")
+        if (finals.get(p) or {}).get("msg") != IN_PLACE
+    ]
+    if odd:
+        return "not in place: " + "; ".join(
+            f"{p}: {(finals.get(p) or {}).get('msg') or 'no final event'}" for p in odd
+        )
+    if (finals.get("07_vm_stacks") or {}).get("status") != "done":
+        return "07_vm_stacks: " + str((finals.get("07_vm_stacks") or {}).get("msg"))
+    if "not implemented yet" not in ((finals.get("09_security") or {}).get("msg") or ""):
+        return "09_security: " + str((finals.get("09_security") or {}).get("msg"))
+    return None
+
+
+# The test document (the plan's section 9): made here from the text below, none of Max's.
+TEST_SENTENCE = "The calibration constant of the Symbiont test document is forty-seven point three."
+TEST_QUERY = "What is the calibration constant of the Symbiont test document?"
+TEST_LINES = (
+    "Symbiont test document: a short note on the harmonic oscillator.",
+    "The Hamiltonian is H = p^2/(2m) + (1/2) m omega^2 x^2, in LaTeX \\frac{p^2}{2m}.",
+    "Its eigenvalues are E_n = \\hbar \\omega (n + 1/2) for n = 0, 1, 2, and so on.",
+    "The ladder operators obey [a, a^\\dagger] = 1, with a = \\sqrt{m\\omega/2\\hbar} (x + i p/m\\omega).",
+    "The ground state is \\psi_0(x) = (m\\omega/\\pi\\hbar)^{1/4} \\exp(-m\\omega x^2 / 2\\hbar).",
+)
+CHUNK_SENTENCES = (
+    "Consider the action S = \\int d^4x \\sqrt{-g} \\left( \\frac{R}{16\\pi G} - \\frac{1}{4} F_{\\mu\\nu} F^{\\mu\\nu} \\right).",
+    "Varying with respect to the metric gives G_{\\mu\\nu} = 8\\pi G T_{\\mu\\nu}, where T_{\\mu\\nu} = F_{\\mu\\alpha} F_\\nu{}^\\alpha - \\frac{1}{4} g_{\\mu\\nu} F^2.",
+    "In the weak-field limit we write g_{\\mu\\nu} = \\eta_{\\mu\\nu} + h_{\\mu\\nu} with |h_{\\mu\\nu}| \\ll 1 and impose \\partial^\\mu \\bar{h}_{\\mu\\nu} = 0.",
+    "The linearised equations then read \\Box \\bar{h}_{\\mu\\nu} = -16\\pi G T_{\\mu\\nu}, solved by the retarded Green's function.",
+    "For a source of mass M at rest, h_{00} = 2GM/r and the Newtonian potential follows as \\Phi = -GM/r.",
+    "The energy flux of a wave is t^{0i} = \\frac{1}{32\\pi G} \\langle \\partial^0 h_{jk}^{TT} \\partial^i h_{jk}^{TT} \\rangle.",
+    "Maxwell's equations in covariant form are \\partial_\\mu F^{\\mu\\nu} = \\mu_0 J^\\nu and \\partial_{[\\alpha} F_{\\beta\\gamma]} = 0.",
+    "The Lorenz gauge \\partial_\\mu A^\\mu = 0 reduces them to \\Box A^\\nu = -\\mu_0 J^\\nu, a wave equation for each component.",
+)
+CHUNK_TEXT = " ".join(CHUNK_SENTENCES * 6)
+
+
+def _pdf_escape(text: str) -> str:
+    return text.replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)")
+
+
+def test_pdf(pages: int = 3) -> bytes:
+    """A born-digital PDF 1.4 in Helvetica, the sentence on page 2, the same bytes every time."""
+    texts = []
+    for n in range(1, pages + 1):
+        lines = [f"Page {n} of {pages}.", *TEST_LINES]
+        if n == 2:
+            lines.insert(1, TEST_SENTENCE)
+        texts.append(lines)
+    objects: list[bytes] = [
+        b"<< /Type /Catalog /Pages 2 0 R >>",
+        b"",  # the pages, filled below
+        b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+    ]
+    kids = []
+    for lines in texts:
+        stream = (
+            "BT /F1 10 Tf 50 760 Td 14 TL "
+            + " ".join(f"({_pdf_escape(line)}) Tj T*" for line in lines)
+            + " ET"
+        )
+        data = stream.encode("ascii")
+        objects.append(b"<< /Length %d >>\nstream\n" % len(data) + data + b"\nendstream")
+        content = len(objects)
+        objects.append(
+            b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] "
+            b"/Resources << /Font << /F1 3 0 R >> >> /Contents %d 0 R >>" % content
+        )
+        kids.append(len(objects))
+    objects[1] = b"<< /Type /Pages /Kids [%s] /Count %d >>" % (
+        b" ".join(b"%d 0 R" % k for k in kids),
+        len(kids),
+    )
+    out = io.BytesIO()
+    out.write(b"%PDF-1.4\n")
+    offsets = []
+    for number, body in enumerate(objects, start=1):
+        offsets.append(out.tell())
+        out.write(b"%d 0 obj\n" % number + body + b"\nendobj\n")
+    xref = out.tell()
+    out.write(b"xref\n0 %d\n0000000000 65535 f \n" % (len(objects) + 1))
+    for offset in offsets:
+        out.write(b"%010d 00000 n \n" % offset)
+    out.write(
+        b"trailer\n<< /Size %d /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF\n" % (len(objects) + 1, xref)
+    )
+    return out.getvalue()
+
+
+def multipart(field: str, filename: str, data: bytes, content_type: str) -> tuple[bytes, str]:
+    boundary = "symbiont-" + hashlib.sha256(data).hexdigest()[:24]
+    head = (
+        f'--{boundary}\r\nContent-Disposition: form-data; name="{field}"; '
+        f'filename="{filename}"\r\nContent-Type: {content_type}\r\n\r\n'
+    ).encode()
+    body = head + data + f"\r\n--{boundary}--\r\n".encode()
+    return body, f"multipart/form-data; boundary={boundary}"
+
+
+def measurements_report_t06(
+    fetched: Callable[..., str], values: dict[str, str], repo: Path
+) -> list[str]:
+    lines = ["T06: the measurements of the handoff's scope item 8 (reported, not asserted)", ""]
+    lines.append("disk, bytes:")
+    lines.append(f"  available on / before the run (probe/df): {df_available(fetched('probe/df'))}")
+    lines.append(
+        f"  available on / after (probe/df-after): {df_available(fetched('probe/df-after'))}"
+    )
+    for label in ("probe/vm-disks-before", "probe/vm-disks"):
+        disks = (_json_or_none(fetched(label)) or {}).get("files") or {}
+        for name, info in sorted(disks.items()):
+            lines.append(f"  {label}: {name} allocated {info.get('allocated')}")
+    for key in ("vault", "studio"):
+        images = _json_or_none(fetched(f"probe/images-{key}")) or {}
+        for name, info in sorted((images.get("pins") or {}).items()):
+            lines.append(f"  the {key}'s image {name}: {info.get('size')}")
+    lines += ["", "time, seconds (the progress events):"]
+    run_all = _events(fetched("run/all", "progress"))
+    for phase in ("07_vm_stacks", "08_portforward"):
+        lines.append(f"  run/all, phase {phase}: {step_seconds(run_all, phase, None)}")
+        for step in ("pull", "carry", "files", "up", "admin", "settings", "units"):
+            seconds = step_seconds(run_all, phase, step)
+            if seconds is not None:
+                lines.append(f"    step {step}: {seconds}")
+    for name, seconds in sorted((_final(run_all, "07_vm_stacks").get("seconds") or {}).items()):
+        lines.append(f"    {name}: {seconds}")
+    if run_all:
+        whole = round((_ts(run_all[-1]) - _ts(run_all[0])).total_seconds(), 1)
+        lines.append(f"  run/all, its first to its last event: {whole}")
+    again = _events(fetched("run/all-again", "progress"))
+    if again:
+        whole = round((_ts(again[-1]) - _ts(again[0])).total_seconds(), 1)
+        lines.append(f"  the second invocation, its first to its last event: {whole}")
+        for phase in ("07_vm_stacks", "08_portforward"):
+            lines.append(f"    its phase {phase}: {step_seconds(again, phase, None)}")
+    lines += ["", "memory, bytes:"]
+    lines.append(
+        f"  before the run (probe/meminfo): MemAvailable "
+        f"{_mem_kib(fetched('probe/meminfo'), 'MemAvailable')}, SwapFree "
+        f"{_mem_kib(fetched('probe/meminfo'), 'SwapFree')}"
+    )
+    idle = _json_or_none(fetched("measure/stack-memory")) or {}
+    for key, vm in sorted((idle.get("vms") or {}).items()):
+        lines.append(f"  the {key} VM, its stack idle: MemAvailable {vm.get('MemAvailable')}")
+        for name, use in sorted((vm.get("containers") or {}).items()):
+            lines.append(f"    {name}: {use}")
+    host = idle.get("host") or {}
+    lines.append(
+        f"  the host, the stacks idle: MemAvailable {host.get('MemAvailable')}, SwapFree {host.get('SwapFree')}"
+    )
+    convert = _json_or_none(fetched("convert/wait")) or {}
+    lines.append(
+        f"  while Docling converted in the Vault: lowest MemAvailable {convert.get('min_MemAvailable')}, "
+        f"Docling's highest {convert.get('max_docling')}; {convert.get('seconds')} s, {convert.get('status')}"
+    )
+    answers = _json_or_none(fetched("measure/known-answers")) or {}
+    lines.append(f"  before the known answers: {answers.get('before')}")
+    for a in answers.get("answers") or []:
+        inst = a.get("instance") or {}
+        lines.append(
+            f"  after {a.get('entry')}'s answer: {a.get('MemAvailable_after')}; pass {a.get('pass')} "
+            f"in {a.get('elapsed_s')} s; its instance VmRSS {inst.get('VmRSS')}"
+        )
+    chunk = _json_or_none(fetched("probe/chunk")) or {}
+    for role, info in sorted((chunk.get("servers") or {}).items()):
+        lines.append(
+            f"  the {role} server after the chunk: status {info.get('status')}, its count "
+            f"{info.get('prompt_tokens')}, VmRSS {info.get('VmRSS')}"
+        )
+    lines.append(
+        "    beside row t04_small_servers_mem: after one request each 1041895424 and 1014591488"
+    )
+    lines += [
+        "",
+        "cell 4 (deep-moe, no device, one thread per physical core, flash attention off, depth 0):",
+    ]
+    t04 = cell_rows(json.loads((repo / T04_CELL4).read_text()))
+    t05_path = repo / T05_CELL4
+    t05 = cell_rows(json.loads(t05_path.read_text())) if t05_path.exists() else {}
+    for label in ("cell/4", "cell/4-converting"):
+        rows = cell_rows(_json_or_none(fetched(label, "json")) or [])  # its last attempt
+        for test in ("pp512", "tg128"):
+            lines.append(
+                f"  {label} {test}: T06 {fmt(rows.get((test, 0)))}; T05 {fmt(t05.get((test, 0)))}; "
+                f"T04 {fmt(t04.get((test, 0)))}"
+            )
+    return lines
+
+
+# --- T06: the box side of phases 07 and 08 (verdicts and counts, never an identifier) ----------
+
+HEX_ID = re.compile(r"\b[0-9a-f]{12,64}\b")
+MADE_UP_BEARER = "made-up-bearer-value"
+MADE_UP_COOKIE = "token=made-up-cookie-value"
+CONVERT_TASK = f"{STATE}/t06-convert.json"
+DOCLING_ARTIFACTS = "/opt/app-root/src/.cache/docling/models"
+WEBUI_CACHE = "/app/backend/data/cache"
+
+
+def _vm_run(runner, inst, command: str, stdin: str | None = None, timeout: float = 120.0):
+    argv = kvm.ssh_argv(
+        inst.vm,
+        command,
+        key=vmimage.login_key(),
+        known_hosts=str(vmimage.known_hosts(Path(STATE))),
+    )
+    return runner.run(
+        argv, timeout=timeout, ok_codes=(0, 1, 2, 3, 125, 126, 127, 255), input_text=stdin
+    )
+
+
+def _in_container(runner, inst, service: str, script: str, data: dict, timeout: float = 120.0):
+    """``python3 -I -c BOOT`` inside one service's container; the script and data on stdin."""
+    payload = json.dumps({"script": script, "data": data})
+    command = (
+        stacks.compose_command("exec", "-T", service)
+        + " "
+        + shlex.join(["python3", "-I", "-c", stacks.BOOT])
+    )
+    res = _vm_run(runner, inst, command, payload, timeout)
+    try:
+        return json.loads(res.stdout.strip().splitlines()[-1])
+    except (ValueError, IndexError):
+        return {"error": f"exit {res.returncode}"}
+
+
+def _webui(runner, inst, cfg, action: str, **extra) -> dict:
+    from symbiont_install import stack_webui
+
+    data = {
+        "action": action,
+        "webui": f"http://127.0.0.1:{stacks.WEBUI_PORT}",
+        "email_header": defaults.TRUSTED_EMAIL_HEADER,
+        "name_header": defaults.TRUSTED_NAME_HEADER,
+        "username": cfg.admin_username,
+        "email": inst.address_of(cfg.admin_username),
+        **extra,
+    }
+    res = _vm_run(
+        runner,
+        inst,
+        stacks.webui_command(),
+        stacks.script_input(stack_webui, data),
+        defaults.STACK_API_TIMEOUT_S,
+    )
+    try:
+        return json.loads(res.stdout.strip().splitlines()[-1])
+    except (ValueError, IndexError):
+        return {"error": f"exit {res.returncode}"}
+
+
+def _containers(runner, inst) -> list[dict[str, Any]]:
+    from symbiont_install.phases.p07_vm_stacks import parse_inspect
+
+    script = (
+        f"ids=$({stacks.compose_command('ps', '-a', '-q')}); "
+        '[ -z "$ids" ] || sudo -n docker inspect $ids'
+    )
+    res = _vm_run(runner, inst, f"sh -c {shlex.quote(script)}")
+    return parse_inspect(res.stdout) if res.returncode == 0 else []
+
+
+def _container_verdicts(key: str, inst, found: list[dict[str, Any]], store: str) -> dict:
+    from symbiont_install.phases.p07_vm_stacks import HEALTHCHECKED, SERVICES
+
+    by = {c["service"]: c for c in found}
+    out: dict[str, Any] = {"services": {}}
+    for service in SERVICES[key]:
+        c = by.get(service) or {}
+        pin = stacks.PINS[service]
+        entry = {
+            "running": c.get("status") == "running",
+            "healthy": c.get("health") == "healthy" if service in HEALTHCHECKED else None,
+            "pinned_image": c.get("image") == pin.image_id(store),
+            "created": c.get("created"),
+        }
+        if c and c.get("status") != "running":
+            entry["exit_code"] = c.get("exit_code")
+            entry["error"] = c.get("error")
+        out["services"][service] = entry
+    published = {c["service"]: c["published"] for c in found if c["published"]}
+    out["only_nginx_published_on_the_vm_address"] = published == {
+        "nginx": [f"{inst.vm.address}:{inst.port}"]
+    }
+    net = f"{defaults.STACK_PROJECT}_webui"
+    members = sorted(c["service"] for c in found if net in c["networks"])
+    out["webui_network_nginx_and_open_webui_only"] = members == ["nginx", "open-webui"]
+    out["ok"] = (
+        all(
+            e["running"] and e["pinned_image"] and e["healthy"] is not False
+            for e in out["services"].values()
+        )
+        and out["only_nginx_published_on_the_vm_address"]
+        and out["webui_network_nginx_and_open_webui_only"]
+    )
+    return out
+
+
+def _store(runner, inst) -> str:
+    res = _vm_run(runner, inst, "sudo -n docker info --format '{{json .}}'")
+    return stacks.image_store(_json_or_none(res.stdout) or {})
+
+
+def _docker_since(value: str | None) -> str | None:
+    """'2026-11-21 10:00:00 UTC' (the driver's stamp) as RFC 3339 for docker events."""
+    if not value:
+        return None
+    return dt.datetime.strptime(value, "%Y-%m-%d %H:%M:%S UTC").strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def stack_facts(runner, inst) -> tuple[dict, int]:
+    version = _vm_run(runner, inst, "sudo -n docker version --format '{{.Server.Version}}'")
+    compose = _vm_run(runner, inst, "sudo -n docker compose version --short")
+    images = _vm_run(runner, inst, "sudo -n docker image ls -q")
+    df = _vm_run(runner, inst, "df -B1 --output=avail /")
+    mem = _vm_run(runner, inst, "grep -E '^(MemTotal|MemAvailable):' /proc/meminfo")
+    uptime = _vm_run(runner, inst, "cat /proc/uptime")
+    store = _store(runner, inst)
+    data = {
+        "docker": version.stdout.strip(),
+        "compose": compose.stdout.strip(),
+        "store": store,
+        "images": len([x for x in images.stdout.split() if x.strip()]),
+        "free_bytes_of_root": next(
+            (int(w) for w in reversed(df.stdout.split()) if w.isdigit()), None
+        ),
+        "MemTotal": _mem_kib(mem.stdout, "MemTotal"),
+        "MemAvailable": _mem_kib(mem.stdout, "MemAvailable"),
+        "uptime_s": float(uptime.stdout.split()[0]) if uptime.stdout.split() else None,
+    }
+    return data, 0 if store == stacks.STORE_CONTAINERD else 3
+
+
+def stack_images(runner, key: str, inst, since: str | None, now: str) -> tuple[dict, int]:
+    store = _store(runner, inst)
+    pins: dict[str, Any] = {}
+    fmt_id = shlex.quote("{{.Id}}")
+    fmt_size = shlex.quote("{{.Size}}")
+    for pin in inst.pins:
+        ref = shlex.quote(pin.ref)
+        got = _vm_run(runner, inst, f"sudo -n docker image inspect --format {fmt_id} {ref}")
+        size = _vm_run(runner, inst, f"sudo -n docker image inspect --format {fmt_size} {ref}")
+        pins[pin.name] = {
+            "pinned_id": got.returncode == 0 and got.stdout.strip() == pin.image_id(store),
+            "size": int(size.stdout.strip()) if size.stdout.strip().isdigit() else None,
+        }
+    listed = _vm_run(runner, inst, "sudo -n docker image ls --no-trunc --format '{{.ID}}'")
+    pinned = {p.image_id(store) for p in inst.pins}
+    others = [x for x in listed.stdout.split() if x and x not in pinned]
+    events: dict[str, int] = {}
+    if since:
+        cmd = (
+            f"sudo -n docker events --since {shlex.quote(since)} --until {shlex.quote(now)} "
+            "--filter type=image --format '{{.Action}}'"
+        )
+        res = _vm_run(runner, inst, cmd)
+        for action in res.stdout.split():
+            events[action] = events.get(action, 0) + 1
+    data = {"store": store, "pins": pins, "other_images": len(others), "events": events}
+    bad = not all(p["pinned_id"] for p in pins.values()) or (key == "vault" and events.get("pull"))
+    return data, 3 if bad else 0
+
+
+MODEL_DIRS = """
+import json, os
+
+def revisions(root):
+    out = {}
+    if not os.path.isdir(root):
+        return out
+    for name in sorted(os.listdir(root)):
+        path = os.path.join(root, name)
+        if not os.path.isdir(path):
+            continue
+        rev = None
+        refs = os.path.join(path, "refs", "main")
+        if os.path.isfile(refs):
+            rev = open(refs).read().strip()
+        meta = os.path.join(path, ".cache", "huggingface", "download")
+        if rev is None and os.path.isdir(meta):
+            for dirpath, _dirs, files in os.walk(meta):
+                for f in files:
+                    if f.endswith(".metadata"):
+                        rev = open(os.path.join(dirpath, f)).readline().strip()
+                        break
+                if rev:
+                    break
+        out[name] = rev
+    return out
+
+def main(data):
+    print(json.dumps({root: revisions(root) for root in data["roots"]}, sort_keys=True))
+    return 0
+"""
+
+
+def stack_model_dirs(runner, inst) -> tuple[dict, int]:
+    docling = _in_container(runner, inst, "docling", MODEL_DIRS, {"roots": [DOCLING_ARTIFACTS]})
+    roots = [f"{WEBUI_CACHE}/embedding/models", f"{WEBUI_CACHE}/whisper/models"]
+    webui = _in_container(runner, inst, "open-webui", MODEL_DIRS, {"roots": roots})
+    tiktoken = _vm_run(
+        runner,
+        inst,
+        stacks.compose_command(
+            "exec", "-T", "open-webui", "sh", "-c", f"ls {WEBUI_CACHE}/tiktoken | wc -l"
+        ),
+    )
+    return {"docling": docling, "open-webui": webui, "tiktoken_files": tiktoken.stdout.strip()}, 0
+
+
+PORT_PROBE = """
+import json, socket
+
+def main(data):
+    s = socket.socket()
+    s.settimeout(5)
+    try:
+        code = s.connect_ex((data["address"], data["port"]))
+    except OSError:
+        code = -1
+    finally:
+        s.close()
+    print(json.dumps({"connected": code == 0}))
+    return 0
+"""
+
+
+def stack_webui_port(host, runner, instances) -> tuple[dict, int]:
+    out = {}
+    for key, inst in instances.items():
+        payload = json.dumps(
+            {"script": PORT_PROBE, "data": {"address": inst.vm.address, "port": stacks.WEBUI_PORT}}
+        )
+        inside = _vm_run(runner, inst, stacks.boot_command(), payload)
+        inner = _json_or_none(
+            inside.stdout.strip().splitlines()[-1] if inside.stdout.strip() else ""
+        )
+        out[key] = {
+            "from_the_host_connected": bool(host.connect(inst.vm.address, stacks.WEBUI_PORT, 5.0)),
+            "from_inside_the_vm_connected": bool((inner or {}).get("connected")),
+        }
+    bad = any(
+        v["from_the_host_connected"] or v["from_inside_the_vm_connected"] for v in out.values()
+    )
+    return out, 3 if bad else 0
+
+
+FORGED_SIGNIN = """
+import json, urllib.error, urllib.request
+
+def main(data):
+    req = urllib.request.Request(
+        "http://open-webui:8080/api/v1/auths/signin",
+        data=b'{"email": "", "password": ""}',
+        method="POST",
+        headers={"Content-Type": "application/json", data["header"]: data["email"]},
+    )
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    try:
+        with opener.open(req, timeout=10) as resp:
+            answer = f"answered {resp.status}"
+    except urllib.error.HTTPError as exc:
+        answer = f"answered {exc.code}"
+    except Exception as exc:
+        answer = "no answer (" + type(exc).__name__ + ")"
+    print(json.dumps({"answer": answer}))
+    return 0
+"""
+
+
+def stack_isolation(runner, key: str, inst) -> tuple[dict, int]:
+    data = {"header": defaults.TRUSTED_EMAIL_HEADER, "email": f"made-up-user@{inst.domain}"}
+    services = ["docling", "searxng"] if key == "studio" else ["docling"]
+    out = {s: _in_container(runner, inst, s, FORGED_SIGNIN, data).get("answer") for s in services}
+    bad = any(not str(v).startswith("no answer") for v in out.values())
+    return {"from": out}, 3 if bad else 0
+
+
+def _users(runner, inst, cfg) -> int | None:
+    return _webui(runner, inst, cfg, "users").get("users")
+
+
+def stack_login(host, runner, inst, cfg) -> tuple[dict, int]:
+    user, password = cfg.admin_username, cfg.admin_password.reveal()
+    url = stacks.published_url
+    get = host.urlopen
+    v: dict[str, Any] = {}
+    v["no_credentials"] = stacks.http(get, "GET", url(inst))[0]
+    v["wrong_credentials"] = stacks.http(
+        get, "GET", url(inst), basic=(user, secrets.token_urlsafe(18))
+    )[0]
+    status, headers, body = stacks.http(
+        get,
+        "POST",
+        url(inst, "/api/v1/auths/signin"),
+        body={"email": "", "password": ""},
+        basic=(user, password),
+    )
+    answer = _json_or_none(body.decode("utf-8", "replace")) or {}
+    v["signin"] = status
+    v["role"] = answer.get("role")
+    v["address"] = answer.get("email") == inst.address_of(user)
+    _s, _h, cfg_body = stacks.http(get, "GET", url(inst, "/api/config"), basic=(user, password))
+    feats = (_json_or_none(cfg_body.decode("utf-8", "replace")) or {}).get("features") or {}
+    v["signup_off"] = feats.get("enable_signup") is False
+    before = _users(runner, inst, cfg)
+    bearer = {"Authorization": "Bearer " + MADE_UP_BEARER}
+    v["made_up_bearer"] = stacks.http(get, "GET", url(inst, "/api/v1/auths/"), headers=bearer)[0]
+    v["made_up_cookie"] = stacks.http(get, "GET", url(inst), headers={"Cookie": MADE_UP_COOKIE})[0]
+    forged = {**bearer, defaults.TRUSTED_EMAIL_HEADER: f"made-up-user@{inst.domain}"}
+    v["made_up_bearer_and_header_on_root"] = stacks.http(get, "GET", url(inst), headers=forged)[0]
+    v["made_up_bearer_and_header_on_signin"] = stacks.http(
+        get,
+        "POST",
+        url(inst, "/api/v1/auths/signin"),
+        body={"email": "", "password": ""},
+        headers=forged,
+    )[0]
+    v["users_before"], v["users_after"] = before, _users(runner, inst, cfg)
+    tether = stacks.http(get, "GET", url(inst, stacks.TETHER_ROUTE), basic=(user, password))[0]
+    v["tether"] = tether
+    ok = (
+        v["no_credentials"] == 401
+        and v["wrong_credentials"] == 401
+        and v["signin"] == 200
+        and v["role"] == "admin"
+        and v["address"]
+        and v["signup_off"]
+        and v["made_up_bearer"] == 401
+        and v["made_up_cookie"] == 401
+        and v["made_up_bearer_and_header_on_root"] == 401
+        and v["made_up_bearer_and_header_on_signin"] == 401
+        and v["users_before"] == 1
+        and v["users_after"] == 1
+        and ((tether == 403) if inst.key == "vault" else (tether != 403))
+    )
+    v["ok"] = bool(ok)
+    return v, 0 if ok else 3
+
+
+def stack_settings(runner, key: str, inst, cfg, entries) -> tuple[dict, int]:
+    from symbiont_install.phases.p07_vm_stacks import g31
+
+    payload = stacks.settings_payload(
+        inst,
+        username=cfg.admin_username,
+        engine_key=_engine_key() or "",
+        entries=entries,
+        avatar_png_b64=cfg.avatar_png_b64,
+    )
+    answer = _webui(runner, inst, cfg, "read", **payload)
+    out = {
+        "template": answer.get("template"),
+        "settings": answer.get("settings"),
+        "errors": answer.get("errors"),
+        "ok": bool(answer.get("ok")),
+        # what a profile's verdict "function_calling" compares with (D92)
+        "profile_function_calling": stacks.PROFILE_FUNCTION_CALLING,
+    }
+    if key == "vault":
+        out["g31"] = g31(answer.get("settings") or {})
+    else:
+        logs = _vm_run(runner, inst, stacks.compose_command("logs", "--no-color", "searxng"))
+        out["searxng_not_registered"] = sorted(
+            {
+                line.split("|", 1)[-1].strip()[:200]
+                for line in logs.stdout.splitlines()
+                if "contact_url" in line
+            }
+        )
+    return out, 0 if out["ok"] else 3
+
+
+def _signed_in(host, inst, cfg) -> str | None:
+    status, _h, body = stacks.http(
+        host.urlopen,
+        "POST",
+        stacks.published_url(inst, "/api/v1/auths/signin"),
+        body={"email": "", "password": ""},
+        basic=(cfg.admin_username, cfg.admin_password.reveal()),
+    )
+    answer = _json_or_none(body.decode("utf-8", "replace")) or {}
+    return answer.get("token") if status == 200 else None
+
+
+def stack_chat(host, inst, cfg) -> tuple[dict, int]:
+    token = _signed_in(host, inst, cfg)
+    if token is None:
+        return {"signin": False}, 3
+    start = time.monotonic()
+    status, _h, body = stacks.http(
+        host.urlopen,
+        "POST",
+        stacks.published_url(inst, "/api/chat/completions"),
+        body=engine.chat_body("fast"),
+        headers={"Authorization": "Bearer " + token},
+        timeout=defaults.KNOWN_ANSWER_TIMEOUT_S,
+    )
+    ok, why = (
+        engine.judge(engine.chat_content(body)) if status == 200 else (False, f"status {status}")
+    )
+    return {
+        "status": status,
+        "pass": ok,
+        "why": why,
+        "elapsed_s": round(time.monotonic() - start, 1),
+    }, 0 if ok else 3
+
+
+def _journal_count(runner, unit: str, since: str, needle: str) -> int:
+    res = runner.run(
+        ["journalctl", "-u", unit, "--since", since, "-o", "cat", "--no-pager"],
+        timeout=60,
+        ok_codes=(0, 1),
+    )
+    return sum(1 for line in res.stdout.splitlines() if needle in line)
+
+
+def _log_count(runner, inst, service: str, since: str, needles) -> int:
+    res = _vm_run(
+        runner, inst, stacks.compose_command("logs", "--no-color", "--since", since, service)
+    )
+    return sum(1 for line in res.stdout.splitlines() if any(n in line for n in needles))
+
+
+def stack_document(host, runner, inst, cfg) -> tuple[dict, int]:
+    token = _signed_in(host, inst, cfg)
+    if token is None:
+        return {"signin": False}, 3
+    auth = {"Authorization": "Bearer " + token}
+    since_journal = dt.datetime.now(dt.UTC).strftime("%Y-%m-%d %H:%M:%S UTC")
+    since_docker = dt.datetime.now(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+    body, ctype = multipart("file", "symbiont-test-document.pdf", test_pdf(), "application/pdf")
+    req_headers = {**auth, "Content-Type": ctype}
+    import urllib.request
+
+    req = urllib.request.Request(  # noqa: S310
+        stacks.published_url(inst, "/api/v1/files/?process=true"),
+        data=body,
+        method="POST",
+        headers=req_headers,
+    )
+    try:
+        with host.urlopen(req, timeout=300) as resp:
+            uploaded = _json_or_none(resp.read().decode("utf-8", "replace")) or {}
+            status = resp.status
+    except Exception:  # noqa: BLE001 - the status is the verdict
+        uploaded, status = {}, None
+    file_id = uploaded.get("id")
+    v: dict[str, Any] = {"uploaded": status == 200 and bool(file_id)}
+    state = None
+    deadline = time.monotonic() + defaults.STACK_API_TIMEOUT_S
+    while file_id and time.monotonic() < deadline:
+        _s, _h, raw = stacks.http(
+            host.urlopen,
+            "GET",
+            stacks.published_url(inst, f"/api/v1/files/{file_id}/process/status"),
+            headers=auth,
+        )
+        state = (_json_or_none(raw.decode("utf-8", "replace")) or {}).get("status")
+        if state in ("completed", "failed"):
+            break
+        time.sleep(3)
+    v["processing"] = state
+    _s, _h, raw = stacks.http(
+        host.urlopen, "GET", stacks.published_url(inst, f"/api/v1/files/{file_id}"), headers=auth
+    )
+    content = ((_json_or_none(raw.decode("utf-8", "replace")) or {}).get("data") or {}).get(
+        "content"
+    ) or ""
+    v["converted_holds_the_sentence"] = TEST_SENTENCE.split(" is ")[0] in content
+    v["docling_convert_lines"] = _log_count(
+        runner, inst, "docling", since_docker, ("/v1/convert/file",)
+    )
+    v["embedding_slot_lines"] = _journal_count(
+        runner, defaults.ENGINE_EMBED_UNIT, since_journal, "processing task"
+    )
+    since_query = dt.datetime.now(dt.UTC).strftime("%Y-%m-%d %H:%M:%S UTC")
+    _s, _h, raw = stacks.http(
+        host.urlopen,
+        "POST",
+        stacks.published_url(inst, "/api/v1/retrieval/query/doc"),
+        body={"collection_name": f"file-{file_id}", "query": TEST_QUERY},
+        headers=auth,
+        timeout=300,
+    )
+    found = json.dumps(_json_or_none(raw.decode("utf-8", "replace")) or {})
+    v["found_by_the_query"] = "forty-seven point three" in found
+    v["reranker_slot_lines"] = _journal_count(
+        runner, defaults.ENGINE_RERANK_UNIT, since_query, "processing task"
+    )
+    v["webui_rerank_error_lines"] = _log_count(
+        runner,
+        inst,
+        "open-webui",
+        since_docker,
+        ("Error in external reranking", "No valid scores found"),
+    )
+    if file_id:
+        v["deleted"] = (
+            stacks.http(
+                host.urlopen,
+                "DELETE",
+                stacks.published_url(inst, f"/api/v1/files/{file_id}"),
+                headers=auth,
+            )[0]
+            == 200
+        )
+    ok = (
+        v["uploaded"]
+        and v["converted_holds_the_sentence"]
+        and v["embedding_slot_lines"] > 0
+        and v["found_by_the_query"]
+    )
+    v["ok"] = bool(ok)
+    return v, 0 if ok else 3
+
+
+def stack_lan_ports(host, instances, lan: str) -> tuple[dict, int]:
+    out = {}
+    for inst in instances.values():
+        status, headers, _ = stacks.http(host.urlopen, "GET", f"http://{lan}:{inst.port}/")
+        challenge = {k.lower(): v for k, v in headers.items()}.get("www-authenticate", "")
+        out[str(inst.port)] = {"status": status, "basic_challenge": challenge.startswith("Basic ")}
+    out[str(defaults.PORT_DEEP_RESEARCH)] = {
+        "connected": bool(host.connect(lan, defaults.PORT_DEEP_RESEARCH, 5.0))
+    }
+    ok = all(
+        v.get("status") == 401 and v.get("basic_challenge")
+        for k, v in out.items()
+        if k != str(defaults.PORT_DEEP_RESEARCH)
+    )
+    ok = ok and not out[str(defaults.PORT_DEEP_RESEARCH)]["connected"]
+    return out, 0 if ok else 3
+
+
+def _stat_line(path: Path) -> str | None:
+    try:
+        st = path.stat()
+    except OSError:
+        return None
+    return f"{st.st_ino} {int(st.st_mtime)} {stat.S_IMODE(st.st_mode):o} {st.st_uid}:{st.st_gid}"
+
+
+def stack_marks(host, runner, instances) -> dict:
+    out: dict[str, Any] = {"stack": {}, "users_files": {}, "secrets": {}, "units": {}}
+    for key, inst in instances.items():
+        found = _containers(runner, inst)
+        out["stack"][key] = {c["service"]: [c["created"], c["image"]] for c in found}
+        res = _vm_run(
+            runner, inst, f"sudo -n stat -c '%i %Y %a %U:%G' {stacks.stack_path(stacks.USERS)}"
+        )
+        out["users_files"][key] = res.stdout.strip()
+    for name in defaults.STACK_SECRET_FILES.values():
+        out["secrets"][name] = _stat_line(Path(defaults.SECRETS_DIR) / name)
+    from symbiont_install.phases.p08_portforward import all_units
+
+    for path in all_units():
+        p = Path(path)
+        out["units"][p.name] = hashlib.sha256(p.read_bytes()).hexdigest() if p.exists() else None
+    out["kvm"] = kvm_marks(host, runner)
+    return out
+
+
+def stack_memory(host, runner, instances) -> dict:
+    out: dict[str, Any] = {"vms": {}}
+    for key, inst in instances.items():
+        mem = _vm_run(runner, inst, "grep -E '^(MemTotal|MemAvailable):' /proc/meminfo")
+        stats = _vm_run(
+            runner, inst, "sudo -n docker stats --no-stream --format '{{.Name}}\t{{.MemUsage}}'"
+        )
+        containers = dict(line.split("\t", 1) for line in stats.stdout.splitlines() if "\t" in line)
+        out["vms"][key] = {
+            "MemTotal": _mem_kib(mem.stdout, "MemTotal"),
+            "MemAvailable": _mem_kib(mem.stdout, "MemAvailable"),
+            "containers": containers,
+        }
+    out["host"] = engine_memory(host, runner)
+    return out
+
+
+CONVERT = """
+import base64, json, urllib.error, urllib.request
+
+def main(data):
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    if data["mode"] == "start":
+        pdf = base64.b64decode(data["pdf"])
+        boundary = "symbiontconvert"
+        body = (("--%s\\r\\nContent-Disposition: form-data; name=\\"files\\"; filename=\\"t.pdf\\"\\r\\n"
+                 "Content-Type: application/pdf\\r\\n\\r\\n") % boundary).encode() + pdf + (
+                 "\\r\\n--%s--\\r\\n" % boundary).encode()
+        req = urllib.request.Request("http://127.0.0.1:5001/v1/convert/file/async", data=body,
+            method="POST", headers={"Content-Type": "multipart/form-data; boundary=" + boundary})
+    else:
+        req = urllib.request.Request("http://127.0.0.1:5001/v1/status/poll/" + data["task"])
+    try:
+        with opener.open(req, timeout=60) as resp:
+            answer = json.loads(resp.read().decode())
+    except Exception as exc:
+        answer = {"error": type(exc).__name__}
+    print(json.dumps({"task_id": answer.get("task_id"), "status": answer.get("task_status"),
+                      "error": answer.get("error")}))
+    return 0
+"""
+
+
+def stack_convert_start(runner, inst, pages: int = 40) -> tuple[dict, int]:
+    pdf = base64.b64encode(test_pdf(pages)).decode("ascii")
+    answer = _in_container(runner, inst, "docling", CONVERT, {"mode": "start", "pdf": pdf})
+    task = answer.get("task_id")
+    if task:
+        from symbiont_install.state import atomic_write_text
+
+        atomic_write_text(
+            Path(CONVERT_TASK), json.dumps({"task": task, "start": time.time()}), 0o600
+        )
+    return {
+        "accepted": bool(task),
+        "pages": pages,
+        "status": answer.get("status"),
+    }, 0 if task else 3
+
+
+def stack_convert_wait(runner, inst, limit: float = 1800.0) -> tuple[dict, int]:
+    try:
+        saved = json.loads(Path(CONVERT_TASK).read_text())
+    except (OSError, ValueError):
+        return {"task": None}, 3
+    begin = time.monotonic()
+    samples: list[tuple[int | None, str | None]] = []
+    status, first = None, None
+    while time.monotonic() - begin < limit:
+        answer = _in_container(
+            runner, inst, "docling", CONVERT, {"mode": "poll", "task": saved["task"]}
+        )
+        status = answer.get("status")
+        first = first or status
+        mem = _vm_run(runner, inst, "grep -E '^MemAvailable:' /proc/meminfo")
+        stats = _vm_run(
+            runner, inst, "sudo -n docker stats --no-stream --format '{{.Name}}\t{{.MemUsage}}'"
+        )
+        docling = next(
+            (line.split("\t", 1)[1] for line in stats.stdout.splitlines() if "docling" in line),
+            None,
+        )
+        samples.append((_mem_kib(mem.stdout, "MemAvailable"), docling))
+        if status in ("success", "failure", "partial_success"):
+            break
+        time.sleep(5)
+    Path(CONVERT_TASK).unlink(missing_ok=True)
+    avail = [a for a, _ in samples if a is not None]
+    out = {
+        "status": status,
+        "running_at_the_first_poll": first not in ("success", "failure", "partial_success"),
+        "seconds": round(time.time() - saved["start"], 1),
+        "min_MemAvailable": min(avail) if avail else None,
+        "max_docling": max((d for _, d in samples if d), default=None),
+        "samples": len(samples),
+    }
+    return out, 0 if status == "success" else 3
+
+
+def stack_wait_ready(runner, instances, limit: float = T06_READY_WAIT_S) -> tuple[dict, int]:
+    begin = time.monotonic()
+    while True:
+        state = {}
+        for key, inst in instances.items():
+            found = _containers(runner, inst)
+            state[key] = _container_verdicts(key, inst, found, stacks.STORE_CONTAINERD)
+        if all(v["ok"] for v in state.values()):
+            return {"seconds": round(time.monotonic() - begin, 1), "ready": True}, 0
+        if time.monotonic() - begin > limit:
+            return {
+                "seconds": round(time.monotonic() - begin, 1),
+                "ready": False,
+                "state": state,
+            }, 3
+        time.sleep(10)
+
+
+TOKENS = """
+import json
+
+def main(data):
+    import tiktoken
+    print(json.dumps({"cl100k_base": len(tiktoken.get_encoding("cl100k_base").encode(data["text"]))}))
+    return 0
+"""
+
+
+def stack_chunk_tokens(runner, inst) -> tuple[dict, int]:
+    answer = _in_container(runner, inst, "open-webui", TOKENS, {"text": CHUNK_TEXT})
+    return {"chars": len(CHUNK_TEXT), **answer}, 0
+
+
+# R16 C1: the engine's lines around a look in the browser. Only the matched part of a line is kept,
+# so no prompt text and no address can pass; every other line is counted, never printed.
+LOOK_KEEP = (
+    (
+        "load",
+        re.compile(
+            r"load_model: initializing, n_slots = \d+, n_ctx_slot = \d+, kv_unified = '\w+'"
+        ),
+    ),
+    ("memory slot", re.compile(r"failed to find a memory slot for batch of size \d+")),
+    (
+        "free space",
+        re.compile(
+            r"failed to find free space in the KV cache, retrying with smaller batch size, "
+            r"off = \d+, n_batch = \d+, ret = -?\d+"
+        ),
+    ),
+    ("purge", re.compile(r"purging slot \d+ with \d+ tokens")),
+    ("launch", re.compile(r"launch_slot_: id +\d+ \| task (-?\d+) \| processing task")),
+    (
+        "release",
+        re.compile(
+            r"release: id +\d+ \| task (-?\d+) \| stop processing: n_tokens = \d+, truncated = \d+"
+        ),
+    ),
+    (
+        "error",
+        re.compile(
+            r"(?:Context size has been exceeded\.|Invalid input batch\.|Compute error\.) "
+            r"off = \d+, n_batch = \d+, ret = -?\d+"
+        ),
+    ),
+    (
+        "prompt",
+        re.compile(
+            r"print_timing: id +\d+ \| task -?\d+ \| prompt eval time = +[\d.]+ ms / +\d+ tokens"
+        ),
+    ),
+    # R18: the tokens written (print_timings, tools/server/server-context.cpp lines 767 to 769) and
+    # how a slot was chosen (get_available_slot, lines 1815, 1860 and 1878, at b1b770d).
+    (
+        "eval",
+        re.compile(r"print_timing: id +\d+ \| task -?\d+ \| +eval time = +[\d.]+ ms / +\d+ tokens"),
+    ),
+    (
+        "selected",
+        re.compile(
+            r"get_availabl: id +\d+ \| task -?\d+ \| selected slot by (?:LCP similarity, "
+            r"f_sim_best = [\d.]+ \(> [\d.]+ thold\), f_keep = [\d.]+|LRU, n_tokens = \d+|id \(\d+\))"
+        ),
+    ),
+)
+LOOK_FAILURES = ("memory slot", "free space", "error")
+LOOK_MODEL = re.compile(r"load_model: loading model '([^']*)'")
+LOOK_LINE = re.compile(r"^(\S+) \S+ [^:\s]+: (?:\[(\d+)\] )?(.*)$")
+LOOK_SLOT = re.compile(r"id +(\d+) \| task (-?\d+)")
+LOOK_NUMBER = {
+    "f_sim_best": re.compile(r"f_sim_best = ([\d.]+)"),
+    "f_keep": re.compile(r"f_keep = ([\d.]+)"),
+    "n_tokens": re.compile(r"n_tokens = (\d+)"),
+    "ms": re.compile(r"time = +([\d.]+) ms"),
+    "tokens": re.compile(r"/ +(\d+) tokens"),
+}
+
+
+def _look_numbers(line: str, *names: str) -> dict[str, float]:
+    out: dict[str, float] = {}
+    for name in names:
+        m = LOOK_NUMBER[name].search(line)
+        if m:
+            out[name] = float(m.group(1)) if "." in m.group(1) else int(m.group(1))
+    return out
+
+
+def _look_task(tasks: dict, key: str, line: str, stamp: str) -> dict:
+    slot, task = LOOK_SLOT.search(line).groups()
+    entry = tasks.setdefault(key, {}).setdefault(task, {"task": int(task), "slot": int(slot)})
+    entry.setdefault("times", []).append(stamp)
+    return entry
+
+
+def look_journal(text: str, since: str, files: dict[str, str], until: str | None = None) -> dict:
+    """Per model child (the router's child port and its load, named by its model file): the kept
+    lines from ``since`` to ``until`` with their times, its last load line, at each failure the
+    count of tasks launched and not yet released, and (R18) per task its slot, its start, how the
+    slot was chosen, the tokens it read anew and wrote, and n_tokens at its release."""
+    children: dict[str, dict] = {}
+    current: dict[str, str] = {}
+    busy: dict[str, set[str]] = {}
+    chosen: dict[str, dict[int, dict]] = {}
+    tasks: dict[str, dict[str, dict]] = {}
+    other = 0
+
+    def inside(stamp: str) -> bool:
+        return stamp >= since and (until is None or stamp < until)
+
+    for raw in text.splitlines():
+        m = LOOK_LINE.match(raw)
+        if not m:
+            continue
+        stamp, port, rest = m.groups()
+        port = port or "main"
+        model = LOOK_MODEL.search(rest)
+        if model:  # a new child on this port: its lines start afresh
+            name = model.group(1).rsplit("/", 1)[-1]
+            key = f"{port}#{sum(1 for k in children if k.split('#')[0] == port) + 1}"
+            current[port] = key
+            children[key] = {
+                "model": files.get(name, name),
+                "load": None,
+                "lines": [],
+                "failures": [],
+            }
+            busy[key] = set()
+            continue
+        key = current.setdefault(port, f"{port}#1")
+        c = children.setdefault(key, {"model": None, "load": None, "lines": [], "failures": []})
+        running = busy.setdefault(key, set())
+        kind, found = None, None
+        for k, pattern in LOOK_KEEP:
+            found = pattern.search(rest)
+            if found:
+                kind = k
+                break
+        if kind is None:
+            if inside(stamp):
+                other += 1
+            continue
+        line = found.group(0)
+        if kind == "load":
+            c["load"] = {"time": stamp, "line": line}
+        if inside(stamp):
+            if kind in LOOK_FAILURES:
+                c["failures"].append({"time": stamp, "kind": kind, "busy": len(running)})
+            c["lines"].append({"time": stamp, "kind": kind, "line": line})
+        if kind == "selected":  # logged before the launch on the same slot
+            slot = int(LOOK_SLOT.search(line).group(1))
+            how = line.split("selected slot by ", 1)[1].split(",", 1)[0].split(" (", 1)[0]
+            chosen.setdefault(key, {})[slot] = {
+                "time": stamp,
+                "by": how,
+                **_look_numbers(line, "f_sim_best", "f_keep", "n_tokens"),
+            }
+        elif kind == "launch":
+            running.add(found.group(1))
+            entry = _look_task(tasks, key, line, stamp)
+            entry["start"] = stamp
+            entry["selected"] = chosen.get(key, {}).pop(entry["slot"], None)
+        elif kind == "release":
+            running.discard(found.group(1))
+            entry = _look_task(tasks, key, line, stamp)
+            entry["released"] = stamp
+            entry["n_tokens_at_release"] = _look_numbers(line, "n_tokens").get("n_tokens")
+        elif kind in ("prompt", "eval"):
+            entry = _look_task(tasks, key, line, stamp)
+            numbers = _look_numbers(line, "ms", "tokens")
+            name = "read_anew" if kind == "prompt" else "written"
+            entry[name] = numbers.get("tokens")
+            entry[f"{name}_ms"] = numbers.get("ms")
+    for key, found_tasks in tasks.items():
+        kept = []
+        for entry in found_tasks.values():
+            if any(inside(t) for t in entry.pop("times")):
+                kept.append(entry)
+        if kept and key in children:
+            children[key]["tasks"] = sorted(kept, key=lambda e: (e.get("start") or "", e["task"]))
+    active = {k: v for k, v in children.items() if v["lines"]}
+    return {"since": since, "until": until, "children": active, "other_lines": other}
+
+
+def stack_look_journal(
+    runner, since: str | None, until: str | None = None, previous_boot: bool = False
+) -> tuple[dict, int]:
+    """R16 C1 and R18: the three units' journal of this boot, or of the boot before it, read
+    whole (a child is named by its load) and reported from ``since`` to ``until``."""
+    from symbiont_install import manifest
+
+    if not since:
+        return {"error": "--since is required"}, 2
+
+    def iso(text: str | None) -> str | None:
+        return text.replace(" UTC", "").replace(" ", "T") if text else None
+
+    files = {e.file.rsplit("/", 1)[-1]: e.name for e in manifest.load()}
+    boot = ["-b", "-1"] if previous_boot else ["-b"]
+    out: dict[str, Any] = {}
+    for unit in (defaults.ENGINE_UNIT, defaults.ENGINE_EMBED_UNIT, defaults.ENGINE_RERANK_UNIT):
+        res = runner.run(
+            ["journalctl", "-u", unit, *boot, "-o", "short-iso-precise", "--utc", "--no-pager"],
+            timeout=120,
+            ok_codes=(0, 1),
+        )
+        out[unit] = look_journal(res.stdout, iso(since), files, iso(until))
+        out[unit]["boot"] = "the one before this" if previous_boot else "this"
+        out[unit]["read"] = res.returncode == 0 and bool(res.stdout.strip())
+        if not out[unit]["read"]:
+            out[unit]["exit"] = res.returncode
+    return out, 0
+
+
+def stack_usage(runner, inst, cfg) -> tuple[dict, int]:
+    answer = _webui(runner, inst, cfg, "usage")
+    admin = bool((answer.get("signin") or {}).get("admin"))
+    chats = answer.get("chats")
+    out = {"signin_admin": admin, "status": answer.get("status"), "chats": chats}
+    return out, 0 if admin and isinstance(chats, list) else 3
+
+
+def engine_chunk(host, runner) -> tuple[dict, int]:
+    """D90: the chunk on both small servers as they stand, each server's own count, their size."""
+    key = _engine_key() or ""
+    out: dict[str, Any] = {"chars": len(CHUNK_TEXT), "servers": {}}
+    requests = {
+        "embed": ("/v1/embeddings", {"model": "embed", "input": CHUNK_TEXT}),
+        "rerank": (
+            "/v1/rerank",
+            {
+                "model": "rerank",
+                "query": TEST_QUERY,
+                "documents": [CHUNK_TEXT, engine.RERANK_DOCUMENTS[2]],
+            },
+        ),
+    }
+    ok = True
+    for role, (route, body) in requests.items():
+        status, raw = engine.request(
+            host.urlopen, "POST", engine.url(role, route), body, key=key, timeout=300
+        )
+        data = _json_or_none(raw.decode("utf-8", "replace")) or {}
+        info: dict[str, Any] = {
+            "status": status,
+            "prompt_tokens": (data.get("usage") or {}).get("prompt_tokens"),
+        }
+        if status != 200:
+            ok = False
+            info["message"] = str((data.get("error") or {}).get("message") or raw[:200])[:200]
+        main = engine.main_pid(runner, engine.ROLES[role].unit)
+        if main:
+            info.update(_proc_memory(host, main))
+        out["servers"][role] = info
+    return out, 0 if ok else 3
+
+
+def _proc_memory(host, pid: int) -> dict[str, int]:
+    """C12: the resident size and its parts, and the swap of one process."""
+    text = host.read(host.proc_root / str(pid) / "status") or ""
+    return engine._kib_fields(text, ("VmRSS", "VmHWM", "VmSwap", "RssAnon", "RssFile"))
+
+
+STACK_COMMANDS = (
+    "facts",
+    "images",
+    "containers",
+    "model-dirs",
+    "webui-port",
+    "isolation",
+    "login",
+    "settings",
+    "chat",
+    "document",
+    "lan-ports",
+    "marks",
+    "memory",
+    "convert-start",
+    "convert-wait",
+    "wait-ready",
+    "chunk-tokens",
+    "look-journal",
+    "usage",
+    "final",
+)
+STACK_PER_VM = {
+    "facts",
+    "images",
+    "containers",
+    "model-dirs",
+    "isolation",
+    "login",
+    "settings",
+    "chat",
+    "document",
+    "convert-start",
+    "convert-wait",
+    "usage",
+}
+
+
+def box_stack(
+    what: str,
+    name: str | None = None,
+    since: str | None = None,
+    until: str | None = None,
+    previous_boot: bool = False,
+    *,
+    runner=None,
+    host=None,
+    out=None,
+) -> int:
+    """``box stack <what> [vault|studio]``: verdicts and counts, masked like every output."""
+    from symbiont_install import manifest, network
+
+    out = out or sys.stdout
+    redact = _box_redactor()
+    host = host or _box_host(runner)
+    runner = host.runner
+    cfg = _config()
+    instances = stacks.from_config(cfg)
+    inst = instances.get(name) if name else None
+    code = 0
+    if what == "facts":
+        data, code = stack_facts(runner, inst)
+    elif what == "images":
+        now = dt.datetime.now(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+        data, code = stack_images(runner, name, inst, _docker_since(since), now)
+    elif what == "containers":
+        found = _containers(runner, inst)
+        data = _container_verdicts(name, inst, found, _store(runner, inst))
+        for service in data["services"].values():
+            if service.get("error"):
+                service["error"] = HEX_ID.sub("<id>", str(service["error"]))[:200]
+        code = 0 if data["ok"] else 3
+    elif what == "model-dirs":
+        data, code = stack_model_dirs(runner, inst)
+    elif what == "webui-port":
+        data, code = stack_webui_port(host, runner, instances)
+    elif what == "isolation":
+        data, code = stack_isolation(runner, name, inst)
+    elif what == "login":
+        data, code = stack_login(host, runner, inst, cfg)
+    elif what == "settings":
+        entries = manifest.select(manifest.load(), cfg.models)
+        data, code = stack_settings(runner, name, inst, cfg, entries)
+    elif what == "chat":
+        data, code = stack_chat(host, inst, cfg)
+    elif what == "document":
+        data, code = stack_document(host, runner, inst, cfg)
+    elif what == "lan-ports":
+        data, code = stack_lan_ports(host, instances, network.lan_plan(cfg.lan_subnet).address)
+    elif what == "marks":
+        data = stack_marks(host, runner, instances)
+    elif what == "memory":
+        data = stack_memory(host, runner, instances)
+    elif what == "convert-start":
+        data, code = stack_convert_start(runner, inst)
+    elif what == "convert-wait":
+        data, code = stack_convert_wait(runner, inst)
+    elif what == "wait-ready":
+        data, code = stack_wait_ready(runner, instances)
+    elif what == "chunk-tokens":
+        data, code = stack_chunk_tokens(runner, instances["studio"])
+    elif what == "look-journal":
+        data, code = stack_look_journal(runner, since, until, previous_boot)
+    elif what == "usage":
+        data, code = stack_usage(runner, inst, cfg)
+    else:  # final
+        data = {}
+        for key, i in instances.items():
+            images, _ = stack_images(runner, key, i, None, "")
+            found = _containers(runner, i)
+            settings, _ = stack_settings(
+                runner, key, i, cfg, manifest.select(manifest.load(), cfg.models)
+            )
+            data[key] = {
+                "images": images,
+                "containers": _container_verdicts(key, i, found, images["store"]),
+                "settings_ok": settings["ok"],
+            }
+        data["available_on_root"] = host.disk_usage("/").free
+    out.write(redact(json.dumps(data, indent=1, sort_keys=True, default=str)) + "\n")
+    return code
 
 
 # --- V1 and the fixtures --------------------------------------------------------------------------
@@ -2933,7 +4660,12 @@ def engine_probe(host, runner) -> tuple[dict[str, Any], bool]:
 
 
 def engine_memory(host, runner) -> dict[str, Any]:
-    out: dict[str, Any] = {"MemAvailable": engine.mem_available(host), "units": []}
+    meminfo = host.read(host.proc_root / "meminfo") or ""
+    out: dict[str, Any] = {
+        "MemAvailable": engine.mem_available(host),
+        "SwapFree": engine._kib_fields(meminfo, ("SwapFree",)).get("SwapFree"),
+        "units": [],
+    }
     for role in engine.ROLES.values():
         main = engine.main_pid(runner, role.unit)
         procs = []
@@ -2943,7 +4675,7 @@ def engine_memory(host, runner) -> dict[str, Any]:
             procs.append(
                 {
                     "process": "main" if pid == main else f"instance {alias or '?'}",
-                    **engine.process_memory(host, pid),
+                    **_proc_memory(host, pid),
                     "drm": engine.drm_keys(host, pid),
                 }
             )
@@ -3056,6 +4788,8 @@ def box_engine(what: str, *, runner=None, urlopen=None, out=None) -> int:
         code = 0 if data["pass"] else 1
     elif what == "known-answers":
         data, code = known_answers(host, runner, key)
+    elif what == "chunk":
+        data, code = engine_chunk(host, runner)
     else:
         data = diag_sandbox(runner)
     out.write(redact(json.dumps(data, indent=1, sort_keys=True, default=str)) + "\n")
@@ -3612,7 +5346,9 @@ def box_main(argv: list[str]) -> int:
     sub.add_parser("merge-wifi")
     sub.add_parser("drop-wifi")
     show = sub.add_parser("show")
-    show.add_argument("what", choices=("progress", "state", "network", "unlock", "engine", "kvm"))
+    show.add_argument(
+        "what", choices=("progress", "state", "network", "unlock", "engine", "kvm", "stack")
+    )
     show.add_argument("--from", dest="start", type=int, default=0)
     show.add_argument("--count", action="store_true")
     run = sub.add_parser("run")
@@ -3620,7 +5356,15 @@ def box_main(argv: list[str]) -> int:
     eng = sub.add_parser("engine")
     eng.add_argument(
         "what",
-        choices=("status", "probe", "memory", "first-answer", "diag-sandbox", "known-answers"),
+        choices=(
+            "status",
+            "probe",
+            "memory",
+            "first-answer",
+            "diag-sandbox",
+            "known-answers",
+            "chunk",
+        ),
     )
     kv = sub.add_parser("kvm")
     kv.add_argument(
@@ -3643,6 +5387,12 @@ def box_main(argv: list[str]) -> int:
     )
     kv.add_argument("name", nargs="?", choices=kvm.INSTANCES)
     kv.add_argument("--with-route", action="store_true")
+    st = sub.add_parser("stack")
+    st.add_argument("what", choices=STACK_COMMANDS)
+    st.add_argument("name", nargs="?", choices=kvm.INSTANCES)
+    st.add_argument("--since")
+    st.add_argument("--until")
+    st.add_argument("--previous-boot", action="store_true")
     args = parser.parse_args(argv)
     try:
         return _box(args)
@@ -3696,6 +5446,11 @@ def _box(args: argparse.Namespace) -> int:
         return 0
     if args.cmd == "engine":
         return box_engine(args.what)
+    if args.cmd == "stack":
+        if args.what in STACK_PER_VM and not args.name:
+            print(f"stack {args.what} needs vault or studio", file=sys.stderr)
+            return 2
+        return box_stack(args.what, args.name, args.since, args.until, args.previous_boot)
     if args.cmd == "kvm":
         if args.what == "probe" and not args.name:
             print("kvm probe needs vault or studio", file=sys.stderr)
@@ -3713,6 +5468,7 @@ def _box(args: argparse.Namespace) -> int:
             "unlock": defaults.UNLOCK_FILE,
             "engine": defaults.ENGINE_FILE,
             "kvm": defaults.VM_FILE,
+            "stack": defaults.STACK_FILE,
         }[args.what]
         path = Path(STATE) / name
         text = path.read_text(encoding="utf-8") if path.exists() else ""
@@ -3831,6 +5587,7 @@ def main(argv: list[str] | None = None, runner: Runner | None = None) -> int:
     parser.add_argument("--unlock-host")
     parser.add_argument("--unlock-key", type=Path)
     parser.add_argument("--wifi-file", type=Path)
+    parser.add_argument("--max-file", type=Path, help="T06: Max's block A output and sentences")
     parser.add_argument("--fetched", type=Path)
     parser.add_argument("--resume", action="store_true")
     parser.add_argument("--through")
@@ -3854,6 +5611,7 @@ def main(argv: list[str] | None = None, runner: Runner | None = None) -> int:
         runner=runner or SubprocessRunner(),
         unlock_key=args.unlock_key,
         wifi_file=args.wifi_file,
+        max_file=args.max_file,
         fetched=args.fetched,
     )
     if args.redact_again:

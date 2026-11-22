@@ -1,0 +1,43 @@
+{
+ "answers": [
+  {
+   "MemAvailable_after": 13081219072,
+   "content": "Paris",
+   "elapsed_s": 73.436,
+   "entry": "deep-moe",
+   "instance": {
+    "VmHWM": 72630226944,
+    "VmRSS": 72176529408
+   },
+   "pass": true,
+   "status": 200,
+   "why": "pass"
+  },
+  {
+   "MemAvailable_after": 50777513984,
+   "content": "Paris",
+   "elapsed_s": 15.941,
+   "entry": "fast",
+   "instance": {
+    "VmHWM": 276439040,
+    "VmRSS": 276439040
+   },
+   "pass": true,
+   "status": 200,
+   "why": "pass"
+  }
+ ],
+ "before": 50476150784,
+ "qemu": {
+  "studio": {
+   "VmHWM": 13832183808,
+   "VmLck": 18000793600,
+   "VmRSS": 13338279936
+  },
+  "vault": {
+   "VmHWM": 13817466880,
+   "VmLck": 17681068032,
+   "VmRSS": 13357338624
+  }
+ }
+}

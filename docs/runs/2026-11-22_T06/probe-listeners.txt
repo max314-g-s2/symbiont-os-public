@@ -1,0 +1,181 @@
+{
+ "held_by_systemd": {
+  "studio 8081": true,
+  "studio 8082": true,
+  "studio 8083": true,
+  "vault 8081": true,
+  "vault 8082": true,
+  "vault 8083": true
+ },
+ "listeners": [
+  {
+   "address": "127.0.0.1",
+   "holders": [
+    "dnsmasq"
+   ],
+   "port": 53,
+   "proto": "tcp"
+  },
+  {
+   "address": "127.0.0.1",
+   "holders": [
+    "systemd",
+    "systemd-socket-"
+   ],
+   "port": 8082,
+   "proto": "tcp"
+  },
+  {
+   "address": "127.0.0.1",
+   "holders": [
+    "systemd",
+    "systemd-socket-"
+   ],
+   "port": 8083,
+   "proto": "tcp"
+  },
+  {
+   "address": "127.0.0.1",
+   "holders": [
+    "systemd",
+    "systemd-socket-"
+   ],
+   "port": 8081,
+   "proto": "tcp"
+  },
+  {
+   "address": "192.168.100.1",
+   "holders": [
+    "systemd",
+    "systemd-socket-"
+   ],
+   "port": 8082,
+   "proto": "tcp"
+  },
+  {
+   "address": "192.168.100.1",
+   "holders": [
+    "systemd",
+    "systemd-socket-"
+   ],
+   "port": 8083,
+   "proto": "tcp"
+  },
+  {
+   "address": "192.168.100.1",
+   "holders": [
+    "systemd",
+    "systemd-socket-"
+   ],
+   "port": 8081,
+   "proto": "tcp"
+  },
+  {
+   "address": "192.168.200.1",
+   "holders": [
+    "systemd",
+    "systemd-socket-"
+   ],
+   "port": 8081,
+   "proto": "tcp"
+  },
+  {
+   "address": "192.168.200.1",
+   "holders": [
+    "systemd",
+    "systemd-socket-"
+   ],
+   "port": 8082,
+   "proto": "tcp"
+  },
+  {
+   "address": "192.168.200.1",
+   "holders": [
+    "systemd",
+    "systemd-socket-"
+   ],
+   "port": 8083,
+   "proto": "tcp"
+  },
+  {
+   "address": "10.10.10.1",
+   "holders": [
+    "dnsmasq"
+   ],
+   "port": 53,
+   "proto": "tcp"
+  },
+  {
+   "address": "192.168.200.1",
+   "holders": [
+    "dnsmasq"
+   ],
+   "port": 53,
+   "proto": "tcp"
+  },
+  {
+   "address": "::1",
+   "holders": [
+    "dnsmasq"
+   ],
+   "port": 53,
+   "proto": "tcp"
+  },
+  {
+   "address": "192.168.200.1",
+   "holders": [
+    "dnsmasq"
+   ],
+   "port": 53,
+   "proto": "udp"
+  },
+  {
+   "address": "127.0.0.1",
+   "holders": [
+    "dnsmasq"
+   ],
+   "port": 53,
+   "proto": "udp"
+  },
+  {
+   "address": "10.10.10.1",
+   "holders": [
+    "dnsmasq"
+   ],
+   "port": 53,
+   "proto": "udp"
+  },
+  {
+   "address": "0.0.0.0%virbr1",
+   "holders": [
+    "dnsmasq"
+   ],
+   "port": 67,
+   "proto": "udp"
+  },
+  {
+   "address": "0.0.0.0%virbr2",
+   "holders": [
+    "dnsmasq"
+   ],
+   "port": 67,
+   "proto": "udp"
+  },
+  {
+   "address": "0.0.0.0%enp170s0",
+   "holders": [
+    "dnsmasq"
+   ],
+   "port": 67,
+   "proto": "udp"
+  },
+  {
+   "address": "::1",
+   "holders": [
+    "dnsmasq"
+   ],
+   "port": 53,
+   "proto": "udp"
+  }
+ ]
+}

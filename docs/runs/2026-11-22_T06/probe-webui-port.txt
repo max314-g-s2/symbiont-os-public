@@ -1,0 +1,10 @@
+{
+ "studio": {
+  "from_inside_the_vm_connected": false,
+  "from_the_host_connected": false
+ },
+ "vault": {
+  "from_inside_the_vm_connected": false,
+  "from_the_host_connected": false
+ }
+}

@@ -173,18 +173,18 @@ class ListTest(unittest.TestCase):
 
 class RedactionTest(unittest.TestCase):
     def test_the_engines_stamp_stays_and_an_address_beside_it_goes(self) -> None:
-        line = (
-            "llama-server[4242]: 1.23.145.201 I srv  load_model: from 203.0.113.9 and 198.18.7.200"
-        )
+        line = "llama-server[4242]: 198.51.100.201 I srv  load_model: from 203.0.113.9 and 203.0.113.200"
         out = dev.redact_text(line)
-        self.assertIn("1.23.145.201 I srv", out)
-        self.assertNotIn("198.18.7.200", out)
+        self.assertIn("198.51.100.201 I srv", out)
+        self.assertNotIn("203.0.113.200", out)
         self.assertIn("<ipv4>", out)
         for level in "DIWE":
-            self.assertIn(f"12.34.145.201 {level} ", dev.redact_text(f"x 12.34.145.201 {level} y"))
+            self.assertIn(
+                f"198.51.100.202 {level} ", dev.redact_text(f"x 198.51.100.202 {level} y")
+            )
         # the same shape without a level letter after it is an address
-        self.assertNotIn("1.23.145.201", dev.redact_text("to 1.23.145.201 X done"))
-        self.assertNotIn("1.23.145.201", dev.redact_text("to 1.23.145.201"))
+        self.assertNotIn("198.51.100.201", dev.redact_text("to 198.51.100.201 X done"))
+        self.assertNotIn("198.51.100.201", dev.redact_text("to 198.51.100.201"))
 
     def test_the_vm_subnets_stay_only_where_kept(self) -> None:
         vault_gw = engine.bridge_gateways()["vault"]

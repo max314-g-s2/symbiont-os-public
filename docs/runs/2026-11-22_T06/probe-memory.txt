@@ -1,0 +1,57 @@
+{
+ "MemAvailable": 52032335872,
+ "SwapFree": 8589930496,
+ "units": [
+  {
+   "processes": [
+    {
+     "RssAnon": 54796288,
+     "RssFile": 67084288,
+     "VmHWM": 150650880,
+     "VmRSS": 121880576,
+     "VmSwap": 0,
+     "drm": [],
+     "process": "main"
+    },
+    {
+     "RssAnon": 18669694976,
+     "RssFile": 20606849024,
+     "VmHWM": 39276544000,
+     "VmRSS": 39276544000,
+     "VmSwap": 0,
+     "drm": [],
+     "process": "instance fast"
+    }
+   ],
+   "unit": "symbiont-llm.service"
+  },
+  {
+   "processes": [
+    {
+     "RssAnon": 1009934336,
+     "RssFile": 704176128,
+     "VmHWM": 1714110464,
+     "VmRSS": 1714110464,
+     "VmSwap": 0,
+     "drm": [],
+     "process": "main"
+    }
+   ],
+   "unit": "symbiont-llm-embed.service"
+  },
+  {
+   "processes": [
+    {
+     "RssAnon": 1009930240,
+     "RssFile": 703823872,
+     "VmHWM": 1713754112,
+     "VmRSS": 1713754112,
+     "VmSwap": 0,
+     "drm": [],
+     "process": "main"
+    }
+   ],
+   "unit": "symbiont-llm-rerank.service"
+  }
+ ]
+}

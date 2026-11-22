@@ -1,0 +1,13 @@
+# Phase 08: the {{ instance }}'s port on the LAN address (D83). FreeBind: the socket binds before
+# the LAN port holds its address, and no BindToDevice=, so no boot waits for a device; it comes
+# back at every boot from sockets.target. Its service of the same name carries the connection to
+# the nginx of the {{ instance }} VM; no packet filter rule forwards anything into a bridge.
+[Unit]
+Description=SymbiontOS: the {{ instance }}'s port on the LAN address (D83)
+
+[Socket]
+ListenStream={{ address }}:{{ port }}
+FreeBind=yes
+
+[Install]
+WantedBy=sockets.target

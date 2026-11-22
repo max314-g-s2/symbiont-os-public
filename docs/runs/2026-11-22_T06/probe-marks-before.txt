@@ -1,0 +1,79 @@
+{
+ "kvm": {
+  "domains": {
+   "symbiont-studio": {
+    "id": "1",
+    "uptime_s": 93487.1
+   },
+   "symbiont-vault": {
+    "id": "2",
+    "uptime_s": 93485.54
+   }
+  },
+  "files": {
+   "base": {
+    "inode": 1573498,
+    "mtime_ns": 1795232194006225449
+   },
+   "cloud image": {
+    "inode": 1573497,
+    "mtime_ns": 1795232130604063221
+   }
+  },
+  "ruleset_digest": "481bb72db84635513d4745c11f702cdb2d3198bcf8627c7e554681c142cf287a"
+ },
+ "secrets": {
+  "stack-htpasswd": "5505066 1795307793 600 0:0",
+  "stack-studio-search": "5505065 1795307793 600 0:0",
+  "stack-studio-session": "5505064 1795307793 600 0:0",
+  "stack-vault-session": "5505063 1795307793 600 0:0"
+ },
+ "stack": {
+  "studio": {
+   "docling": [
+    "2026-11-22T00:41:01.156925555Z",
+    "sha256:7b31b3c2efa17534dfcffb61665b71bbc959ad309b5b7ed82c3bbdcc63cc3d58"
+   ],
+   "nginx": [
+    "2026-11-22T00:41:01.708133238Z",
+    "sha256:4d1d4ce08432dc7dfe4af762cb224ce6b5273ae878f41e020ea2425d02ea91a4"
+   ],
+   "open-webui": [
+    "2026-11-22T00:41:01.15657065Z",
+    "sha256:aa90751262a383d1279d76542fadab3a80c28b527f5415e9ed774182062525c1"
+   ],
+   "searxng": [
+    "2026-11-22T00:41:01.157037585Z",
+    "sha256:27c6f6eca6aa5284eb8ec6ec40eee787cc4fe3014fad0c82059991a631ea741f"
+   ],
+   "valkey": [
+    "2026-11-22T00:41:01.155195901Z",
+    "sha256:e99efc1c5573be5e444c9ddeef424ad65f15b5e948206159274a2ca1c01f5541"
+   ]
+  },
+  "vault": {
+   "docling": [
+    "2026-11-22T00:40:27.805412999Z",
+    "sha256:7b31b3c2efa17534dfcffb61665b71bbc959ad309b5b7ed82c3bbdcc63cc3d58"
+   ],
+   "nginx": [
+    "2026-11-22T00:40:28.260603585Z",
+    "sha256:4d1d4ce08432dc7dfe4af762cb224ce6b5273ae878f41e020ea2425d02ea91a4"
+   ],
+   "open-webui": [
+    "2026-11-22T00:40:27.8062072Z",
+    "sha256:aa90751262a383d1279d76542fadab3a80c28b527f5415e9ed774182062525c1"
+   ]
+  }
+ },
+ "units": {
+  "symbiont-port-studio.service": "0ccdfe69bb408dcaf2265be1927ad9fa97e25247c986e8f49896164e419f75e2",
+  "symbiont-port-studio.socket": "55fd107ade98b2476c61b0bf56c91e7e7d8a6faf8219e90685826aa28c078a07",
+  "symbiont-port-vault.service": "b92459790c56bf070746623170347ecde79851d3871cb5fd42ddb83c1b5c9313",
+  "symbiont-port-vault.socket": "a560e0e84f791bba6fdf3949e95b9ad44cb1c8d8d536456a53a9ee1e2679cad9"
+ },
+ "users_files": {
+  "studio": "1136558 1795308027 640 root:messagebus",
+  "vault": "786437 1795308026 640 root:messagebus"
+ }
+}

@@ -16,8 +16,9 @@ the user's Fedora host (LAN cable) and the router (WAN cable): `appliance` netwo
   nothing else of the engine can be reached from the host.
 - **Vault:** a KVM VM on an isolated libvirt network that has no forward element, ever.
 - **Studio:** a KVM VM on a NAT libvirt network, which the air-gap toggle removes.
-- **VM stacks:** both VMs run nginx (login and trusted header), Open WebUI, Docling and
-  `symbiont-ingest`. Studio adds SearXNG, Valkey and Local Deep Research.
+- **VM stacks:** both VMs run nginx (login and trusted header), Open WebUI and Docling (T06);
+  `symbiont-ingest` follows in T06b. Studio adds SearXNG and Valkey; Local Deep Research is left
+  out of T06.
 - **Symbiont Console:** a web app on the LAN address. It owns the air-gap toggle, so the toggle
   stays reachable while the box is offline.
 - **Product defaults:** subnets, ports and paths live in
@@ -275,20 +276,97 @@ probe of phase 04, which counts an engine port as reached through a proxy only a
 the two gateways. Gotchas: 6, 7, 25, 26, 28.
 
 ### 07 vm-stacks
-- **Vault:** nginx login and trusted header, Open WebUI, Docling, PaddleOCR layout service,
-  `symbiont-ingest`. T06 builds the first three, T06b the layout service and `symbiont-ingest`
-  (D82).
-- **Studio:** the same plus SearXNG, Valkey and Local Deep Research.
-- Images reach the Vault offline.
-- RAG settings, templates, model profiles and avatar.
+Built in T06 (`phases/p07_vm_stacks.py`, `stacks.py`, `stack_vm.py`, `stack_webui.py`, templates
+`stack/`). Vault: nginx, Open WebUI, Docling. Studio: the same and SearXNG with Valkey. The
+PaddleOCR layout service and `symbiont-ingest` are T06b's (D82); Local Deep Research is left out
+of T06: at 2.0.2 it requires accounts of its own whose password is the key of the user's
+encrypted database, and it has no trusted-header mode (the T06 thread's answer before the plan).
+In this order, `check()` first:
 
-Verify: both UIs log in with the wizard username. Gotchas: 1, 2, 21, 22, 23, 24, 29, 31, 32.
+1. `inputs`: phase 06's verified record and SSH by key into both VMs; the engine's key (it joins
+   the redactor at once); the selection's embedding and reranker entries; per VM Docker's image
+   store (the containerd store; the classic one stops) and the free bytes of `/`.
+2. `secrets`: on the host, root 0600 in `/etc/symbiont/secrets/`, per install: each instance's
+   session secret, SearXNG's secret and nginx's users line. The hash is SHA-512 crypt by
+   `openssl passwd -6 -stdin` with the password on standard input; a kept line is checked with
+   its own salt, which joins the redactor before the command runs.
+3. `space`: the images' bytes against each VM's and the host's free space, 4 bytes per compressed
+   byte still to pull (`STACK_SPACE_FACTOR`, the thread's replica) and the one archive in flight.
+4. `pull`: in the Studio only, each pin by its linux/amd64 manifest digest, never by tag (D80);
+   the image id the containerd store shows is that digest.
+5. `carry`: per Vault image `docker save` in the Studio, `chown` to the VMs' account, `scp` to the
+   host's `/var/lib/symbiont/images` (root 0700), `scp` over the isolated bridge into the Vault's
+   `/var/tmp/symbiont-images` (the account's 0700), sha256 checked at every stop and each copy
+   removed after its leg; `docker load` judged by its exit and its output; the wholeness test (a
+   container created from the image with `--pull never --network none` and removed, nothing
+   started, after a leftover of that name was removed); the local tag `symbiont-pin` in the
+   image's own repository, without which a loaded image has no name. A damaged load is removed
+   and loaded once more; an image that a running container uses is never removed. The Vault's
+   Docker is never asked to pull: every `up` and `create` there runs with `--pull never` and its
+   compose file says `pull_policy: never`.
+6. `files`: per VM the stack's files under `/opt/symbiont/stack` (root 0700), sent as one bundle
+   on standard input to a helper that writes each changed one atomically and prints `same` or
+   `written`, never content: `compose.yml`, `nginx.conf`, nginx's `users` (root:101 0640),
+   `webui.env` (root 0600: the session secret and the engine's key), in the Studio
+   `searxng-settings.yml` and `searxng.env` (root 0600).
+7. `up`: after a change `docker compose down` and `up -d --pull never --wait`; never `restart`
+   (G1).
+8. `admin`: inside Open WebUI's container the trusted-header sign-in on 127.0.0.1; the only user
+   becomes admin with sign-up off (D15, D26); a refusal stops with Open WebUI's answer (C4).
+9. `settings`: inside the same container, every setting read back through Open WebUI's own
+   routes, a group that differs written and read again (G22: the database wins after the first
+   start), verdicts by name and never a value. The retrieval template is the image's own default,
+   read with `ast` and checked by its sha256, after a paragraph on LaTeX; the strict form (for the
+   Symbiont Console) drops the default's guideline that allows an answer from the model's own
+   knowledge. One profile per chat entry with the one system prompt and `params.function_calling`
+   set to "legacy" (D92, `stacks.PROFILE_FUNCTION_CALLING`); `fast-vision` as a text model (D81).
+   Why the mode: at v0.13.4 a chat from the page runs "native" unless the request or the profile
+   says otherwise (main.py lines 1324 to 1328 at `0666e59`), and with a session it then carries
+   Open WebUI's built-in tools (utils/middleware.py lines 2086 to 2090); in that mode the page's
+   chats use neither the retrieval template (utils/tools.py lines 618 to 623) nor the web search
+   pipeline that the settings above configure (utils/middleware.py lines 2396 to 2405). The mode is
+   written and read back like every other field of a profile, and `check()` compares it. The
+   Vault's G31 list: API keys, web search, memories, community sharing, channels and
+   webhooks off; direct connections have no setting at the pin and nginx refuses Tether's route
+   (D89).
+
+The networks (D91): Open WebUI shares its Docker network with nginx alone; Docling shares one with
+nginx alone; in the Studio SearXNG shares `edge` with nginx alone and `cache` with Valkey. nginx is
+the only service with a published port, on the VM's address, and the only way between the
+services: its inner servers, published nowhere, pass exactly what Open WebUI calls at v0.13.4, to
+Docling (`POST /v1/convert/file`), to SearXNG (`GET /search`) and to the engine at the bridge's
+gateway (`/v1/models`, `/v1/chat/completions`, `/models`, `/models/sse`, `/models/load`,
+`/models/unload` on 8081, `/v1/embeddings` on 8082, `/v1/rerank` on 8083; G32), each with the body
+limit and the timeouts of `NGINX_BODY_LIMIT` and `NGINX_TIMEOUT_S`. nginx answers its inner servers
+on every network it is on, so Docling's container can reach SearXNG's search route through nginx
+and SearXNG's container Docling's convert route; the engine's routes still need the key and nginx's
+published server the pair (the thread's measurement at round 2 of the plan review, R15 b).
+
+The login (D15, D26, D88): nginx admits a request with valid Basic credentials against the users
+file, or with a session that Open WebUI confirms on its own session route through `auth_request`;
+the trusted header is set only on the sign-in route, from the name Basic established, and every
+other route drops a client's own header of that name. A token Open WebUI issued works without the
+Basic login until it expires after `SESSION_LIFETIME` (12h, G29). A container whose published
+address is missing when Docker starts is not restarted by Docker (R15 a); phase 07's `up` brings
+it back.
+
+Verify: through nginx from the host 401 without credentials and with wrong ones, and with them the
+sign-in names the admin with the `.invalid` address; sign-up off; Open WebUI's port unanswered on
+the VM's address; every container running from its pinned image; only nginx published; Open
+WebUI's network nginx's and its own; in the Vault Tether's route refused (403). Gotchas: 1, 2, 21,
+22, 23, 24, 29, 31, 32.
 
 ### 08 portforward
-The Vault's, the Studio's and Deep Research's ports on the LAN address, carried to the VMs by
-socket proxies on the host; no DNAT and no MASQUERADE rule, and nothing forwarded into the
-Vault's bridge (D83).
-Verify: the three ports are reachable from the host. Gotchas: 6, 7, 26.
+Built in T06 (`phases/p08_portforward.py`, templates `portforward/`; D83). Per instance a socket on
+the LAN address (the first host of `lan_subnet`) with `FreeBind=yes`, bound to no device and wanted
+by `sockets.target`, so no boot waits for it, and a `systemd-socket-proxyd` service with a user of
+its own (`DynamicUser=yes`) and the engine's sandbox without `PrivateNetwork`, which carries each
+connection to the VM's nginx on the port it publishes. The units are checked with
+`systemd-analyze verify --recursive-errors=one` before they are installed. No DNAT, no MASQUERADE,
+no rule: from the LAN phase 02's input chain admits the ports, from the router's side and from both
+bridges they are dropped, and the proxy's own connection returns as an established one. Port 5000
+gets no socket while Local Deep Research is left out. Verify: both sockets active and enabled, and
+each port on the LAN address answers with nginx's Basic challenge. Gotchas: 6, 7, 26.
 
 ### 09 security
 - engine restriction, tcpdump, HMAC logger, sealing;

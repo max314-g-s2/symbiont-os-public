@@ -1,0 +1,10 @@
+{
+  "adapter": null,
+  "adapter_mac": null,
+  "decided_by": "default route",
+  "lan": "enp170s0",
+  "notice": null,
+  "schema_version": 1,
+  "wan": "enp171s0",
+  "wan_kind": "ethernet"
+}

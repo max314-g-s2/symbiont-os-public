@@ -1,0 +1,8 @@
+# SearXNG (D91; Open WebUI's client strips the query string of SEARXNG_QUERY_URL and sends
+# GET /search with its own parameters, retrieval/web/searxng.py lines 51 to 73 at 0666e59).
+server {
+    listen {{ port }};
+{{ upstream_settings }}
+    location = /search { limit_except GET { deny all; } proxy_pass http://searxng:{{ port }}; }
+    location / { return 404; }
+}

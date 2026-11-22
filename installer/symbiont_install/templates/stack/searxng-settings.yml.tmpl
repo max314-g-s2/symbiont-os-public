@@ -1,0 +1,17 @@
+# Phase 07: SearXNG's settings, rendered whole from this one template (G23). Its secret comes from
+# SEARXNG_SECRET; its engines stay as SearXNG ships them. Without general.contact_url SearXNG does
+# not register wikipedia, wikidata and openstreetmap; the product has no such address.
+use_default_settings: true
+general:
+  instance_name: "SymbiontOS Studio search"
+  enable_metrics: false
+server:
+  limiter: false
+  public_instance: false
+  image_proxy: false
+search:
+  formats:
+    - "html"
+    - "json"
+valkey:
+  url: {{ valkey }}

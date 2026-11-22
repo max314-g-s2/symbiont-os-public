@@ -1,0 +1,41 @@
+{
+ "chats": [
+  {
+   "answers": [
+    {
+     "done": true,
+     "error": true,
+     "model": "fast",
+     "time": "2026-11-22T01:12:58Z",
+     "usage": {}
+    },
+    {
+     "done": true,
+     "error": false,
+     "model": "fast",
+     "time": "2026-11-22T01:16:20Z",
+     "usage": {
+      "cache_n": 0,
+      "input_tokens": 7447,
+      "output_tokens": 64,
+      "predicted_ms": 8880.146,
+      "predicted_n": 64,
+      "predicted_per_second": 7.094477951150803,
+      "predicted_per_token_ms": 140.95469841269843,
+      "prompt_ms": 164526.813,
+      "prompt_n": 7447,
+      "prompt_per_second": 45.26313896325215,
+      "prompt_per_token_ms": 22.093032496307238,
+      "total_tokens": 7511
+     }
+    }
+   ],
+   "chat": 1,
+   "created": "2026-11-22T01:12:58Z",
+   "status": 200,
+   "user_messages": 1
+  }
+ ],
+ "signin_admin": true,
+ "status": 200
+}

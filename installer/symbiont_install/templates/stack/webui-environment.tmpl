@@ -1,0 +1,6 @@
+# Phase 07: the secrets of Open WebUI's environment (root 0600 in the VM, read by docker compose
+# only; mounted into no container). The session secret is this instance's, made on the host.
+WEBUI_SECRET_KEY={{ session_secret }}
+OPENAI_API_KEYS={{ engine_key }}
+RAG_OPENAI_API_KEY={{ engine_key }}
+RAG_EXTERNAL_RERANKER_API_KEY={{ engine_key }}

@@ -1,0 +1,91 @@
+{
+ "errors": {},
+ "ok": true,
+ "searxng_not_registered": [
+  "2026-11-22 00:41:03,433 ERROR:searx.engines.wikipedia: wikipedia engine requires general.contact_url (SEARXNG_CONTACT_URL)",
+  "2026-11-22 00:41:03,442 ERROR:searx.engines.wikidata: wikidata engine requires general.contact_url (SEARXNG_CONTACT_URL)",
+  "2026-11-22 00:41:03,488 ERROR:searx.engines.openstreetmap: OSM engine requires general.contact_url (SEARXNG_CONTACT_URL)"
+ ],
+ "settings": {
+  "admin": {
+   "ENABLE_API_KEYS": true,
+   "ENABLE_CHANNELS": true,
+   "ENABLE_COMMUNITY_SHARING": true,
+   "ENABLE_SIGNUP": true,
+   "ENABLE_USER_WEBHOOKS": true,
+   "JWT_EXPIRES_IN": true
+  },
+  "default_models": {
+   "DEFAULT_MODELS": true
+  },
+  "embedding": {
+   "RAG_EMBEDDING_ENGINE": true,
+   "RAG_EMBEDDING_MODEL": true,
+   "openai_config.key": true,
+   "openai_config.url": true
+  },
+  "openai": {
+   "ENABLE_OPENAI_API": true,
+   "OPENAI_API_BASE_URLS": true,
+   "OPENAI_API_KEYS": true,
+   "provider": true
+  },
+  "permissions": {
+   "features.api_keys": true
+  },
+  "profile deep": {
+   "exists": true,
+   "name": true,
+   "system": true
+  },
+  "profile deep-moe": {
+   "exists": true,
+   "name": true,
+   "system": true
+  },
+  "profile fast": {
+   "exists": true,
+   "name": true,
+   "system": true
+  },
+  "profile fast-vision": {
+   "exists": true,
+   "name": true,
+   "system": true,
+   "vision": true
+  },
+  "readings": {
+   "enable_signup off": true,
+   "ollama off": true,
+   "trusted header": true,
+   "version check off": true,
+   "version route: latest equals current": true
+  },
+  "retrieval": {
+   "CHUNK_OVERLAP": true,
+   "CHUNK_SIZE": true,
+   "CONTENT_EXTRACTION_ENGINE": true,
+   "DOCLING_SERVER_URL": true,
+   "ENABLE_MARKDOWN_HEADER_TEXT_SPLITTER": true,
+   "ENABLE_RAG_HYBRID_SEARCH": true,
+   "RAG_EXTERNAL_RERANKER_API_KEY": true,
+   "RAG_EXTERNAL_RERANKER_URL": true,
+   "RAG_RERANKING_ENGINE": true,
+   "RAG_RERANKING_MODEL": true,
+   "RAG_TEMPLATE": true,
+   "TEXT_SPLITTER": true,
+   "TOP_K": true,
+   "TOP_K_RERANKER": true,
+   "web.BYPASS_WEB_SEARCH_EMBEDDING_AND_RETRIEVAL": true,
+   "web.BYPASS_WEB_SEARCH_WEB_LOADER": true,
+   "web.ENABLE_WEB_SEARCH": true,
+   "web.SEARXNG_QUERY_URL": true,
+   "web.WEB_SEARCH_ENGINE": true
+  },
+  "tasks": {
+   "TASK_MODEL": true,
+   "TASK_MODEL_EXTERNAL": true
+  }
+ },
+ "template": "the pinned default"
+}

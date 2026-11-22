@@ -1,0 +1,27 @@
+{
+ "events": {},
+ "other_images": 0,
+ "pins": {
+  "docling": {
+   "pinned_id": true,
+   "size": 2217562310
+  },
+  "nginx": {
+   "pinned_id": true,
+   "size": 26070144
+  },
+  "open-webui": {
+   "pinned_id": true,
+   "size": 1645065090
+  },
+  "searxng": {
+   "pinned_id": true,
+   "size": 103044856
+  },
+  "valkey": {
+   "pinned_id": true,
+   "size": 24206429
+  }
+ },
+ "store": "containerd"
+}

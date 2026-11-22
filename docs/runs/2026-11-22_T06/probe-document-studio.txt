@@ -1,0 +1,12 @@
+{
+ "converted_holds_the_sentence": true,
+ "deleted": true,
+ "docling_convert_lines": 1,
+ "embedding_slot_lines": 3,
+ "found_by_the_query": true,
+ "ok": true,
+ "processing": "completed",
+ "reranker_slot_lines": 3,
+ "uploaded": true,
+ "webui_rerank_error_lines": 0
+}

@@ -1,0 +1,1074 @@
+{
+ "symbiont-llm-embed.service": {
+  "children": {},
+  "other_lines": 0,
+  "since": "2026-11-22T00:43:56"
+ },
+ "symbiont-llm-rerank.service": {
+  "children": {},
+  "other_lines": 0,
+  "since": "2026-11-22T00:43:56"
+ },
+ "symbiont-llm.service": {
+  "children": {
+   "42641#2": {
+    "failures": [
+     {
+      "busy": 3,
+      "kind": "memory slot",
+      "time": "2026-11-22T01:12:29.707058+00:00"
+     },
+     {
+      "busy": 3,
+      "kind": "free space",
+      "time": "2026-11-22T01:12:29.714174+00:00"
+     },
+     {
+      "busy": 3,
+      "kind": "memory slot",
+      "time": "2026-11-22T01:15:45.967832+00:00"
+     },
+     {
+      "busy": 3,
+      "kind": "free space",
+      "time": "2026-11-22T01:15:45.971360+00:00"
+     },
+     {
+      "busy": 3,
+      "kind": "memory slot",
+      "time": "2026-11-22T01:16:06.590998+00:00"
+     },
+     {
+      "busy": 3,
+      "kind": "free space",
+      "time": "2026-11-22T01:16:06.590998+00:00"
+     },
+     {
+      "busy": 3,
+      "kind": "memory slot",
+      "time": "2026-11-22T01:16:06.591386+00:00"
+     },
+     {
+      "busy": 3,
+      "kind": "free space",
+      "time": "2026-11-22T01:16:06.591386+00:00"
+     },
+     {
+      "busy": 3,
+      "kind": "memory slot",
+      "time": "2026-11-22T01:16:06.591640+00:00"
+     },
+     {
+      "busy": 3,
+      "kind": "free space",
+      "time": "2026-11-22T01:16:06.591640+00:00"
+     },
+     {
+      "busy": 3,
+      "kind": "memory slot",
+      "time": "2026-11-22T01:16:06.591704+00:00"
+     },
+     {
+      "busy": 3,
+      "kind": "free space",
+      "time": "2026-11-22T01:16:06.591704+00:00"
+     },
+     {
+      "busy": 3,
+      "kind": "memory slot",
+      "time": "2026-11-22T01:16:06.591704+00:00"
+     },
+     {
+      "busy": 3,
+      "kind": "free space",
+      "time": "2026-11-22T01:16:06.591704+00:00"
+     },
+     {
+      "busy": 3,
+      "kind": "memory slot",
+      "time": "2026-11-22T01:16:06.591941+00:00"
+     },
+     {
+      "busy": 3,
+      "kind": "free space",
+      "time": "2026-11-22T01:16:06.591941+00:00"
+     },
+     {
+      "busy": 3,
+      "kind": "memory slot",
+      "time": "2026-11-22T01:16:06.591999+00:00"
+     },
+     {
+      "busy": 3,
+      "kind": "free space",
+      "time": "2026-11-22T01:16:06.591999+00:00"
+     },
+     {
+      "busy": 3,
+      "kind": "memory slot",
+      "time": "2026-11-22T01:16:07.236372+00:00"
+     },
+     {
+      "busy": 3,
+      "kind": "free space",
+      "time": "2026-11-22T01:16:07.236372+00:00"
+     },
+     {
+      "busy": 3,
+      "kind": "memory slot",
+      "time": "2026-11-22T01:16:07.236532+00:00"
+     },
+     {
+      "busy": 3,
+      "kind": "free space",
+      "time": "2026-11-22T01:16:07.236532+00:00"
+     },
+     {
+      "busy": 3,
+      "kind": "memory slot",
+      "time": "2026-11-22T01:16:07.236721+00:00"
+     },
+     {
+      "busy": 3,
+      "kind": "free space",
+      "time": "2026-11-22T01:16:07.236721+00:00"
+     },
+     {
+      "busy": 3,
+      "kind": "memory slot",
+      "time": "2026-11-22T01:16:07.236891+00:00"
+     },
+     {
+      "busy": 3,
+      "kind": "free space",
+      "time": "2026-11-22T01:16:07.236891+00:00"
+     },
+     {
+      "busy": 3,
+      "kind": "memory slot",
+      "time": "2026-11-22T01:16:07.237017+00:00"
+     },
+     {
+      "busy": 3,
+      "kind": "free space",
+      "time": "2026-11-22T01:16:07.237017+00:00"
+     },
+     {
+      "busy": 3,
+      "kind": "memory slot",
+      "time": "2026-11-22T01:16:07.237170+00:00"
+     },
+     {
+      "busy": 3,
+      "kind": "free space",
+      "time": "2026-11-22T01:16:07.237170+00:00"
+     },
+     {
+      "busy": 3,
+      "kind": "memory slot",
+      "time": "2026-11-22T01:16:07.237170+00:00"
+     },
+     {
+      "busy": 3,
+      "kind": "free space",
+      "time": "2026-11-22T01:16:07.237170+00:00"
+     },
+     {
+      "busy": 3,
+      "kind": "memory slot",
+      "time": "2026-11-22T01:16:07.237335+00:00"
+     },
+     {
+      "busy": 3,
+      "kind": "free space",
+      "time": "2026-11-22T01:16:07.237335+00:00"
+     },
+     {
+      "busy": 3,
+      "kind": "memory slot",
+      "time": "2026-11-22T01:16:07.237370+00:00"
+     },
+     {
+      "busy": 3,
+      "kind": "free space",
+      "time": "2026-11-22T01:16:07.237370+00:00"
+     },
+     {
+      "busy": 3,
+      "kind": "memory slot",
+      "time": "2026-11-22T01:16:07.237471+00:00"
+     },
+     {
+      "busy": 3,
+      "kind": "free space",
+      "time": "2026-11-22T01:16:07.237492+00:00"
+     },
+     {
+      "busy": 3,
+      "kind": "memory slot",
+      "time": "2026-11-22T01:16:07.354561+00:00"
+     },
+     {
+      "busy": 3,
+      "kind": "free space",
+      "time": "2026-11-22T01:16:07.354561+00:00"
+     },
+     {
+      "busy": 3,
+      "kind": "memory slot",
+      "time": "2026-11-22T01:16:07.354744+00:00"
+     },
+     {
+      "busy": 3,
+      "kind": "free space",
+      "time": "2026-11-22T01:16:07.354744+00:00"
+     },
+     {
+      "busy": 3,
+      "kind": "memory slot",
+      "time": "2026-11-22T01:16:07.354916+00:00"
+     },
+     {
+      "busy": 3,
+      "kind": "free space",
+      "time": "2026-11-22T01:16:07.354916+00:00"
+     },
+     {
+      "busy": 3,
+      "kind": "memory slot",
+      "time": "2026-11-22T01:16:07.355093+00:00"
+     },
+     {
+      "busy": 3,
+      "kind": "free space",
+      "time": "2026-11-22T01:16:07.355093+00:00"
+     },
+     {
+      "busy": 3,
+      "kind": "memory slot",
+      "time": "2026-11-22T01:16:07.355254+00:00"
+     },
+     {
+      "busy": 3,
+      "kind": "free space",
+      "time": "2026-11-22T01:16:07.355254+00:00"
+     },
+     {
+      "busy": 3,
+      "kind": "memory slot",
+      "time": "2026-11-22T01:16:07.355254+00:00"
+     },
+     {
+      "busy": 3,
+      "kind": "free space",
+      "time": "2026-11-22T01:16:07.355254+00:00"
+     },
+     {
+      "busy": 3,
+      "kind": "memory slot",
+      "time": "2026-11-22T01:16:07.355431+00:00"
+     },
+     {
+      "busy": 3,
+      "kind": "free space",
+      "time": "2026-11-22T01:16:07.355431+00:00"
+     },
+     {
+      "busy": 3,
+      "kind": "memory slot",
+      "time": "2026-11-22T01:16:07.355472+00:00"
+     },
+     {
+      "busy": 3,
+      "kind": "free space",
+      "time": "2026-11-22T01:16:07.355472+00:00"
+     },
+     {
+      "busy": 3,
+      "kind": "memory slot",
+      "time": "2026-11-22T01:16:07.355599+00:00"
+     },
+     {
+      "busy": 3,
+      "kind": "free space",
+      "time": "2026-11-22T01:16:07.355599+00:00"
+     },
+     {
+      "busy": 3,
+      "kind": "memory slot",
+      "time": "2026-11-22T01:16:07.355672+00:00"
+     },
+     {
+      "busy": 3,
+      "kind": "free space",
+      "time": "2026-11-22T01:16:07.355672+00:00"
+     },
+     {
+      "busy": 3,
+      "kind": "memory slot",
+      "time": "2026-11-22T01:16:07.355672+00:00"
+     },
+     {
+      "busy": 3,
+      "kind": "free space",
+      "time": "2026-11-22T01:16:07.355672+00:00"
+     },
+     {
+      "busy": 3,
+      "kind": "memory slot",
+      "time": "2026-11-22T01:16:07.446881+00:00"
+     },
+     {
+      "busy": 3,
+      "kind": "free space",
+      "time": "2026-11-22T01:16:07.446881+00:00"
+     },
+     {
+      "busy": 3,
+      "kind": "memory slot",
+      "time": "2026-11-22T01:16:07.447040+00:00"
+     },
+     {
+      "busy": 3,
+      "kind": "free space",
+      "time": "2026-11-22T01:16:07.447040+00:00"
+     },
+     {
+      "busy": 3,
+      "kind": "memory slot",
+      "time": "2026-11-22T01:16:07.447239+00:00"
+     },
+     {
+      "busy": 3,
+      "kind": "free space",
+      "time": "2026-11-22T01:16:07.447239+00:00"
+     },
+     {
+      "busy": 3,
+      "kind": "memory slot",
+      "time": "2026-11-22T01:16:07.447395+00:00"
+     },
+     {
+      "busy": 3,
+      "kind": "free space",
+      "time": "2026-11-22T01:16:07.447395+00:00"
+     },
+     {
+      "busy": 3,
+      "kind": "memory slot",
+      "time": "2026-11-22T01:16:07.447556+00:00"
+     },
+     {
+      "busy": 3,
+      "kind": "free space",
+      "time": "2026-11-22T01:16:07.447556+00:00"
+     },
+     {
+      "busy": 3,
+      "kind": "memory slot",
+      "time": "2026-11-22T01:16:07.447706+00:00"
+     },
+     {
+      "busy": 3,
+      "kind": "free space",
+      "time": "2026-11-22T01:16:07.447706+00:00"
+     },
+     {
+      "busy": 3,
+      "kind": "memory slot",
+      "time": "2026-11-22T01:16:07.447706+00:00"
+     },
+     {
+      "busy": 3,
+      "kind": "free space",
+      "time": "2026-11-22T01:16:07.447706+00:00"
+     },
+     {
+      "busy": 3,
+      "kind": "memory slot",
+      "time": "2026-11-22T01:16:07.447842+00:00"
+     },
+     {
+      "busy": 3,
+      "kind": "free space",
+      "time": "2026-11-22T01:16:07.447842+00:00"
+     },
+     {
+      "busy": 3,
+      "kind": "memory slot",
+      "time": "2026-11-22T01:16:07.447888+00:00"
+     },
+     {
+      "busy": 3,
+      "kind": "free space",
+      "time": "2026-11-22T01:16:07.447888+00:00"
+     },
+     {
+      "busy": 3,
+      "kind": "memory slot",
+      "time": "2026-11-22T01:16:07.447987+00:00"
+     },
+     {
+      "busy": 3,
+      "kind": "free space",
+      "time": "2026-11-22T01:16:07.447987+00:00"
+     },
+     {
+      "busy": 3,
+      "kind": "memory slot",
+      "time": "2026-11-22T01:16:07.448083+00:00"
+     },
+     {
+      "busy": 3,
+      "kind": "free space",
+      "time": "2026-11-22T01:16:07.448083+00:00"
+     },
+     {
+      "busy": 3,
+      "kind": "memory slot",
+      "time": "2026-11-22T01:16:07.448179+00:00"
+     },
+     {
+      "busy": 3,
+      "kind": "error",
+      "time": "2026-11-22T01:16:07.448199+00:00"
+     },
+     {
+      "busy": 2,
+      "kind": "memory slot",
+      "time": "2026-11-22T01:19:16.823449+00:00"
+     },
+     {
+      "busy": 2,
+      "kind": "free space",
+      "time": "2026-11-22T01:19:16.828948+00:00"
+     }
+    ],
+    "lines": [
+     {
+      "kind": "launch",
+      "line": "launch_slot_: id  0 | task 10 | processing task",
+      "time": "2026-11-22T01:08:53.510832+00:00"
+     },
+     {
+      "kind": "launch",
+      "line": "launch_slot_: id  1 | task 12 | processing task",
+      "time": "2026-11-22T01:08:58.647461+00:00"
+     },
+     {
+      "kind": "prompt",
+      "line": "print_timing: id  1 | task 12 | prompt eval time =  134595.64 ms /  6220 tokens",
+      "time": "2026-11-22T01:11:37.551695+00:00"
+     },
+     {
+      "kind": "release",
+      "line": "release: id  1 | task 12 | stop processing: n_tokens = 6396, truncated = 0",
+      "time": "2026-11-22T01:11:37.552162+00:00"
+     },
+     {
+      "kind": "launch",
+      "line": "launch_slot_: id  2 | task 196 | processing task",
+      "time": "2026-11-22T01:11:37.670443+00:00"
+     },
+     {
+      "kind": "launch",
+      "line": "launch_slot_: id  1 | task 327 | processing task",
+      "time": "2026-11-22T01:12:07.046049+00:00"
+     },
+     {
+      "kind": "prompt",
+      "line": "print_timing: id  1 | task 327 | prompt eval time =    5022.63 ms /   180 tokens",
+      "time": "2026-11-22T01:12:12.069018+00:00"
+     },
+     {
+      "kind": "release",
+      "line": "release: id  1 | task 327 | stop processing: n_tokens = 6396, truncated = 0",
+      "time": "2026-11-22T01:12:12.069018+00:00"
+     },
+     {
+      "kind": "launch",
+      "line": "launch_slot_: id  3 | task 331 | processing task",
+      "time": "2026-11-22T01:12:12.214939+00:00"
+     },
+     {
+      "kind": "memory slot",
+      "line": "failed to find a memory slot for batch of size 3",
+      "time": "2026-11-22T01:12:29.707058+00:00"
+     },
+     {
+      "kind": "purge",
+      "line": "purging slot 1 with 6396 tokens",
+      "time": "2026-11-22T01:12:29.707058+00:00"
+     },
+     {
+      "kind": "free space",
+      "line": "failed to find free space in the KV cache, retrying with smaller batch size, off = 0, n_batch = 2048, ret = 1",
+      "time": "2026-11-22T01:12:29.714174+00:00"
+     },
+     {
+      "kind": "launch",
+      "line": "launch_slot_: id  1 | task 494 | processing task",
+      "time": "2026-11-22T01:12:58.418565+00:00"
+     },
+     {
+      "kind": "release",
+      "line": "release: id  2 | task 196 | stop processing: n_tokens = 739, truncated = 0",
+      "time": "2026-11-22T01:13:08.557990+00:00"
+     },
+     {
+      "kind": "launch",
+      "line": "launch_slot_: id  2 | task 495 | processing task",
+      "time": "2026-11-22T01:13:08.558595+00:00"
+     },
+     {
+      "kind": "release",
+      "line": "release: id  3 | task 331 | stop processing: n_tokens = 606, truncated = 0",
+      "time": "2026-11-22T01:13:08.558595+00:00"
+     },
+     {
+      "kind": "memory slot",
+      "line": "failed to find a memory slot for batch of size 798",
+      "time": "2026-11-22T01:15:45.967832+00:00"
+     },
+     {
+      "kind": "purge",
+      "line": "purging slot 3 with 606 tokens",
+      "time": "2026-11-22T01:15:45.967832+00:00"
+     },
+     {
+      "kind": "free space",
+      "line": "failed to find free space in the KV cache, retrying with smaller batch size, off = 0, n_batch = 2048, ret = 1",
+      "time": "2026-11-22T01:15:45.971360+00:00"
+     },
+     {
+      "kind": "memory slot",
+      "line": "failed to find a memory slot for batch of size 499",
+      "time": "2026-11-22T01:16:06.590998+00:00"
+     },
+     {
+      "kind": "free space",
+      "line": "failed to find free space in the KV cache, retrying with smaller batch size, off = 0, n_batch = 1024, ret = 1",
+      "time": "2026-11-22T01:16:06.590998+00:00"
+     },
+     {
+      "kind": "memory slot",
+      "line": "failed to find a memory slot for batch of size 499",
+      "time": "2026-11-22T01:16:06.591386+00:00"
+     },
+     {
+      "kind": "free space",
+      "line": "failed to find free space in the KV cache, retrying with smaller batch size, off = 0, n_batch = 512, ret = 1",
+      "time": "2026-11-22T01:16:06.591386+00:00"
+     },
+     {
+      "kind": "memory slot",
+      "line": "failed to find a memory slot for batch of size 499",
+      "time": "2026-11-22T01:16:06.591640+00:00"
+     },
+     {
+      "kind": "free space",
+      "line": "failed to find free space in the KV cache, retrying with smaller batch size, off = 0, n_batch = 256, ret = 1",
+      "time": "2026-11-22T01:16:06.591640+00:00"
+     },
+     {
+      "kind": "memory slot",
+      "line": "failed to find a memory slot for batch of size 256",
+      "time": "2026-11-22T01:16:06.591704+00:00"
+     },
+     {
+      "kind": "free space",
+      "line": "failed to find free space in the KV cache, retrying with smaller batch size, off = 0, n_batch = 128, ret = 1",
+      "time": "2026-11-22T01:16:06.591704+00:00"
+     },
+     {
+      "kind": "memory slot",
+      "line": "failed to find a memory slot for batch of size 128",
+      "time": "2026-11-22T01:16:06.591704+00:00"
+     },
+     {
+      "kind": "free space",
+      "line": "failed to find free space in the KV cache, retrying with smaller batch size, off = 0, n_batch = 64, ret = 1",
+      "time": "2026-11-22T01:16:06.591704+00:00"
+     },
+     {
+      "kind": "memory slot",
+      "line": "failed to find a memory slot for batch of size 64",
+      "time": "2026-11-22T01:16:06.591941+00:00"
+     },
+     {
+      "kind": "free space",
+      "line": "failed to find free space in the KV cache, retrying with smaller batch size, off = 0, n_batch = 32, ret = 1",
+      "time": "2026-11-22T01:16:06.591941+00:00"
+     },
+     {
+      "kind": "memory slot",
+      "line": "failed to find a memory slot for batch of size 32",
+      "time": "2026-11-22T01:16:06.591999+00:00"
+     },
+     {
+      "kind": "free space",
+      "line": "failed to find free space in the KV cache, retrying with smaller batch size, off = 0, n_batch = 16, ret = 1",
+      "time": "2026-11-22T01:16:06.591999+00:00"
+     },
+     {
+      "kind": "memory slot",
+      "line": "failed to find a memory slot for batch of size 483",
+      "time": "2026-11-22T01:16:07.236372+00:00"
+     },
+     {
+      "kind": "free space",
+      "line": "failed to find free space in the KV cache, retrying with smaller batch size, off = 16, n_batch = 1024, ret = 1",
+      "time": "2026-11-22T01:16:07.236372+00:00"
+     },
+     {
+      "kind": "memory slot",
+      "line": "failed to find a memory slot for batch of size 483",
+      "time": "2026-11-22T01:16:07.236532+00:00"
+     },
+     {
+      "kind": "free space",
+      "line": "failed to find free space in the KV cache, retrying with smaller batch size, off = 16, n_batch = 512, ret = 1",
+      "time": "2026-11-22T01:16:07.236532+00:00"
+     },
+     {
+      "kind": "memory slot",
+      "line": "failed to find a memory slot for batch of size 483",
+      "time": "2026-11-22T01:16:07.236721+00:00"
+     },
+     {
+      "kind": "free space",
+      "line": "failed to find free space in the KV cache, retrying with smaller batch size, off = 16, n_batch = 256, ret = 1",
+      "time": "2026-11-22T01:16:07.236721+00:00"
+     },
+     {
+      "kind": "memory slot",
+      "line": "failed to find a memory slot for batch of size 256",
+      "time": "2026-11-22T01:16:07.236891+00:00"
+     },
+     {
+      "kind": "free space",
+      "line": "failed to find free space in the KV cache, retrying with smaller batch size, off = 16, n_batch = 128, ret = 1",
+      "time": "2026-11-22T01:16:07.236891+00:00"
+     },
+     {
+      "kind": "memory slot",
+      "line": "failed to find a memory slot for batch of size 128",
+      "time": "2026-11-22T01:16:07.237017+00:00"
+     },
+     {
+      "kind": "free space",
+      "line": "failed to find free space in the KV cache, retrying with smaller batch size, off = 16, n_batch = 64, ret = 1",
+      "time": "2026-11-22T01:16:07.237017+00:00"
+     },
+     {
+      "kind": "memory slot",
+      "line": "failed to find a memory slot for batch of size 64",
+      "time": "2026-11-22T01:16:07.237170+00:00"
+     },
+     {
+      "kind": "free space",
+      "line": "failed to find free space in the KV cache, retrying with smaller batch size, off = 16, n_batch = 32, ret = 1",
+      "time": "2026-11-22T01:16:07.237170+00:00"
+     },
+     {
+      "kind": "memory slot",
+      "line": "failed to find a memory slot for batch of size 32",
+      "time": "2026-11-22T01:16:07.237170+00:00"
+     },
+     {
+      "kind": "free space",
+      "line": "failed to find free space in the KV cache, retrying with smaller batch size, off = 16, n_batch = 16, ret = 1",
+      "time": "2026-11-22T01:16:07.237170+00:00"
+     },
+     {
+      "kind": "memory slot",
+      "line": "failed to find a memory slot for batch of size 16",
+      "time": "2026-11-22T01:16:07.237335+00:00"
+     },
+     {
+      "kind": "free space",
+      "line": "failed to find free space in the KV cache, retrying with smaller batch size, off = 16, n_batch = 8, ret = 1",
+      "time": "2026-11-22T01:16:07.237335+00:00"
+     },
+     {
+      "kind": "memory slot",
+      "line": "failed to find a memory slot for batch of size 8",
+      "time": "2026-11-22T01:16:07.237370+00:00"
+     },
+     {
+      "kind": "free space",
+      "line": "failed to find free space in the KV cache, retrying with smaller batch size, off = 16, n_batch = 4, ret = 1",
+      "time": "2026-11-22T01:16:07.237370+00:00"
+     },
+     {
+      "kind": "memory slot",
+      "line": "failed to find a memory slot for batch of size 4",
+      "time": "2026-11-22T01:16:07.237471+00:00"
+     },
+     {
+      "kind": "free space",
+      "line": "failed to find free space in the KV cache, retrying with smaller batch size, off = 16, n_batch = 2, ret = 1",
+      "time": "2026-11-22T01:16:07.237492+00:00"
+     },
+     {
+      "kind": "memory slot",
+      "line": "failed to find a memory slot for batch of size 481",
+      "time": "2026-11-22T01:16:07.354561+00:00"
+     },
+     {
+      "kind": "free space",
+      "line": "failed to find free space in the KV cache, retrying with smaller batch size, off = 18, n_batch = 1024, ret = 1",
+      "time": "2026-11-22T01:16:07.354561+00:00"
+     },
+     {
+      "kind": "memory slot",
+      "line": "failed to find a memory slot for batch of size 481",
+      "time": "2026-11-22T01:16:07.354744+00:00"
+     },
+     {
+      "kind": "free space",
+      "line": "failed to find free space in the KV cache, retrying with smaller batch size, off = 18, n_batch = 512, ret = 1",
+      "time": "2026-11-22T01:16:07.354744+00:00"
+     },
+     {
+      "kind": "memory slot",
+      "line": "failed to find a memory slot for batch of size 481",
+      "time": "2026-11-22T01:16:07.354916+00:00"
+     },
+     {
+      "kind": "free space",
+      "line": "failed to find free space in the KV cache, retrying with smaller batch size, off = 18, n_batch = 256, ret = 1",
+      "time": "2026-11-22T01:16:07.354916+00:00"
+     },
+     {
+      "kind": "memory slot",
+      "line": "failed to find a memory slot for batch of size 256",
+      "time": "2026-11-22T01:16:07.355093+00:00"
+     },
+     {
+      "kind": "free space",
+      "line": "failed to find free space in the KV cache, retrying with smaller batch size, off = 18, n_batch = 128, ret = 1",
+      "time": "2026-11-22T01:16:07.355093+00:00"
+     },
+     {
+      "kind": "memory slot",
+      "line": "failed to find a memory slot for batch of size 128",
+      "time": "2026-11-22T01:16:07.355254+00:00"
+     },
+     {
+      "kind": "free space",
+      "line": "failed to find free space in the KV cache, retrying with smaller batch size, off = 18, n_batch = 64, ret = 1",
+      "time": "2026-11-22T01:16:07.355254+00:00"
+     },
+     {
+      "kind": "memory slot",
+      "line": "failed to find a memory slot for batch of size 64",
+      "time": "2026-11-22T01:16:07.355254+00:00"
+     },
+     {
+      "kind": "free space",
+      "line": "failed to find free space in the KV cache, retrying with smaller batch size, off = 18, n_batch = 32, ret = 1",
+      "time": "2026-11-22T01:16:07.355254+00:00"
+     },
+     {
+      "kind": "memory slot",
+      "line": "failed to find a memory slot for batch of size 32",
+      "time": "2026-11-22T01:16:07.355431+00:00"
+     },
+     {
+      "kind": "free space",
+      "line": "failed to find free space in the KV cache, retrying with smaller batch size, off = 18, n_batch = 16, ret = 1",
+      "time": "2026-11-22T01:16:07.355431+00:00"
+     },
+     {
+      "kind": "memory slot",
+      "line": "failed to find a memory slot for batch of size 16",
+      "time": "2026-11-22T01:16:07.355472+00:00"
+     },
+     {
+      "kind": "free space",
+      "line": "failed to find free space in the KV cache, retrying with smaller batch size, off = 18, n_batch = 8, ret = 1",
+      "time": "2026-11-22T01:16:07.355472+00:00"
+     },
+     {
+      "kind": "memory slot",
+      "line": "failed to find a memory slot for batch of size 8",
+      "time": "2026-11-22T01:16:07.355599+00:00"
+     },
+     {
+      "kind": "free space",
+      "line": "failed to find free space in the KV cache, retrying with smaller batch size, off = 18, n_batch = 4, ret = 1",
+      "time": "2026-11-22T01:16:07.355599+00:00"
+     },
+     {
+      "kind": "memory slot",
+      "line": "failed to find a memory slot for batch of size 4",
+      "time": "2026-11-22T01:16:07.355672+00:00"
+     },
+     {
+      "kind": "free space",
+      "line": "failed to find free space in the KV cache, retrying with smaller batch size, off = 18, n_batch = 2, ret = 1",
+      "time": "2026-11-22T01:16:07.355672+00:00"
+     },
+     {
+      "kind": "memory slot",
+      "line": "failed to find a memory slot for batch of size 2",
+      "time": "2026-11-22T01:16:07.355672+00:00"
+     },
+     {
+      "kind": "free space",
+      "line": "failed to find free space in the KV cache, retrying with smaller batch size, off = 18, n_batch = 1, ret = 1",
+      "time": "2026-11-22T01:16:07.355672+00:00"
+     },
+     {
+      "kind": "memory slot",
+      "line": "failed to find a memory slot for batch of size 480",
+      "time": "2026-11-22T01:16:07.446881+00:00"
+     },
+     {
+      "kind": "free space",
+      "line": "failed to find free space in the KV cache, retrying with smaller batch size, off = 19, n_batch = 1024, ret = 1",
+      "time": "2026-11-22T01:16:07.446881+00:00"
+     },
+     {
+      "kind": "memory slot",
+      "line": "failed to find a memory slot for batch of size 480",
+      "time": "2026-11-22T01:16:07.447040+00:00"
+     },
+     {
+      "kind": "free space",
+      "line": "failed to find free space in the KV cache, retrying with smaller batch size, off = 19, n_batch = 512, ret = 1",
+      "time": "2026-11-22T01:16:07.447040+00:00"
+     },
+     {
+      "kind": "memory slot",
+      "line": "failed to find a memory slot for batch of size 480",
+      "time": "2026-11-22T01:16:07.447239+00:00"
+     },
+     {
+      "kind": "free space",
+      "line": "failed to find free space in the KV cache, retrying with smaller batch size, off = 19, n_batch = 256, ret = 1",
+      "time": "2026-11-22T01:16:07.447239+00:00"
+     },
+     {
+      "kind": "memory slot",
+      "line": "failed to find a memory slot for batch of size 256",
+      "time": "2026-11-22T01:16:07.447395+00:00"
+     },
+     {
+      "kind": "free space",
+      "line": "failed to find free space in the KV cache, retrying with smaller batch size, off = 19, n_batch = 128, ret = 1",
+      "time": "2026-11-22T01:16:07.447395+00:00"
+     },
+     {
+      "kind": "memory slot",
+      "line": "failed to find a memory slot for batch of size 128",
+      "time": "2026-11-22T01:16:07.447556+00:00"
+     },
+     {
+      "kind": "free space",
+      "line": "failed to find free space in the KV cache, retrying with smaller batch size, off = 19, n_batch = 64, ret = 1",
+      "time": "2026-11-22T01:16:07.447556+00:00"
+     },
+     {
+      "kind": "memory slot",
+      "line": "failed to find a memory slot for batch of size 64",
+      "time": "2026-11-22T01:16:07.447706+00:00"
+     },
+     {
+      "kind": "free space",
+      "line": "failed to find free space in the KV cache, retrying with smaller batch size, off = 19, n_batch = 32, ret = 1",
+      "time": "2026-11-22T01:16:07.447706+00:00"
+     },
+     {
+      "kind": "memory slot",
+      "line": "failed to find a memory slot for batch of size 32",
+      "time": "2026-11-22T01:16:07.447706+00:00"
+     },
+     {
+      "kind": "free space",
+      "line": "failed to find free space in the KV cache, retrying with smaller batch size, off = 19, n_batch = 16, ret = 1",
+      "time": "2026-11-22T01:16:07.447706+00:00"
+     },
+     {
+      "kind": "memory slot",
+      "line": "failed to find a memory slot for batch of size 16",
+      "time": "2026-11-22T01:16:07.447842+00:00"
+     },
+     {
+      "kind": "free space",
+      "line": "failed to find free space in the KV cache, retrying with smaller batch size, off = 19, n_batch = 8, ret = 1",
+      "time": "2026-11-22T01:16:07.447842+00:00"
+     },
+     {
+      "kind": "memory slot",
+      "line": "failed to find a memory slot for batch of size 8",
+      "time": "2026-11-22T01:16:07.447888+00:00"
+     },
+     {
+      "kind": "free space",
+      "line": "failed to find free space in the KV cache, retrying with smaller batch size, off = 19, n_batch = 4, ret = 1",
+      "time": "2026-11-22T01:16:07.447888+00:00"
+     },
+     {
+      "kind": "memory slot",
+      "line": "failed to find a memory slot for batch of size 4",
+      "time": "2026-11-22T01:16:07.447987+00:00"
+     },
+     {
+      "kind": "free space",
+      "line": "failed to find free space in the KV cache, retrying with smaller batch size, off = 19, n_batch = 2, ret = 1",
+      "time": "2026-11-22T01:16:07.447987+00:00"
+     },
+     {
+      "kind": "memory slot",
+      "line": "failed to find a memory slot for batch of size 2",
+      "time": "2026-11-22T01:16:07.448083+00:00"
+     },
+     {
+      "kind": "free space",
+      "line": "failed to find free space in the KV cache, retrying with smaller batch size, off = 19, n_batch = 1, ret = 1",
+      "time": "2026-11-22T01:16:07.448083+00:00"
+     },
+     {
+      "kind": "memory slot",
+      "line": "failed to find a memory slot for batch of size 1",
+      "time": "2026-11-22T01:16:07.448179+00:00"
+     },
+     {
+      "kind": "error",
+      "line": "Context size has been exceeded. off = 19, n_batch = 1, ret = 1",
+      "time": "2026-11-22T01:16:07.448199+00:00"
+     },
+     {
+      "kind": "release",
+      "line": "release: id  0 | task 10 | stop processing: n_tokens = 862, truncated = 0",
+      "time": "2026-11-22T01:16:07.448199+00:00"
+     },
+     {
+      "kind": "release",
+      "line": "release: id  1 | task 494 | stop processing: n_tokens = 382, truncated = 0",
+      "time": "2026-11-22T01:16:07.452423+00:00"
+     },
+     {
+      "kind": "release",
+      "line": "release: id  2 | task 495 | stop processing: n_tokens = 7428, truncated = 0",
+      "time": "2026-11-22T01:16:07.455808+00:00"
+     },
+     {
+      "kind": "launch",
+      "line": "launch_slot_: id  3 | task 508 | processing task",
+      "time": "2026-11-22T01:16:07.484765+00:00"
+     },
+     {
+      "kind": "launch",
+      "line": "launch_slot_: id  0 | task 562 | processing task",
+      "time": "2026-11-22T01:16:20.413700+00:00"
+     },
+     {
+      "kind": "prompt",
+      "line": "print_timing: id  0 | task 562 | prompt eval time =  164526.81 ms /  7447 tokens",
+      "time": "2026-11-22T01:19:13.820880+00:00"
+     },
+     {
+      "kind": "release",
+      "line": "release: id  0 | task 562 | stop processing: n_tokens = 7510, truncated = 0",
+      "time": "2026-11-22T01:19:13.821352+00:00"
+     },
+     {
+      "kind": "launch",
+      "line": "launch_slot_: id  1 | task 634 | processing task",
+      "time": "2026-11-22T01:19:13.932752+00:00"
+     },
+     {
+      "kind": "memory slot",
+      "line": "failed to find a memory slot for batch of size 337",
+      "time": "2026-11-22T01:19:16.823449+00:00"
+     },
+     {
+      "kind": "purge",
+      "line": "purging slot 0 with 7510 tokens",
+      "time": "2026-11-22T01:19:16.823449+00:00"
+     },
+     {
+      "kind": "free space",
+      "line": "failed to find free space in the KV cache, retrying with smaller batch size, off = 0, n_batch = 2048, ret = 1",
+      "time": "2026-11-22T01:19:16.828948+00:00"
+     },
+     {
+      "kind": "prompt",
+      "line": "print_timing: id  1 | task 634 | prompt eval time =   11882.28 ms /   445 tokens",
+      "time": "2026-11-22T01:23:33.351894+00:00"
+     },
+     {
+      "kind": "release",
+      "line": "release: id  1 | task 634 | stop processing: n_tokens = 2206, truncated = 0",
+      "time": "2026-11-22T01:23:33.351894+00:00"
+     },
+     {
+      "kind": "launch",
+      "line": "launch_slot_: id  1 | task 2400 | processing task",
+      "time": "2026-11-22T01:23:33.463172+00:00"
+     },
+     {
+      "kind": "prompt",
+      "line": "print_timing: id  3 | task 508 | prompt eval time =    8151.07 ms /   434 tokens",
+      "time": "2026-11-22T01:24:19.112503+00:00"
+     },
+     {
+      "kind": "release",
+      "line": "release: id  3 | task 508 | stop processing: n_tokens = 2593, truncated = 0",
+      "time": "2026-11-22T01:24:19.112503+00:00"
+     },
+     {
+      "kind": "launch",
+      "line": "launch_slot_: id  3 | task 2675 | processing task",
+      "time": "2026-11-22T01:24:19.227894+00:00"
+     },
+     {
+      "kind": "prompt",
+      "line": "print_timing: id  1 | task 2400 | prompt eval time =    7660.38 ms /   284 tokens",
+      "time": "2026-11-22T01:25:26.864630+00:00"
+     },
+     {
+      "kind": "release",
+      "line": "release: id  1 | task 2400 | stop processing: n_tokens = 1104, truncated = 0",
+      "time": "2026-11-22T01:25:26.864630+00:00"
+     },
+     {
+      "kind": "launch",
+      "line": "launch_slot_: id  1 | task 3120 | processing task",
+      "time": "2026-11-22T01:25:26.973330+00:00"
+     },
+     {
+      "kind": "prompt",
+      "line": "print_timing: id  3 | task 2675 | prompt eval time =    5482.28 ms /   197 tokens",
+      "time": "2026-11-22T01:26:19.421971+00:00"
+     },
+     {
+      "kind": "release",
+      "line": "release: id  3 | task 2675 | stop processing: n_tokens = 1077, truncated = 0",
+      "time": "2026-11-22T01:26:19.421971+00:00"
+     },
+     {
+      "kind": "prompt",
+      "line": "print_timing: id  1 | task 3120 | prompt eval time =    5850.74 ms /   208 tokens",
+      "time": "2026-11-22T01:27:13.403065+00:00"
+     },
+     {
+      "kind": "release",
+      "line": "release: id  1 | task 3120 | stop processing: n_tokens = 1153, truncated = 0",
+      "time": "2026-11-22T01:27:13.403065+00:00"
+     }
+    ],
+    "load": {
+     "line": "load_model: initializing, n_slots = 4, n_ctx_slot = 8192, kv_unified = 'true'",
+     "time": "2026-11-21T04:03:25.507365+00:00"
+    },
+    "model": "fast"
+   }
+  },
+  "other_lines": 445,
+  "since": "2026-11-22T00:43:56"
+ }
+}

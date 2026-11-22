@@ -1,0 +1,64 @@
+{
+ "chats": [
+  {
+   "answers": [
+    {
+     "done": true,
+     "error": false,
+     "model": "fast",
+     "time": "2026-11-22T01:08:53Z",
+     "usage": {
+      "cache_n": 6216,
+      "completion_tokens": 1,
+      "input_tokens": 12616,
+      "output_tokens": 178,
+      "predicted_ms": 0.001,
+      "predicted_n": 1,
+      "predicted_per_second": 0.0,
+      "predicted_per_token_ms": 0.0,
+      "prompt_ms": 5022.632,
+      "prompt_n": 180,
+      "prompt_per_second": 35.837783855158015,
+      "prompt_per_token_ms": 27.903511111111108,
+      "prompt_tokens": 6396,
+      "total_tokens": 12794
+     }
+    }
+   ],
+   "chat": 1,
+   "created": "2026-11-22T01:08:53Z",
+   "status": 200,
+   "user_messages": 1
+  },
+  {
+   "answers": [
+    {
+     "done": true,
+     "error": false,
+     "model": "fast",
+     "time": "2026-11-22T05:14:03Z",
+     "usage": {
+      "cache_n": 120,
+      "input_tokens": 124,
+      "output_tokens": 589,
+      "predicted_ms": 83710.392,
+      "predicted_n": 589,
+      "predicted_per_second": 7.024217495003486,
+      "predicted_per_token_ms": 142.36461224489798,
+      "prompt_ms": 338.3,
+      "prompt_n": 4,
+      "prompt_per_second": 11.82382500738989,
+      "prompt_per_token_ms": 84.575,
+      "total_tokens": 713
+     }
+    }
+   ],
+   "chat": 2,
+   "created": "2026-11-22T05:14:03Z",
+   "status": 200,
+   "user_messages": 1
+  }
+ ],
+ "signin_admin": true,
+ "status": 200
+}

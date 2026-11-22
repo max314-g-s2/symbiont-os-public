@@ -1,0 +1,10 @@
+{
+ "MemAvailable": 12027142144,
+ "MemTotal": 12542197760,
+ "compose": "2.40.3+ds1-0ubuntu1~24.04.1",
+ "docker": "29.1.3",
+ "free_bytes_of_root": 37706547200,
+ "images": 0,
+ "store": "containerd",
+ "uptime_s": 73974.24
+}

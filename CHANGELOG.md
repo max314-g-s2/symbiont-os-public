@@ -92,3 +92,13 @@ All notable changes to SymbiontOS are recorded here. The format follows
   ranges, a batch option for the two small servers), the measured rows of T05 and the
   inputs of T06 in `docs/reference.md`, the thread's own readings under
   `docs/runs/2026-11-21_T05/thread/`, and the T06 handoff with its kick-off prompts.
+- Installer phases 07 and 08 of T06: both stacks as one compose project per VM (nginx in
+  front with Basic credentials or a session Open WebUI confirms and the trusted header with
+  the `.invalid` address, Open WebUI 0.13.4 on a network with nginx alone, Docling, and in the
+  Studio SearXNG and Valkey), every image pinned by its digest, pulled in the Studio and
+  carried into the Vault over the host and the isolated bridge, the first admin, the settings
+  through the API with the two retrieval templates and one profile per chat tier in the legacy
+  function calling (D92), and the Vault's and the Studio's ports on the LAN address by socket
+  proxies with no rule (D83); the defaults and pins of D80 and the dev driver's T06 list; run
+  on the K9 with Max's two looks and one reboot unlocked over SSH, recorded under
+  `docs/runs/2026-11-22_T06/`.

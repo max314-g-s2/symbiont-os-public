@@ -1,0 +1,87 @@
+# Phase 07: the Vault's stack (the T06 plan, 6.5). nginx is the only service with a published port
+# and the only way between the services (D91); Open WebUI shares its network with nginx alone.
+# Every image by digest (D80), never pulled here: the Vault's images arrive by docker load.
+# Applied with down and up -d, never restart (G1).
+name: {{ project }}
+services:
+  nginx:
+    image: {{ image.nginx }}
+    pull_policy: "never"
+    restart: "unless-stopped"
+    ports:
+      - {{ publish }}
+    volumes:
+      - {{ nginx_conf }}
+      - {{ users }}
+    networks:
+      - "webui"
+      - "convert"
+      - "edge"
+    depends_on:
+      open-webui:
+        condition: "service_healthy"
+      docling:
+        condition: "service_started"
+    healthcheck:
+      test:
+        - "CMD"
+        - "wget"
+        - "-q"
+        - "-O"
+        - "/dev/null"
+        - {{ health_url }}
+      interval: "10s"
+      timeout: "5s"
+      retries: 6
+  open-webui:
+    image: {{ image.open_webui }}
+    pull_policy: "never"
+    restart: "unless-stopped"
+    env_file:
+      - {{ webui_env }}
+    environment:
+{{ webui_environment }}
+    volumes:
+      - "webui-data:/app/backend/data"
+    networks:
+      - "webui"
+    healthcheck:
+      test:
+        - "CMD-SHELL"
+        - {{ webui_health }}
+      interval: "10s"
+      timeout: "5s"
+      retries: 30
+      start_period: "60s"
+  docling:
+    image: {{ image.docling }}
+    pull_policy: "never"
+    restart: "unless-stopped"
+    environment:
+      PYTHONUNBUFFERED: "1"
+      HF_HUB_OFFLINE: "1"
+      DOCLING_SERVE_ENABLE_UI: "false"
+      DOCLING_SERVE_ENABLE_REMOTE_SERVICES: "false"
+      DOCLING_SERVE_ALLOW_EXTERNAL_PLUGINS: "false"
+      DOCLING_SERVE_MAX_SYNC_WAIT: {{ docling_sync_wait }}
+    networks:
+      - "convert"
+    healthcheck:
+      test:
+        - "CMD"
+        - "python3"
+        - "-c"
+        - {{ docling_ready }}
+      interval: "10s"
+      timeout: "5s"
+      retries: 30
+      start_period: "60s"
+networks:
+  webui:
+    internal: true
+  convert:
+    internal: true
+  edge:
+    driver: "bridge"
+volumes:
+  webui-data:

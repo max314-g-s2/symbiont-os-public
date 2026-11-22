@@ -126,8 +126,10 @@ class ListTest(unittest.TestCase):
         t03 = len(dev.list_lines("T03"))
         self.assertEqual(both[:t03], dev.list_lines("T03"))
         self.assertEqual(both[t03 : t03 + len(lines)], lines)
-        # T05's list follows T04's in --list (T05)
-        self.assertEqual(both[t03 + len(lines) :], dev.list_lines("T05"))
+        # T05's list follows T04's in --list (T05), and T06's follows T05's (T06)
+        t05 = dev.list_lines("T05")
+        self.assertEqual(both[t03 + len(lines) : t03 + len(lines) + len(t05)], t05)
+        self.assertEqual(both[t03 + len(lines) + len(t05) :], dev.list_lines("T06"))
 
     def test_running_needs_the_task(self) -> None:
         with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):

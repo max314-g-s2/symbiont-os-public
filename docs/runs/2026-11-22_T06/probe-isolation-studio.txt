@@ -1,0 +1,6 @@
+{
+ "from": {
+  "docling": "no answer (URLError)",
+  "searxng": "no answer (URLError)"
+ }
+}

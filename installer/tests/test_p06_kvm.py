@@ -702,7 +702,7 @@ class NetworkTest(PhaseCase):
     def test_a_config_with_another_lan_subnet_changes_no_network(self) -> None:
         # No config key sets a VM subnet (the schema does not change); lan_subnet is the one the
         # config can change, and the Vault's network stays without a forward element.
-        cfg = parse_config(dict(MINIMAL, lan_subnet="10.20.30.0/24"))
+        cfg = parse_config(dict(MINIMAL, lan_subnet="198.51.100.0/24"))
         ok, evs, _ = self.run_once(cfg)
         self.assertTrue(ok, evs)
         vault = self.box.nets[defaults.LIBVIRT_NETWORKS["vault"]]["xml"]
@@ -712,7 +712,7 @@ class NetworkTest(PhaseCase):
     def test_a_network_defined_otherwise_stops(self) -> None:
         studio = kvm.vm("studio")
         self.box.nets[studio.network] = {
-            "xml": kvm.render_network(studio).replace(studio.mac, "52:54:00:00:09:09"),
+            "xml": kvm.render_network(studio).replace(studio.mac, "00:00:5e:00:53:09"),
             "active": True,
             "autostart": True,
         }

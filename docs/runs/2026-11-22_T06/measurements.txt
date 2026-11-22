@@ -1,0 +1,73 @@
+T06: the measurements of the handoff's scope item 8 (reported, not asserted)
+
+disk, bytes:
+  available on / before the run (probe/df): 802101186560
+  available on / after (probe/df-after): 772472348672
+  probe/vm-disks-before: base allocated 3564367872
+  probe/vm-disks-before: cloud image allocated 621289472
+  probe/vm-disks-before: disk of studio allocated 259928064
+  probe/vm-disks-before: disk of vault allocated 210448384
+  probe/vm-disks: base allocated 3564367872
+  probe/vm-disks: cloud image allocated 621289472
+  probe/vm-disks: disk of studio allocated 15317897216
+  probe/vm-disks: disk of vault allocated 14779490304
+  the vault's image docling: 2217562310
+  the vault's image nginx: 26070144
+  the vault's image open-webui: 1645065090
+  the studio's image docling: 2217562310
+  the studio's image nginx: 26070144
+  the studio's image open-webui: 1645065090
+  the studio's image searxng: 103044856
+  the studio's image valkey: 24206429
+
+time, seconds (the progress events):
+  run/all, phase 07_vm_stacks: 305.6
+    step pull: 110.0
+    step carry: 121.4
+    step files: 0.8
+    step up: 66.0
+    step admin: 1.5
+    step settings: 1.7
+  run/all, phase 08_portforward: 0.5
+    step units: 0.3
+    carry docling: 62.5
+    carry nginx: 5.3
+    carry open-webui: 50.2
+    pull docling: 48.8
+    pull nginx: 3.8
+    pull open-webui: 48.5
+    pull searxng: 5.1
+    pull valkey: 2.6
+    up studio: 32.7
+    up vault: 32.5
+  run/all, its first to its last event: 321.2
+  the second invocation, its first to its last event: 20.9
+    its phase 07_vm_stacks: 4.6
+    its phase 08_portforward: 0.0
+
+memory, bytes:
+  before the run (probe/meminfo): MemAvailable 51961995264, SwapFree 8589930496
+  the studio VM, its stack idle: MemAvailable 9844072448
+    symbiont-docling-1: 1.116GiB / 11.68GiB
+    symbiont-nginx-1: 11.25MiB / 11.68GiB
+    symbiont-open-webui-1: 1.058GiB / 11.68GiB
+    symbiont-searxng-1: 103.1MiB / 11.68GiB
+    symbiont-valkey-1: 4.754MiB / 11.68GiB
+  the vault VM, its stack idle: MemAvailable 9971449856
+    symbiont-docling-1: 1.101GiB / 11.68GiB
+    symbiont-nginx-1: 12.42MiB / 11.68GiB
+    symbiont-open-webui-1: 978.2MiB / 11.68GiB
+  the host, the stacks idle: MemAvailable 50479693824, SwapFree 8589930496
+  while Docling converted in the Vault: lowest MemAvailable 9587331072, Docling's highest 1.424GiB / 11.68GiB; 189.9 s, success
+  before the known answers: 50476150784
+  after deep-moe's answer: 13081219072; pass True in 73.436 s; its instance VmRSS 72176529408
+  after fast's answer: 50777513984; pass True in 15.941 s; its instance VmRSS 276439040
+  the embed server after the chunk: status 200, its count 2383, VmRSS 1747628032
+  the rerank server after the chunk: status 200, its count 2557, VmRSS 1747300352
+    beside row t04_small_servers_mem: after one request each 1041895424 and 1014591488
+
+cell 4 (deep-moe, no device, one thread per physical core, flash attention off, depth 0):
+  cell/4 pp512: T06 33.58 ± 0.33; T05 33.53 ± 0.92; T04 34.14 ± 0.02
+  cell/4 tg128: T06 11.16 ± 0.02; T05 11.31 ± 0.01; T04 11.34 ± 0.05
+  cell/4-converting pp512: T06 33.94 ± 0.32; T05 33.53 ± 0.92; T04 34.14 ± 0.02
+  cell/4-converting tg128: T06 11.13 ± 0.08; T05 11.31 ± 0.01; T04 11.34 ± 0.05

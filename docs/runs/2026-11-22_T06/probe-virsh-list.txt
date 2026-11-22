@@ -1,0 +1,5 @@
+ Id   Name              State
+---------------------------------
+ 1    symbiont-studio   running
+ 2    symbiont-vault    running
+

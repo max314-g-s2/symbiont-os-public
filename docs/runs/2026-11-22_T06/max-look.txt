@@ -1,0 +1,6 @@
+The browser showed its own dialog for name and password.
+After it the chat page appeared, with no login form of Open WebUI.
+The question was answered.
+The browser showed its own dialog for name and password.
+After it the chat page appeared, with no login form of Open WebUI.
+The question was answered.

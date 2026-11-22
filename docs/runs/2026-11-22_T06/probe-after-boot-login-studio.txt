@@ -1,0 +1,16 @@
+{
+ "address": true,
+ "made_up_bearer": 401,
+ "made_up_bearer_and_header_on_root": 401,
+ "made_up_bearer_and_header_on_signin": 401,
+ "made_up_cookie": 401,
+ "no_credentials": 401,
+ "ok": true,
+ "role": "admin",
+ "signin": 200,
+ "signup_off": true,
+ "tether": 200,
+ "users_after": 1,
+ "users_before": 1,
+ "wrong_credentials": 401
+}

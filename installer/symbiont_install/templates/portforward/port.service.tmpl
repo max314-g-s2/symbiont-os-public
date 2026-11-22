@@ -1,0 +1,9 @@
+# Phase 08: systemd-socket-proxyd carries each connection of its socket to the {{ instance }} VM's
+# nginx (D83). It runs in the host's namespace (it must reach the bridge), as a user of its own.
+[Unit]
+Description=SymbiontOS: the {{ instance }}'s port, carried to the nginx of its VM (D83)
+
+[Service]
+ExecStart={{ proxyd }} {{ target }}
+DynamicUser=yes
+{{ sandbox }}

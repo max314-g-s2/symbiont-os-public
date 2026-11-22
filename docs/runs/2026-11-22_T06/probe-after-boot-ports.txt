@@ -1,0 +1,13 @@
+{
+ "3000": {
+  "basic_challenge": true,
+  "status": 401
+ },
+ "3001": {
+  "basic_challenge": true,
+  "status": 401
+ },
+ "5000": {
+  "connected": false
+ }
+}

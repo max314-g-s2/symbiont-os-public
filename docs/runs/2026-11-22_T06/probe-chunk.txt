@@ -1,0 +1,23 @@
+{
+ "chars": 5951,
+ "servers": {
+  "embed": {
+   "RssAnon": 1043341312,
+   "RssFile": 704286720,
+   "VmHWM": 1747628032,
+   "VmRSS": 1747628032,
+   "VmSwap": 0,
+   "prompt_tokens": 2383,
+   "status": 200
+  },
+  "rerank": {
+   "RssAnon": 1043386368,
+   "RssFile": 703913984,
+   "VmHWM": 1747300352,
+   "VmRSS": 1747300352,
+   "VmSwap": 0,
+   "prompt_tokens": 2557,
+   "status": 200
+  }
+ }
+}

@@ -1,0 +1,25 @@
+{
+ "available_on_root": 772472344576,
+ "files": {
+  "base": {
+   "allocated": 3564367872,
+   "virtual": 8589934592
+  },
+  "cloud image": {
+   "allocated": 621289472,
+   "virtual": 3758096384
+  },
+  "disk of studio": {
+   "allocated": 15317897216,
+   "virtual": 42949672960
+  },
+  "disk of vault": {
+   "allocated": 14779490304,
+   "virtual": 42949672960
+  }
+ },
+ "image_dir": {
+  "mode": "0o711",
+  "owner": "0:0"
+ }
+}
