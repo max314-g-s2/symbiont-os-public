@@ -117,3 +117,12 @@ All notable changes to SymbiontOS are recorded here. The format follows
   `docs/reference.md`, the review of the pull request and the look, the thread's own readings
   under `docs/runs/2026-11-22_T06/thread/`, and the answers, revisions and blocks as they
   were given under `docs/prompts/`.
+- Closing packet of T06, part 2 (documents only): decisions D101 (a bigger document is one
+  that does not fit the window of the chat's model beside the conversation), D102 (a slot for
+  every request at once with the model's own window each; the prompt cache in RAM off, one chat
+  model at a time and one engine for both instances stay in v0.1), D103 (the work of D93 to D97
+  as two tasks) and D104 (how the values of the first are set); the open questions O19 and O20
+  closed; the rows T06a and T06c in `docs/TASKS.md`; the handoff, the expectations and the two
+  kick-off prompts of T06a; the sizes of a pull request's review and of a closing packet in each
+  chat model's own tokens, and the thread's workspace runs of the pinned server's windows, slots
+  and 8-bit cache, as rows of `docs/reference.md` with their records.

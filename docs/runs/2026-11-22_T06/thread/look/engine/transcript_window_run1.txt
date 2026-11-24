@@ -1,0 +1,57 @@
+== g1: only the slot count explicit, the 8-bit cache: llama-server --cache-ram 0 --parallel 2 -ctk q8_0 -ctv q8_0 -fa on
+   MemAvailable before the start: 7710584 kB
+   props: total_slots 2 | n_ctx of a slot 32768
+   the log's load line: initializing, n_slots = 2, n_ctx_slot = 32768, kv_unified = 'false'
+   resident after the load: 5103220 kB
+== g2: two slots, each named with the model's own window, the 8-bit cache: llama-server --cache-ram 0 --parallel 2 --kv-unified-per-slot 32768 -ctk q8_0 -ctv q8_0 -fa on
+   MemAvailable before the start: 7552580 kB
+   props: total_slots 2 | n_ctx of a slot 32768
+   the log's load line: initializing, n_slots = 2, n_ctx_slot = 32768, kv_unified = 'false'
+   resident after the load: 5103628 kB
+== g3: one slot, no -c, the 8-bit cache: llama-server --cache-ram 0 --parallel 1 -ctk q8_0 -ctv q8_0 -fa on
+   MemAvailable before the start: 7483848 kB
+   props: total_slots 1 | n_ctx of a slot 32768
+   the log's load line: initializing, n_slots = 1, n_ctx_slot = 32768, kv_unified = 'false'
+   resident after the load: 3150820 kB
+   g2 minus g3: 1952808 kB, 1907 MiB
+== g4: one slot, 16-bit cache, no -c, a fit margin of 6000 MiB: llama-server --cache-ram 0 --parallel 1 --fit-target 6000
+   MemAvailable before the start: 7372228 kB
+   props: total_slots 1 | n_ctx of a slot 16640
+   the log's load line: initializing, n_slots = 1, n_ctx_slot = 16640, kv_unified = 'false'
+   resident after the load: 3064120 kB
+== g5: the same, the window named per slot: llama-server --cache-ram 0 --parallel 1 --kv-unified-per-slot 32768 --fit-target 6000
+   MemAvailable before the start: 7354036 kB
+   props: total_slots 1 | n_ctx of a slot 32768
+   the log's load line: initializing, n_slots = 1, n_ctx_slot = 32768, kv_unified = 'false'
+   fit: failed to fit params to free device memory: was unable to fit model into system memory by reducing context, abort
+   resident after the load: 4870772 kB
+== g6: the same, the window named by -c: llama-server --cache-ram 0 --parallel 1 -c 32768 --fit-target 6000
+   MemAvailable before the start: 7425504 kB
+   props: total_slots 1 | n_ctx of a slot 32768
+   the log's load line: initializing, n_slots = 1, n_ctx_slot = 32768, kv_unified = 'false'
+   fit: failed to fit params to free device memory: was unable to fit model into system memory by reducing context, abort
+   resident after the load: 4870712 kB
+== g7: the same, no -c, the fit switched off: llama-server --cache-ram 0 --parallel 1 --fit off --fit-target 6000
+   MemAvailable before the start: 7168944 kB
+   props: total_slots 1 | n_ctx of a slot 32768
+   the log's load line: initializing, n_slots = 1, n_ctx_slot = 32768, kv_unified = 'false'
+   resident after the load: 4870440 kB
+== r1, r2: router mode: llama-server --models-preset <file> --models-max 1, the preset:
+     version = 1
+     
+     [*]
+     cache-ram = 0
+     
+     [stand-in]
+     model = /home/claude/t06-thread/engine/Qwen3-Embedding-0.6B-Q8_0.gguf
+     device = none
+     threads = 2
+     parallel = 2
+     kv-unified-per-slot = 8192
+     cache-type-k = q8_0
+     cache-type-v = q8_0
+     flash-attn = on
+   /v1/models: status 200 | names ['stand-in']
+   a request of about 400 tokens for the model stand-in: status 200 | usage {'completion_tokens': 8, 'prompt_tokens': 342, 'total_tokens': 350, 'prompt_tokens_details': {'cached_tokens': 0}}
+   the instance's load line in the router's log: initializing, n_slots = 2, n_ctx_slot = 8192, kv_unified = 'false'
+   a request of about 9000 tokens: status 200 | None

@@ -1,0 +1,19 @@
+== r1, r2: router mode: llama-server --models-preset <file> --models-max 1, the preset:
+     version = 1
+     
+     [*]
+     cache-ram = 0
+     
+     [stand-in]
+     model = /home/claude/t06-thread/engine/Qwen3-Embedding-0.6B-Q8_0.gguf
+     device = none
+     threads = 2
+     parallel = 2
+     kv-unified-per-slot = 8192
+     cache-type-k = q8_0
+     cache-type-v = q8_0
+     flash-attn = on
+   /v1/models: status 200 | names ['stand-in']
+   a request of 20 sentences for the model stand-in: status 200 | usage {'completion_tokens': 8, 'prompt_tokens': 342, 'total_tokens': 350, 'prompt_tokens_details': {'cached_tokens': 0}}
+   the instance's load line in the router's log: initializing, n_slots = 2, n_ctx_slot = 8192, kv_unified = 'false'
+   a request of 600 sentences: status 400 after 0.0 s | request (10202 tokens) exceeds the available context size (8192 tokens), try increasing it

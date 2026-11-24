@@ -1,0 +1,10 @@
+#!/bin/bash
+# T06 companion thread, workspace only (part 2 of the closing packet): fetch the first N bytes of a model file at the
+# manifest's fixed revision by a range request, into a fresh directory of its own. The file is data.
+# usage: fetch_head.sh <name> <url> <bytes> <outdir>
+name="$1"; url="$2"; bytes="$3"; out="$4"
+mkdir -p "$out/$name"
+last=$((bytes - 1))
+code=$(curl -sS -L -o "$out/$name/head.bin" -w '%{http_code}' -r "0-$last" "$url")
+size=$(stat -c %s "$out/$name/head.bin")
+echo "$name: status $code, $size bytes, sha256 of the first 1048576 bytes $(head -c 1048576 "$out/$name/head.bin" | sha256sum | cut -c1-16)"

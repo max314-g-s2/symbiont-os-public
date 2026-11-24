@@ -1,0 +1,5 @@
+started at 2026-11-22 10:59 UTC
+== the reranker with one slot at its own window, 16-bit cache: initializing, n_slots = 1, n_ctx_slot = 40960, kv_unified = 'false'
+   status 200 {0: 0.99787, 3: 0.9944, 2: 0.81506, 1: 4e-05}
+== the reranker with one slot at its own window, 8-bit cache: initializing, n_slots = 1, n_ctx_slot = 40960, kv_unified = 'false'
+   status 200 {0: 0.99727, 3: 0.99478, 2: 0.68969, 1: 4e-05}

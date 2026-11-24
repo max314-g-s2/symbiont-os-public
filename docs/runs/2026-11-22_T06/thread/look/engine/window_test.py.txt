@@ -1,0 +1,174 @@
+#!/usr/bin/env python3
+"""T06 companion thread, workspace only (2 CPU threads, 8 GB of memory, the 0.6B embedding model of the manifest in
+place of a chat model; not the box). Part 2 of the closing packet, for the handoff of T06a.
+
+What the pinned llama-server (build 12359) does with a model's own window when the slot count is explicit, with the
+8-bit cache, with the fit of unset arguments (on by default), and in router mode with a preset. The model's own
+context length is 32768 tokens (its file's header).
+
+Predictions, written before the first run (2026-11-22; the run began at 10:07 UTC by the clock, where this line
+first said 10:40, a guess):
+  g1  only the slot count explicit (--parallel 2, no -c): the two slots divide the model's own window, n_ctx_slot
+      16384 each. 0.6 (otherwise 32768 each)
+  g2  --parallel 2 --kv-unified-per-slot 32768 with the 8-bit cache: n_ctx_slot 32768 each, and the server loads. 0.7
+  g3  --parallel 1 with the 8-bit cache, no -c: n_ctx_slot 32768, resident 3.0 to 3.2 GiB. 0.8
+      and g2 holds one more window's 8-bit cache than g3: 1904 MiB within 5 percent. 0.7
+  g4  one slot, 16-bit cache, no -c, and a fit margin of 6000 MiB (--fit-target), which leaves about 1.5 GiB where the
+      window needs 3.5: the server loads with a window below 32768 and no error. 0.6 (otherwise it does not start)
+  g5  the same with the window named per slot (--kv-unified-per-slot 32768): the server does not start. 0.6
+  g6  the same with the window named by -c 32768: the server loads at 32768. 0.7
+  g7  the same with --fit off and no -c: the server loads at 32768. 0.85
+  r1  router mode (--models-preset, --models-max 1): a section with parallel = 2, kv-unified-per-slot = 8192,
+      cache-type-k = q8_0, cache-type-v = q8_0, flash-attn = on gives an instance whose load line says n_slots = 2,
+      n_ctx_slot = 8192, kv_unified = 'false'. 0.7
+  r2  through the router a request of 9000 tokens is refused with status 400 and the slot's window in the message. 0.75
+
+The first run's transcript (transcript_window_run1.txt) calls the router's two requests "about 400 tokens" and "about
+9000 tokens"; by the server's own count they had 342 and 7822 tokens, so its second request lay under the window of
+8192 and r2 was not tried by it. The router part below sizes the refused request by units of the sentence and prints
+the count the server names; "router" as the second argument runs that part alone.
+
+usage: window_test.py <log directory> [router]"""
+import json
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.request
+
+SERVER = "/home/claude/t06-thread/engine/llama-b12359/llama-server"
+MODEL = "/home/claude/t06-thread/engine/Qwen3-Embedding-0.6B-Q8_0.gguf"
+PORT = 8094
+BASE = f"http://127.0.0.1:{PORT}"
+UNIT = "The calibration of the detector follows from the measured decay rate and the known branching ratio. "
+Q8 = ["-ctk", "q8_0", "-ctv", "q8_0", "-fa", "on"]
+
+
+def call(path, body=None, timeout=900):
+    data = None if body is None else json.dumps(body).encode()
+    req = urllib.request.Request(BASE + path, data=data, headers={"Content-Type": "application/json"}, method="POST" if data else "GET")
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return r.status, json.load(r)
+    except urllib.error.HTTPError as e:
+        try:
+            return e.code, json.load(e)
+        except Exception:
+            return e.code, {}
+    except Exception as e:
+        return 0, {"exc": repr(e)}
+
+
+def rss_kb(pid):
+    for line in open(f"/proc/{pid}/status"):
+        if line.startswith("VmRSS:"):
+            return int(line.split()[1])
+    return 0
+
+
+def mem_available_kb():
+    for line in open("/proc/meminfo"):
+        if line.startswith("MemAvailable:"):
+            return int(line.split()[1])
+    return 0
+
+
+def lines_with(log, *needles):
+    out = []
+    for line in open(log, errors="replace"):
+        if any(n in line for n in needles):
+            out.append(line.strip()[:230])
+    return out
+
+
+def start(argv, log, wait=240):
+    lf = open(log, "w")
+    p = subprocess.Popen(argv, stdout=lf, stderr=subprocess.STDOUT)
+    for _ in range(wait * 2):
+        if call("/health", timeout=5)[0] == 200:
+            return p
+        if p.poll() is not None:
+            break
+        time.sleep(0.5)
+    print(f"   the server did not come up (exit code {p.poll()}); lines of its log that name the context, the fit or an error:")
+    for line in lines_with(log, "n_ctx", "fit", " E ", "error")[-6:]:
+        print("     " + line)
+    p.kill()
+    return None
+
+
+def stop(p):
+    p.terminate()
+    try:
+        p.wait(timeout=30)
+    except subprocess.TimeoutExpired:
+        p.kill()
+
+
+def plain(title, flags, log):
+    print(f"== {title}: llama-server --cache-ram 0 {' '.join(flags)}")
+    print(f"   MemAvailable before the start: {mem_available_kb()} kB")
+    p = start([SERVER, "-m", MODEL, "--host", "127.0.0.1", "--port", str(PORT), "-t", "2", "--no-webui", "--cache-ram", "0"] + flags, log)
+    if p is None:
+        return None
+    try:
+        props = call("/props")[1]
+        print("   props: total_slots", props.get("total_slots"), "| n_ctx of a slot", (props.get("default_generation_settings") or {}).get("n_ctx"))
+        for line in lines_with(log, "n_ctx_slot"):
+            print("   the log's load line:", line.split("load_model: ")[-1])
+        for line in lines_with(log, "common_fit_params", "fit_params")[:4]:
+            print("   fit:", line.split("common_fit_params: ")[-1])
+        rss = rss_kb(p.pid)
+        print("   resident after the load:", rss, "kB")
+        return rss
+    finally:
+        stop(p)
+
+
+def router(log, preset):
+    print("== r1, r2: router mode: llama-server --models-preset <file> --models-max 1, the preset:")
+    for line in open(preset).read().splitlines():
+        print("     " + line)
+    p = start([SERVER, "--host", "127.0.0.1", "--port", str(PORT), "--no-webui", "--models-preset", preset, "--models-max", "1"], log)
+    if p is None:
+        return
+    try:
+        st, j = call("/v1/models")
+        print("   /v1/models: status", st, "| names", [m.get("id") for m in (j.get("data") or [])] if isinstance(j, dict) else None)
+        st, j = call("/v1/completions", {"model": "stand-in", "prompt": UNIT * 20, "max_tokens": 8})
+        usage = j.get("usage") if isinstance(j, dict) else None
+        print("   a request of 20 sentences for the model stand-in: status", st, "| usage", usage)
+        time.sleep(1)
+        for line in lines_with(log, "n_ctx_slot"):
+            print("   the instance's load line in the router's log:", line.split("load_model: ")[-1])
+        for line in lines_with(log, "llama_kv_cache", "KV self size", "kv_size")[:3]:
+            print("   cache line:", line[-150:])
+        t0 = time.time()
+        st, j = call("/v1/completions", {"model": "stand-in", "prompt": UNIT * 600, "max_tokens": 8})
+        print(f"   a request of 600 sentences: status {st} after {time.time() - t0:.1f} s |", ((j.get("error") or {}).get("message") if isinstance(j, dict) else None))
+    finally:
+        stop(p)
+
+
+def main():
+    d = sys.argv[1]
+    if len(sys.argv) > 2 and sys.argv[2] == "router":
+        router(f"{d}/server_router2.log", f"{d}/preset.ini")
+        return
+    plain("g1: only the slot count explicit, the 8-bit cache", ["--parallel", "2"] + Q8, f"{d}/server_g1.log")
+    g2 = plain("g2: two slots, each named with the model's own window, the 8-bit cache", ["--parallel", "2", "--kv-unified-per-slot", "32768"] + Q8, f"{d}/server_g2.log")
+    g3 = plain("g3: one slot, no -c, the 8-bit cache", ["--parallel", "1"] + Q8, f"{d}/server_g3.log")
+    if g2 and g3:
+        print(f"   g2 minus g3: {g2 - g3} kB, {(g2 - g3) / 1024:.0f} MiB")
+    plain("g4: one slot, 16-bit cache, no -c, a fit margin of 6000 MiB", ["--parallel", "1", "--fit-target", "6000"], f"{d}/server_g4.log")
+    plain("g5: the same, the window named per slot", ["--parallel", "1", "--kv-unified-per-slot", "32768", "--fit-target", "6000"], f"{d}/server_g5.log")
+    plain("g6: the same, the window named by -c", ["--parallel", "1", "-c", "32768", "--fit-target", "6000"], f"{d}/server_g6.log")
+    plain("g7: the same, no -c, the fit switched off", ["--parallel", "1", "--fit", "off", "--fit-target", "6000"], f"{d}/server_g7.log")
+    preset = f"{d}/preset.ini"
+    with open(preset, "w") as f:
+        f.write("version = 1\n\n[*]\ncache-ram = 0\n\n[stand-in]\nmodel = " + MODEL + "\ndevice = none\nthreads = 2\nparallel = 2\nkv-unified-per-slot = 8192\ncache-type-k = q8_0\ncache-type-v = q8_0\nflash-attn = on\n")
+    router(f"{d}/server_router.log", preset)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,19 @@
+the box: MemTotal 93.86 GiB; the two QEMU processes 24.82 GiB resident; the two small servers as shipped 3.25 GiB
+MemAvailable as T06 left the box (fast loaded): 47.01 GiB; with fast's 20.31 GiB given back: 67.32 GiB for one chat model
+the two small servers at their own windows with one slot each and the 8-bit cache hold 2.43 GiB more than as shipped (per further slot: embed 1.86, rerank 2.32 GiB)
+left for one chat model beside the VMs of 12 GiB and those two servers: 64.89 GiB
+  fast, 1 slot(s): 22.81 GiB (20.31 as measured at 8192, less 160 MiB, plus 1 x 2720 MiB); room by 42.08 GiB
+  fast, 2 slot(s): 25.47 GiB (20.31 as measured at 8192, less 160 MiB, plus 2 x 2720 MiB); room by 39.42 GiB
+  fast, 4 slot(s): 30.78 GiB (20.31 as measured at 8192, less 160 MiB, plus 4 x 2720 MiB); room by 34.11 GiB
+  deep, 1 slot(s): 28.20 GiB (20.20 as measured at 8192, less 512 MiB, plus 1 x 8704 MiB); room by 36.69 GiB
+  deep, 2 slot(s): 36.70 GiB (20.20 as measured at 8192, less 512 MiB, plus 2 x 8704 MiB); room by 28.19 GiB
+  deep, 4 slot(s): 53.70 GiB (20.20 as measured at 8192, less 512 MiB, plus 4 x 8704 MiB); room by 11.19 GiB
+deep-moe, by the figure the box gave with it loaded (MemAvailable 12.18 GiB at 8192 and 16 bits, beside both stacks and the small servers as shipped):
+  1 slot(s): MemAvailable would read 7.64 GiB
+  2 slot(s): MemAvailable would read 5.25 GiB
+  4 slot(s): MemAvailable would read 0.47 GiB
+deep-moe, by what is not file: the memory that cannot be given back, against the file's 59.03 GiB of pages
+  1 slot(s): 35.44 GiB not file (VMs 24.82, small servers 6.47, host 1.60, the model's cache and buffers 2.55); 58.41 GiB left for the file: short by 0.62 GiB
+  2 slot(s): 37.83 GiB not file (VMs 24.82, small servers 6.47, host 1.60, the model's cache and buffers 4.94); 56.02 GiB left for the file: short by 3.01 GiB
+  4 slot(s): 42.62 GiB not file (VMs 24.82, small servers 6.47, host 1.60, the model's cache and buffers 9.73); 51.24 GiB left for the file: short by 7.79 GiB
+each GiB taken from each of the two VMs gives 2 GiB to these sums

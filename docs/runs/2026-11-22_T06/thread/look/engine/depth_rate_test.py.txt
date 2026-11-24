@@ -1,0 +1,85 @@
+#!/usr/bin/env python3
+"""T06 companion thread, workspace only (2 CPU threads, the 0.6B embedding model of the manifest in place of a chat
+model, which has 28 layers that all attend over the whole context; not the box). Part 2 of the closing packet.
+
+Seen in the window test: through an 8-bit cache one request of 7822 tokens was read at 9.26 tokens per second, and
+the rate fell as the request went deeper (54.84 over the first 2048 tokens, 12.14 over the first 6144). This test
+reads the same request with the 16-bit cache and with the 8-bit cache, one slot, a window of 8192, on the CPU.
+
+Predictions, written before the first run (2026-11-22, the clock's time is printed by the run's first line):
+  h1  16-bit cache, flash attention on: the 7822 tokens are read in 100 to 250 s. 0.7
+  h2  16-bit cache, flash attention off: within 30 percent of h1. 0.6
+  h3  8-bit cache (flash attention on, which it needs): 700 to 950 s. 0.8
+  h4  h3 takes 3 to 9 times as long as h1. 0.7
+
+usage: depth_rate_test.py <log directory>"""
+import json
+import re
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.request
+
+SERVER = "/home/claude/t06-thread/engine/llama-b12359/llama-server"
+MODEL = "/home/claude/t06-thread/engine/Qwen3-Embedding-0.6B-Q8_0.gguf"
+PORT = 8095
+BASE = f"http://127.0.0.1:{PORT}"
+UNIT = "The calibration of the detector follows from the measured decay rate and the known branching ratio. "
+
+
+def call(path, body=None, timeout=3600):
+    data = None if body is None else json.dumps(body).encode()
+    req = urllib.request.Request(BASE + path, data=data, headers={"Content-Type": "application/json"}, method="POST" if data else "GET")
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return r.status, json.load(r)
+    except urllib.error.HTTPError as e:
+        try:
+            return e.code, json.load(e)
+        except Exception:
+            return e.code, {}
+    except Exception as e:
+        return 0, {"exc": repr(e)}
+
+
+def case(title, flags, log):
+    print(f"== {title}: llama-server --cache-ram 0 --parallel 1 -c 8192 {' '.join(flags)}", flush=True)
+    lf = open(log, "w")
+    p = subprocess.Popen([SERVER, "-m", MODEL, "--host", "127.0.0.1", "--port", str(PORT), "-t", "2", "--no-webui", "--cache-ram", "0", "--parallel", "1", "-c", "8192"] + flags,
+                         stdout=lf, stderr=subprocess.STDOUT)
+    try:
+        for _ in range(240):
+            if call("/health", timeout=5)[0] == 200:
+                break
+            time.sleep(0.5)
+        t0 = time.time()
+        st, j = call("/completion", {"prompt": UNIT * 460, "n_predict": 8, "cache_prompt": False})
+        t = (j.get("timings") or {}) if isinstance(j, dict) else {}
+        print(f"   status {st} after {time.time() - t0:.1f} s; prompt {t.get('prompt_n')} tokens read in {(t.get('prompt_ms') or 0) / 1000:.1f} s, "
+              f"{t.get('prompt_per_second') and round(t.get('prompt_per_second'), 2)} tokens per second", flush=True)
+        for line in open(log, errors="replace"):
+            m = re.search(r"prompt processing, n_tokens =\s*(\d+), progress = [\d.]+, t =\s*([\d.]+) s", line)
+            if m:
+                print(f"   the server's progress line: {m.group(1)} tokens after {m.group(2)} s", flush=True)
+        return (t.get("prompt_ms") or 0) / 1000
+    finally:
+        p.terminate()
+        try:
+            p.wait(timeout=30)
+        except subprocess.TimeoutExpired:
+            p.kill()
+
+
+def main():
+    d = sys.argv[1]
+    print("started at", time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime()), flush=True)
+    h1 = case("h1: 16-bit cache, flash attention on", ["-fa", "on"], f"{d}/server_h1.log")
+    h2 = case("h2: 16-bit cache, flash attention off", ["-fa", "off"], f"{d}/server_h2.log")
+    h3 = case("h3: 8-bit cache", ["-ctk", "q8_0", "-ctv", "q8_0", "-fa", "on"], f"{d}/server_h3.log")
+    if h1 and h2 and h3:
+        print(f"   h2 against h1: {h2 / h1:.2f}; h3 against h1: {h3 / h1:.2f}", flush=True)
+
+
+if __name__ == "__main__":
+    main()

@@ -200,3 +200,17 @@ After `box/reboot` the session stops, and Max unlocks the box from his own termi
 ## The check before the push and the push
 
 `docs/prompts/T06_prepush_check.md`.
+
+## The merge of a docs pull request
+
+Added by part 2 of the thread's closing packet. For part 1 (PR #19) the thread gave Max one line, as it stands below, with the six outputs it expects. The line merges only if the head on GitHub is the one the thread checked; on any other head it prints one line and merges nothing.
+
+```bash
+cd ~/symbiont-os && H=$(GH_PAGER=cat gh pr view 19 --json headRefOid --jq .headRefOid) && echo "head on GitHub: $H" && if [ "$H" = 606ad308e83e57f4fa65a89b31c5ad420d6cc52c ]; then GH_PAGER=cat gh pr checks 19 && GH_PAGER=cat gh pr merge 19 --squash --delete-branch && git switch main && git pull --ff-only && GIT_PAGER=cat git log --oneline -1; else echo "STOP: the head on GitHub is not the one the thread checked; nothing was merged"; fi
+```
+
+Expected, in order: the head's hash after "head on GitHub:"; "All checks were successful" with four successful; the line of the squash and merge; the line of the deleted remote branch; the pull as a fast-forward with the count of changed files; the last line with the new hash of `main` and the pull request's title.
+
+Tested before it was given, with a stand-in for `gh` in the thread's workspace: with the checked head it calls the checks, the merge, the switch and the pull in that order; with another head it prints the STOP line and calls nothing else. The real `gh pr view` could not be run there. Max's run on 2026-11-22 gave the six outputs (`docs/sync_addenda/2026-11-22_T06_max_inputs_2.md`).
+
+For part 2 the same line is given with that pull request's number and the full hash of its head, which a file inside the pull request cannot name; the thread's hand-off message carries it.

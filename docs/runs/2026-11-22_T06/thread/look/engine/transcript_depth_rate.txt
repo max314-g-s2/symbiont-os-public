@@ -1,0 +1,17 @@
+started at 2026-11-22 10:24 UTC
+== h1: 16-bit cache, flash attention on: llama-server --cache-ram 0 --parallel 1 -c 8192 -fa on
+   status 200 after 121.0 s; prompt 7822 tokens read in 118.8 s, 65.83 tokens per second
+   the server's progress line: 2048 tokens after 13.64 s
+   the server's progress line: 4096 tokens after 39.34 s
+   the server's progress line: 6144 tokens after 77.30 s
+== h2: 16-bit cache, flash attention off: llama-server --cache-ram 0 --parallel 1 -c 8192 -fa off
+   status 200 after 188.8 s; prompt 7822 tokens read in 187.8 s, 41.65 tokens per second
+   the server's progress line: 2048 tokens after 22.31 s
+   the server's progress line: 4096 tokens after 63.72 s
+   the server's progress line: 6144 tokens after 123.15 s
+== h3: 8-bit cache: llama-server --cache-ram 0 --parallel 1 -c 8192 -ctk q8_0 -ctv q8_0 -fa on
+   status 200 after 849.5 s; prompt 7822 tokens read in 846.9 s, 9.24 tokens per second
+   the server's progress line: 2048 tokens after 36.57 s
+   the server's progress line: 4096 tokens after 203.73 s
+   the server's progress line: 6144 tokens after 507.50 s
+   h2 against h1: 1.58; h3 against h1: 7.13

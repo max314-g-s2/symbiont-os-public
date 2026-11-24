@@ -1,0 +1,74 @@
+#!/usr/bin/env python3
+"""T06 companion thread, workspace only (part 2 of the closing packet): the sums over the token counts of
+count_tokens.py for two uses that D100 left unmeasured, and the bytes of context cache per token of window that
+the four headers give. Arithmetic only; every input is a line of the two transcripts named below.
+usage: python3 -I sums_tokens.py <transcript of count_tokens.py> ..."""
+import sys
+
+MODELS = ("fast", "fast-vision", "deep", "deep-moe", "embed")
+WINDOW = {"fast": 262144, "fast-vision": 262144, "deep": 262144, "deep-moe": 131072}
+counts, chars = {}, {}
+for path in sys.argv[1:]:
+    for line in open(path):
+        parts = [p.strip() for p in line.split("|")]
+        if len(parts) == 9 and parts[1].isdigit():
+            counts[parts[0]] = dict(zip(MODELS, (int(x) for x in parts[3:8])))
+            chars[parts[0]] = int(parts[2])
+
+
+def total(title, names, note):
+    print(title)
+    for n in names:
+        print("   " + n + ": " + ", ".join(f"{m} {counts[n][m]}" for m in MODELS))
+    sums = {m: sum(counts[n][m] for n in names) for m in MODELS}
+    print("   together: " + ", ".join(f"{m} {sums[m]}" for m in MODELS))
+    for m in WINDOW:
+        left = WINDOW[m] - sums[m]
+        print(f"   {m}: window {WINDOW[m]}, " + (f"{left} tokens left" if left >= 0 else f"over by {-left} tokens"))
+    print("   " + note)
+    return sums
+
+
+review = total(
+    "a review of a pull request, as the review of PR #18 had it before it (the thread's composition): the diff without the run folder, the body, the handoff, the checklist, the expectations, the status, CLAUDE.md",
+    ["pr18_diff_without_run_folder.txt", "pr18_body.txt", "main_docs_handoffs_handoff_2026-11-21_T06.md", "main_docs_qc_checklist.md",
+     "main_docs_handoffs_expectations_2026-11-21_T06.md", "main_docs_STATUS.md", "main_CLAUDE.md"],
+    "the status and the expectations are counted as they stand on main at eee905f, after the review; the run folder's 117 files are not in this sum",
+)
+total(
+    "the same review with the run folder's files in the diff",
+    ["pr18_diff_whole.txt", "pr18_body.txt", "main_docs_handoffs_handoff_2026-11-21_T06.md", "main_docs_qc_checklist.md",
+     "main_docs_handoffs_expectations_2026-11-21_T06.md", "main_docs_STATUS.md", "main_CLAUDE.md"],
+    "",
+)
+reads = total(
+    "a closing packet, what it is written from (the thread's composition, part 1 of the T06 packet): the decision log, the reference file, the status, the task board, the specification, the body of the pull request it closes, the expectations, the checklist, the handoff, CLAUDE.md",
+    ["main_docs_decision_log.md", "main_docs_reference.md", "main_docs_STATUS.md", "main_docs_TASKS.md", "main_docs_spec.md", "pr18_body.txt",
+     "main_docs_handoffs_expectations_2026-11-21_T06.md", "main_docs_qc_checklist.md", "main_docs_handoffs_handoff_2026-11-21_T06.md", "main_CLAUDE.md"],
+    "counted on main at eee905f, which already holds part 1's own additions to these files",
+)
+writes = counts["pr19_diff_without_thread_records.txt"]
+print("a closing packet, what it writes: the diff of part 1 without the thread's records: " + ", ".join(f"{m} {writes[m]}" for m in MODELS))
+for m in WINDOW:
+    both = reads[m] + writes[m]
+    print(f"   {m}: read and written together {both}, window {WINDOW[m]}: " + (f"{WINDOW[m] - both} left" if both <= WINDOW[m] else f"over by {both - WINDOW[m]}"))
+print("characters per token, the lowest of each model over these texts:")
+for m in MODELS:
+    best = min(counts, key=lambda n: chars[n] / counts[n][m])
+    print(f"   {m}: {chars[best] / counts[best][m]:.4f} on {best} ({chars[best]} characters, {counts[best][m]} tokens)")
+print("the same over the documents alone (no diff, no body of a pull request):")
+docs = [n for n in counts if n.startswith("main_")]
+for m in MODELS:
+    best = min(docs, key=lambda n: chars[n] / counts[n][m])
+    print(f"   {m}: {chars[best] / counts[best][m]:.4f} on {best} ({chars[best]} characters, {counts[best][m]} tokens)")
+print("the whole-text number of D101 by today's counts: the smallest own window, 131072 tokens (deep-moe), times deep-moe's lowest characters per token")
+m = "deep-moe"
+for label, names in (("over the documents alone", docs), ("over all of these texts", list(counts))):
+    best = min(names, key=lambda n: chars[n] / counts[n][m])
+    print(f"   {label}: {131072 * chars[best] / counts[best][m]:.0f} characters ({chars[best]} / {counts[best][m]} on {best})")
+print("bytes of context cache per token of window, from the headers (layers that attend over the whole context x KV heads x (key length + value length) x 2 bytes at 16 bits; at 8 bits 34 bytes for 32 values, 17/32 of that):")
+for name, layers, heads, kv, window in (("fast", 10, 2, 512, 262144), ("deep", 16, 4, 512, 262144), ("fast-vision", 5, 2, 1024, 262144), ("deep-moe", 18, 8, 128, 131072)):
+    b16 = layers * heads * kv * 2
+    print(f"   {name}: {layers} x {heads} x {kv} x 2 = {b16} bytes; at 8192 tokens {b16 * 8192 / 2**20:.0f} MiB; at its own window of {window}: {b16 * window / 2**20:.0f} MiB at 16 bits, {b16 * window * 17 / 32 / 2**20:.0f} MiB at 8 bits")
+print("   where the layer counts come from: fast and deep from the header's list of recurrent layers (30 of 40 and 48 of 64 are recurrent); fast-vision from its sliding-window pattern (25 of 30 layers have a sliding window of 1024 tokens; the 5 others have 2 KV heads and lengths of 512); deep-moe's header names a sliding window of 128 tokens and no pattern, so its 18 of 36 layers are taken from the buffer T02 measured at 8192 tokens, 288 MiB (docs/benchmarks/2026-11-k9.md, run/vulkan/moe/serve), not from the header")
+print("   the buffers T02 measured at 8192 tokens (the same table): fast 160 MiB, deep 512, fast-vision 160 and 900, deep-moe 288 and 36; the second buffer of fast-vision and of deep-moe belongs to the sliding-window layers and is not in these products")

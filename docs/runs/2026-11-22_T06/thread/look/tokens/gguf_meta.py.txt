@@ -1,0 +1,102 @@
+#!/usr/bin/env python3
+"""T06 companion thread, workspace only (part 2 of the closing packet): walk the metadata and the tensor list at the
+start of a GGUF file (a partial download is enough when it reaches past them) and print what bears on the window and
+on the context cache. The file is data: nothing of it is executed.
+usage: python3 -I gguf_meta.py <name> <path of the head> <size of the whole file in bytes>"""
+import struct
+import sys
+
+name, path, whole = sys.argv[1], sys.argv[2], int(sys.argv[3])
+data = open(path, "rb").read()
+pos = 0
+
+
+def take(fmt):
+    global pos
+    size = struct.calcsize(fmt)
+    if pos + size > len(data):
+        raise EOFError
+    v = struct.unpack_from(fmt, data, pos)
+    pos += size
+    return v[0]
+
+
+def string():
+    global pos
+    n = take("<Q")
+    if n > 1 << 26 or pos + n > len(data):
+        raise EOFError
+    s = data[pos : pos + n]
+    pos += n
+    return s.decode("utf-8", "replace")
+
+
+SCALAR = {0: "<B", 1: "<b", 2: "<H", 3: "<h", 4: "<I", 5: "<i", 6: "<f", 7: "<?", 10: "<Q", 11: "<q", 12: "<d"}
+
+
+def value(t):
+    if t in SCALAR:
+        return take(SCALAR[t])
+    if t == 8:
+        return string()
+    if t == 9:
+        et = take("<I")
+        n = take("<Q")
+        first = []
+        for i in range(n):
+            v = value(et)
+            if i < 3 or n <= 128:
+                first.append(v)
+        return ("array", n, first)
+    raise ValueError(f"type {t}")
+
+
+magic = data[:4]
+pos = 4
+version = take("<I")
+tensors = take("<Q")
+kvs = take("<Q")
+meta = {}
+for _ in range(kvs):
+    k = string()
+    t = take("<I")
+    meta[k] = value(t)
+end_meta = pos
+for _ in range(tensors):
+    string()
+    nd = take("<I")
+    for _ in range(nd):
+        take("<Q")
+    take("<I")
+    take("<Q")
+end_infos = pos
+arch = meta.get("general.architecture")
+print(f"{name}: magic {magic!r}, version {version}, {tensors} tensors, {kvs} metadata entries")
+print(f"  the metadata end at byte {end_meta}, the tensor list at byte {end_infos}; the whole file has {whole} bytes")
+keys = (
+    "general.architecture",
+    "general.name",
+    "general.file_type",
+    f"{arch}.context_length",
+    f"{arch}.block_count",
+    f"{arch}.embedding_length",
+    f"{arch}.attention.head_count",
+    f"{arch}.attention.head_count_kv",
+    f"{arch}.attention.key_length",
+    f"{arch}.attention.value_length",
+    f"{arch}.attention.sliding_window",
+    "tokenizer.ggml.model",
+    "tokenizer.ggml.pre",
+)
+for k in keys:
+    if k in meta:
+        v = meta[k]
+        print(f"  {k} = {v if not isinstance(v, tuple) else 'array of ' + str(v[1]) + ', first ' + str(v[2])}")
+tokens = meta.get("tokenizer.ggml.tokens")
+if tokens:
+    print(f"  tokenizer.ggml.tokens: {tokens[1]} entries")
+others = sorted(k for k in meta if k.startswith(f"{arch}.") and k not in keys)
+for k in sorted(meta):
+    if isinstance(meta[k], tuple) and meta[k][1] <= 128 and k.startswith(f"{arch}."):
+        print(f"  {k} in full ({meta[k][1]} entries): {' '.join(str(int(x)) if isinstance(x, bool) else str(x) for x in meta[k][2])}")
+print("  other entries of the architecture: " + ", ".join(f"{k.split('.', 1)[1]}={meta[k] if not isinstance(meta[k], tuple) else 'array of ' + str(meta[k][1])}" for k in others))

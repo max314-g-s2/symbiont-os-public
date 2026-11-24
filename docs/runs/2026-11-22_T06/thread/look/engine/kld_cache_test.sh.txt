@@ -1,0 +1,40 @@
+#!/bin/bash
+# T06 companion thread, workspace only (2 CPU threads; not the box). Part 2 of the closing packet, for T06a's
+# stage 1, item 7: the method of D95, point 4, tried once at the pin, on the manifest's reranker model (0.6B, the
+# one model of the lineup the workspace can hold that has an output over the vocabulary): llama-perplexity of build
+# 12359 writes the base with the 16-bit cache and compares the 8-bit cache against it, flash attention on in both,
+# on the CPU, over the first chunks of this project's decision log as it stands on main at eee905f.
+#
+# Predictions, written before the first run (the clock's time is printed by the run's first line):
+#   k1  the tool takes -ctk q8_0 -ctv q8_0 -fa on with --device none and writes and reads the base file. 0.85
+#   k0  the control, 16 bits against 16 bits in a second run: a mean KL divergence below 0.00001. 0.8
+#   k2  8 bits against 16 bits at 16 chunks of 512 tokens: a mean KL divergence between 0.0005 and 0.02. 0.5
+#       (the reranker's scores moved by 0.04 to 0.68 in the logit of their answer with the 8-bit cache,
+#       cache_small_test2.py, on documents of 1000 to 4700 tokens; the tool's own scale names 0.001355 for
+#       weights at 8 bits against 16)
+#   k3  at 2 chunks of 4096 tokens the mean is larger than at 512, 0.7; by a factor of 1.5 to 10, 0.5
+#
+# usage: kld_cache_test.sh <scratch directory for the base files> <log directory>
+B=/home/claude/t06-thread/engine/llama-b12359
+M=/home/claude/t06-thread/engine/qwen3-reranker-0.6b-q8_0.gguf
+T=/home/claude/t06-thread/packet2/texts/main_docs_decision_log.md
+S="$1"; L="$2"
+export LD_LIBRARY_PATH=$B
+echo "started at $(date -u +'%Y-%m-%d %H:%M UTC')"
+run() { # label, log, then the tool's arguments
+  label="$1"; log="$2"; shift 2
+  t0=$(date +%s)
+  "$B/llama-perplexity" -m "$M" -f "$T" --device none -t 2 -fa on "$@" > "$L/$log" 2>&1
+  code=$?
+  echo "== $label: exit code $code after $(( $(date +%s) - t0 )) s"
+  grep -E '^(Mean    KLD|Maximum KLD|99.9%   KLD|Median  KLD|Mean PPL\(Q\)|Mean PPL\(base\)|Same top p|Final estimate|RMS Δp)' "$L/$log" | sed 's/^/   /'
+}
+for c in 512:16 4096:2; do
+  ctx=${c%%:*}; chunks=${c##*:}
+  echo "-- chunks of $ctx tokens, $chunks chunks"
+  run "the base, 16-bit cache" "kld_base_$ctx.log" -c "$ctx" -b "$ctx" --chunks "$chunks" --kl-divergence-base "$S/base_$ctx.bin"
+  echo "   the base file has $(stat -c %s "$S/base_$ctx.bin" 2>/dev/null) bytes"
+  run "the control, 16 bits against the base" "kld_f16_$ctx.log" -c "$ctx" -b "$ctx" --chunks "$chunks" --kl-divergence --kl-divergence-base "$S/base_$ctx.bin"
+  run "8 bits against the base" "kld_q8_$ctx.log" -c "$ctx" -b "$ctx" --chunks "$chunks" --kl-divergence --kl-divergence-base "$S/base_$ctx.bin" -ctk q8_0 -ctv q8_0
+  rm -f "$S/base_$ctx.bin"
+done

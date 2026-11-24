@@ -1,0 +1,72 @@
+a review of a pull request, as the review of PR #18 had it before it (the thread's composition): the diff without the run folder, the body, the handoff, the checklist, the expectations, the status, CLAUDE.md
+   pr18_diff_without_run_folder.txt: fast 145167, fast-vision 158952, deep 145167, deep-moe 132412, embed 137563
+   pr18_body.txt: fast 18271, fast-vision 19942, deep 18271, deep-moe 16602, embed 18120
+   main_docs_handoffs_handoff_2026-11-21_T06.md: fast 7243, fast-vision 7471, deep 7243, deep-moe 6852, embed 7157
+   main_docs_qc_checklist.md: fast 3605, fast-vision 3716, deep 3605, deep-moe 3490, embed 3550
+   main_docs_handoffs_expectations_2026-11-21_T06.md: fast 17930, fast-vision 18587, deep 17930, deep-moe 16325, embed 17808
+   main_docs_STATUS.md: fast 5183, fast-vision 5296, deep 5183, deep-moe 4621, embed 5111
+   main_CLAUDE.md: fast 1758, fast-vision 1807, deep 1758, deep-moe 1707, embed 1718
+   together: fast 199157, fast-vision 215771, deep 199157, deep-moe 182009, embed 191027
+   fast: window 262144, 62987 tokens left
+   fast-vision: window 262144, 46373 tokens left
+   deep: window 262144, 62987 tokens left
+   deep-moe: window 131072, over by 50937 tokens
+   the status and the expectations are counted as they stand on main at eee905f, after the review; the run folder's 117 files are not in this sum
+the same review with the run folder's files in the diff
+   pr18_diff_whole.txt: fast 362148, fast-vision 384042, deep 362148, deep-moe 315023, embed 346970
+   pr18_body.txt: fast 18271, fast-vision 19942, deep 18271, deep-moe 16602, embed 18120
+   main_docs_handoffs_handoff_2026-11-21_T06.md: fast 7243, fast-vision 7471, deep 7243, deep-moe 6852, embed 7157
+   main_docs_qc_checklist.md: fast 3605, fast-vision 3716, deep 3605, deep-moe 3490, embed 3550
+   main_docs_handoffs_expectations_2026-11-21_T06.md: fast 17930, fast-vision 18587, deep 17930, deep-moe 16325, embed 17808
+   main_docs_STATUS.md: fast 5183, fast-vision 5296, deep 5183, deep-moe 4621, embed 5111
+   main_CLAUDE.md: fast 1758, fast-vision 1807, deep 1758, deep-moe 1707, embed 1718
+   together: fast 416138, fast-vision 440861, deep 416138, deep-moe 364620, embed 400434
+   fast: window 262144, over by 153994 tokens
+   fast-vision: window 262144, over by 178717 tokens
+   deep: window 262144, over by 153994 tokens
+   deep-moe: window 131072, over by 233548 tokens
+   
+a closing packet, what it is written from (the thread's composition, part 1 of the T06 packet): the decision log, the reference file, the status, the task board, the specification, the body of the pull request it closes, the expectations, the checklist, the handoff, CLAUDE.md
+   main_docs_decision_log.md: fast 98804, fast-vision 102534, deep 98804, deep-moe 89684, embed 98339
+   main_docs_reference.md: fast 44508, fast-vision 46600, deep 44508, deep-moe 38785, embed 44236
+   main_docs_STATUS.md: fast 5183, fast-vision 5296, deep 5183, deep-moe 4621, embed 5111
+   main_docs_TASKS.md: fast 6695, fast-vision 6874, deep 6695, deep-moe 6310, embed 6672
+   main_docs_spec.md: fast 11365, fast-vision 11651, deep 11365, deep-moe 10741, embed 11237
+   pr18_body.txt: fast 18271, fast-vision 19942, deep 18271, deep-moe 16602, embed 18120
+   main_docs_handoffs_expectations_2026-11-21_T06.md: fast 17930, fast-vision 18587, deep 17930, deep-moe 16325, embed 17808
+   main_docs_qc_checklist.md: fast 3605, fast-vision 3716, deep 3605, deep-moe 3490, embed 3550
+   main_docs_handoffs_handoff_2026-11-21_T06.md: fast 7243, fast-vision 7471, deep 7243, deep-moe 6852, embed 7157
+   main_CLAUDE.md: fast 1758, fast-vision 1807, deep 1758, deep-moe 1707, embed 1718
+   together: fast 215362, fast-vision 224478, deep 215362, deep-moe 195117, embed 213948
+   fast: window 262144, 46782 tokens left
+   fast-vision: window 262144, 37666 tokens left
+   deep: window 262144, 46782 tokens left
+   deep-moe: window 131072, over by 64045 tokens
+   counted on main at eee905f, which already holds part 1's own additions to these files
+a closing packet, what it writes: the diff of part 1 without the thread's records: fast 99290, fast-vision 103558, deep 99290, deep-moe 90713, embed 98052
+   fast: read and written together 314652, window 262144: over by 52508
+   fast-vision: read and written together 328036, window 262144: over by 65892
+   deep: read and written together 314652, window 262144: over by 52508
+   deep-moe: read and written together 285830, window 131072: over by 154758
+characters per token, the lowest of each model over these texts:
+   fast: 2.6097 on pr18_diff_whole.txt (945115 characters, 362148 tokens)
+   fast-vision: 2.4610 on pr18_diff_whole.txt (945115 characters, 384042 tokens)
+   deep: 2.6097 on pr18_diff_whole.txt (945115 characters, 362148 tokens)
+   deep-moe: 3.0001 on pr18_diff_whole.txt (945115 characters, 315023 tokens)
+   embed: 2.7239 on pr18_diff_whole.txt (945115 characters, 346970 tokens)
+the same over the documents alone (no diff, no body of a pull request):
+   fast: 2.7480 on main_docs_reference.md (122307 characters, 44508 tokens)
+   fast-vision: 2.6246 on main_docs_reference.md (122307 characters, 46600 tokens)
+   deep: 2.7480 on main_docs_reference.md (122307 characters, 44508 tokens)
+   deep-moe: 3.1535 on main_docs_reference.md (122307 characters, 38785 tokens)
+   embed: 2.7649 on main_docs_reference.md (122307 characters, 44236 tokens)
+the whole-text number of D101 by today's counts: the smallest own window, 131072 tokens (deep-moe), times deep-moe's lowest characters per token
+   over the documents alone: 413330 characters (122307 / 38785 on main_docs_reference.md)
+   over all of these texts: 393235 characters (945115 / 315023 on pr18_diff_whole.txt)
+bytes of context cache per token of window, from the headers (layers that attend over the whole context x KV heads x (key length + value length) x 2 bytes at 16 bits; at 8 bits 34 bytes for 32 values, 17/32 of that):
+   fast: 10 x 2 x 512 x 2 = 20480 bytes; at 8192 tokens 160 MiB; at its own window of 262144: 5120 MiB at 16 bits, 2720 MiB at 8 bits
+   deep: 16 x 4 x 512 x 2 = 65536 bytes; at 8192 tokens 512 MiB; at its own window of 262144: 16384 MiB at 16 bits, 8704 MiB at 8 bits
+   fast-vision: 5 x 2 x 1024 x 2 = 20480 bytes; at 8192 tokens 160 MiB; at its own window of 262144: 5120 MiB at 16 bits, 2720 MiB at 8 bits
+   deep-moe: 18 x 8 x 128 x 2 = 36864 bytes; at 8192 tokens 288 MiB; at its own window of 131072: 4608 MiB at 16 bits, 2448 MiB at 8 bits
+   where the layer counts come from: fast and deep from the header's list of recurrent layers (30 of 40 and 48 of 64 are recurrent); fast-vision from its sliding-window pattern (25 of 30 layers have a sliding window of 1024 tokens; the 5 others have 2 KV heads and lengths of 512); deep-moe's header names a sliding window of 128 tokens and no pattern, so its 18 of 36 layers are taken from the buffer T02 measured at 8192 tokens, 288 MiB (docs/benchmarks/2026-11-k9.md, run/vulkan/moe/serve), not from the header
+   the buffers T02 measured at 8192 tokens (the same table): fast 160 MiB, deep 512, fast-vision 160 and 900, deep-moe 288 and 36; the second buffer of fast-vision and of deep-moe belongs to the sliding-window layers and is not in these products

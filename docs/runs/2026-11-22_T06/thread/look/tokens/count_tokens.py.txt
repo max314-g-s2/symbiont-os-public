@@ -1,0 +1,42 @@
+#!/usr/bin/env python3
+"""T06 companion thread, workspace only (part 2 of the closing packet): count texts of this project in tokens, with
+the pinned build's own tool (llama-tokenize of build 12359) and each model's own vocabulary. For the four chat
+models the vocabulary is read from the head of the model file at the manifest's revision (the first 32 MiB by a
+range request, extended with a hole to the file's size, which the tool never reads when it loads a vocabulary); for
+the embedding model from the whole file. The tool adds the model's own start token where the model uses one.
+usage: python3 -I count_tokens.py <tool dir> <tokdata dir> <embedding model file> <text file>..."""
+import os
+import re
+import subprocess
+import sys
+
+tool_dir, tokdata, embed = sys.argv[1], sys.argv[2], sys.argv[3]
+texts = sys.argv[4:]
+models = [(n, os.path.join(tokdata, n, "model.gguf")) for n in ("fast", "fast-vision", "deep", "deep-moe")]
+models.append(("embed", embed))
+env = dict(os.environ, LD_LIBRARY_PATH=tool_dir)
+
+
+def count(model, text):
+    out = subprocess.run(
+        [os.path.join(tool_dir, "llama-tokenize"), "-m", model, "-f", text, "--show-count", "--ids", "--log-disable"],
+        env=env, capture_output=True, text=True, timeout=1800, check=False,
+    )
+    m = re.search(r"Total number of tokens: (\d+)", out.stdout)
+    if out.returncode != 0 or not m:
+        return None
+    return int(m.group(1))
+
+
+print("tokens by each model's own vocabulary (llama-tokenize of build 12359, commit b1b770d90)")
+print("text | bytes | characters | " + " | ".join(n for n, _ in models) + " | characters per token, lowest to highest")
+for text in texts:
+    raw = open(text, "rb").read()
+    chars = len(raw.decode("utf-8", "replace"))
+    counts = [count(m, text) for _, m in models]
+    ratios = [chars / c for c in counts if c]
+    print(
+        f"{os.path.basename(text)} | {len(raw)} | {chars} | "
+        + " | ".join("failed" if c is None else str(c) for c in counts)
+        + f" | {min(ratios):.2f} to {max(ratios):.2f}"
+    )

@@ -1,0 +1,51 @@
+started at 2026-11-23 20:29 UTC
+-- chunks of 512 tokens, 16 chunks
+== the base, 16-bit cache: exit code 0 after 62 s
+   the base file has 1237692628 bytes
+== the control, 16 bits against the base: exit code 0 after 37 s
+   Mean PPL(Q)                   :  55.821915 ±   3.162367
+   Mean PPL(base)                :  55.753850 ±   3.154663
+   Mean PPL(Q)/PPL(base)         :   1.001221 ±   0.000700
+   Mean PPL(Q)-PPL(base)         :   0.068065 ±   0.039581
+   Mean    KLD:  -0.000000 ±   0.000000
+   Maximum KLD:   0.000058
+   99.9%   KLD:   0.000044
+   Median  KLD:  -0.000000
+   RMS Δp    :  0.000 ± 0.000 %
+   Same top p: 100.000 ± 0.000 %
+== 8 bits against the base: exit code 0 after 60 s
+   Mean PPL(Q)                   :  55.775931 ±   3.157921
+   Mean PPL(base)                :  55.753850 ±   3.154663
+   Mean PPL(Q)/PPL(base)         :   1.000396 ±   0.003142
+   Mean PPL(Q)-PPL(base)         :   0.022081 ±   0.175142
+   Mean    KLD:   0.012387 ±   0.000515
+   Maximum KLD:   1.018145
+   99.9%   KLD:   0.380575
+   Median  KLD:   0.006022
+   RMS Δp    :  2.591 ± 0.168 %
+   Same top p: 93.578 ± 0.384 %
+-- chunks of 4096 tokens, 2 chunks
+== the base, 16-bit cache: exit code 0 after 78 s
+   the base file has 1241939500 bytes
+== the control, 16 bits against the base: exit code 0 after 75 s
+   Mean PPL(Q)                   :  35.629733 ±   1.991036
+   Mean PPL(base)                :  35.597635 ±   1.987346
+   Mean PPL(Q)/PPL(base)         :   1.000902 ±   0.000580
+   Mean PPL(Q)-PPL(base)         :   0.032098 ±   0.020878
+   Mean    KLD:  -0.000000 ±   0.000000
+   Maximum KLD:   0.000055
+   99.9%   KLD:   0.000048
+   Median  KLD:  -0.000000
+   RMS Δp    :  0.000 ± 0.000 %
+   Same top p: 100.000 ± 0.000 %
+== 8 bits against the base: exit code 0 after 381 s
+   Mean PPL(Q)                   :  36.183002 ±   2.029386
+   Mean PPL(base)                :  35.597635 ±   1.987346
+   Mean PPL(Q)/PPL(base)         :   1.016444 ±   0.003591
+   Mean PPL(Q)-PPL(base)         :   0.585367 ±   0.133246
+   Mean    KLD:   0.013855 ±   0.000413
+   Maximum KLD:   0.455240
+   99.9%   KLD:   0.299281
+   Median  KLD:   0.006732
+   RMS Δp    :  2.881 ± 0.132 %
+   Same top p: 93.869 ± 0.375 %

@@ -1,0 +1,18 @@
+tokens by each model's own vocabulary (llama-tokenize of build 12359, commit b1b770d90)
+text | bytes | characters | fast | fast-vision | deep | deep-moe | embed | characters per token, lowest to highest
+main_CLAUDE.md | 6807 | 6790 | 1758 | 1807 | 1758 | 1707 | 1718 | 3.76 to 3.98
+main_docs_STATUS.md | 15435 | 15431 | 5183 | 5296 | 5183 | 4621 | 5111 | 2.91 to 3.34
+main_docs_qc_checklist.md | 14426 | 14422 | 3605 | 3716 | 3605 | 3490 | 3550 | 3.88 to 4.13
+main_docs_prompts_T06_claude_code.md | 12137 | 12137 | 3277 | 3444 | 3277 | 3111 | 3242 | 3.52 to 3.90
+main_docs_prompts_T06_companion.md | 2875 | 2872 | 761 | 784 | 761 | 717 | 753 | 3.66 to 4.01
+main_docs_handoffs_handoff_2026-11-21_T06.md | 27800 | 27790 | 7243 | 7471 | 7243 | 6852 | 7157 | 3.72 to 4.06
+main_docs_spec.md | 41946 | 41925 | 11365 | 11651 | 11365 | 10741 | 11237 | 3.60 to 3.90
+main_docs_TASKS.md | 24809 | 24800 | 6695 | 6874 | 6695 | 6310 | 6672 | 3.61 to 3.93
+main_docs_reference.md | 122419 | 122307 | 44508 | 46600 | 44508 | 38785 | 44236 | 2.62 to 3.15
+main_docs_decision_log.md | 322072 | 321871 | 98804 | 102534 | 98804 | 89684 | 98339 | 3.14 to 3.59
+main_docs_handoffs_expectations_2026-11-21_T06.md | 59891 | 59876 | 17930 | 18587 | 17930 | 16325 | 17808 | 3.22 to 3.67
+pr18_body.txt | 51887 | 51875 | 18271 | 19942 | 18271 | 16602 | 18120 | 2.60 to 3.12
+pr18_diff_without_run_folder.txt | 476517 | 476498 | 145167 | 158952 | 145167 | 132412 | 137563 | 3.00 to 3.60
+pr18_diff_whole.txt | 945146 | 945115 | 362148 | 384042 | 362148 | 315023 | 346970 | 2.46 to 3.00
+pr19_diff_without_thread_records.txt | 328499 | 328424 | 99290 | 103558 | 99290 | 90713 | 98052 | 3.17 to 3.62
+pr19_diff_whole.txt | 791577 | 791495 | 272382 | 289494 | 272382 | 243381 | 266811 | 2.73 to 3.25

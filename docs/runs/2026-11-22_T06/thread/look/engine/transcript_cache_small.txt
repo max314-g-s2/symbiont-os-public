@@ -1,0 +1,11 @@
+started at 2026-11-22 10:44 UTC
+== the embedding server as shipped: initializing, n_slots = 4, n_ctx_slot = 8192, kv_unified = 'true'
+== the embedding server with one slot at the own window and the 8-bit cache: initializing, n_slots = 1, n_ctx_slot = 32768, kv_unified = 'false'
+   the chunk of 1024 tokens of cl100k_base: 1025 tokens; status 200 and 200; cosine between the two servers 0.999532
+   its first half: 514 tokens; status 200 and 200; cosine between the two servers 0.999394
+   the whole source: 4670 tokens; status 200 and 200; cosine between the two servers 0.999693
+== the reranker as shipped: initializing, n_slots = 4, n_ctx_slot = 8192, kv_unified = 'true'
+== the reranker with one slot at the own window and the 8-bit cache: initializing, n_slots = 1, n_ctx_slot = 40960, kv_unified = 'false'
+   four documents (the chunk, bread, one sentence, the whole source):
+   as shipped: status 200 {0: 0.99787, 3: 0.99451, 2: 0.8155, 1: 3e-05}
+   8-bit cache: status 200 {0: 0.99727, 3: 0.99478, 2: 0.68969, 1: 4e-05}

@@ -1,0 +1,53 @@
+#!/usr/bin/env python3
+"""T06 companion thread, workspace only (part 2 of the closing packet): what the box's records say about the memory
+at the models' own windows with the 8-bit cache, for the expectations of T06a. Arithmetic from committed
+measurements at a context of 8192 tokens and a 16-bit cache and from the files' headers; nothing here is measured at
+these windows. Every input names its row of docs/reference.md or its transcript.
+usage: python3 -I sums_t06a.py"""
+GIB = 1024**3
+MIB = 1024**2
+
+mem_total = 100777136128  # row k9_mem_total
+avail_installed = 50479693824  # row t06_host_memory: both stacks idle, fast loaded, the small servers up
+fast_drm = 20998160 * 1024  # row t04_resident_sizes: fast, DRM memory in KiB
+fast_rss = 304705536
+deep_drm = 20795592 * 1024  # row t04_resident_sizes: deep
+deep_rss = 397942784
+moe_avail_loaded = 13081219072  # row t06_deep_moe_beside_stacks: MemAvailable with deep-moe loaded
+moe_file = 63387346208  # models.json
+qemu = 13275459584 + 13369479168  # row t05_vm_memory: the two QEMU processes, resident
+small_now = 1747628032 + 1747300352  # row t06_small_servers_chunk
+# context cache, MiB: at 8192 tokens and 16 bits (docs/benchmarks/2026-11-k9.md) and at the own window and 8 bits
+# (thread/look/tokens/transcript_sums_tokens.txt)
+cache = {"fast": (160, 2720), "deep": (512, 8704), "deep-moe": (288, 2448)}
+small = {"embed": (896, 1904), "rerank": (896, 2380)}  # row small_models_kv_header; 17/32 of 3584 and 4480
+
+print("the box: MemTotal %.2f GiB; the two QEMU processes %.2f GiB resident; the two small servers as shipped %.2f GiB" % (mem_total / GIB, qemu / GIB, small_now / GIB))
+free_without_chat = avail_installed + fast_drm + fast_rss
+print("MemAvailable as T06 left the box (fast loaded): %.2f GiB; with fast's %.2f GiB given back: %.2f GiB for one chat model" % (avail_installed / GIB, (fast_drm + fast_rss) / GIB, free_without_chat / GIB))
+small_growth = sum(new - old for old, new in small.values()) * MIB
+print("the two small servers at their own windows with one slot each and the 8-bit cache hold %.2f GiB more than as shipped (per further slot: embed %.2f, rerank %.2f GiB)" % (small_growth / GIB, 1904 * MIB / GIB, 2380 * MIB / GIB))
+left = free_without_chat - small_growth
+print("left for one chat model beside the VMs of 12 GiB and those two servers: %.2f GiB" % (left / GIB))
+for name, use in (("fast", fast_drm + fast_rss), ("deep", deep_drm + deep_rss)):
+    old, new = cache[name]
+    for k in (1, 2, 4):
+        need = use - old * MIB + k * new * MIB
+        print("  %s, %d slot(s): %.2f GiB (%.2f as measured at 8192, less %d MiB, plus %d x %d MiB); %s by %.2f GiB" % (
+            name, k, need / GIB, use / GIB, old, k, new, "room" if need <= left else "short", abs(left - need) / GIB))
+old, new = cache["deep-moe"]
+print("deep-moe, by the figure the box gave with it loaded (MemAvailable %.2f GiB at 8192 and 16 bits, beside both stacks and the small servers as shipped):" % (moe_avail_loaded / GIB))
+for k in (1, 2, 4):
+    after = moe_avail_loaded - (k * new - old) * MIB - small_growth
+    print("  %d slot(s): MemAvailable would read %.2f GiB" % (k, after / GIB))
+print("deep-moe, by what is not file: the memory that cannot be given back, against the file's %.2f GiB of pages" % (moe_file / GIB))
+host_own = 1.6 * GIB  # row k9_mem_total: 1.2 to 1.6 GiB in use before a serve; the upper end
+embed_one = 3150820 * 1024  # thread/look/engine/transcript_window_run1.txt, g3: the embedding server, one slot, 8 bits
+rerank_one = embed_one + (2380 - 1904) * MIB
+for k in (1, 2, 4):
+    anon = qemu + embed_one + rerank_one + host_own + (k * new + 36 + 131) * MIB
+    room = mem_total - anon
+    print("  %d slot(s): %.2f GiB not file (VMs %.2f, small servers %.2f, host %.2f, the model's cache and buffers %.2f); %.2f GiB left for the file: %s by %.2f GiB" % (
+        k, anon / GIB, qemu / GIB, (embed_one + rerank_one) / GIB, host_own / GIB, (k * new + 36 + 131) * MIB / GIB, room / GIB,
+        "it fits" if room >= moe_file else "short", abs(room - moe_file) / GIB))
+print("each GiB taken from each of the two VMs gives 2 GiB to these sums")

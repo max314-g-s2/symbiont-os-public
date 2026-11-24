@@ -1,0 +1,72 @@
+the heads of the four chat model files at the manifest's revisions: the first 33554432 bytes of each by a range request (status 206 each; the sha256 of the first 1048576 bytes begins 333a6dced953cd31 for fast, cb926994679c4f50 for fast-vision, dd468239ae9a625f for deep, bb0642a304940d5f for deep-moe, the values of docs/sync_addenda/2026-11-22_T06_quick_add.md)
+fast: magic b'GGUF', version 3, 733 tensors, 47 metadata entries
+  the metadata end at byte 10943062, the tensor list at byte 10989318; the whole file has 20542732576 bytes
+  general.architecture = qwen35moe
+  general.name = Qwen3.6-35B-A3B
+  general.file_type = 15
+  qwen35moe.context_length = 262144
+  qwen35moe.block_count = 40
+  qwen35moe.embedding_length = 2048
+  qwen35moe.attention.head_count = 16
+  qwen35moe.attention.head_count_kv = 2
+  qwen35moe.attention.key_length = 256
+  qwen35moe.attention.value_length = 256
+  tokenizer.ggml.model = gpt2
+  tokenizer.ggml.pre = qwen35
+  tokenizer.ggml.tokens: 248320 entries
+  qwen35moe.attention.recurrent_layers in full (40 entries): 1 1 1 0 1 1 1 0 1 1 1 0 1 1 1 0 1 1 1 0 1 1 1 0 1 1 1 0 1 1 1 0 1 1 1 0 1 1 1 0
+  qwen35moe.rope.dimension_sections in full (4 entries): 11 11 10 0
+  other entries of the architecture: attention.layer_norm_rms_epsilon=9.999999974752427e-07, attention.recurrent_layers=array of 40, expert_count=256, expert_feed_forward_length=512, expert_shared_feed_forward_length=512, expert_used_count=8, full_attention_interval=4, rope.dimension_count=64, rope.dimension_sections=array of 4, rope.freq_base=10000000.0, ssm.conv_kernel=4, ssm.group_count=16, ssm.inner_size=4096, ssm.state_size=128, ssm.time_step_rank=32
+fast-vision: magic b'GGUF', version 3, 658 tensors, 52 metadata entries
+  the metadata end at byte 15783620, the tensor list at byte 15823937; the whole file has 14618145824 bytes
+  general.architecture = gemma4
+  general.name = gemma-4-26B-A4B-it
+  general.file_type = 2
+  gemma4.context_length = 262144
+  gemma4.block_count = 30
+  gemma4.embedding_length = 2816
+  gemma4.attention.head_count = 16
+  gemma4.attention.head_count_kv = array of 30, first [8, 8, 8, 8, 8, 2, 8, 8, 8, 8, 8, 2, 8, 8, 8, 8, 8, 2, 8, 8, 8, 8, 8, 2, 8, 8, 8, 8, 8, 2]
+  gemma4.attention.key_length = 512
+  gemma4.attention.value_length = 512
+  gemma4.attention.sliding_window = 1024
+  tokenizer.ggml.model = gemma4
+  tokenizer.ggml.tokens: 262144 entries
+  gemma4.attention.head_count_kv in full (30 entries): 8 8 8 8 8 2 8 8 8 8 8 2 8 8 8 8 8 2 8 8 8 8 8 2 8 8 8 8 8 2
+  gemma4.attention.sliding_window_pattern in full (30 entries): 1 1 1 1 1 0 1 1 1 1 1 0 1 1 1 1 1 0 1 1 1 1 1 0 1 1 1 1 1 0
+  other entries of the architecture: attention.key_length_swa=256, attention.layer_norm_rms_epsilon=9.999999974752427e-07, attention.shared_kv_layers=0, attention.sliding_window_pattern=array of 30, attention.value_length_swa=256, embedding_length_per_layer_input=0, expert_count=128, expert_feed_forward_length=704, expert_used_count=8, feed_forward_length=2112, final_logit_softcapping=30.0, rope.dimension_count=512, rope.dimension_count_swa=256, rope.freq_base=1000000.0, rope.freq_base_swa=10000.0
+deep: magic b'GGUF', version 3, 851 tensors, 43 metadata entries
+  the metadata end at byte 10943957, the tensor list at byte 10994287; the whole file has 19403684480 bytes
+  general.architecture = qwen35
+  general.name = Qwen3.8-27B
+  general.file_type = 15
+  qwen35.context_length = 262144
+  qwen35.block_count = 64
+  qwen35.embedding_length = 5120
+  qwen35.attention.head_count = 24
+  qwen35.attention.head_count_kv = 4
+  qwen35.attention.key_length = 256
+  qwen35.attention.value_length = 256
+  tokenizer.ggml.model = gpt2
+  tokenizer.ggml.pre = qwen35
+  tokenizer.ggml.tokens: 248320 entries
+  qwen35.attention.recurrent_layers in full (64 entries): 1 1 1 0 1 1 1 0 1 1 1 0 1 1 1 0 1 1 1 0 1 1 1 0 1 1 1 0 1 1 1 0 1 1 1 0 1 1 1 0 1 1 1 0 1 1 1 0 1 1 1 0 1 1 1 0 1 1 1 0 1 1 1 0
+  qwen35.rope.dimension_sections in full (4 entries): 11 11 10 0
+  other entries of the architecture: attention.layer_norm_rms_epsilon=9.999999974752427e-07, attention.recurrent_layers=array of 64, feed_forward_length=17408, full_attention_interval=4, rope.dimension_count=64, rope.dimension_sections=array of 4, rope.freq_base=10000000.0, ssm.conv_kernel=4, ssm.group_count=16, ssm.inner_size=6144, ssm.state_size=128, ssm.time_step_rank=48
+deep-moe: magic b'GGUF', version 3, 687 tensors, 36 metadata entries
+  the metadata end at byte 12980359, the tensor list at byte 13022233; the whole file has 63387346208 bytes
+  general.architecture = gpt-oss
+  general.name = gpt-oss-120b
+  general.file_type = 38
+  gpt-oss.context_length = 131072
+  gpt-oss.block_count = 36
+  gpt-oss.embedding_length = 2880
+  gpt-oss.attention.head_count = 64
+  gpt-oss.attention.head_count_kv = 8
+  gpt-oss.attention.key_length = 64
+  gpt-oss.attention.value_length = 64
+  gpt-oss.attention.sliding_window = 128
+  tokenizer.ggml.model = gpt2
+  tokenizer.ggml.pre = gpt-4o
+  tokenizer.ggml.tokens: 201088 entries
+  other entries of the architecture: attention.layer_norm_rms_epsilon=9.999999747378752e-06, expert_count=128, expert_feed_forward_length=2880, expert_used_count=4, feed_forward_length=2880, rope.freq_base=150000.0, rope.scaling.factor=32.0, rope.scaling.original_context_length=4096, rope.scaling.type=yarn, rope.scaling.yarn_beta_fast=32.0, rope.scaling.yarn_beta_slow=1.0

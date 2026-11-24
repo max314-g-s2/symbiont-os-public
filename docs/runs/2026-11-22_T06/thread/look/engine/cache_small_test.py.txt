@@ -1,0 +1,110 @@
+#!/usr/bin/env python3
+"""T06 companion thread, workspace only (2 CPU threads; not the box). Part 2 of the closing packet, for T06a's
+stage 1, item 6: what the 8-bit cache at the model's own window does to the embedding server's vectors and to the
+reranker's scores, against the same server as its unit starts it today (a context of 8192 tokens, the 16-bit cache,
+the server's own slot count). The inputs are the chunk and the source of the D85 run (engine/d85.sh).
+
+Predictions, written before the first run (the clock's time is printed by the run's first line):
+  s1  the embedding's vectors agree to a cosine of 0.999 or more on each of the three inputs. 0.7
+  s2  the reranker's four scores agree to two decimals. 0.7
+  s3  the source twice (9340 tokens), refused today by the context of 8192, passes at the own window. 0.9
+      (not run here for its time on two threads: by the depth test about a quarter of an hour; T06a runs it)
+
+usage: cache_small_test.py <log directory>"""
+import json
+import math
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.request
+
+E = "/home/claude/t06-thread/engine"
+SERVER = E + "/llama-b12359/llama-server"
+KEYFILE = E + "/keyfile"
+KEY = "example-not-a-secret"
+Q8 = ["--parallel", "1", "-ctk", "q8_0", "-ctv", "q8_0", "-fa", "on"]
+
+
+def post(port, path, body, timeout=3600):
+    req = urllib.request.Request(f"http://127.0.0.1:{port}{path}", data=json.dumps(body).encode(), headers={"Authorization": "Bearer " + KEY, "Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return r.status, json.load(r)
+    except urllib.error.HTTPError as e:
+        try:
+            return e.code, json.load(e)
+        except Exception:
+            return e.code, {}
+    except Exception as e:
+        return 0, {"exc": repr(e)}
+
+
+def health(port):
+    try:
+        with urllib.request.urlopen(f"http://127.0.0.1:{port}/health", timeout=5) as r:
+            return r.status == 200
+    except Exception:
+        return False
+
+
+def start(model, flag, port, extra, log):
+    argv = [SERVER, "--host", "127.0.0.1", "--port", str(port), "--api-key-file", KEYFILE, "-m", model, flag, "--device", "none", "--cache-ram", "0", "--no-webui", "-t", "2"] + extra
+    p = subprocess.Popen(argv, stdout=open(log, "w"), stderr=subprocess.STDOUT)
+    for _ in range(480):
+        if health(port):
+            break
+        time.sleep(0.5)
+    line = next((l.strip().split("load_model: ")[-1] for l in open(log, errors="replace") if "n_ctx_slot" in l), "(no load line)")
+    return p, line
+
+
+def stop(p):
+    p.terminate()
+    try:
+        p.wait(timeout=30)
+    except subprocess.TimeoutExpired:
+        p.kill()
+
+
+def cos(a, b):
+    return sum(x * y for x, y in zip(a, b)) / math.sqrt(sum(x * x for x in a) * sum(y * y for y in b))
+
+
+def main():
+    d = sys.argv[1]
+    print("started at", time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime()), flush=True)
+    chunk, source = open(E + "/chunk_1024.txt").read(), open(E + "/latex_source.txt").read()
+    model = E + "/Qwen3-Embedding-0.6B-Q8_0.gguf"
+    a, la = start(model, "--embedding", 18092, ["-c", "8192"], f"{d}/server_s_embed_shipped.log")
+    b, lb = start(model, "--embedding", 18093, Q8, f"{d}/server_s_embed_q8.log")
+    print("== the embedding server as shipped:", la, flush=True)
+    print("== the embedding server with one slot at the own window and the 8-bit cache:", lb, flush=True)
+    try:
+        for label, text in (("the chunk of 1024 tokens of cl100k_base", chunk), ("its first half", chunk[: len(chunk) // 2]), ("the whole source", source)):
+            (sa, da), (sb, db) = post(18092, "/v1/embeddings", {"input": text, "model": "embed"}), post(18093, "/v1/embeddings", {"input": text, "model": "embed"})
+            if sa == 200 and sb == 200:
+                print(f"   {label}: {da['usage']['prompt_tokens']} tokens; status {sa} and {sb}; cosine between the two servers {cos(da['data'][0]['embedding'], db['data'][0]['embedding']):.6f}", flush=True)
+            else:
+                print(f"   {label}: status {sa} and {sb}", flush=True)
+    finally:
+        stop(a)
+        stop(b)
+    model = E + "/qwen3-reranker-0.6b-q8_0.gguf"
+    a, la = start(model, "--rerank", 18092, ["-c", "8192"], f"{d}/server_s_rerank_shipped.log")
+    b, lb = start(model, "--rerank", 18093, Q8, f"{d}/server_s_rerank_q8.log")
+    print("== the reranker as shipped:", la, flush=True)
+    print("== the reranker with one slot at the own window and the 8-bit cache:", lb, flush=True)
+    try:
+        body = {"model": "rerank", "query": "What is the partition function of the harmonic oscillator?", "documents": [chunk, "A recipe for bread: flour, water, salt and yeast.", "The harmonic oscillator has equally spaced levels.", source]}
+        print("   four documents (the chunk, bread, one sentence, the whole source):", flush=True)
+        for label, port in (("as shipped", 18092), ("8-bit cache", 18093)):
+            s, j = post(port, "/v1/rerank", body)
+            print(f"   {label}: status {s}", {r["index"]: round(r["relevance_score"], 5) for r in j.get("results", [])} if s == 200 else str(j)[:160], flush=True)
+    finally:
+        stop(a)
+        stop(b)
+
+
+if __name__ == "__main__":
+    main()

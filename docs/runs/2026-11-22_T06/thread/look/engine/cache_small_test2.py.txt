@@ -1,0 +1,37 @@
+#!/usr/bin/env python3
+"""T06 companion thread, workspace only (2 CPU threads; not the box). A second run to cache_small_test.py: its
+reranker gave one of four scores as 0.68969 with the 8-bit cache where the server as shipped gives 0.8155. The two
+servers there differ in three things at once (the cache's type, the window, the slot count). This run changes one:
+the reranker with one slot at its own window, once with the 16-bit and once with the 8-bit cache, flash attention on
+in both.
+
+Prediction, written before the run (the clock's time is printed by the run's first line):
+  s4  with the 16-bit cache at the own window and one slot the four scores equal the shipped server's
+      (0.99787, 3e-05, 0.8155, 0.99451 for the documents 0 to 3) to three decimals, so the shift is the cache's. 0.8
+
+usage: cache_small_test2.py <log directory>"""
+import sys
+import time
+
+sys.path.insert(0, "/home/claude/t06-thread/packet2/engine")
+import cache_small_test as base
+
+
+def main():
+    d = sys.argv[1]
+    print("started at", time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime()), flush=True)
+    chunk, source = open(base.E + "/chunk_1024.txt").read(), open(base.E + "/latex_source.txt").read()
+    model = base.E + "/qwen3-reranker-0.6b-q8_0.gguf"
+    body = {"model": "rerank", "query": "What is the partition function of the harmonic oscillator?", "documents": [chunk, "A recipe for bread: flour, water, salt and yeast.", "The harmonic oscillator has equally spaced levels.", source]}
+    for label, extra, log in (("16-bit cache", ["--parallel", "1", "-fa", "on"], "server_s4_rerank_f16.log"), ("8-bit cache", base.Q8, "server_s4_rerank_q8.log")):
+        p, line = base.start(model, "--rerank", 18094, extra, f"{d}/{log}")
+        try:
+            print(f"== the reranker with one slot at its own window, {label}:", line, flush=True)
+            s, j = base.post(18094, "/v1/rerank", body)
+            print(f"   status {s}", {r["index"]: round(r["relevance_score"], 5) for r in j.get("results", [])} if s == 200 else str(j)[:160], flush=True)
+        finally:
+            base.stop(p)
+
+
+if __name__ == "__main__":
+    main()
