@@ -2,7 +2,10 @@
 
 The manifest is frozen (D51): this module reads it and never writes it. Each entry names its file,
 its url at a fixed revision, its sha256 and size in bytes, its ``use`` and, per backend, whether
-it runs on the GPU or the CPU (``device``, D50).
+it runs on the GPU or the CPU (``device``, D50). The memory fields (D104, D112; the T06a plan's
+4.4 and R27): ``min_ram`` (B), ``window_ram`` (R), ``checkpoint_ram`` (C, chat entries only) and
+``min_vram``; null where nothing was measured, and a selected entry with a null field of the sum
+stops phase 05 before any load (``memory.null_fields``).
 
 - :func:`select`: an empty selection is the default lineup, every entry whose ``use`` is not
   ``optional``; a selection that names entries is exactly those, each once, in manifest order
@@ -35,6 +38,7 @@ ROLE_OF_USE = {
     "reranker": "rerank",
 }
 PLACES = ("gpu", "cpu")
+MEMORY_FIELDS = ("min_ram", "min_vram", "window_ram", "checkpoint_ram")
 
 
 class ManifestError(ValueError):
@@ -53,6 +57,8 @@ class Entry:
     use: str
     licence: str
     device: dict[str, str] = field(default_factory=dict, hash=False)
+    window_ram: int | None = None
+    checkpoint_ram: int | None = None
 
     @property
     def role(self) -> str:
@@ -73,9 +79,17 @@ def _entry(raw: Any) -> Entry:
             use=raw["use"],
             licence=raw["licence"],
             device=dict(raw["device"]),
+            window_ram=raw["window_ram"],
+            checkpoint_ram=raw["checkpoint_ram"],
         )
     except (KeyError, TypeError, ValueError) as exc:
         raise ManifestError(f"a manifest entry lacks a field or has the wrong type: {exc}") from exc
+    for name in MEMORY_FIELDS:
+        value = getattr(entry, name)
+        if value is not None and (
+            isinstance(value, bool) or not isinstance(value, int) or value < 0
+        ):
+            raise ManifestError(f"entry {entry.name!r}: {name} must be null or a count of bytes")
     if entry.use not in ROLE_OF_USE:
         raise ManifestError(f"entry {entry.name!r}: unknown use {entry.use!r}")
     if any(place not in PLACES for place in entry.device.values()):

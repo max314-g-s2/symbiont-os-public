@@ -1,0 +1,444 @@
+{
+ "before": {
+  "MemAvailable": 72666537984,
+  "MemTotal": 100777140224,
+  "Shmem": 91164672,
+  "SwapFree": 6385057792,
+  "SwapTotal": 8589930496
+ },
+ "bound": 72666537984,
+ "cache": "f16",
+ "depth": {
+  "answer": "Intel archived IPEX\u2011LLM on\u202f2026\u201101\u201128.",
+  "finish_reason": "stop",
+  "first_tokens": {
+   "asked": 16384,
+   "characters": 61920,
+   "of": 96680
+  },
+  "fit": {
+   "misfit_max_s": 0.401,
+   "misfit_rms_s": 0.214,
+   "seconds_at_0": 53.1073,
+   "seconds_per_token_of_depth": 0.0023853236607142858,
+   "size": 2048,
+   "stretches": 6
+  },
+  "instance_after": {
+   "RssAnon": 66037837824,
+   "RssFile": 5829332992,
+   "RssShmem": 0,
+   "VmHWM": 72497381376,
+   "VmLck": 0,
+   "VmRSS": 71867170816,
+   "VmSwap": 0,
+   "drm_resident": 0,
+   "drm_total": 0
+  },
+  "instance_before": {
+   "RssAnon": 65907412992,
+   "RssFile": 6338416640,
+   "RssShmem": 0,
+   "VmHWM": 72497381376,
+   "VmLck": 0,
+   "VmRSS": 72245829632,
+   "VmSwap": 0,
+   "drm_resident": 0,
+   "drm_total": 0
+  },
+  "pass": true,
+  "positions": [
+   {
+    "logprob": 0.0,
+    "token": "<|channel|>",
+    "top": [
+     [
+      "<|channel|>",
+      0.0
+     ]
+    ]
+   },
+   {
+    "logprob": 0.0,
+    "token": "analysis",
+    "top": [
+     [
+      "analysis",
+      0.0
+     ]
+    ]
+   },
+   {
+    "logprob": -1.1920928955078125e-07,
+    "token": "<|message|>",
+    "top": [
+     [
+      "<|message|>",
+      -1.1920928955078125e-07
+     ]
+    ]
+   },
+   {
+    "logprob": -26.179750442504883,
+    "token": "<|end|>",
+    "top": [
+     [
+      "We",
+      -0.14983482658863068
+     ]
+    ]
+   },
+   {
+    "logprob": 0.0,
+    "token": "<|start|>",
+    "top": [
+     [
+      "<|start|>",
+      0.0
+     ]
+    ]
+   },
+   {
+    "logprob": 0.0,
+    "token": "assistant",
+    "top": [
+     [
+      "assistant",
+      0.0
+     ]
+    ]
+   },
+   {
+    "logprob": 0.0,
+    "token": "<|channel|>",
+    "top": [
+     [
+      "<|channel|>",
+      0.0
+     ]
+    ]
+   },
+   {
+    "logprob": 0.0,
+    "token": "final",
+    "top": [
+     [
+      "final",
+      0.0
+     ]
+    ]
+   },
+   {
+    "logprob": 0.0,
+    "token": "<|message|>",
+    "top": [
+     [
+      "<|message|>",
+      0.0
+     ]
+    ]
+   },
+   {
+    "logprob": -0.36901476979255676,
+    "token": "Intel",
+    "top": [
+     [
+      "Intel",
+      -0.36901476979255676
+     ]
+    ]
+   },
+   {
+    "logprob": -5.722209607483819e-05,
+    "token": " archived",
+    "top": [
+     [
+      " archived",
+      -5.722209607483819e-05
+     ]
+    ]
+   },
+   {
+    "logprob": -3.528657180140726e-05,
+    "token": " I",
+    "top": [
+     [
+      " I",
+      -3.528657180140726e-05
+     ]
+    ]
+   },
+   {
+    "logprob": 0.0,
+    "token": "PEX",
+    "top": [
+     [
+      "PEX",
+      0.0
+     ]
+    ]
+   },
+   {
+    "logprob": -0.0592690110206604,
+    "token": "\u2011",
+    "top": [
+     [
+      "\u2011",
+      -0.0592690110206604
+     ]
+    ]
+   },
+   {
+    "logprob": 0.0,
+    "token": "LL",
+    "top": [
+     [
+      "LL",
+      0.0
+     ]
+    ]
+   },
+   {
+    "logprob": 0.0,
+    "token": "M",
+    "top": [
+     [
+      "M",
+      0.0
+     ]
+    ]
+   },
+   {
+    "logprob": -6.7949526965094265e-06,
+    "token": " on",
+    "top": [
+     [
+      " on",
+      -6.7949526965094265e-06
+     ]
+    ]
+   },
+   {
+    "logprob": -0.5797045230865479,
+    "token": "\u202f",
+    "top": [
+     [
+      "\u202f",
+      -0.5797045230865479
+     ]
+    ]
+   },
+   {
+    "logprob": 0.0,
+    "token": "202",
+    "top": [
+     [
+      "202",
+      0.0
+     ]
+    ]
+   },
+   {
+    "logprob": -2.3841860752327193e-07,
+    "token": "6",
+    "top": [
+     [
+      "6",
+      -2.3841860752327193e-07
+     ]
+    ]
+   },
+   {
+    "logprob": -7.74863383412594e-06,
+    "token": "\u2011",
+    "top": [
+     [
+      "\u2011",
+      -7.74863383412594e-06
+     ]
+    ]
+   },
+   {
+    "logprob": 0.0,
+    "token": "01",
+    "top": [
+     [
+      "01",
+      0.0
+     ]
+    ]
+   },
+   {
+    "logprob": 0.0,
+    "token": "\u2011",
+    "top": [
+     [
+      "\u2011",
+      0.0
+     ]
+    ]
+   },
+   {
+    "logprob": 0.0,
+    "token": "28",
+    "top": [
+     [
+      "28",
+      0.0
+     ]
+    ]
+   },
+   {
+    "logprob": -2.622607780722319e-06,
+    "token": ".",
+    "top": [
+     [
+      ".",
+      -2.622607780722319e-06
+     ]
+    ]
+   },
+   {
+    "logprob": -2.3841860752327193e-07,
+    "token": "",
+    "top": [
+     [
+      "",
+      -2.3841860752327193e-07
+     ]
+    ]
+   }
+  ],
+  "progress": [
+   [
+    "2109",
+    "0.13"
+   ],
+   [
+    "4157",
+    "0.25"
+   ],
+   [
+    "6205",
+    "0.38"
+   ],
+   [
+    "8253",
+    "0.50"
+   ],
+   [
+    "10301",
+    "0.62"
+   ],
+   [
+    "12349",
+    "0.75"
+   ],
+   [
+    "14397",
+    "0.87"
+   ],
+   [
+    "15966",
+    "0.97"
+   ],
+   [
+    "16478",
+    "1.00"
+   ]
+  ],
+  "progress_lines": [
+   "2.11.959.929 I slot print_timing: id  0 | task 0 | prompt processing, n_tokens =   2109, progress = 0.13, t =  57.56 s / 36.64 tokens per second",
+   "3.12.604.112 I slot print_timing: id  0 | task 0 | prompt processing, n_tokens =   4157, progress = 0.25, t = 118.21 s / 35.17 tokens per second",
+   "4.17.919.030 I slot print_timing: id  0 | task 0 | prompt processing, n_tokens =   6205, progress = 0.38, t = 183.52 s / 33.81 tokens per second",
+   "5.28.416.249 I slot print_timing: id  0 | task 0 | prompt processing, n_tokens =   8253, progress = 0.50, t = 254.02 s / 32.49 tokens per second",
+   "6.43.767.973 I slot print_timing: id  0 | task 0 | prompt processing, n_tokens =  10301, progress = 0.62, t = 329.37 s / 31.27 tokens per second",
+   "8.03.491.266 I slot print_timing: id  0 | task 0 | prompt processing, n_tokens =  12349, progress = 0.75, t = 409.09 s / 30.19 tokens per second",
+   "9.28.716.409 I slot print_timing: id  0 | task 0 | prompt processing, n_tokens =  14397, progress = 0.87, t = 494.32 s / 29.12 tokens per second",
+   "10.41.855.801 I slot print_timing: id  0 | task 0 | prompt processing, n_tokens =  15966, progress = 0.97, t = 567.46 s / 28.14 tokens per second",
+   "11.04.818.881 I slot print_timing: id  0 | task 0 | prompt processing, n_tokens =  16478, progress = 1.00, t = 590.42 s / 27.91 tokens per second"
+  ],
+  "seconds": 597.989,
+  "status": 200,
+  "timings": {
+   "cache_n": 0,
+   "predicted_ms": 6662.623,
+   "predicted_n": 26,
+   "predicted_per_second": 3.7522759429732107,
+   "predicted_per_token_ms": 266.50491999999997,
+   "prompt_ms": 591269.444,
+   "prompt_n": 16482,
+   "prompt_per_second": 27.87561604485687,
+   "prompt_per_token_ms": 35.87364664482466
+  },
+  "usage": {
+   "completion_tokens": 26,
+   "prompt_tokens": 16482,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "total_tokens": 16508
+  },
+  "why": "date True"
+ },
+ "device_line": null,
+ "exit": 0,
+ "file_size": 63387346208,
+ "flash_attn": "on",
+ "group": {
+  "memory.current": 72582889472,
+  "memory.events": {
+   "high": "0",
+   "low": "0",
+   "max": "14879",
+   "oom": "0",
+   "oom_group_kill": "0",
+   "oom_kill": "0",
+   "sock_throttled": "45"
+  },
+  "memory.peak": 72666537984,
+  "memory.stat": {
+   "anon": 65887158272,
+   "file": 6419083264
+  }
+ },
+ "instance": {
+  "RssAnon": 65887158272,
+  "RssFile": 6337912832,
+  "RssShmem": 0,
+  "VmHWM": 72497381376,
+  "VmLck": 0,
+  "VmRSS": 72225071104,
+  "VmSwap": 0,
+  "drm_resident": 0,
+  "drm_total": 0
+ },
+ "key_check": {
+  "pass": true,
+  "with_the_key": 200,
+  "without_the_key": 401
+ },
+ "load_line": {
+  "slots": 1,
+  "unified": false,
+  "window": 131072
+ },
+ "load_seconds": 73.8,
+ "loaded": true,
+ "model": "deep-moe",
+ "need": 65887158272,
+ "place": "cpu",
+ "predicted_need": 65907224576,
+ "slots": 1,
+ "started": true,
+ "unit_pid": 261745,
+ "unit_started_exit": 0,
+ "window": 131072,
+ "with_it": {
+  "MemAvailable": 6760910848,
+  "MemTotal": 100777140224,
+  "Shmem": 90882048,
+  "SwapFree": 6351192064,
+  "SwapTotal": 8589930496
+ }
+}

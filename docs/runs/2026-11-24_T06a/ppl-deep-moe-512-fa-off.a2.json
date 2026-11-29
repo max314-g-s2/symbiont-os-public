@@ -1,0 +1,39 @@
+{
+ "base_file": {
+  "size": 1640943508
+ },
+ "bound": 72900194304,
+ "cache": "f16",
+ "chunk": 512,
+ "compare": true,
+ "exit": 0,
+ "final": [],
+ "flash_attn": "off",
+ "group": {
+  "absent": [
+   "memory.peak",
+   "memory.current",
+   "memory.events",
+   "memory.stat"
+  ]
+ },
+ "lines": [
+  "Mean PPL(Q)                   :  58.830694 \u00b1   2.753781",
+  "Mean PPL(base)                :  58.744070 \u00b1   2.740808",
+  "Mean PPL(Q)/PPL(base)         :   1.001475 \u00b1   0.004439",
+  "Mean PPL(Q)-PPL(base)         :   0.086624 \u00b1   0.260715",
+  "Mean    KLD:   0.027099 \u00b1   0.001574",
+  "Maximum KLD:   3.343199",
+  "99.9%   KLD:   1.334613",
+  "Median  KLD:   0.007551",
+  "RMS \u0394p    :  3.677 \u00b1 0.200 %",
+  "Same top p: 90.931 \u00b1 0.450 %"
+ ],
+ "model": "deep-moe",
+ "result": true,
+ "unit_end": {
+  "ExecMainCode": "1",
+  "ExecMainStatus": "0",
+  "Result": "success"
+ }
+}

@@ -337,9 +337,42 @@ def domain_verdicts(text: str, machine: Vm, memory_gib: int, disk: str) -> dict[
     }
 
 
+def memory_gib(text: str) -> float | None:
+    """The memory a definition holds, in GiB (``<memory>`` as libvirt writes it)."""
+    kib = _kib(parse_xml(text).find("memory"))
+    return None if kib is None else kib / 1024**2
+
+
+def with_memory(text: str, memory_gib: int) -> str:
+    """libvirt's own definition with ``<memory>`` and ``<currentMemory>`` changed to
+    ``memory_gib`` and every other element as libvirt holds it (the T06a plan's 4.7)."""
+    root = parse_xml(text)
+    for tag in ("memory", "currentMemory"):
+        element = root.find(tag)
+        if element is None:
+            element = ET.SubElement(root, tag)
+        element.set("unit", "KiB")
+        element.text = str(memory_gib * 1024**2)
+    return ET.tostring(root, encoding="unicode") + "\n"
+
+
+def only_memory_differs(verdicts: dict[str, bool]) -> bool:
+    return [k for k, ok in verdicts.items() if not ok] == ["memory_from_config"]
+
+
 def parse_dominfo(text: str) -> dict[str, str]:
     """``virsh dominfo``: 'State:', 'Autostart:' and the rest, keys lower-case."""
     return parse_net_info(text)
+
+
+def dominfo_memory_gib(text: str) -> float | None:
+    """The memory a defined domain holds, in GiB, from ``virsh dominfo``'s "Max memory" line
+    ("12582912 KiB"); None where the line is missing or not in KiB (T06a, A2)."""
+    value = parse_dominfo(text).get("max memory", "")
+    number, _, unit = value.partition(" ")
+    if not number.isdigit() or unit.strip() != "KiB":
+        return None
+    return int(number) / 1024**2
 
 
 # --- SSH to the VMs ----------------------------------------------------------------------------

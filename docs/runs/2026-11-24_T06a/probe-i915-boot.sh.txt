@@ -1,0 +1,30 @@
+# probe/i915-boot (A10, point 4 a): read-only; verdicts and counts, no identifier.
+k=$(uname -r)
+echo "kernel release: $k"
+echo "i915 built into the kernel: $(grep -c '/i915\.ko' /lib/modules/$k/modules.builtin)"
+echo "i915 module file: $(modinfo -F filename i915)"
+echo "the kernel's text of the parameter: $(modinfo -p i915 | grep '^request_timeout_ms:')"
+echo "initramfs images in /boot: $(ls /boot/initrd.img-* 2>/dev/null | wc -l)"
+L=$(lsinitramfs /boot/initrd.img-$k)
+echo "i915.ko in the initramfs of $k: $(printf '%s\n' "$L" | grep -c 'drivers/gpu/drm/i915/i915\.ko')"
+echo "modprobe.d files in the initramfs of $k: $(printf '%s\n' "$L" | grep '^etc/modprobe\.d/' | sed 's|.*/||' | tr '\n' ' ')"
+echo "MODULES in initramfs.conf: $(grep -E '^MODULES=' /etc/initramfs-tools/initramfs.conf)"
+echo "i915 named in /etc/initramfs-tools/modules: $(grep -c '^i915' /etc/initramfs-tools/modules)"
+echo "files in /etc/modprobe.d naming i915: $(grep -l i915 /etc/modprobe.d/*.conf 2>/dev/null | wc -l)"
+echo "i915 options on the kernel command line: $(grep -o 'i915\.[a-z_]*' /proc/cmdline | wc -l)"
+echo "boot loader and initramfs packages:"
+dpkg-query -W -f='  ${Package} ${db:Status-Abbrev}${Version}\n' grub-common grub-efi-amd64 grub-efi-amd64-signed grub-efi-amd64-bin grub-pc systemd-boot initramfs-tools dracut 2>/dev/null
+echo "/etc/default/grub: $(test -f /etc/default/grub && echo present || echo absent); GRUB_CMDLINE lines: $(grep -cE '^GRUB_CMDLINE_LINUX(_DEFAULT)?=' /etc/default/grub 2>/dev/null)"
+echo "files in /etc/default/grub.d: $(ls /etc/default/grub.d 2>/dev/null | tr '\n' ' ')"
+echo "/boot/grub/grub.cfg: $(test -f /boot/grub/grub.cfg && echo present || echo absent)"
+echo "kernel tainted: $(cat /proc/sys/kernel/tainted)"
+journalctl -k -b 0 -o short-monotonic --no-pager | awk '
+{ t = $0; sub(/^\[ */, "", t); sub(/\].*/, "", t) }
+/Run \/init as init process/ && i == "" { i = t }
+/i915/ && g == "" { g = t }
+/systemd\[1\]/ && s == "" { s = t }
+END { print "this boot: Run /init at " i " s; first i915 line at " g " s; first systemd[1] line at " s " s" }'
+for d in /sys/class/drm/renderD*; do
+  echo "render node $(basename $d): driver $(basename "$(readlink -f $d/device/driver)")"
+done
+echo "module parameter now: $(cat /sys/module/i915/parameters/request_timeout_ms)"

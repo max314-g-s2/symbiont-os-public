@@ -1,0 +1,278 @@
+{
+  "admin": {
+    "studio": {
+      "address": true,
+      "admin": true,
+      "role": "admin",
+      "status": 200
+    },
+    "vault": {
+      "address": true,
+      "admin": true,
+      "role": "admin",
+      "status": 200
+    }
+  },
+  "carried": [],
+  "files": {
+    "studio": [
+      "/opt/symbiont/stack/compose.yml",
+      "/opt/symbiont/stack/nginx.conf"
+    ],
+    "vault": [
+      "/opt/symbiont/stack/compose.yml",
+      "/opt/symbiont/stack/nginx.conf"
+    ]
+  },
+  "pulled": [],
+  "schema_version": 1,
+  "seconds": {
+    "up studio": 27.5,
+    "up vault": 27.0
+  },
+  "secrets": {
+    "htpasswd": "kept",
+    "search": "kept",
+    "studio": "kept",
+    "vault": "kept"
+  },
+  "settings": {
+    "studio": {
+      "errors": {},
+      "not_as_wanted": [],
+      "template": "the pinned default",
+      "verdicts": {
+        "admin": {
+          "ENABLE_API_KEYS": true,
+          "ENABLE_CHANNELS": true,
+          "ENABLE_COMMUNITY_SHARING": true,
+          "ENABLE_SIGNUP": true,
+          "ENABLE_USER_WEBHOOKS": true,
+          "JWT_EXPIRES_IN": true
+        },
+        "default_models": {
+          "DEFAULT_MODELS": true
+        },
+        "embedding": {
+          "RAG_EMBEDDING_ENGINE": true,
+          "RAG_EMBEDDING_MODEL": true,
+          "openai_config.key": true,
+          "openai_config.url": true
+        },
+        "openai": {
+          "ENABLE_OPENAI_API": true,
+          "OPENAI_API_BASE_URLS": true,
+          "OPENAI_API_KEYS": true,
+          "provider": true
+        },
+        "permissions": {
+          "features.api_keys": true
+        },
+        "profile deep": {
+          "exists": true,
+          "function_calling": true,
+          "name": true,
+          "system": true
+        },
+        "profile deep-moe": {
+          "exists": true,
+          "function_calling": true,
+          "name": true,
+          "system": true
+        },
+        "profile fast": {
+          "exists": true,
+          "function_calling": true,
+          "name": true,
+          "system": true
+        },
+        "profile fast-vision": {
+          "exists": true,
+          "function_calling": true,
+          "name": true,
+          "system": true,
+          "vision": true
+        },
+        "readings": {
+          "enable_signup off": true,
+          "ollama off": true,
+          "trusted header": true,
+          "version check off": true,
+          "version route: latest equals current": true
+        },
+        "retrieval": {
+          "CHUNK_OVERLAP": true,
+          "CHUNK_SIZE": true,
+          "CONTENT_EXTRACTION_ENGINE": true,
+          "DOCLING_SERVER_URL": true,
+          "ENABLE_MARKDOWN_HEADER_TEXT_SPLITTER": true,
+          "ENABLE_RAG_HYBRID_SEARCH": true,
+          "RAG_EXTERNAL_RERANKER_API_KEY": true,
+          "RAG_EXTERNAL_RERANKER_URL": true,
+          "RAG_FULL_TEXT_CHAR_THRESHOLD": true,
+          "RAG_RERANKING_ENGINE": true,
+          "RAG_RERANKING_MODEL": true,
+          "RAG_TEMPLATE": true,
+          "TEXT_SPLITTER": true,
+          "TOP_K": true,
+          "TOP_K_RERANKER": true,
+          "web.BYPASS_WEB_SEARCH_EMBEDDING_AND_RETRIEVAL": true,
+          "web.BYPASS_WEB_SEARCH_WEB_LOADER": true,
+          "web.ENABLE_WEB_SEARCH": true,
+          "web.SEARXNG_QUERY_URL": true,
+          "web.WEB_SEARCH_ENGINE": true
+        },
+        "tasks": {
+          "TASK_MODEL": true,
+          "TASK_MODEL_EXTERNAL": true
+        }
+      },
+      "written": [
+        "admin",
+        "retrieval"
+      ]
+    },
+    "vault": {
+      "errors": {},
+      "g31": {
+        "API keys off": true,
+        "channels off": true,
+        "community sharing off": true,
+        "direct connections": "no such setting at the pin; Tether's route refused by nginx",
+        "memories off": true,
+        "no version check": true,
+        "web search off": true,
+        "webhooks off": true
+      },
+      "not_as_wanted": [],
+      "template": "the pinned default",
+      "verdicts": {
+        "admin": {
+          "ENABLE_API_KEYS": true,
+          "ENABLE_CHANNELS": true,
+          "ENABLE_COMMUNITY_SHARING": true,
+          "ENABLE_MEMORIES": true,
+          "ENABLE_SIGNUP": true,
+          "ENABLE_USER_WEBHOOKS": true,
+          "JWT_EXPIRES_IN": true
+        },
+        "default_models": {
+          "DEFAULT_MODELS": true
+        },
+        "embedding": {
+          "RAG_EMBEDDING_ENGINE": true,
+          "RAG_EMBEDDING_MODEL": true,
+          "openai_config.key": true,
+          "openai_config.url": true
+        },
+        "openai": {
+          "ENABLE_OPENAI_API": true,
+          "OPENAI_API_BASE_URLS": true,
+          "OPENAI_API_KEYS": true,
+          "provider": true
+        },
+        "permissions": {
+          "features.api_keys": true,
+          "features.memories": true,
+          "features.web_search": true
+        },
+        "profile deep": {
+          "exists": true,
+          "function_calling": true,
+          "name": true,
+          "system": true
+        },
+        "profile deep-moe": {
+          "exists": true,
+          "function_calling": true,
+          "name": true,
+          "system": true
+        },
+        "profile fast": {
+          "exists": true,
+          "function_calling": true,
+          "name": true,
+          "system": true
+        },
+        "profile fast-vision": {
+          "exists": true,
+          "function_calling": true,
+          "name": true,
+          "system": true,
+          "vision": true
+        },
+        "readings": {
+          "enable_signup off": true,
+          "ollama off": true,
+          "trusted header": true,
+          "version check off": true,
+          "version route: latest equals current": true
+        },
+        "retrieval": {
+          "CHUNK_OVERLAP": true,
+          "CHUNK_SIZE": true,
+          "CONTENT_EXTRACTION_ENGINE": true,
+          "DOCLING_SERVER_URL": true,
+          "ENABLE_MARKDOWN_HEADER_TEXT_SPLITTER": true,
+          "ENABLE_RAG_HYBRID_SEARCH": true,
+          "RAG_EXTERNAL_RERANKER_API_KEY": true,
+          "RAG_EXTERNAL_RERANKER_URL": true,
+          "RAG_FULL_TEXT_CHAR_THRESHOLD": true,
+          "RAG_RERANKING_ENGINE": true,
+          "RAG_RERANKING_MODEL": true,
+          "RAG_TEMPLATE": true,
+          "TEXT_SPLITTER": true,
+          "TOP_K": true,
+          "TOP_K_RERANKER": true,
+          "web.ENABLE_WEB_SEARCH": true
+        },
+        "tasks": {
+          "TASK_MODEL": true,
+          "TASK_MODEL_EXTERNAL": true
+        }
+      },
+      "written": [
+        "admin",
+        "retrieval"
+      ]
+    }
+  },
+  "started": [
+    "vault",
+    "studio"
+  ],
+  "stores": {
+    "studio": "containerd",
+    "vault": "containerd"
+  },
+  "tested": [],
+  "verified": true,
+  "verify": {
+    "studio": {
+      "address": true,
+      "admin": true,
+      "no_credentials": 401,
+      "only_nginx_publishes": true,
+      "running_from_pins": true,
+      "signin": 200,
+      "signup_off": true,
+      "tether_code": 200,
+      "webui_network_alone": true,
+      "webui_port_unanswered": true,
+      "wrong_credentials": 401
+    },
+    "vault": {
+      "address": true,
+      "admin": true,
+      "no_credentials": 401,
+      "only_nginx_publishes": true,
+      "running_from_pins": true,
+      "signin": 200,
+      "signup_off": true,
+      "tether_refused": true,
+      "webui_network_alone": true,
+      "webui_port_unanswered": true,
+      "wrong_credentials": 401
+    }
+  }
+}

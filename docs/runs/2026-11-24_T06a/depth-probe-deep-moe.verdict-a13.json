@@ -1,0 +1,13 @@
+{
+ "answer": "Intel archived IPEX\u2011LLM on\u202f2026\u201101\u201128.",
+ "by_the_rule_of_a13_point_2": {
+  "commit": "72f142c79ddf63c04e7b91ca4b035134f797f03d",
+  "pass": true,
+  "why": "date True"
+ },
+ "recorded": {
+  "pass": false,
+  "why": "date False"
+ },
+ "rule": "every character of Unicode's category Pd and U+2212 counts as U+002D before the comparison of section 8 (as_hyphens in scripts/dev_install.py)"
+}

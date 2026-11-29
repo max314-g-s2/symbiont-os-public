@@ -1,0 +1,4 @@
+# Every render node gets a device unit of systemd (D115): the router's unit orders itself after
+# the nodes of its device lines, so that its device filter holds them (src/core/bpf-devices.c
+# line 374 at v255.4 leaves out a node that does not exist when the unit starts).
+SUBSYSTEM=="drm", KERNEL=="renderD[0-9]*", TAG+="systemd"

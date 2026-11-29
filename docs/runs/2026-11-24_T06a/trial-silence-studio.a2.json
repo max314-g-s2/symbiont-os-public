@@ -1,0 +1,116 @@
+{
+ "counts": {
+  "request": {
+   "line": "trial/silence-studio",
+   "prompt": 49496,
+   "read": 49496,
+   "read_from": "the response's timings",
+   "reused": 0
+  }
+ },
+ "exit": 0,
+ "fence": {
+  "lines": 0,
+  "own": 0,
+  "own_lines": [],
+  "since": "2026-11-25 12:33:39 UTC",
+  "until": "2026-11-25 12:59:53 UTC"
+ },
+ "instance": "studio",
+ "kernel": "7.0.0-44-generic",
+ "kind": "silence",
+ "model": "fast",
+ "pass": true,
+ "result": {
+  "answer": "1. The USB Wi-Fi adapter has the USB ID `0e8d:7961`.\n2. A loaded image in the Vault gets the local tag `symbiont-pin`.",
+  "characters": 137191,
+  "engine_timings": {
+   "cache_n": 0,
+   "predicted_n": 1161,
+   "prompt_n": 49496
+  },
+  "error": null,
+  "line": "trial/silence-studio",
+  "model": "fast",
+  "seconds": 1562.223,
+  "seconds_to_first_byte": 1562.223,
+  "status": 200,
+  "stream": false,
+  "usage": {
+   "completion_tokens": 1161,
+   "prompt_tokens": 49496,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "total_tokens": 50657
+  }
+ },
+ "samples": {
+  "engine_swap_most": {
+   "chat:1786": 53227520,
+   "chat:3589": 0,
+   "embed:1641": 2045603840,
+   "rerank:1642": 2529492992
+  },
+  "engine_swap_seen": {
+   "chat:1786": 53100544,
+   "embed:1641": 2045603840,
+   "rerank:1642": 2529492992
+  },
+  "host_at_end": {
+   "MemAvailable": 61927419904,
+   "SwapFree": 3945951232,
+   "engine_swap": {
+    "chat:1786": 53100544,
+    "chat:3589": 0,
+    "embed:1641": 2045603840,
+    "rerank:1642": 2529492992
+   },
+   "swap_in_use": 4643979264
+  },
+  "host_at_start": {
+   "MemAvailable": 61905698816,
+   "SwapFree": 3945820160,
+   "engine_swap": {
+    "chat:1786": 53227520,
+    "chat:3589": 0,
+    "embed:1641": 2045603840,
+    "rerank:1642": 2529492992
+   },
+   "swap_in_use": 4644110336
+  },
+  "host_lowest": {
+   "MemAvailable": 61786275840,
+   "SwapFree": 3945820160
+  },
+  "instance_swap_most": 0,
+  "lowest_beyond_file_part_and_swap": 57142272000,
+  "vm": {
+   "studio": {
+    "MemTotal": 4105355264,
+    "highest_need": 2194321408,
+    "lowest_SwapFree": 0,
+    "samples": 286
+   },
+   "vault": {
+    "MemTotal": 4105359360,
+    "highest_need": 2080923648,
+    "lowest_SwapFree": 0,
+    "samples": 286
+   }
+  },
+  "vm_need_that_set_vm_ram_gb": 3709300736
+ },
+ "since": "2026-11-25 12:33:39 UTC",
+ "timings": [
+  {
+   "eval_ms": 246343.38,
+   "eval_per_second": 4.713,
+   "eval_tokens": 1161,
+   "prompt_ms": 1315812.05,
+   "prompt_per_second": 37.616,
+   "prompt_tokens": 49496
+  }
+ ],
+ "why": "usb id True, tag True; first byte after 1562.223 s (above 600)"
+}

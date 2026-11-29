@@ -1,0 +1,52 @@
+{
+ "before": {
+  "MemAvailable": 70603005952,
+  "MemTotal": 100777140224,
+  "Shmem": 93118464,
+  "SwapFree": 8589930496,
+  "SwapTotal": 8589930496
+ },
+ "bound": 2076762112,
+ "cache": "q8_0",
+ "device_line": null,
+ "exit": 0,
+ "flash_attn": "on",
+ "group": {},
+ "installed_servers_unchanged": true,
+ "kernel_lines": [
+  "llama-server invoked oom-killer: gfp_mask=0xcc0(GFP_KERNEL), order=0, oom_score_adj=1000",
+  "oom-kill:constraint=CONSTRAINT_MEMCG,nodemask=(null),cpuset=system.slice,mems_allowed=0,oom_memcg=/system.slice/symbiont-t06a-serve-serve-bound-1.service,task_memcg=/system.slice/symbiont-t06a-serve-serve-bound-1.service,task=llama-server,pid=56634,uid=999",
+  "Memory cgroup out of memory: Killed process 56634 (llama-server) total-vm:5277316kB, anon-rss:2021164kB, file-rss:690384kB, shmem-rss:0kB, UID:999 pgtables:5752kB oom_score_adj:1000"
+ ],
+ "last_lines": [
+  "0.00.019.002 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)",
+  "0.00.019.007 W srv  server_prepa: embeddings enabled with n_batch (2048) > n_ubatch (512)",
+  "0.00.019.007 W srv  server_prepa: setting n_batch = n_ubatch = 512 to avoid assertion failure",
+  "0.00.019.007 I srv  server_prepa: --kv-unified-per-slot: sizing KV pool to n_parallel * kv_unified_per_slot = 2 * 32768 = 65536",
+  "0.00.019.101 I srv  init_listene: The UI is disabled",
+  "0.00.019.102 I srv  init_listene: Use --ui/--no-ui (or deprecated --webui/--no-webui) to enable/disable",
+  "0.00.020.730 I srv    load_model: loading model '/srv/symbiont/models/Qwen3-Embedding-0.6B-Q8_0.gguf'",
+  "0.00.100.333 W load: control-looking token: 128247 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden"
+ ],
+ "load_line": null,
+ "load_seconds": 1.1,
+ "loaded": false,
+ "model": "embed",
+ "place": "cpu",
+ "predicted_need": 3992977408,
+ "qemu_unchanged": true,
+ "slots": 2,
+ "started": true,
+ "unit": {
+  "ExecMainCode": "2",
+  "ExecMainStatus": "9",
+  "Result": "oom-kill"
+ },
+ "unit_result": {
+  "ExecMainCode": "0",
+  "ExecMainStatus": "0",
+  "Result": "success"
+ },
+ "unit_started_exit": 0,
+ "window": 32768
+}

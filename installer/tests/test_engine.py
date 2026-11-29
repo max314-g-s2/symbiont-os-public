@@ -36,11 +36,15 @@ class PinTest(unittest.TestCase):
         self.assertIn(engine.RELEASE_URL, row)
 
     def test_the_values_of_d69_and_d50(self) -> None:
-        self.assertEqual(
-            (engine.CONTEXT_TOKENS, engine.MODELS_MAX, engine.CACHE_RAM_MIB),
-            (8192, 1, 0),
-        )
-        self.assertEqual((engine.GPU_LAYERS, engine.GPU_FLASH_ATTN), (99, "off"))
+        # T06a: CONTEXT_TOKENS leaves (D93; each model's own window from its file); T06's 8192
+        # stays only as the record of T06's renders. D95: q8_0 and flash attention on; D102
+        # point 6: the fit off; D110: two slots per chat model, one per small server.
+        self.assertFalse(hasattr(engine, "CONTEXT_TOKENS"))
+        self.assertEqual(engine.T06_CONTEXT_TOKENS, 8192)
+        self.assertEqual((engine.MODELS_MAX, engine.CACHE_RAM_MIB), (1, 0))
+        self.assertEqual((engine.GPU_LAYERS, engine.GPU_FLASH_ATTN), (99, "on"))
+        self.assertEqual((engine.CACHE_TYPE, engine.FIT), ("q8_0", "off"))
+        self.assertEqual((engine.SLOTS, engine.SLOTS_EMBED, engine.SLOTS_RERANK), (2, 1, 1))
 
 
 class BackendTest(unittest.TestCase):

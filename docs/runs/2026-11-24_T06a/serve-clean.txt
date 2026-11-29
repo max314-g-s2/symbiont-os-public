@@ -1,0 +1,6 @@
+{
+ "gone": {
+  "/srv/symbiont/t06a-engine": true,
+  "/var/lib/symbiont/t06a-serve": true
+ }
+}

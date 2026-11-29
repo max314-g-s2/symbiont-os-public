@@ -1,0 +1,412 @@
+{
+ "before": {
+  "MemAvailable": 72803713024,
+  "MemTotal": 100777140224,
+  "Shmem": 91176960,
+  "SwapFree": 6385135616,
+  "SwapTotal": 8589930496
+ },
+ "bound": 72803713024,
+ "cache": "q8_0",
+ "checkpoints": {
+  "checkpoint_ram": 3565561056,
+  "count": 3,
+  "largest_mib": "106.262",
+  "lines": [
+   "created context checkpoint 1 of 32 (pos_min = 0, pos_max = 0, n_tokens = 1, size = 0.104 MiB)",
+   "created context checkpoint 2 of 32 (pos_min = 14376, pos_max = 15911, n_tokens = 15912, size = 106.262 MiB)",
+   "created context checkpoint 3 of 32 (pos_min = 14888, pos_max = 16423, n_tokens = 16424, size = 106.262 MiB)"
+  ],
+  "of": [
+   32
+  ],
+  "size_bytes": 111423783
+ },
+ "depth": {
+  "answer": "Intel archived IPEX-LLM on 2026-01-28.",
+  "finish_reason": "stop",
+  "first_tokens": {
+   "asked": 16384,
+   "characters": 55258,
+   "of": 110482
+  },
+  "fit": {
+   "misfit_max_s": 0.657,
+   "misfit_rms_s": 0.433,
+   "seconds_at_0": 36.1184,
+   "seconds_per_token_of_depth": 0.004153738839285711,
+   "size": 2048,
+   "stretches": 6
+  },
+  "growth": {
+   "RssAnon": 354893824,
+   "drm_resident": 0
+  },
+  "instance_after": {
+   "RssAnon": 17307914240,
+   "RssFile": 14677495808,
+   "RssShmem": 0,
+   "VmHWM": 31985410048,
+   "VmLck": 0,
+   "VmRSS": 31985410048,
+   "VmSwap": 0,
+   "drm_resident": 0,
+   "drm_total": 0
+  },
+  "instance_before": {
+   "RssAnon": 16953020416,
+   "RssFile": 14677368832,
+   "RssShmem": 0,
+   "VmHWM": 31630389248,
+   "VmLck": 0,
+   "VmRSS": 31630389248,
+   "VmSwap": 0,
+   "drm_resident": 0,
+   "drm_total": 0
+  },
+  "pass": true,
+  "positions": [
+   {
+    "logprob": -0.3285455107688904,
+    "token": "Intel",
+    "top": [
+     [
+      "Intel",
+      -0.3285455107688904
+     ]
+    ]
+   },
+   {
+    "logprob": -6.222918455023319e-05,
+    "token": " archived",
+    "top": [
+     [
+      " archived",
+      -6.222918455023319e-05
+     ]
+    ]
+   },
+   {
+    "logprob": -0.0012060521403327584,
+    "token": " IP",
+    "top": [
+     [
+      " IP",
+      -0.0012060521403327584
+     ]
+    ]
+   },
+   {
+    "logprob": -1.0013630344474223e-05,
+    "token": "EX",
+    "top": [
+     [
+      "EX",
+      -1.0013630344474223e-05
+     ]
+    ]
+   },
+   {
+    "logprob": -9.536747711536009e-07,
+    "token": "-",
+    "top": [
+     [
+      "-",
+      -9.536747711536009e-07
+     ]
+    ]
+   },
+   {
+    "logprob": -2.3841860752327193e-07,
+    "token": "LL",
+    "top": [
+     [
+      "LL",
+      -2.3841860752327193e-07
+     ]
+    ]
+   },
+   {
+    "logprob": -7.307796477107331e-05,
+    "token": "M",
+    "top": [
+     [
+      "M",
+      -7.307796477107331e-05
+     ]
+    ]
+   },
+   {
+    "logprob": -1.2755474926962052e-05,
+    "token": " on",
+    "top": [
+     [
+      " on",
+      -1.2755474926962052e-05
+     ]
+    ]
+   },
+   {
+    "logprob": -3.099446303167497e-06,
+    "token": " ",
+    "top": [
+     [
+      " ",
+      -3.099446303167497e-06
+     ]
+    ]
+   },
+   {
+    "logprob": 0.0,
+    "token": "2",
+    "top": [
+     [
+      "2",
+      0.0
+     ]
+    ]
+   },
+   {
+    "logprob": -9.536747711536009e-07,
+    "token": "0",
+    "top": [
+     [
+      "0",
+      -9.536747711536009e-07
+     ]
+    ]
+   },
+   {
+    "logprob": -1.4305124977909145e-06,
+    "token": "2",
+    "top": [
+     [
+      "2",
+      -1.4305124977909145e-06
+     ]
+    ]
+   },
+   {
+    "logprob": -1.8835246009984985e-05,
+    "token": "6",
+    "top": [
+     [
+      "6",
+      -1.8835246009984985e-05
+     ]
+    ]
+   },
+   {
+    "logprob": -4.768372718899627e-07,
+    "token": "-",
+    "top": [
+     [
+      "-",
+      -4.768372718899627e-07
+     ]
+    ]
+   },
+   {
+    "logprob": -4.64917320641689e-06,
+    "token": "0",
+    "top": [
+     [
+      "0",
+      -4.64917320641689e-06
+     ]
+    ]
+   },
+   {
+    "logprob": -2.622607780722319e-06,
+    "token": "1",
+    "top": [
+     [
+      "1",
+      -2.622607780722319e-06
+     ]
+    ]
+   },
+   {
+    "logprob": -1.1920928955078125e-07,
+    "token": "-",
+    "top": [
+     [
+      "-",
+      -1.1920928955078125e-07
+     ]
+    ]
+   },
+   {
+    "logprob": -1.0728841743912199e-06,
+    "token": "2",
+    "top": [
+     [
+      "2",
+      -1.0728841743912199e-06
+     ]
+    ]
+   },
+   {
+    "logprob": -6.318112355074845e-06,
+    "token": "8",
+    "top": [
+     [
+      "8",
+      -6.318112355074845e-06
+     ]
+    ]
+   },
+   {
+    "logprob": -0.00018485108739696443,
+    "token": ".",
+    "top": [
+     [
+      ".",
+      -0.00018485108739696443
+     ]
+    ]
+   },
+   {
+    "logprob": -2.5033982637978625e-06,
+    "token": "",
+    "top": [
+     [
+      "",
+      -2.5033982637978625e-06
+     ]
+    ]
+   }
+  ],
+  "progress": [
+   [
+    "2049",
+    "0.12"
+   ],
+   [
+    "4097",
+    "0.25"
+   ],
+   [
+    "6145",
+    "0.37"
+   ],
+   [
+    "8193",
+    "0.50"
+   ],
+   [
+    "10241",
+    "0.62"
+   ],
+   [
+    "12289",
+    "0.75"
+   ],
+   [
+    "14337",
+    "0.87"
+   ],
+   [
+    "15912",
+    "0.97"
+   ],
+   [
+    "16424",
+    "1.00"
+   ]
+  ],
+  "progress_lines": [
+   "0.53.626.125 I slot print_timing: id  0 | task 0 | prompt processing, n_tokens =   2049, progress = 0.12, t =  38.44 s / 53.30 tokens per second",
+   "1.43.047.725 I slot print_timing: id  0 | task 0 | prompt processing, n_tokens =   4097, progress = 0.25, t =  87.86 s / 46.63 tokens per second",
+   "2.40.028.783 I slot print_timing: id  0 | task 0 | prompt processing, n_tokens =   6145, progress = 0.37, t = 144.84 s / 42.43 tokens per second",
+   "3.45.269.755 I slot print_timing: id  0 | task 0 | prompt processing, n_tokens =   8193, progress = 0.50, t = 210.08 s / 39.00 tokens per second",
+   "4.59.935.651 I slot print_timing: id  0 | task 0 | prompt processing, n_tokens =  10241, progress = 0.62, t = 284.75 s / 35.96 tokens per second",
+   "6.23.234.096 I slot print_timing: id  0 | task 0 | prompt processing, n_tokens =  12289, progress = 0.75, t = 368.05 s / 33.39 tokens per second",
+   "7.54.530.460 I slot print_timing: id  0 | task 0 | prompt processing, n_tokens =  14337, progress = 0.87, t = 459.34 s / 31.21 tokens per second",
+   "9.11.437.776 I slot print_timing: id  0 | task 0 | prompt processing, n_tokens =  15912, progress = 0.97, t = 536.25 s / 29.67 tokens per second",
+   "9.37.165.704 I slot print_timing: id  0 | task 0 | prompt processing, n_tokens =  16424, progress = 1.00, t = 561.98 s / 29.23 tokens per second"
+  ],
+  "seconds": 564.607,
+  "status": 200,
+  "timings": {
+   "cache_n": 0,
+   "predicted_ms": 2284.955,
+   "predicted_n": 21,
+   "predicted_per_second": 8.752907606495533,
+   "predicted_per_token_ms": 114.24775,
+   "prompt_ms": 562281.186,
+   "prompt_n": 16428,
+   "prompt_per_second": 29.21669870704157,
+   "prompt_per_token_ms": 34.22700182615048
+  },
+  "usage": {
+   "completion_tokens": 21,
+   "prompt_tokens": 16428,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "total_tokens": 16449
+  },
+  "why": "date True"
+ },
+ "device_line": null,
+ "exit": 0,
+ "file_size": 14618145824,
+ "flash_attn": "on",
+ "group": {
+  "memory.current": 31612542976,
+  "memory.events": {
+   "high": "0",
+   "low": "0",
+   "max": "0",
+   "oom": "0",
+   "oom_group_kill": "0",
+   "oom_kill": "0",
+   "sock_throttled": "0"
+  },
+  "memory.peak": 31612678144,
+  "memory.stat": {
+   "anon": 16940204032,
+   "file": 14605074432
+  }
+ },
+ "instance": {
+  "RssAnon": 16940204032,
+  "RssFile": 14677368832,
+  "RssShmem": 0,
+  "VmHWM": 31617572864,
+  "VmLck": 0,
+  "VmRSS": 31617572864,
+  "VmSwap": 0,
+  "drm_resident": 0,
+  "drm_total": 0
+ },
+ "key_check": {
+  "pass": true,
+  "with_the_key": 200,
+  "without_the_key": 401
+ },
+ "load_line": {
+  "slots": 1,
+  "unified": false,
+  "window": 262144
+ },
+ "load_seconds": 14.7,
+ "loaded": true,
+ "model": "fast-vision",
+ "need": 16940204032,
+ "place": "cpu",
+ "predicted_need": 2852126720,
+ "slots": 1,
+ "started": true,
+ "unit_pid": 272726,
+ "unit_started_exit": 0,
+ "window": 262144,
+ "with_it": {
+  "MemAvailable": 55841484800,
+  "MemTotal": 100777140224,
+  "Shmem": 91189248,
+  "SwapFree": 6385135616,
+  "SwapTotal": 8589930496
+ }
+}

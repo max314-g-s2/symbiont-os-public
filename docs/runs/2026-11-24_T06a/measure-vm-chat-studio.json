@@ -1,0 +1,21 @@
+{
+ "MemTotal": 12542197760,
+ "SwapTotal": 0,
+ "characters": 348504,
+ "containers_last": {
+  "symbiont-docling-1": "1.872GiB / 11.68GiB",
+  "symbiont-nginx-1": "11.23MiB / 11.68GiB",
+  "symbiont-open-webui-1": "1.012GiB / 11.68GiB",
+  "symbiont-searxng-1": "140.9MiB / 11.68GiB",
+  "symbiont-valkey-1": "16.64MiB / 11.68GiB"
+ },
+ "engine_answer": "{'code': 400, 'message': 'request (106567 tokens) exceeds the available context size (8192 tokens), try increasing it', 'type': 'exceed_context_size_error', 'n_prompt_tokens': 106567, 'n_ctx': 8192}",
+ "exit": 0,
+ "largest_Q": 305192960,
+ "lowest_MemAvailable": 9917870080,
+ "lowest_SwapFree": 0,
+ "need": 2624327680,
+ "samples": 2,
+ "seconds": 5.1,
+ "status": 400
+}

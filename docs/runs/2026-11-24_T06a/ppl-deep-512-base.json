@@ -1,0 +1,23 @@
+{
+ "base_file": {
+  "chunks": 16,
+  "free": 772258787328,
+  "needs": 2034237440,
+  "size": 2026356628
+ },
+ "cache": "f16",
+ "chunk": 512,
+ "compare": false,
+ "exit": 0,
+ "fence": {
+  "lines": 0,
+  "own": 0,
+  "own_lines": [],
+  "since": "2026-11-24 17:26:22 UTC",
+  "until": "2026-11-24 17:29:31 UTC"
+ },
+ "flash_attn": "on",
+ "group": {},
+ "lines": [],
+ "model": "deep"
+}

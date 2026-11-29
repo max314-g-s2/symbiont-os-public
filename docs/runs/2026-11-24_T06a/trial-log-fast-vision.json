@@ -1,0 +1,135 @@
+{
+ "counts": {
+  "request": {
+   "line": "trial/log-fast-vision",
+   "prompt": null,
+   "read": 110684,
+   "read_from": "the response's timings",
+   "reused": 0
+  }
+ },
+ "exit": 0,
+ "fence": {
+  "lines": 0,
+  "own": 0,
+  "own_lines": [],
+  "since": "2026-11-25 23:32:16 UTC",
+  "until": "2026-11-26 03:54:06 UTC"
+ },
+ "growth": {
+  "from": "the instance's first sample in the run (after its load) to its last",
+  "growth": {
+   "RssAnon": 20242116608,
+   "drm_resident": 0
+  },
+  "n_times_checkpoint_ram": 7131122112,
+  "part0": {
+   "RssAnon": 354893824,
+   "drm_resident": 0,
+   "prompt_tokens": 16428
+  },
+  "prompt_tokens": [
+   110684
+  ]
+ },
+ "instance": "vault",
+ "kernel": "7.0.0-44-generic",
+ "kind": "log",
+ "margin": {
+  "file_part": 14618145824,
+  "host_lowest": {
+   "MemAvailable": 49437782016,
+   "SwapFree": 4128555008
+  },
+  "instance_swap_most": 0,
+  "lowest_beyond_file_part_and_swap": 30358260704,
+  "margin": 42049725440
+ },
+ "model": "fast-vision",
+ "pass": true,
+ "result": {
+  "answer": "(1) 2026-01-28\n(2) 63 minutes",
+  "characters": 348839,
+  "engine_timings": {
+   "cache_n": 0,
+   "predicted_n": 468,
+   "prompt_n": 110684
+  },
+  "line": "trial/log-fast-vision",
+  "model": "fast-vision",
+  "seconds": 15698.868,
+  "seconds_to_first_byte": 16.239,
+  "seconds_to_first_token": 15691.181,
+  "status": 200,
+  "stream": true
+ },
+ "samples": {
+  "engine_swap_most": {
+   "chat:1786": 60301312,
+   "chat:186034": 0,
+   "chat:331297": 0,
+   "embed:1641": 1952534528,
+   "rerank:1642": 2427297792
+  },
+  "engine_swap_seen": {
+   "chat:1786": 59187200,
+   "embed:1641": 1952534528,
+   "rerank:1642": 2427297792
+  },
+  "host_at_end": {
+   "MemAvailable": 68677292032,
+   "SwapFree": 4129669120,
+   "engine_swap": {
+    "chat:1786": 59187200,
+    "chat:331297": 0,
+    "embed:1641": 1952534528,
+    "rerank:1642": 2427297792
+   },
+   "swap_in_use": 4460261376
+  },
+  "host_at_start": {
+   "MemAvailable": 49437782016,
+   "SwapFree": 4128555008,
+   "engine_swap": {
+    "chat:1786": 60301312,
+    "chat:186034": 0,
+    "embed:1641": 1952534528,
+    "rerank:1642": 2427297792
+   },
+   "swap_in_use": 4461375488
+  },
+  "host_lowest": {
+   "MemAvailable": 49437782016,
+   "SwapFree": 4128555008
+  },
+  "instance_swap_most": 0,
+  "lowest_beyond_file_part_and_swap": 30358260704,
+  "vm": {
+   "studio": {
+    "MemTotal": 4105355264,
+    "highest_need": 2273890304,
+    "lowest_SwapFree": 0,
+    "samples": 2472
+   },
+   "vault": {
+    "MemTotal": 4105359360,
+    "highest_need": 2207019008,
+    "lowest_SwapFree": 0,
+    "samples": 2472
+   }
+  },
+  "vm_need_that_set_vm_ram_gb": 3709300736
+ },
+ "since": "2026-11-25 23:32:16 UTC",
+ "timings": [
+  {
+   "eval_ms": 160400.72,
+   "eval_per_second": 2.918,
+   "eval_tokens": 468,
+   "prompt_ms": 15522230.41,
+   "prompt_per_second": 7.131,
+   "prompt_tokens": 110684
+  }
+ ],
+ "why": "date True, minutes True"
+}

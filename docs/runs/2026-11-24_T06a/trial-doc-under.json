@@ -1,0 +1,139 @@
+{
+ "counts": {
+  "request": {
+   "prompt": null,
+   "read": 49840,
+   "read_from": "the response's timings",
+   "reused": 105
+  }
+ },
+ "exit": 0,
+ "fence": {
+  "lines": 0,
+  "own": 0,
+  "own_lines": [],
+  "since": "2026-11-25 13:00:07 UTC",
+  "until": "2026-11-25 13:41:20 UTC"
+ },
+ "instance": "vault",
+ "kernel": "7.0.0-44-generic",
+ "kind": "doc-under",
+ "model": "fast",
+ "pass": true,
+ "result": {
+  "answer": "1. The USB Wi-Fi adapter of the reference setup has the USB ID `0e8d:7961` [1].\n2. A loaded image in the Vault receives the local tag `symbiont-pin` [1].",
+  "characters": 204,
+  "deleted": 200,
+  "engine_timings": {
+   "cache_n": 105,
+   "predicted_n": 1057,
+   "prompt_n": 49840
+  },
+  "model": "fast",
+  "seconds": 2148.793,
+  "seconds_to_first_byte": 585.816,
+  "seconds_to_first_token": 2137.673,
+  "status": 200,
+  "stream": true,
+  "upload": {
+   "id": "<uuid>",
+   "processing": "completed",
+   "seconds": 0.02,
+   "status": 200
+  }
+ },
+ "samples": {
+  "engine_swap_most": {
+   "chat:1786": 53100544,
+   "chat:3589": 0,
+   "embed:1641": 2045603840,
+   "rerank:1642": 2529492992
+  },
+  "engine_swap_seen": {
+   "chat:1786": 52981760,
+   "embed:1641": 1934475264,
+   "rerank:1642": 2529492992
+  },
+  "host_at_end": {
+   "MemAvailable": 61819240448,
+   "SwapFree": 4057198592,
+   "engine_swap": {
+    "chat:1786": 52981760,
+    "chat:3589": 0,
+    "embed:1641": 1934475264,
+    "rerank:1642": 2529492992
+   },
+   "swap_in_use": 4532731904
+  },
+  "host_at_start": {
+   "MemAvailable": 61862707200,
+   "SwapFree": 3945951232,
+   "engine_swap": {
+    "chat:1786": 53100544,
+    "chat:3589": 0,
+    "embed:1641": 2045603840,
+    "rerank:1642": 2529492992
+   },
+   "swap_in_use": 4643979264
+  },
+  "host_lowest": {
+   "MemAvailable": 61618143232,
+   "SwapFree": 3945951232
+  },
+  "instance_swap_most": 0,
+  "lowest_beyond_file_part_and_swap": 57085411328,
+  "vm": {
+   "studio": {
+    "MemTotal": 4105355264,
+    "highest_need": 2201497600,
+    "lowest_SwapFree": 0,
+    "samples": 446
+   },
+   "vault": {
+    "MemTotal": 4105359360,
+    "highest_need": 2155765760,
+    "lowest_SwapFree": 0,
+    "samples": 446
+   }
+  },
+  "vm_need_that_set_vm_ram_gb": 3709300736
+ },
+ "since": "2026-11-25 13:00:07 UTC",
+ "small_requests": {
+  "symbiont-llm-embed.service": {
+   "requests": [],
+   "why": "its log holds no new-prompt line in the run"
+  },
+  "symbiont-llm-rerank.service": {
+   "requests": [],
+   "why": "its log holds no new-prompt line in the run"
+  }
+ },
+ "small_swap_after": {
+  "embed:1641": 1934475264,
+  "rerank:1642": 2529492992
+ },
+ "small_swap_before": {
+  "embed:1641": 2045603840,
+  "rerank:1642": 2529492992
+ },
+ "timings": [
+  {
+   "eval_ms": 582744.75,
+   "eval_per_second": 8.376,
+   "eval_tokens": 4881,
+   "prompt_ms": 2972.44,
+   "prompt_per_second": 124.477,
+   "prompt_tokens": 370
+  },
+  {
+   "eval_ms": 224833.75,
+   "eval_per_second": 4.701,
+   "eval_tokens": 1057,
+   "prompt_ms": 1338156.46,
+   "prompt_per_second": 37.245,
+   "prompt_tokens": 49840
+  }
+ ],
+ "why": "49840 prompt tokens against the whole text's 49326: the whole text True"
+}

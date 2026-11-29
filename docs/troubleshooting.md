@@ -1,9 +1,11 @@
 # Troubleshooting and gotcha register
 
-The 38 gotchas below come from building the GandalfAI reference system by hand (February 2026).
-CLAUDE.md makes them law until proven otherwise on hardware. Each one is paraphrased and becomes
-a design choice, a test or a code comment in SymbiontOS, or is recorded as superseded by a plan
-decision. The user-facing troubleshooting guide is added to this file in S12.
+G1 to G38 come from building the GandalfAI reference system by hand (February 2026). G39 and G40
+come from the reference box in T06a (November 2026), each with its run record under
+`docs/runs/2026-11-24_T06a/`. CLAUDE.md makes them law until proven otherwise on hardware. Each one
+is paraphrased and becomes a design choice, a test or a code comment in SymbiontOS, or is recorded
+as superseded by a plan decision. The user-facing troubleshooting guide is added to this file in
+S12.
 
 Values from the hand-built system (interface names, usernames, VM addresses, container, service and
 file names) appear only on lines marked **Reference build example**. They are context, never
@@ -317,3 +319,53 @@ Cite gotchas as `G<n>` in commits and code comments.
   loading, templating and progress output unchanged, and tests cover this.
 - Disposition: superseded in form (no `curl | bash` path); test (S0 config and progress tests).
 - Phase: all.
+
+## Host kernel and packages
+
+**G39. i915 cancels a GPU request after 20 s.**
+- Symptom: deep into a long prompt on the GPU, the answer is written from a state that was never
+  computed (in stage 1 of T06a, 256 tokens of "1" and "#"), with no error on the page. Only the
+  kernel's journal shows it, with the line "Fence expiration time out".
+- Cause: the i915 driver ends a request on the GPU that runs longer than its request timeout,
+  20000 ms as Ubuntu's kernel ships it (`CONFIG_DRM_I915_REQUEST_TIMEOUT`; read on the box in
+  `docs/runs/2026-11-24_T06a/probe-gpu-module-limit.txt`). A physical batch of the prompt grows
+  with its depth: 34.1 s per batch of 512 tokens at a depth of about 100000
+  (`probe-depth-log-fast-f16-wd0.txt`, 2048 tokens in 136.25 s over 102400 to 104448).
+- Rule: phase 04 writes `/etc/modprobe.d/symbiont-i915.conf` (`I915_MODPROBE_CONF`) with
+  `options i915 request_timeout_ms=0` (`I915_REQUEST_TIMEOUT_MS`, D108) where a GPU's driver is
+  i915; another driver, no GPU, or a kernel built without the parameter gets nothing and its event
+  says so. The module takes the value when it takes the device, so it holds from the next start of
+  the box. Until that restart the running device keeps 20000 ms: phase 04 and the invocation's
+  summary line report `reboot_due` with the words "Until the box restarts, long requests on the
+  GPU can come back wrong, with no error: restart the box before long work". The product sets
+  nothing more in that gap; the Companion's part is T09.
+- Check after the boot: `/sys/module/i915/parameters/request_timeout_ms` reads 0. The kernel marks
+  itself tainted (TAINT_USER, 64) and logs "Setting dangerous option request_timeout_ms - tainting
+  kernel" once per boot (`probe-i915-limit.a2.txt`). Over stage 2's trial no fence line stood in
+  the kernel's journal (`probe-fence-trial.txt`).
+- Disposition: design and test (`test_p04_i915.py`).
+- Phase: 04.
+
+**G40. An automatic upgrade of Ubuntu's restarted the engine in the middle of a request.**
+- Symptom: at 06:56:22 UTC on 2026-11-26, `apt-daily-upgrade.timer` started unattended-upgrade,
+  which installed 11 packages in four dpkg runs. After each run, apt's hook called
+  `apt-pinvoke -m u`; with no mode configured that is needrestart's Ubuntu mode, which restarts
+  at once every service still running on an old library. It restarted the three engine units and
+  the trial's transient unit, among others. The router unloaded deep-moe, whose instance cancelled
+  the trial's request at 45 percent of its prompt, and systemd started the trial's unit anew,
+  which sent a second request that nobody had named
+  (`docs/runs/2026-11-24_T06a/probe-restart-window.txt`; addendum 4, section 1).
+- Cause: needrestart 3.6-7ubuntu4.6 clears the mode under `-m u` and, where no mode is configured,
+  takes 'a', automatic (`/usr/sbin/needrestart` lines 216 to 218 and 262 to 275). The upgrade
+  timer is `Persistent=true` as shipped, so a run missed while the box was off is made up at the
+  next boot.
+- Rule: phase 01 writes `/etc/needrestart/conf.d/symbiont.conf` with `$nrconf{restart} = 'l';`
+  before its first apt call (D118): needrestart then lists and restarts nothing, at every apt run.
+  Phase 01's final event carries needrestart's list as `restart_due`; between two installs nothing
+  of v0.1 shows it (`docs/limits.md`). Ubuntu's automatic upgrades stay on as the reference build
+  had them (D119): a blacklist leaves the kernel's packages and linux-firmware, libvirt, nftables
+  and the GPU's user space to phase 01, and both apt timers get `Persistent=false`. An upgraded
+  library stays unused by a running service until that service's next restart; no request is ended
+  by an upgrade.
+- Disposition: design and test (`test_p01_automatic_upgrades.py`).
+- Phase: 01.

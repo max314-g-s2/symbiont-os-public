@@ -112,6 +112,9 @@ class FakeBox(CallRecorder):
         self.enabled: set[str] = set()
         self.active: set[str] = set()
         self.lspci = fixture("lspci_nn_k9.txt")
+        self.tagged = (
+            False  # D115: udev gave the render nodes the systemd tag (the rule, a trigger)
+        )
 
     def handle(self, argv, kwargs):
         if argv[0] == "dpkg-query":
@@ -133,6 +136,11 @@ class FakeBox(CallRecorder):
             return self.result(argv, code, "", text, ok=(0, 1))
         if argv[0] == "systemctl":
             return self.systemctl(argv)
+        if argv[0] == "udevadm":
+            rule = self.root / defaults.RENDER_RULE_FILE.lstrip("/")
+            if argv[1] == "trigger" and rule.exists():
+                self.tagged = True
+            return ""
         if argv == ("ip", "-j", "addr"):
             return json.dumps([{"ifname": "lo", "addr_info": [{"local": "127.0.0.1"}]}])
         raise AssertionError(f"unexpected command: {argv}")
@@ -155,6 +163,24 @@ class FakeBox(CallRecorder):
         if verb == "is-active":
             on = argv[2] in self.active
             return self.result(argv, 0 if on else 3, "active\n" if on else "inactive\n")
+        if verb == "show" and argv[2].endswith(".device"):
+            dropin = self.root / engine.device_wait_path(argv[2]).lstrip("/")
+            wait = "infinity" if dropin.exists() else "1min 30s"
+            state = (
+                "ActiveState=active\nSubState=plugged"
+                if self.tagged
+                else ("ActiveState=inactive\nSubState=dead")
+            )
+            return f"{state}\nJobRunningTimeoutUSec={wait}\n"
+        if verb == "show" and "Requires" in argv:
+            unit = self.root / "etc" / "systemd" / "system" / argv[2]
+            text = unit.read_text() if unit.exists() else ""
+            props = {"Requires": [], "After": []}
+            for line in text.splitlines():
+                key, _, value = line.partition("=")
+                if key in props:
+                    props[key] += value.split()
+            return "".join(f"{k}={' '.join(v)}\n" for k, v in props.items())
         if verb == "show":
             prop, unit = argv[3], argv[5]
             if unit == "symbiont-llm.service":
@@ -260,7 +286,9 @@ class EnginePhaseTest(PhaseCase):
                 "version",
                 "dirs",
                 "key",
+                "render-node",  # D115, D117 (addendum 3)
                 "units",
+                "i915-timeout",
                 "start",
             ],
         )
@@ -444,7 +472,11 @@ class VerifyUnitsTest(PhaseCase):
         self.assertIn("Unknown key name", evs[-1]["msg"])
         for name in UNIT_NAMES:
             self.assertFalse(self.path(f"{defaults.SYSTEMD_UNIT_DIR}/{name}").exists(), name)
-        self.assertFalse(any(c[:2] == ("systemctl", "daemon-reload") for c in self.box.calls))
+        # D115: the step render-node reloads systemd for the device units' drop-ins before the
+        # units are checked; after the rejected check nothing is reloaded
+        at = next(i for i, c in enumerate(self.box.calls) if c[:2] == ("systemd-analyze", "verify"))
+        after = self.box.calls[at:]
+        self.assertFalse(any(c[:2] == ("systemctl", "daemon-reload") for c in after))
 
     def test_a_message_about_a_foreign_unit_with_exit_0_passes_and_is_recorded(self) -> None:
         message = "/usr/lib/systemd/system/other.service:5: Unknown key name 'Foo' in section 'Unit', ignoring."

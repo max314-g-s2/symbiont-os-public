@@ -1,0 +1,557 @@
+{
+ "exit": 0,
+ "models": [
+  "fast",
+  "fast-vision",
+  "deep",
+  "deep-moe"
+ ],
+ "texts": {
+  "CLAUDE.md": {
+   "characters": 6790,
+   "deep": 1758,
+   "deep-moe": 1707,
+   "fast": 1758,
+   "fast-vision": 1807
+  },
+  "README.md": {
+   "characters": 1982,
+   "deep": 538,
+   "deep-moe": 516,
+   "fast": 538,
+   "fast-vision": 553
+  },
+  "docs__README.md": {
+   "characters": 3473,
+   "deep": 1055,
+   "deep-moe": 954,
+   "fast": 1055,
+   "fast-vision": 1109
+  },
+  "docs__STATUS.md": {
+   "characters": 17412,
+   "deep": 5726,
+   "deep-moe": 5127,
+   "fast": 5726,
+   "fast-vision": 5844
+  },
+  "docs__TASKS.md": {
+   "characters": 30457,
+   "deep": 8175,
+   "deep-moe": 7703,
+   "fast": 8175,
+   "fast-vision": 8401
+  },
+  "docs__architecture.md": {
+   "characters": 27889,
+   "deep": 7981,
+   "deep-moe": 7620,
+   "fast": 7981,
+   "fast-vision": 8294
+  },
+  "docs__benchmarks__2026-11-k9.md": {
+   "characters": 82370,
+   "deep": 42323,
+   "deep-moe": 33469,
+   "fast": 42323,
+   "fast-vision": 45427
+  },
+  "docs__decision_log.md": {
+   "characters": 348504,
+   "deep": 106453,
+   "deep-moe": 96680,
+   "fast": 106453,
+   "fast-vision": 110483
+  },
+  "docs__dev_link.md": {
+   "characters": 11957,
+   "deep": 3606,
+   "deep-moe": 3418,
+   "fast": 3606,
+   "fast-vision": 3765
+  },
+  "docs__handoffs__README.md": {
+   "characters": 586,
+   "deep": 147,
+   "deep-moe": 142,
+   "fast": 147,
+   "fast-vision": 156
+  },
+  "docs__handoffs__handoff_2026-11-18_T01.md": {
+   "characters": 14872,
+   "deep": 3836,
+   "deep-moe": 3750,
+   "fast": 3836,
+   "fast-vision": 3980
+  },
+  "docs__handoffs__handoff_2026-11-18_T01b.md": {
+   "characters": 7033,
+   "deep": 1991,
+   "deep-moe": 1903,
+   "fast": 1991,
+   "fast-vision": 2079
+  },
+  "docs__handoffs__handoff_2026-11-18_T02.md": {
+   "characters": 17065,
+   "deep": 4545,
+   "deep-moe": 4366,
+   "fast": 4545,
+   "fast-vision": 4730
+  },
+  "docs__handoffs__handoff_2026-11-19_T03.md": {
+   "characters": 24948,
+   "deep": 6425,
+   "deep-moe": 6171,
+   "fast": 6425,
+   "fast-vision": 6676
+  },
+  "docs__handoffs__handoff_2026-11-20_T04.md": {
+   "characters": 34582,
+   "deep": 9221,
+   "deep-moe": 8760,
+   "fast": 9221,
+   "fast-vision": 9619
+  },
+  "docs__handoffs__handoff_2026-11-20_T05.md": {
+   "characters": 34586,
+   "deep": 8916,
+   "deep-moe": 8568,
+   "fast": 8916,
+   "fast-vision": 9257
+  },
+  "docs__handoffs__handoff_2026-11-21_T06.md": {
+   "characters": 27790,
+   "deep": 7243,
+   "deep-moe": 6852,
+   "fast": 7243,
+   "fast-vision": 7471
+  },
+  "docs__handoffs__handoff_2026-11-22_T06a.md": {
+   "characters": 34570,
+   "deep": 8839,
+   "deep-moe": 8475,
+   "fast": 8839,
+   "fast-vision": 9193
+  },
+  "docs__install.md": {
+   "characters": 17803,
+   "deep": 4633,
+   "deep-moe": 4378,
+   "fast": 4633,
+   "fast-vision": 4693
+  },
+  "docs__prompts__README.md": {
+   "characters": 462,
+   "deep": 109,
+   "deep-moe": 108,
+   "fast": 109,
+   "fast-vision": 111
+  },
+  "docs__prompts__T01_claude_code.md": {
+   "characters": 4846,
+   "deep": 1263,
+   "deep-moe": 1200,
+   "fast": 1263,
+   "fast-vision": 1332
+  },
+  "docs__prompts__T01b_companion.md": {
+   "characters": 1649,
+   "deep": 448,
+   "deep-moe": 419,
+   "fast": 448,
+   "fast-vision": 471
+  },
+  "docs__prompts__T02_claude_code.md": {
+   "characters": 5566,
+   "deep": 1428,
+   "deep-moe": 1365,
+   "fast": 1428,
+   "fast-vision": 1490
+  },
+  "docs__prompts__T02_companion.md": {
+   "characters": 1941,
+   "deep": 518,
+   "deep-moe": 485,
+   "fast": 518,
+   "fast-vision": 543
+  },
+  "docs__prompts__T03_claude_code.md": {
+   "characters": 7166,
+   "deep": 1886,
+   "deep-moe": 1790,
+   "fast": 1886,
+   "fast-vision": 1991
+  },
+  "docs__prompts__T03_companion.md": {
+   "characters": 2215,
+   "deep": 588,
+   "deep-moe": 554,
+   "fast": 588,
+   "fast-vision": 614
+  },
+  "docs__prompts__T03_fix_request.md": {
+   "characters": 2119,
+   "deep": 632,
+   "deep-moe": 574,
+   "fast": 632,
+   "fast-vision": 646
+  },
+  "docs__prompts__T03_plan_revision.md": {
+   "characters": 10105,
+   "deep": 3077,
+   "deep-moe": 2834,
+   "fast": 3077,
+   "fast-vision": 3220
+  },
+  "docs__prompts__T03_prepush_check.md": {
+   "characters": 5791,
+   "deep": 1754,
+   "deep-moe": 1650,
+   "fast": 1754,
+   "fast-vision": 1952
+  },
+  "docs__prompts__T04_claude_code.md": {
+   "characters": 7885,
+   "deep": 2096,
+   "deep-moe": 1993,
+   "fast": 2096,
+   "fast-vision": 2224
+  },
+  "docs__prompts__T04_companion.md": {
+   "characters": 1986,
+   "deep": 531,
+   "deep-moe": 497,
+   "fast": 531,
+   "fast-vision": 553
+  },
+  "docs__prompts__T04_fix_request.md": {
+   "characters": 3714,
+   "deep": 1104,
+   "deep-moe": 1010,
+   "fast": 1104,
+   "fast-vision": 1152
+  },
+  "docs__prompts__T04_plan_revision.md": {
+   "characters": 7882,
+   "deep": 2348,
+   "deep-moe": 2155,
+   "fast": 2348,
+   "fast-vision": 2450
+  },
+  "docs__prompts__T04_prepush_check.md": {
+   "characters": 25028,
+   "deep": 8148,
+   "deep-moe": 7536,
+   "fast": 8148,
+   "fast-vision": 8762
+  },
+  "docs__prompts__T05_claude_code.md": {
+   "characters": 9543,
+   "deep": 2521,
+   "deep-moe": 2402,
+   "fast": 2521,
+   "fast-vision": 2674
+  },
+  "docs__prompts__T05_companion.md": {
+   "characters": 2504,
+   "deep": 679,
+   "deep-moe": 641,
+   "fast": 679,
+   "fast-vision": 700
+  },
+  "docs__prompts__T05_devlink_probe.md": {
+   "characters": 12621,
+   "deep": 3579,
+   "deep-moe": 3337,
+   "fast": 3579,
+   "fast-vision": 3762
+  },
+  "docs__prompts__T05_plan_revision.md": {
+   "characters": 16842,
+   "deep": 5241,
+   "deep-moe": 4864,
+   "fast": 5241,
+   "fast-vision": 5495
+  },
+  "docs__prompts__T05_prepush_check.md": {
+   "characters": 51829,
+   "deep": 16149,
+   "deep-moe": 15087,
+   "fast": 16149,
+   "fast-vision": 17175
+  },
+  "docs__prompts__T05_run_answers.md": {
+   "characters": 6320,
+   "deep": 1800,
+   "deep-moe": 1694,
+   "fast": 1800,
+   "fast-vision": 1923
+  },
+  "docs__prompts__T06_claude_code.md": {
+   "characters": 12137,
+   "deep": 3277,
+   "deep-moe": 3111,
+   "fast": 3277,
+   "fast-vision": 3444
+  },
+  "docs__prompts__T06_companion.md": {
+   "characters": 2872,
+   "deep": 761,
+   "deep-moe": 717,
+   "fast": 761,
+   "fast-vision": 784
+  },
+  "docs__prompts__T06_max_steps.md": {
+   "characters": 13292,
+   "deep": 3825,
+   "deep-moe": 3587,
+   "fast": 3825,
+   "fast-vision": 4031
+  },
+  "docs__prompts__T06_plan_revision.md": {
+   "characters": 25705,
+   "deep": 7260,
+   "deep-moe": 6800,
+   "fast": 7260,
+   "fast-vision": 7531
+  },
+  "docs__prompts__T06_prepush_check.md": {
+   "characters": 48495,
+   "deep": 15356,
+   "deep-moe": 14397,
+   "fast": 15356,
+   "fast-vision": 16453
+  },
+  "docs__prompts__T06_run_answers.md": {
+   "characters": 19327,
+   "deep": 5277,
+   "deep-moe": 4880,
+   "fast": 5277,
+   "fast-vision": 5464
+  },
+  "docs__prompts__T06a_claude_code.md": {
+   "characters": 11500,
+   "deep": 3004,
+   "deep-moe": 2867,
+   "fast": 3004,
+   "fast-vision": 3184
+  },
+  "docs__prompts__T06a_companion.md": {
+   "characters": 3700,
+   "deep": 1033,
+   "deep-moe": 966,
+   "fast": 1033,
+   "fast-vision": 1058
+  },
+  "docs__qc_checklist.md": {
+   "characters": 14536,
+   "deep": 3637,
+   "deep-moe": 3519,
+   "fast": 3637,
+   "fast-vision": 3748
+  },
+  "docs__reference-build.md": {
+   "characters": 23526,
+   "deep": 7807,
+   "deep-moe": 6971,
+   "fast": 7807,
+   "fast-vision": 8106
+  },
+  "docs__reference.md": {
+   "characters": 136963,
+   "deep": 49326,
+   "deep-moe": 42981,
+   "fast": 49326,
+   "fast-vision": 51647
+  },
+  "docs__runs__2026-11-20_T03__thread__README.md": {
+   "characters": 4069,
+   "deep": 1025,
+   "deep-moe": 969,
+   "fast": 1025,
+   "fast-vision": 1089
+  },
+  "docs__runs__2026-11-20_T04__thread__README.md": {
+   "characters": 5573,
+   "deep": 1411,
+   "deep-moe": 1349,
+   "fast": 1411,
+   "fast-vision": 1483
+  },
+  "docs__runs__2026-11-21_T05__thread__README.md": {
+   "characters": 11058,
+   "deep": 2978,
+   "deep-moe": 2853,
+   "fast": 2978,
+   "fast-vision": 3193
+  },
+  "docs__runs__2026-11-22_T06__thread__README.md": {
+   "characters": 12108,
+   "deep": 3390,
+   "deep-moe": 3207,
+   "fast": 3390,
+   "fast-vision": 3654
+  },
+  "docs__runs__2026-11-22_T06__thread__review_pr18__review_record.md": {
+   "characters": 12251,
+   "deep": 3981,
+   "deep-moe": 3539,
+   "fast": 3981,
+   "fast-vision": 4197
+  },
+  "docs__spec.md": {
+   "characters": 43678,
+   "deep": 11886,
+   "deep-moe": 11197,
+   "fast": 11886,
+   "fast-vision": 12187
+  },
+  "docs__sync_addenda__2026-11-18_T01_max_inputs.md": {
+   "characters": 2482,
+   "deep": 749,
+   "deep-moe": 685,
+   "fast": 749,
+   "fast-vision": 773
+  },
+  "docs__sync_addenda__2026-11-18_T01b_max_inputs.md": {
+   "characters": 3679,
+   "deep": 1021,
+   "deep-moe": 964,
+   "fast": 1021,
+   "fast-vision": 1063
+  },
+  "docs__sync_addenda__2026-11-18_T01b_quick_add.md": {
+   "characters": 2235,
+   "deep": 697,
+   "deep-moe": 634,
+   "fast": 697,
+   "fast-vision": 725
+  },
+  "docs__sync_addenda__2026-11-18_T02_block9.md": {
+   "characters": 4029,
+   "deep": 1261,
+   "deep-moe": 1119,
+   "fast": 1261,
+   "fast-vision": 1303
+  },
+  "docs__sync_addenda__2026-11-20_T02_quick_add.md": {
+   "characters": 3678,
+   "deep": 1307,
+   "deep-moe": 1110,
+   "fast": 1307,
+   "fast-vision": 1334
+  },
+  "docs__sync_addenda__2026-11-20_T03_max_inputs.md": {
+   "characters": 5933,
+   "deep": 1702,
+   "deep-moe": 1579,
+   "fast": 1702,
+   "fast-vision": 1759
+  },
+  "docs__sync_addenda__2026-11-20_T04_max_inputs.md": {
+   "characters": 6195,
+   "deep": 1909,
+   "deep-moe": 1712,
+   "fast": 1909,
+   "fast-vision": 1964
+  },
+  "docs__sync_addenda__2026-11-21_T05_max_inputs.md": {
+   "characters": 4380,
+   "deep": 1449,
+   "deep-moe": 1285,
+   "fast": 1449,
+   "fast-vision": 1511
+  },
+  "docs__sync_addenda__2026-11-22_T06_max_inputs.md": {
+   "characters": 8321,
+   "deep": 2574,
+   "deep-moe": 2287,
+   "fast": 2574,
+   "fast-vision": 2673
+  },
+  "docs__sync_addenda__2026-11-22_T06_max_inputs_2.md": {
+   "characters": 4394,
+   "deep": 1456,
+   "deep-moe": 1271,
+   "fast": 1456,
+   "fast-vision": 1472
+  },
+  "docs__sync_addenda__2026-11-22_T06_quick_add.md": {
+   "characters": 13261,
+   "deep": 4256,
+   "deep-moe": 3814,
+   "fast": 4256,
+   "fast-vision": 4456
+  },
+  "docs__sync_addenda__2026-11-22_T06_quick_add_2.md": {
+   "characters": 24155,
+   "deep": 7438,
+   "deep-moe": 6750,
+   "fast": 7438,
+   "fast-vision": 7716
+  },
+  "docs__sync_addenda__README.md": {
+   "characters": 3532,
+   "deep": 1157,
+   "deep-moe": 1022,
+   "fast": 1157,
+   "fast-vision": 1235
+  },
+  "docs__templates__closing_packet.md": {
+   "characters": 1538,
+   "deep": 428,
+   "deep-moe": 425,
+   "fast": 428,
+   "fast-vision": 436
+  },
+  "docs__templates__docs_pr_checklist.md": {
+   "characters": 1877,
+   "deep": 545,
+   "deep-moe": 536,
+   "fast": 545,
+   "fast-vision": 559
+  },
+  "docs__templates__expectations.md": {
+   "characters": 2253,
+   "deep": 559,
+   "deep-moe": 546,
+   "fast": 559,
+   "fast-vision": 573
+  },
+  "docs__templates__handoff.md": {
+   "characters": 3049,
+   "deep": 753,
+   "deep-moe": 735,
+   "fast": 753,
+   "fast-vision": 767
+  },
+  "docs__templates__sync_addendum.md": {
+   "characters": 542,
+   "deep": 159,
+   "deep-moe": 149,
+   "fast": 159,
+   "fast-vision": 159
+  },
+  "docs__troubleshooting.md": {
+   "characters": 17296,
+   "deep": 4675,
+   "deep-moe": 4409,
+   "fast": 4675,
+   "fast-vision": 4748
+  },
+  "pr18__diff-whole.txt": {
+   "characters": 945115,
+   "deep": 362148,
+   "deep-moe": 315023,
+   "fast": 362148,
+   "fast-vision": 384042
+  },
+  "pr18__diff-without-run-folder.txt": {
+   "characters": 476498,
+   "deep": 145167,
+   "deep-moe": 132412,
+   "fast": 145167,
+   "fast-vision": 158952
+  }
+ }
+}

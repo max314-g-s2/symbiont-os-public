@@ -1,0 +1,24 @@
+{
+ "domains": {
+  "studio": {
+   "end": "2026-11-22T06:11:58.340912+00:00",
+   "qemu_log_lines": [],
+   "seconds": 5.179,
+   "start": "2026-11-22T06:11:53.161822+00:00"
+  },
+  "vault": {
+   "end": "2026-11-22T06:11:58.353534+00:00",
+   "qemu_log_lines": [],
+   "seconds": 5.163,
+   "start": "2026-11-22T06:11:53.190909+00:00"
+  }
+ },
+ "journal_lines": [
+  "2026-11-22T06:11:53.123981+00:00 libvirt-guests.sh[172329]: Running guests on default URI:",
+  "2026-11-22T06:11:53.134095+00:00 libvirt-guests.sh[172439]: Shutting down guests on default URI...",
+  "2026-11-22T06:11:53.161822+00:00 libvirt-guests.sh[172529]: Starting shutdown on guest: symbiont-studio",
+  "2026-11-22T06:11:53.190909+00:00 libvirt-guests.sh[172611]: Starting shutdown on guest: symbiont-vault",
+  "2026-11-22T06:11:58.340912+00:00 libvirt-guests.sh[172902]: Shutdown of guest symbiont-studio complete.",
+  "2026-11-22T06:11:58.353534+00:00 libvirt-guests.sh[172908]: Shutdown of guest symbiont-vault complete."
+ ]
+}

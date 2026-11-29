@@ -1,0 +1,21 @@
+{
+ "MemTotal": 12542197760,
+ "SwapTotal": 0,
+ "containers_last": {
+  "symbiont-docling-1": "1.877GiB / 11.68GiB",
+  "symbiont-nginx-1": "11.22MiB / 11.68GiB",
+  "symbiont-open-webui-1": "1.009GiB / 11.68GiB",
+  "symbiont-searxng-1": "140.9MiB / 11.68GiB",
+  "symbiont-valkey-1": "16.64MiB / 11.68GiB"
+ },
+ "docling_log_first": "docling-1  | 2026-11-24T05:10:17.547185566Z \u001b[92mINFO\u001b[0m:\t05:10:17 - docling_serve.app - [TENANT_ID] _enqueue_file called with tenant_id='default', processing 1 files",
+ "docling_log_last": "docling-1  | 2026-11-24T05:10:40.054170308Z \u001b[92mINFO\u001b[0m:\t05:10:40 - docling_jobkit.convert.results - Processed 1 docs in 21.92 seconds.",
+ "exit": 0,
+ "largest_Q": 422633472,
+ "lowest_MemAvailable": 8832897024,
+ "lowest_SwapFree": 0,
+ "need": 3709300736,
+ "samples": 13,
+ "seconds_from_the_start": 27.6,
+ "status": "success"
+}

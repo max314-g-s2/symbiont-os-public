@@ -1,0 +1,98 @@
+{
+  "phases": {
+    "00_preflight": {
+      "attempts": 19,
+      "failed_step": null,
+      "finished": "2026-11-29T16:06:46.574Z",
+      "log_tail": [],
+      "message": null,
+      "started": "2026-11-29T16:06:44.563Z",
+      "status": "done"
+    },
+    "01_base": {
+      "attempts": 19,
+      "failed_step": null,
+      "finished": "2026-11-29T16:06:54.236Z",
+      "log_tail": [],
+      "message": null,
+      "started": "2026-11-29T16:06:46.591Z",
+      "status": "done"
+    },
+    "02_network": {
+      "attempts": 22,
+      "failed_step": null,
+      "finished": "2026-11-29T16:06:54.289Z",
+      "log_tail": [],
+      "message": "already in place",
+      "started": "2026-11-29T16:06:54.251Z",
+      "status": "done"
+    },
+    "03_encryption": {
+      "attempts": 19,
+      "failed_step": null,
+      "finished": "2026-11-29T16:07:13.130Z",
+      "log_tail": [],
+      "message": "already in place",
+      "started": "2026-11-29T16:06:54.304Z",
+      "status": "done"
+    },
+    "04_engine": {
+      "attempts": 18,
+      "failed_step": null,
+      "finished": "2026-11-29T16:07:13.352Z",
+      "log_tail": [],
+      "message": "already in place",
+      "started": "2026-11-29T16:07:13.146Z",
+      "status": "done"
+    },
+    "05_models": {
+      "attempts": 15,
+      "failed_step": null,
+      "finished": "2026-11-29T16:07:13.446Z",
+      "log_tail": [],
+      "message": "already in place",
+      "started": "2026-11-29T16:07:13.372Z",
+      "status": "done"
+    },
+    "06_kvm": {
+      "attempts": 15,
+      "failed_step": null,
+      "finished": "2026-11-29T16:07:14.133Z",
+      "log_tail": [],
+      "message": "already in place",
+      "started": "2026-11-29T16:07:13.461Z",
+      "status": "done"
+    },
+    "07_vm_stacks": {
+      "attempts": 12,
+      "failed_step": null,
+      "finished": "2026-11-29T16:07:18.953Z",
+      "log_tail": [],
+      "message": "already in place",
+      "started": "2026-11-29T16:07:14.153Z",
+      "status": "done"
+    },
+    "08_portforward": {
+      "attempts": 10,
+      "failed_step": null,
+      "finished": "2026-11-29T16:07:18.999Z",
+      "log_tail": [],
+      "message": "already in place",
+      "started": "2026-11-29T16:07:18.968Z",
+      "status": "done"
+    },
+    "09_security": {
+      "attempts": 10,
+      "failed_step": null,
+      "finished": "2026-11-29T16:07:19.027Z",
+      "log_tail": [
+        "2026-11-29T16:07:19.013Z [09_security] running: Security layers",
+        "2026-11-29T16:07:19.027Z [09_security] failed: not implemented yet (phase 09_security is implemented in S7)"
+      ],
+      "message": "not implemented yet (phase 09_security is implemented in S7)",
+      "started": "2026-11-29T16:07:19.013Z",
+      "status": "failed"
+    }
+  },
+  "schema_version": 1
+}

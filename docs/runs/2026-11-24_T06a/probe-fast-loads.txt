@@ -1,0 +1,55 @@
+{
+ "kernel": "7.0.0-44-generic",
+ "this_boot_last_load": {
+  "end": "2026-11-25T02:45:39.400+00:00",
+  "lines": 6,
+  "load_line": {
+   "slots": 2,
+   "unified": false,
+   "window": 262144
+  },
+  "start": "2026-11-25T02:45:17.985+00:00",
+  "wanted": [
+   {
+    "line": "[40829] 0.19.919.238 I cmn          init: llama threadpool init, n_threads = 4",
+    "time": "2026-11-25T02:45:37.751+00:00"
+   },
+   {
+    "line": "[40829] 0.21.558.370 I srv    load_model: initializing, n_slots = 2, n_ctx_slot = 262144, kv_unified = 'false'",
+    "time": "2026-11-25T02:45:39.390+00:00"
+   },
+   {
+    "line": "[40829] 0.21.567.512 W srv          init: chat template supports preserving reasoning, it is enabled by default (may use more tokens, disable via --no-reasoning-preserve)",
+    "time": "2026-11-25T02:45:39.400+00:00"
+   }
+  ]
+ },
+ "window": {
+  "load": {
+   "end": "2026-11-25T02:22:17.601+00:00",
+   "lines": 6,
+   "load_line": {
+    "slots": 2,
+    "unified": false,
+    "window": 262144
+   },
+   "start": "2026-11-25T02:22:03.179+00:00",
+   "wanted": [
+    {
+     "line": "[38927] 0.13.892.858 I cmn          init: llama threadpool init, n_threads = 4",
+     "time": "2026-11-25T02:22:16.915+00:00"
+    },
+    {
+     "line": "[38927] 0.14.569.437 I srv    load_model: initializing, n_slots = 2, n_ctx_slot = 262144, kv_unified = 'false'",
+     "time": "2026-11-25T02:22:17.591+00:00"
+    },
+    {
+     "line": "[38927] 0.14.579.312 W srv          init: chat template supports preserving reasoning, it is enabled by default (may use more tokens, disable via --no-reasoning-preserve)",
+     "time": "2026-11-25T02:22:17.601+00:00"
+    }
+   ]
+  },
+  "since": "2026-11-25 02:18:43 UTC",
+  "until": "2026-11-25 02:23:38 UTC"
+ }
+}

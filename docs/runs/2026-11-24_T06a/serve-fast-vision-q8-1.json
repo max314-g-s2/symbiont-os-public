@@ -1,0 +1,79 @@
+{
+ "before": {
+  "MemAvailable": 70621200384,
+  "MemTotal": 100777140224,
+  "Shmem": 93155328,
+  "SwapFree": 8589922304,
+  "SwapTotal": 8589930496
+ },
+ "bound": 70621200384,
+ "cache": "q8_0",
+ "device_line": null,
+ "exit": 0,
+ "file_size": 14618145824,
+ "flash_attn": "on",
+ "group": {
+  "memory.current": 31625572352,
+  "memory.events": {
+   "high": "0",
+   "low": "0",
+   "max": "0",
+   "oom": "0",
+   "oom_group_kill": "0",
+   "oom_kill": "0",
+   "sock_throttled": "0"
+  },
+  "memory.peak": 31625572352,
+  "memory.stat": {
+   "anon": 16954179584,
+   "file": 14604328960
+  }
+ },
+ "instance": {
+  "RssAnon": 16954179584,
+  "RssFile": 14678016000,
+  "RssShmem": 0,
+  "VmHWM": 31632195584,
+  "VmLck": 0,
+  "VmRSS": 31632195584,
+  "VmSwap": 0,
+  "drm_resident": 0,
+  "drm_total": 0
+ },
+ "key_check": {
+  "pass": true,
+  "with_the_key": 200,
+  "without_the_key": 401
+ },
+ "known_answer": {
+  "pass": true,
+  "predicted_per_second": 14.740566037735848,
+  "prompt_per_second": 49.35743926292891,
+  "seconds": 0.618,
+  "status": 200,
+  "why": "pass"
+ },
+ "load_line": {
+  "slots": 1,
+  "unified": false,
+  "window": 262144
+ },
+ "load_seconds": 14.7,
+ "loaded": true,
+ "model": "fast-vision",
+ "need": 16954179584,
+ "place": "cpu",
+ "predicted_need": 2852126720,
+ "slots": 1,
+ "started": true,
+ "unit_pid": 174491,
+ "unit_started_exit": 0,
+ "window": 262144,
+ "with_it": {
+  "MemAvailable": 53607514112,
+  "MemTotal": 100777140224,
+  "Shmem": 93171712,
+  "SwapFree": 8589922304,
+  "SwapTotal": 8589930496
+ }
+}

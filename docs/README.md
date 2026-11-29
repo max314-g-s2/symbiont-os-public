@@ -29,7 +29,8 @@ each one is listed (T-numbers follow the Master Plan's sessions: T01 is S1).
 | `security-model.md` | user, auditor | guarantees and non-guarantees | T12 |
 | `library.md` | user | what the Library does with each input type, measured limits | T06b, T12 |
 | `operations.md` | user | daily use, air-gap toggle, models, updates | T12 |
-| [`troubleshooting.md`](troubleshooting.md) | developer now, user from T12 | the 38 gotchas and their dispositions | register in T00, user part in T12 |
+| [`troubleshooting.md`](troubleshooting.md) | developer now, user from T12 | the 38 gotchas of the reference build, G39 and G40 of the reference box, and their dispositions | register in T00, user part in T12 |
+| [`limits.md`](limits.md) | developer, user | every limit on the way of a request or a document: its value, where it is set, its real-world source, what a user meets at it, the trial that met it (D94) | T06a, T06c |
 | `hardware.md` | user | tested and coded hardware | T12 |
 | `roadmap.md` | everyone | v0.2 and later | T12 |
 | [`reference-build.md`](reference-build.md) | developer | redacted inventory of the reference build (GandalfAI) captured in T01 | T01 |

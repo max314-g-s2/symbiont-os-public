@@ -1,0 +1,202 @@
+{
+ "above": {},
+ "highest_need": {
+  "studio": 2273890304,
+  "vault": 2227412992
+ },
+ "runs": {
+  "trial-body-studio-1": {
+   "studio": {
+    "highest_need": 2146500608,
+    "lowest_SwapFree": 0,
+    "samples": 3
+   },
+   "vault": {
+    "highest_need": 2064949248,
+    "lowest_SwapFree": 0,
+    "samples": 3
+   }
+  },
+  "trial-body-vault-1": {
+   "studio": {
+    "highest_need": 2167783424,
+    "lowest_SwapFree": 0,
+    "samples": 3
+   },
+   "vault": {
+    "highest_need": 2079903744,
+    "lowest_SwapFree": 0,
+    "samples": 3
+   }
+  },
+  "trial-doc-above-1": {
+   "studio": {
+    "highest_need": 2184220672,
+    "lowest_SwapFree": 0,
+    "samples": 262
+   },
+   "vault": {
+    "highest_need": 2169901056,
+    "lowest_SwapFree": 0,
+    "samples": 262
+   }
+  },
+  "trial-doc-under-1": {
+   "studio": {
+    "highest_need": 2201497600,
+    "lowest_SwapFree": 0,
+    "samples": 446
+   },
+   "vault": {
+    "highest_need": 2155765760,
+    "lowest_SwapFree": 0,
+    "samples": 446
+   }
+  },
+  "trial-log-deep-1": {
+   "studio": {
+    "highest_need": 2215862272,
+    "lowest_SwapFree": 0,
+    "samples": 3398
+   },
+   "vault": {
+    "highest_need": 2225590272,
+    "lowest_SwapFree": 0,
+    "samples": 3398
+   }
+  },
+  "trial-log-deep-moe-1": {
+   "studio": {
+    "highest_need": 2180718592,
+    "lowest_SwapFree": 0,
+    "samples": 5
+   },
+   "vault": {
+    "highest_need": 2173509632,
+    "lowest_SwapFree": 0,
+    "samples": 5
+   }
+  },
+  "trial-log-deep-moe-2": {
+   "studio": {
+    "highest_need": 2230693888,
+    "lowest_SwapFree": 0,
+    "samples": 8096
+   },
+   "vault": {
+    "highest_need": 2227412992,
+    "lowest_SwapFree": 0,
+    "samples": 8096
+   }
+  },
+  "trial-log-fast-1": {
+   "studio": {
+    "highest_need": 2217140224,
+    "lowest_SwapFree": 0,
+    "samples": 1075
+   },
+   "vault": {
+    "highest_need": 2192097280,
+    "lowest_SwapFree": 0,
+    "samples": 1075
+   }
+  },
+  "trial-log-fast-vision-1": {
+   "studio": {
+    "highest_need": 2273890304,
+    "lowest_SwapFree": 0,
+    "samples": 2472
+   },
+   "vault": {
+    "highest_need": 2207019008,
+    "lowest_SwapFree": 0,
+    "samples": 2472
+   }
+  },
+  "trial-refuse-busy-1": {
+   "studio": {
+    "highest_need": 2203959296,
+    "lowest_SwapFree": 0,
+    "samples": 282
+   },
+   "vault": {
+    "highest_need": 2179264512,
+    "lowest_SwapFree": 0,
+    "samples": 282
+   }
+  },
+  "trial-refuse-idle-1": {
+   "studio": {
+    "highest_need": 2187890688,
+    "lowest_SwapFree": 0,
+    "samples": 13
+   },
+   "vault": {
+    "highest_need": 2156138496,
+    "lowest_SwapFree": 0,
+    "samples": 13
+   }
+  },
+  "trial-silence-studio-1": {
+   "studio": {
+    "highest_need": 2190295040,
+    "lowest_SwapFree": 0,
+    "samples": 34
+   },
+   "vault": {
+    "highest_need": 2064945152,
+    "lowest_SwapFree": 0,
+    "samples": 34
+   }
+  },
+  "trial-silence-studio-2": {
+   "studio": {
+    "highest_need": 2194321408,
+    "lowest_SwapFree": 0,
+    "samples": 286
+   },
+   "vault": {
+    "highest_need": 2080923648,
+    "lowest_SwapFree": 0,
+    "samples": 286
+   }
+  },
+  "trial-silence-vault-1": {
+   "studio": {
+    "highest_need": 2206289920,
+    "lowest_SwapFree": 0,
+    "samples": 599
+   },
+   "vault": {
+    "highest_need": 2082656256,
+    "lowest_SwapFree": 0,
+    "samples": 599
+   }
+  },
+  "trial-silence-vault-2": {
+   "studio": {
+    "highest_need": 2188017664,
+    "lowest_SwapFree": 0,
+    "samples": 289
+   },
+   "vault": {
+    "highest_need": 2078154752,
+    "lowest_SwapFree": 0,
+    "samples": 289
+   }
+  },
+  "trial-two-1": {
+   "studio": {
+    "highest_need": 2205937664,
+    "lowest_SwapFree": 0,
+    "samples": 1391
+   },
+   "vault": {
+    "highest_need": 2200080384,
+    "lowest_SwapFree": 0,
+    "samples": 1391
+   }
+  }
+ },
+ "vm_need_that_set_vm_ram_gb": 3709300736
+}

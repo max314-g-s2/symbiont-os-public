@@ -1,0 +1,10 @@
+{
+ "cache": "f16",
+ "chunk": 512,
+ "compare": true,
+ "exit": 0,
+ "flash_attn": "off",
+ "group": {},
+ "lines": [],
+ "model": "fast-vision"
+}

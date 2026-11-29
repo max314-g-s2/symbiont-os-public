@@ -28,7 +28,7 @@ from typing import IO
 from symbiont_install import __version__, defaults, phases
 from symbiont_install.config import Config, ConfigError, load_config
 from symbiont_install.hw import Host
-from symbiont_install.phases.base import Context, run_phase
+from symbiont_install.phases.base import Context, run_phase, summary_event
 from symbiont_install.proc import Runner
 from symbiont_install.progress import Emitter, LogTail, Redactor
 from symbiont_install.state import StateCorrupt, StateLocked, StateStore
@@ -133,6 +133,7 @@ def main(
                     continue
                 if not run_phase(phase_cls(ctx), ctx):
                     return EXIT_PHASE_FAILED
+            summary_event(ctx)
     except StateLocked as exc:
         _err(str(exc))
         return EXIT_LOCKED

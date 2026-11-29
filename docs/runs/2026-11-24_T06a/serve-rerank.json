@@ -1,0 +1,527 @@
+{
+ "exit": 0,
+ "installed": {
+  "status": 200
+ },
+ "pieces": 88,
+ "q8_against_f16": {
+  "reference": {
+   "0": 0.00014,
+   "1": 2e-05,
+   "2": 2e-05,
+   "3": 5e-05
+  },
+  "scores": {
+   "0": 9e-05,
+   "1": 1e-05,
+   "2": 2e-05,
+   "3": 5e-05
+  }
+ },
+ "serves": [
+  {
+   "against_installed": {
+    "reference": {
+     "0": 0.00014,
+     "1": 2e-05,
+     "2": 3e-05,
+     "3": 4e-05
+    },
+    "scores": {
+     "0": 9e-05,
+     "1": 1e-05,
+     "2": 2e-05,
+     "3": 5e-05
+    }
+   },
+   "before": {
+    "MemAvailable": 70677803008,
+    "MemTotal": 100777140224,
+    "Shmem": 93089792,
+    "SwapFree": 8589930496,
+    "SwapTotal": 8589930496
+   },
+   "bound": 70677803008,
+   "cache": "q8_0",
+   "device_line": null,
+   "file_size": 639153184,
+   "flash_attn": "on",
+   "group": {
+    "memory.current": 2576691200,
+    "memory.events": {
+     "high": "0",
+     "low": "0",
+     "max": "0",
+     "oom": "0",
+     "oom_group_kill": "0",
+     "oom_kill": "0",
+     "sock_throttled": "0"
+    },
+    "memory.peak": 2576699392,
+    "memory.stat": {
+     "anon": 2564919296,
+     "file": 8192
+    }
+   },
+   "instance": {
+    "RssAnon": 2565136384,
+    "RssFile": 709644288,
+    "RssShmem": 0,
+    "VmHWM": 3274780672,
+    "VmLck": 0,
+    "VmRSS": 3274780672,
+    "VmSwap": 0,
+    "drm_resident": 0,
+    "drm_total": 0
+   },
+   "instance_after": {
+    "RssAnon": 2614493184,
+    "RssFile": 709705728,
+    "RssShmem": 0,
+    "VmHWM": 3324198912,
+    "VmLck": 0,
+    "VmRSS": 3324198912,
+    "VmSwap": 0,
+    "drm_resident": 0,
+    "drm_total": 0
+   },
+   "key_check": {
+    "pass": true,
+    "with_the_key": 200,
+    "without_the_key": 401
+   },
+   "load_line": {
+    "slots": 1,
+    "unified": false,
+    "window": 40960
+   },
+   "load_seconds": 1.7,
+   "loaded": true,
+   "model": "rerank",
+   "need": 2565136384,
+   "place": "cpu",
+   "predicted_need": 2495610880,
+   "probe_output": {
+    "model": "rerank",
+    "object": "list",
+    "results": [
+     {
+      "index": 0,
+      "relevance_score": 8.844441617839038e-05
+     },
+     {
+      "index": 3,
+      "relevance_score": 4.824588540941477e-05
+     },
+     {
+      "index": 2,
+      "relevance_score": 2.3037640858092345e-05
+     },
+     {
+      "index": 1,
+      "relevance_score": 1.4743832252861466e-05
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 2741,
+     "total_tokens": 2741
+    }
+   },
+   "probe_status": 200,
+   "slots": 1,
+   "started": true,
+   "unit_pid": 53616,
+   "unit_started_exit": 0,
+   "window": 40960,
+   "with_it": {
+    "MemAvailable": 68093468672,
+    "MemTotal": 100777140224,
+    "Shmem": 93097984,
+    "SwapFree": 8589930496,
+    "SwapTotal": 8589930496
+   },
+   "work_seconds": 104.2,
+   "work_status": [
+    200
+   ]
+  },
+  {
+   "against_installed": {
+    "reference": {
+     "0": 0.00014,
+     "1": 2e-05,
+     "2": 3e-05,
+     "3": 4e-05
+    },
+    "scores": {
+     "0": 9e-05,
+     "1": 1e-05,
+     "2": 2e-05,
+     "3": 5e-05
+    }
+   },
+   "before": {
+    "MemAvailable": 70681141248,
+    "MemTotal": 100777140224,
+    "Shmem": 93114368,
+    "SwapFree": 8589930496,
+    "SwapTotal": 8589930496
+   },
+   "bound": 70681141248,
+   "cache": "q8_0",
+   "device_line": null,
+   "file_size": 639153184,
+   "flash_attn": "on",
+   "group": {
+    "memory.current": 5080428544,
+    "memory.events": {
+     "high": "0",
+     "low": "0",
+     "max": "0",
+     "oom": "0",
+     "oom_group_kill": "0",
+     "oom_kill": "0",
+     "sock_throttled": "0"
+    },
+    "memory.peak": 5080428544,
+    "memory.stat": {
+     "anon": 5063311360,
+     "file": 8192
+    }
+   },
+   "instance": {
+    "RssAnon": 5063598080,
+    "RssFile": 709578752,
+    "RssShmem": 0,
+    "VmHWM": 5773176832,
+    "VmLck": 0,
+    "VmRSS": 5773176832,
+    "VmSwap": 0,
+    "drm_resident": 0,
+    "drm_total": 0
+   },
+   "instance_after": {
+    "RssAnon": 5112983552,
+    "RssFile": 709640192,
+    "RssShmem": 0,
+    "VmHWM": 5822623744,
+    "VmLck": 0,
+    "VmRSS": 5822623744,
+    "VmSwap": 0,
+    "drm_resident": 0,
+    "drm_total": 0
+   },
+   "key_check": {
+    "pass": true,
+    "with_the_key": 200,
+    "without_the_key": 401
+   },
+   "load_line": {
+    "slots": 2,
+    "unified": false,
+    "window": 40960
+   },
+   "load_seconds": 2.9,
+   "loaded": true,
+   "model": "rerank",
+   "need": 5063598080,
+   "place": "cpu",
+   "predicted_need": 4991221760,
+   "probe_output": {
+    "model": "rerank",
+    "object": "list",
+    "results": [
+     {
+      "index": 0,
+      "relevance_score": 8.844441617839038e-05
+     },
+     {
+      "index": 3,
+      "relevance_score": 4.824588540941477e-05
+     },
+     {
+      "index": 2,
+      "relevance_score": 2.3037640858092345e-05
+     },
+     {
+      "index": 1,
+      "relevance_score": 1.4743832252861466e-05
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 2741,
+     "total_tokens": 2741
+    }
+   },
+   "probe_status": 200,
+   "slots": 2,
+   "started": true,
+   "unit_pid": 54315,
+   "unit_started_exit": 0,
+   "window": 40960,
+   "with_it": {
+    "MemAvailable": 65611276288,
+    "MemTotal": 100777140224,
+    "Shmem": 93097984,
+    "SwapFree": 8589930496,
+    "SwapTotal": 8589930496
+   },
+   "work_seconds": 104.8,
+   "work_status": [
+    200
+   ]
+  },
+  {
+   "against_installed": {
+    "reference": {
+     "0": 0.00014,
+     "1": 2e-05,
+     "2": 3e-05,
+     "3": 4e-05
+    },
+    "scores": {
+     "0": 9e-05,
+     "1": 1e-05,
+     "2": 2e-05,
+     "3": 5e-05
+    }
+   },
+   "before": {
+    "MemAvailable": 70683000832,
+    "MemTotal": 100777140224,
+    "Shmem": 93106176,
+    "SwapFree": 8589930496,
+    "SwapTotal": 8589930496
+   },
+   "bound": 70683000832,
+   "cache": "q8_0",
+   "device_line": null,
+   "file_size": 639153184,
+   "flash_attn": "on",
+   "group": {
+    "memory.current": 10084769792,
+    "memory.events": {
+     "high": "0",
+     "low": "0",
+     "max": "0",
+     "oom": "0",
+     "oom_group_kill": "0",
+     "oom_kill": "0",
+     "sock_throttled": "0"
+    },
+    "memory.peak": 10086268928,
+    "memory.stat": {
+     "anon": 10060185600,
+     "file": 8192
+    }
+   },
+   "instance": {
+    "RssAnon": 10060570624,
+    "RssFile": 709578752,
+    "RssShmem": 0,
+    "VmHWM": 10770149376,
+    "VmLck": 0,
+    "VmRSS": 10770149376,
+    "VmSwap": 0,
+    "drm_resident": 0,
+    "drm_total": 0
+   },
+   "instance_after": {
+    "RssAnon": 10108252160,
+    "RssFile": 709640192,
+    "RssShmem": 0,
+    "VmHWM": 10817892352,
+    "VmLck": 0,
+    "VmRSS": 10817892352,
+    "VmSwap": 0,
+    "drm_resident": 0,
+    "drm_total": 0
+   },
+   "key_check": {
+    "pass": true,
+    "with_the_key": 200,
+    "without_the_key": 401
+   },
+   "load_line": {
+    "slots": 4,
+    "unified": false,
+    "window": 40960
+   },
+   "load_seconds": 5.7,
+   "loaded": true,
+   "model": "rerank",
+   "need": 10060570624,
+   "place": "cpu",
+   "predicted_need": 9982443520,
+   "probe_output": {
+    "model": "rerank",
+    "object": "list",
+    "results": [
+     {
+      "index": 0,
+      "relevance_score": 8.844441617839038e-05
+     },
+     {
+      "index": 3,
+      "relevance_score": 4.824588540941477e-05
+     },
+     {
+      "index": 2,
+      "relevance_score": 2.3037640858092345e-05
+     },
+     {
+      "index": 1,
+      "relevance_score": 1.4743832252861466e-05
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 2741,
+     "total_tokens": 2741
+    }
+   },
+   "probe_status": 200,
+   "slots": 4,
+   "started": true,
+   "unit_pid": 55038,
+   "unit_started_exit": 0,
+   "window": 40960,
+   "with_it": {
+    "MemAvailable": 60522745856,
+    "MemTotal": 100777140224,
+    "Shmem": 93122560,
+    "SwapFree": 8589930496,
+    "SwapTotal": 8589930496
+   },
+   "work_seconds": 104.2,
+   "work_status": [
+    200
+   ]
+  },
+  {
+   "against_installed": {
+    "reference": {
+     "0": 0.00014,
+     "1": 2e-05,
+     "2": 3e-05,
+     "3": 4e-05
+    },
+    "scores": {
+     "0": 0.00014,
+     "1": 2e-05,
+     "2": 2e-05,
+     "3": 5e-05
+    }
+   },
+   "before": {
+    "MemAvailable": 70682390528,
+    "MemTotal": 100777140224,
+    "Shmem": 93097984,
+    "SwapFree": 8589930496,
+    "SwapTotal": 8589930496
+   },
+   "bound": 70682390528,
+   "cache": "f16",
+   "device_line": null,
+   "file_size": 639153184,
+   "flash_attn": "on",
+   "group": {
+    "memory.current": 4779548672,
+    "memory.events": {
+     "high": "0",
+     "low": "0",
+     "max": "0",
+     "oom": "0",
+     "oom_group_kill": "0",
+     "oom_kill": "0",
+     "sock_throttled": "0"
+    },
+    "memory.peak": 4780810240,
+    "memory.stat": {
+     "anon": 4764528640,
+     "file": 8192
+    }
+   },
+   "instance": {
+    "RssAnon": 4764999680,
+    "RssFile": 709636096,
+    "RssShmem": 0,
+    "VmHWM": 5474635776,
+    "VmLck": 0,
+    "VmRSS": 5474635776,
+    "VmSwap": 0,
+    "drm_resident": 0,
+    "drm_total": 0
+   },
+   "instance_after": {
+    "RssAnon": 4814934016,
+    "RssFile": 709697536,
+    "RssShmem": 0,
+    "VmHWM": 5524631552,
+    "VmLck": 0,
+    "VmRSS": 5524631552,
+    "VmSwap": 0,
+    "drm_resident": 0,
+    "drm_total": 0
+   },
+   "key_check": {
+    "pass": true,
+    "with_the_key": 200,
+    "without_the_key": 401
+   },
+   "load_line": {
+    "slots": 1,
+    "unified": false,
+    "window": 40960
+   },
+   "load_seconds": 2.9,
+   "loaded": true,
+   "model": "rerank",
+   "need": 4764999680,
+   "place": "cpu",
+   "predicted_need": 4697620480,
+   "probe_output": {
+    "model": "rerank",
+    "object": "list",
+    "results": [
+     {
+      "index": 0,
+      "relevance_score": 0.000139376541483216
+     },
+     {
+      "index": 3,
+      "relevance_score": 4.766700658365153e-05
+     },
+     {
+      "index": 2,
+      "relevance_score": 2.161336669814773e-05
+     },
+     {
+      "index": 1,
+      "relevance_score": 1.6675321603543125e-05
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 2741,
+     "total_tokens": 2741
+    }
+   },
+   "probe_status": 200,
+   "slots": 1,
+   "started": true,
+   "unit_pid": 55783,
+   "unit_started_exit": 0,
+   "window": 40960,
+   "with_it": {
+    "MemAvailable": 65883037696,
+    "MemTotal": 100777140224,
+    "Shmem": 93114368,
+    "SwapFree": 8589930496,
+    "SwapTotal": 8589930496
+   },
+   "work_seconds": 79.5,
+   "work_status": [
+    200
+   ]
+  }
+ ]
+}

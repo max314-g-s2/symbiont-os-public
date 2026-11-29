@@ -1,0 +1,25 @@
+{
+ "MemTotal": 12542197760,
+ "SwapTotal": 0,
+ "containers_last": {
+  "symbiont-docling-1": "1.872GiB / 11.68GiB",
+  "symbiont-nginx-1": "11.24MiB / 11.68GiB",
+  "symbiont-open-webui-1": "1.099GiB / 11.68GiB",
+  "symbiont-searxng-1": "140.9MiB / 11.68GiB",
+  "symbiont-valkey-1": "16.89MiB / 11.68GiB"
+ },
+ "deleted": true,
+ "embedding_tasks": 119,
+ "exit": 0,
+ "idle_growth_usec": 104632,
+ "intake_seconds": 420.9,
+ "largest_Q": 397467648,
+ "lowest_MemAvailable": 9827557376,
+ "lowest_SwapFree": 0,
+ "need": 2714640384,
+ "processing": "completed",
+ "query_status": 200,
+ "reranker_tasks": 19,
+ "samples": 205,
+ "uploaded": true
+}

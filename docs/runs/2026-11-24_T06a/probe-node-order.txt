@@ -1,0 +1,13 @@
+running 7.0.0-44-generic
+newest 7.0.0-44-generic
+-- couldnt-stat
+-- i915
+2026-11-25T07:32:35.144722+00:00 <host> kernel: [drm] Initialized i915 1.6.0 for 0000:00:02.0 on minor 1
+[ 2129.327489] <host> kernel: [drm] Initialized i915 1.6.0 for 0000:00:02.0 on minor 1
+-- router-unit
+2026-11-25T07:32:35.667930+00:00 <host> systemd[1]: Starting symbiont-llm.service - SymbiontOS engine: the chat router (symbiont-llm)...
+2026-11-25T07:32:36.295304+00:00 <host> systemd[1]: Started symbiont-llm.service - SymbiontOS engine: the chat router (symbiont-llm).
+[ 2129.845394] <host> systemd[1]: Starting symbiont-llm.service - SymbiontOS engine: the chat router (symbiont-llm)...
+-- device dev-dri-renderD128.device
+2026-11-25T07:32:35.654510+00:00 <host> systemd[1]: Found device dev-dri-renderD128.device - /dev/dri/renderD128.
+[ 2129.831979] <host> systemd[1]: Found device dev-dri-renderD128.device - /dev/dri/renderD128.

@@ -121,6 +121,7 @@ class VmStacksPhase(Phase):
         super().__init__(ctx)
         self.instances: dict[str, stacks.Instance] = {}
         self.entries: list[manifest.Entry] = []
+        self.whole_text: int | None = None
         self.engine_key: str | None = None
         self.secrets: stacks.Secrets | None = None
         self.stores: dict[str, str] = {}
@@ -205,10 +206,39 @@ class VmStacksPhase(Phase):
                 f"selection lacks: {', '.join(missing)}",
             )
         self.entries = entries
+        try:
+            self.whole_text = self.whole_text_number(step)
+        except PhaseError as exc:
+            if not self.ctx.dry_run:
+                raise
+            # a dry run before phase 05 has read the windows: reported, no VM is touched anyway
+            self.ctx.emitter.emit(self.id, step, "running", msg=f"dry run: {exc}")
+            self.whole_text = None
         password = cfg.admin_password.reveal()
         if "\n" in password or "\r" in password:
             raise PhaseError(step, "the admin password holds a line break (openssl -stdin)")
         self.instances = stacks.from_config(cfg)
+
+    def whole_text_number(self, step: str) -> int:
+        """D101 (the T06a plan's 4.8): the smallest floor(window * characters / tokens) over the
+        selected chat entries, each window as phase 05 read it from the model's file."""
+        try:
+            data = json.loads((self.ctx.state_dir / defaults.MODEL_FILES_FILE).read_text())
+        except (OSError, ValueError):
+            data = {}
+        records = data.get("files") if isinstance(data, dict) else None
+        records = records if isinstance(records, dict) else {}
+        windows = {
+            e.name: records[e.file]["context_length"]
+            for e in self.entries
+            if isinstance(records.get(e.file), dict) and "context_length" in records[e.file]
+        }
+        try:
+            return stacks.whole_text_number(
+                self.entries, windows, defaults.WHOLE_TEXT_CHARS_PER_TOKEN
+            )
+        except stacks.StackError as exc:
+            raise PhaseError(step, f"the whole-text number (D101): {exc}") from exc
 
     def facts(self, step: str) -> None:
         """Per VM: Docker's image store and the free bytes of /."""
@@ -544,7 +574,8 @@ class VmStacksPhase(Phase):
 
     def bundles(self, key: str) -> list[dict[str, Any]]:
         model = stacks.default_model(self.entries)
-        return [f.bundle() for f in stacks.stack_files(self.instances[key], self.secrets, model)]
+        files_ = stacks.stack_files(self.instances[key], self.secrets, model, self.whole_text)
+        return [f.bundle() for f in files_]
 
     def helper(self, key: str, mode: str, step: str) -> dict[str, str]:
         dirs = [
@@ -657,6 +688,7 @@ class VmStacksPhase(Phase):
             engine_key=self.engine_key,
             entries=self.entries,
             avatar_png_b64=self.config.avatar_png_b64,
+            whole_text=self.whole_text,
         )
 
     def _settings(self, step: str) -> None:
@@ -836,6 +868,7 @@ class VmStacksPhase(Phase):
             "settings": self.record["settings"],
             "verify": self.record["verify"],
             "seconds": self.record["seconds"],
+            "whole_text": self.whole_text,
             "deep_research": "requested, not shipped by T06"
             if self.ctx.config is not None and self.ctx.config.features.deep_research
             else "off",

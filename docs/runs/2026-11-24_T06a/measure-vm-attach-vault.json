@@ -1,0 +1,23 @@
+{
+ "MemTotal": 12542197760,
+ "SwapTotal": 0,
+ "containers_last": {
+  "symbiont-docling-1": "1.931GiB / 11.68GiB",
+  "symbiont-nginx-1": "12.42MiB / 11.68GiB",
+  "symbiont-open-webui-1": "1.097GiB / 11.68GiB"
+ },
+ "deleted": true,
+ "embedding_tasks": 119,
+ "exit": 0,
+ "idle_growth_usec": 95573,
+ "intake_seconds": 424.1,
+ "largest_Q": 421490688,
+ "lowest_MemAvailable": 9892073472,
+ "lowest_SwapFree": 0,
+ "need": 2650124288,
+ "processing": "completed",
+ "query_status": 200,
+ "reranker_tasks": 19,
+ "samples": 207,
+ "uploaded": true
+}

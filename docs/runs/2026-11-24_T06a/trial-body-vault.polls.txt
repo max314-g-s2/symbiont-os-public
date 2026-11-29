@@ -1,0 +1,114 @@
+{
+ "after": {
+  "container_cpu_usec": 14919255,
+  "counters": {
+   "symbiont-llm-embed.service": {
+    "cpu_usec": 1899515,
+    "gpu_engine": 0,
+    "read_bytes": 61440,
+    "running": true
+   },
+   "symbiont-llm-rerank.service": {
+    "cpu_usec": 2183468,
+    "gpu_engine": 0,
+    "read_bytes": 73728,
+    "running": true
+   },
+   "symbiont-llm.service": {
+    "cpu_usec": 221141951,
+    "gpu_engine": 0,
+    "read_bytes": 371925073920,
+    "running": true
+   }
+  },
+  "idle_growth_usec": null,
+  "kernel_for_the_pid": null,
+  "latest": {
+   "host": {
+    "MemAvailable": 65367908352,
+    "SwapFree": 4014559232,
+    "engine_swap": {
+     "chat:1661": 53432320,
+     "embed:1659": 1997090816,
+     "rerank:1660": 2513276928
+    },
+    "instance": null
+   },
+   "model": null,
+   "since": "2026-11-25 02:46:31 UTC",
+   "vm": {
+    "studio": {
+     "SwapFree": 0,
+     "SwapTotal": 0,
+     "need": 2159812608
+    },
+    "vault": {
+     "SwapFree": 0,
+     "SwapTotal": 0,
+     "need": 2079903744
+    }
+   },
+   "webui_cpu_usec": 14919255
+  },
+  "progress_line": null,
+  "qemu_cpu_ticks_printed_only": {
+   "studio": 6485,
+   "vault": 5855
+  },
+  "serves": [],
+  "trial": {
+   "fence_own": 0,
+   "fence_own_lines": [],
+   "stops": [
+    "an engine process is in swap: {'chat:1661': 53432320, 'embed:1659': 1997090816, 'rerank:1660': 2513276928} bytes (R31)"
+   ]
+  },
+  "unit": {
+   "ActiveState": "active",
+   "ExecMainExitTimestampMonotonic": "0",
+   "ExecMainStartTimestampMonotonic": "407185060",
+   "ExecMainStatus": "0",
+   "SubState": "running"
+  }
+ },
+ "before": {
+  "container_cpu_usec": null,
+  "counters": {
+   "symbiont-llm-embed.service": {
+    "cpu_usec": 1899005,
+    "gpu_engine": 0,
+    "read_bytes": 61440,
+    "running": true
+   },
+   "symbiont-llm-rerank.service": {
+    "cpu_usec": 2182823,
+    "gpu_engine": 0,
+    "read_bytes": 73728,
+    "running": true
+   },
+   "symbiont-llm.service": {
+    "cpu_usec": 221141249,
+    "gpu_engine": 0,
+    "read_bytes": 371925073920,
+    "running": true
+   }
+  },
+  "idle_growth_usec": null,
+  "kernel_for_the_pid": null,
+  "latest": null,
+  "progress_line": null,
+  "qemu_cpu_ticks_printed_only": {
+   "studio": 6307,
+   "vault": 5635
+  },
+  "serves": [],
+  "trial": {},
+  "unit": {
+   "ActiveState": "active",
+   "ExecMainExitTimestampMonotonic": "0",
+   "ExecMainStartTimestampMonotonic": "407185060",
+   "ExecMainStatus": "0",
+   "SubState": "running"
+  }
+ }
+}

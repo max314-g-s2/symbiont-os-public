@@ -1,0 +1,107 @@
+{
+ "answers": [
+  {
+   "cache_q8_0": true,
+   "content": "Paris",
+   "elapsed_s": 16.754,
+   "entry": "fast-vision",
+   "instance": {
+    "slots": 2,
+    "windows": [
+     262144,
+     262144
+    ]
+   },
+   "load_line": {
+    "slots": 2,
+    "unified": false,
+    "window": 262144
+   },
+   "load_mismatch": null,
+   "measured_s": 84.9,
+   "pass": true,
+   "status": 200,
+   "why": "pass"
+  },
+  {
+   "cache_q8_0": true,
+   "content": "Paris",
+   "elapsed_s": 25.777,
+   "entry": "deep",
+   "instance": {
+    "slots": 2,
+    "windows": [
+     262144,
+     262144
+    ]
+   },
+   "load_line": {
+    "slots": 2,
+    "unified": false,
+    "window": 262144
+   },
+   "load_mismatch": null,
+   "measured_s": 84.9,
+   "pass": true,
+   "status": 200,
+   "why": "pass"
+  },
+  {
+   "cache_q8_0": true,
+   "content": "Paris",
+   "elapsed_s": 67.495,
+   "entry": "deep-moe",
+   "instance": {
+    "slots": 2,
+    "windows": [
+     131072,
+     131072
+    ]
+   },
+   "load_line": {
+    "slots": 2,
+    "unified": false,
+    "window": 131072
+   },
+   "load_mismatch": null,
+   "measured_s": 84.9,
+   "pass": true,
+   "status": 200,
+   "why": "pass"
+  },
+  {
+   "cache_q8_0": true,
+   "content": "Paris",
+   "elapsed_s": 17.689,
+   "entry": "fast",
+   "instance": {
+    "slots": 2,
+    "windows": [
+     262144,
+     262144
+    ]
+   },
+   "load_line": {
+    "slots": 2,
+    "unified": false,
+    "window": 262144
+   },
+   "load_mismatch": null,
+   "measured_s": 84.9,
+   "pass": true,
+   "status": 200,
+   "why": "pass"
+  }
+ ],
+ "exit": 0,
+ "fence": {
+  "lines": 0,
+  "own": 0,
+  "own_lines": [],
+  "since": "2026-11-25 07:33:36 UTC",
+  "until": "2026-11-25 07:35:44 UTC"
+ },
+ "kernel": "7.0.0-44-generic",
+ "ok": true,
+ "since": "2026-11-25 07:33:36 UTC"
+}

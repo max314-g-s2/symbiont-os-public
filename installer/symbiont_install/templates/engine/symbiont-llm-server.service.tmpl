@@ -9,8 +9,8 @@ Type=exec
 User={{ user }}
 Group={{ user }}
 LoadCredential={{ credential }}:{{ key_path }}
-Environment=LC_ALL=C
-ExecStart={{ server }} --host 127.0.0.1 --port {{ port }} --api-key-file %d/{{ credential }} -m {{ model }} {{ flag }} --device none -c {{ ctx }} --cache-ram {{ cache_ram }} --no-webui
+{{ environment }}
+ExecStart={{ server }} --host 127.0.0.1 --port {{ port }} --api-key-file %d/{{ credential }} -m {{ model }} {{ flag }} --device none {{ server_options }} --no-webui
 ExecStartPost={{ python }} -I {{ helper }} --wait http://127.0.0.1:{{ port }}/health {{ start_timeout }}
 TimeoutStartSec={{ timeout_start }}
 Restart=on-failure

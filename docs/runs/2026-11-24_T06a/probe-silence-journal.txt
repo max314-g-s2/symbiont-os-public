@@ -1,0 +1,155 @@
+{
+ "batches": [
+  {
+   "n_tokens": 2153,
+   "port": "40829",
+   "progress": 0.04,
+   "t_s": 46.54,
+   "time": "2026-11-25T03:02:00.016+00:00"
+  },
+  {
+   "n_tokens": 4201,
+   "port": "40829",
+   "progress": 0.08,
+   "t_s": 103.18,
+   "time": "2026-11-25T03:02:56.651+00:00"
+  },
+  {
+   "n_tokens": 6249,
+   "port": "40829",
+   "progress": 0.13,
+   "t_s": 171.41,
+   "time": "2026-11-25T03:04:04.884+00:00"
+  },
+  {
+   "n_tokens": 8297,
+   "port": "40829",
+   "progress": 0.17,
+   "t_s": 252.8,
+   "time": "2026-11-25T03:05:26.273+00:00"
+  },
+  {
+   "n_tokens": 10345,
+   "port": "40829",
+   "progress": 0.21,
+   "t_s": 354.01,
+   "time": "2026-11-25T03:07:07.487+00:00"
+  },
+  {
+   "n_tokens": 12393,
+   "port": "40829",
+   "progress": 0.25,
+   "t_s": 478.77,
+   "time": "2026-11-25T03:09:12.244+00:00"
+  },
+  {
+   "n_tokens": 14441,
+   "port": "40829",
+   "progress": 0.29,
+   "t_s": 629.74,
+   "time": "2026-11-25T03:11:43.211+00:00"
+  },
+  {
+   "n_tokens": 16489,
+   "port": "40829",
+   "progress": 0.33,
+   "t_s": 810.4,
+   "time": "2026-11-25T03:14:43.876+00:00"
+  },
+  {
+   "n_tokens": 18537,
+   "port": "40829",
+   "progress": 0.37,
+   "t_s": 1020.3,
+   "time": "2026-11-25T03:18:13.775+00:00"
+  },
+  {
+   "n_tokens": 20585,
+   "port": "40829",
+   "progress": 0.42,
+   "t_s": 1258.37,
+   "time": "2026-11-25T03:22:11.846+00:00"
+  },
+  {
+   "n_tokens": 22633,
+   "port": "40829",
+   "progress": 0.46,
+   "t_s": 1517.7,
+   "time": "2026-11-25T03:26:31.182+00:00"
+  },
+  {
+   "n_tokens": 24681,
+   "port": "40829",
+   "progress": 0.5,
+   "t_s": 1796.98,
+   "time": "2026-11-25T03:31:10.451+00:00"
+  },
+  {
+   "n_tokens": 26729,
+   "port": "40829",
+   "progress": 0.54,
+   "t_s": 2098.55,
+   "time": "2026-11-25T03:36:12.027+00:00"
+  },
+  {
+   "n_tokens": 28777,
+   "port": "40829",
+   "progress": 0.58,
+   "t_s": 2420.73,
+   "time": "2026-11-25T03:41:34.206+00:00"
+  },
+  {
+   "n_tokens": 30825,
+   "port": "40829",
+   "progress": 0.62,
+   "t_s": 2767.26,
+   "time": "2026-11-25T03:47:20.738+00:00"
+  },
+  {
+   "n_tokens": 32873,
+   "port": "40829",
+   "progress": 0.66,
+   "t_s": 3134.48,
+   "time": "2026-11-25T03:53:27.959+00:00"
+  },
+  {
+   "n_tokens": 34921,
+   "port": "40829",
+   "progress": 0.71,
+   "t_s": 3521.04,
+   "time": "2026-11-25T03:59:54.517+00:00"
+  }
+ ],
+ "cancels": [
+  {
+   "line": "[40829] 75.55.997.770 W srv          stop: cancel task, id_task = 15",
+   "time": "2026-11-25T04:01:13.830+00:00"
+  }
+ ],
+ "client_errors": [
+  {
+   "line": "80.35.973.793 E srv    operator(): http client error: Failed to read connection",
+   "time": "2026-11-25T04:01:13.435+00:00"
+  }
+ ],
+ "entries": 21,
+ "in_flight_at_once": [],
+ "kernel": "7.0.0-44-generic",
+ "other_lines_by_form": {
+  "N.N.N.N I slot get_availabl: id  N | task -N | selected slot by LRU, n_tokens = N, t_last = N": 1
+ },
+ "since": "2026-11-25 03:01:07 UTC",
+ "tasks": [
+  {
+   "first": "2026-11-25T03:01:13.475+00:00",
+   "first_line": "[40829] 15.55.642.914 I slot launch_slot_: id  0 | task 15 | processing task, is_child = 0",
+   "last": "2026-11-25T03:59:54.517+00:00",
+   "last_line": "[40829] 74.36.684.615 I slot print_timing: id  0 | task 15 | prompt processing, n_tokens =  34921, progress = 0.71, t = 3521.04 s / 9.92 tokens per second",
+   "lines": 18,
+   "port": "40829",
+   "slot": 0,
+   "task": 15
+  }
+ ],
+ "until": "2026-11-25 04:02:00 UTC"
+}

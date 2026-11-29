@@ -1,0 +1,90 @@
+{
+ "entries": {
+  "deep": {
+   "line": null,
+   "named": {
+    "slots": 2,
+    "window": 262144
+   },
+   "ok": null,
+   "since_the_router_start": true
+  },
+  "deep-moe": {
+   "line": null,
+   "named": {
+    "slots": 2,
+    "window": 131072
+   },
+   "ok": null,
+   "since_the_router_start": true
+  },
+  "embed": {
+   "line": {
+    "slots": 1,
+    "unified": false,
+    "window": 32768
+   },
+   "named": {
+    "slots": 1,
+    "window": 32768
+   },
+   "ok": true,
+   "since_the_router_start": false
+  },
+  "fast": {
+   "line": {
+    "slots": 2,
+    "unified": false,
+    "window": 262144
+   },
+   "named": {
+    "slots": 2,
+    "window": 262144
+   },
+   "ok": true,
+   "since_the_router_start": true
+  },
+  "fast-vision": {
+   "line": null,
+   "named": {
+    "slots": 2,
+    "window": 262144
+   },
+   "ok": null,
+   "since_the_router_start": true
+  },
+  "rerank": {
+   "line": {
+    "slots": 1,
+    "unified": false,
+    "window": 40960
+   },
+   "named": {
+    "slots": 1,
+    "window": 40960
+   },
+   "ok": true,
+   "since_the_router_start": false
+  }
+ },
+ "kernel": "7.0.0-44-generic",
+ "named": {
+  "slots": {
+   "deep": 2,
+   "deep-moe": 2,
+   "embed": 1,
+   "fast": 2,
+   "fast-vision": 2,
+   "rerank": 1
+  },
+  "windows": {
+   "deep": 262144,
+   "deep-moe": 131072,
+   "embed": 32768,
+   "fast": 262144,
+   "fast-vision": 262144,
+   "rerank": 40960
+  }
+ },
+ "ok": true
+}

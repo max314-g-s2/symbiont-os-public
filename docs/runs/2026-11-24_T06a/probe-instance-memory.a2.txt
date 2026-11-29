@@ -1,0 +1,122 @@
+{
+ "MemAvailable": 59723493376,
+ "SwapFree": 5622538240,
+ "units": [
+  {
+   "processes": [
+    {
+     "RssAnon": 16363520,
+     "RssFile": 9998336,
+     "VmHWM": 159580160,
+     "VmRSS": 26361856,
+     "VmSwap": 54067200,
+     "drm": [
+      {
+       "drm-active-stolen-local0": "0",
+       "drm-active-system0": "0",
+       "drm-client-id": "38",
+       "drm-driver": "i915",
+       "drm-engine-capacity-video": "2",
+       "drm-engine-compute": "0 ns",
+       "drm-engine-copy": "0 ns",
+       "drm-engine-render": "0 ns",
+       "drm-engine-video": "0 ns",
+       "drm-engine-video-enhance": "0 ns",
+       "drm-pdev": "0000:00:02.0",
+       "drm-purgeable-stolen-local0": "0",
+       "drm-purgeable-system0": "0",
+       "drm-resident-stolen-local0": "0",
+       "drm-resident-system0": "0",
+       "drm-shared-stolen-local0": "0",
+       "drm-shared-system0": "0",
+       "drm-total-stolen-local0": "0",
+       "drm-total-system0": "0"
+      }
+     ],
+     "process": "main"
+    },
+    {
+     "RssAnon": 528695296,
+     "RssFile": 87474176,
+     "VmHWM": 714059776,
+     "VmRSS": 616275968,
+     "VmSwap": 0,
+     "drm": [
+      {
+       "drm-active-stolen-local0": "0",
+       "drm-active-system0": "0",
+       "drm-client-id": "70",
+       "drm-driver": "i915",
+       "drm-engine-capacity-video": "2",
+       "drm-engine-compute": "0 ns",
+       "drm-engine-copy": "0 ns",
+       "drm-engine-render": "18765058351832 ns",
+       "drm-engine-video": "0 ns",
+       "drm-engine-video-enhance": "0 ns",
+       "drm-pdev": "0000:00:02.0",
+       "drm-purgeable-stolen-local0": "0",
+       "drm-purgeable-system0": "52084 KiB",
+       "drm-resident-stolen-local0": "0",
+       "drm-resident-system0": "26608624 KiB",
+       "drm-shared-stolen-local0": "0",
+       "drm-shared-system0": "0",
+       "drm-total-stolen-local0": "0",
+       "drm-total-system0": "26616816 KiB"
+      },
+      {
+       "drm-active-stolen-local0": "0",
+       "drm-active-system0": "0",
+       "drm-client-id": "69",
+       "drm-driver": "i915",
+       "drm-engine-capacity-video": "2",
+       "drm-engine-compute": "0 ns",
+       "drm-engine-copy": "0 ns",
+       "drm-engine-render": "0 ns",
+       "drm-engine-video": "0 ns",
+       "drm-engine-video-enhance": "0 ns",
+       "drm-pdev": "0000:00:02.0",
+       "drm-purgeable-stolen-local0": "0",
+       "drm-purgeable-system0": "0",
+       "drm-resident-stolen-local0": "0",
+       "drm-resident-system0": "0",
+       "drm-shared-stolen-local0": "0",
+       "drm-shared-system0": "0",
+       "drm-total-stolen-local0": "0",
+       "drm-total-system0": "0"
+      }
+     ],
+     "process": "instance fast"
+    }
+   ],
+   "unit": "symbiont-llm.service"
+  },
+  {
+   "processes": [
+    {
+     "RssAnon": 1368285184,
+     "RssFile": 560578560,
+     "VmHWM": 2774142976,
+     "VmRSS": 1928863744,
+     "VmSwap": 781889536,
+     "drm": [],
+     "process": "main"
+    }
+   ],
+   "unit": "symbiont-llm-embed.service"
+  },
+  {
+   "processes": [
+    {
+     "RssAnon": 674152448,
+     "RssFile": 540033024,
+     "VmHWM": 3272728576,
+     "VmRSS": 1214185472,
+     "VmSwap": 1940160512,
+     "drm": [],
+     "process": "main"
+    }
+   ],
+   "unit": "symbiont-llm-rerank.service"
+  }
+ ]
+}

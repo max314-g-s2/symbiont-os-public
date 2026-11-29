@@ -53,6 +53,14 @@ class FakeUbuntu(CallRecorder):
         self.grow_fs = True
         self.apply_sysctl = True
         self.lock_answers = 0  # how many dpkg --configure -a calls report a held lock
+        # D119: each package's source; mesa's other binary packages stand only in this reading
+        self.sources = {"mesa-vulkan-drivers": "mesa", "libvulkan1": "vulkan-loader"}
+        self.mesa_extra = {"libgbm1": "25.2.8-0ubuntu0.24.04.5", "mesa-libgallium": "25.2.8"}
+        self.needrestart_out = (
+            "NEEDRESTART-VER: 3.6\nNEEDRESTART-KCUR: 7.0.0-44-generic\n"
+            "NEEDRESTART-KEXP: 7.0.0-44-generic\nNEEDRESTART-KSTA: 1\n"
+            "NEEDRESTART-SVC: polkit.service\nNEEDRESTART-SVC: symbiont-llm.service\n"
+        )
         for key, value in zip(SYSCTL_KEYS, UBUNTU_SYSCTL, strict=True):
             path = root / "proc" / "sys" / key
             path.parent.mkdir(parents=True, exist_ok=True)
@@ -104,6 +112,13 @@ class FakeUbuntu(CallRecorder):
 
     def handle(self, argv, kwargs):
         cmd = argv[0]
+        if cmd == "dpkg-query" and len(argv) == 3 and "${source:Package}" in argv[2]:
+            rows = {**self.packages, **self.mesa_extra}
+            lines = [
+                f"ii \t{n}\t{self.sources.get(n, 'mesa' if n in self.mesa_extra else n)}"
+                for n in sorted(rows)
+            ]
+            return "\n".join(lines) + "\n"
         if cmd == "dpkg-query":
             names = argv[4:]
             lines = [f"{n}\t{self.packages[n]}\tii " for n in names if n in self.packages]
@@ -151,6 +166,10 @@ class FakeUbuntu(CallRecorder):
         if cmd == "usermod":
             self.users[argv[-1]].extend(argv[argv.index("--groups") + 1].split(","))
             return ""
+        if argv[:2] == ("systemctl", "daemon-reload"):
+            return ""
+        if argv[:2] == ("needrestart", "-b"):
+            return self.needrestart_out
         if cmd == "findmnt":
             return f"{LV} ext4\n"
         if cmd == "lvs":
@@ -185,6 +204,7 @@ class FakeUbuntu(CallRecorder):
         """Every call that changes the box."""
         changing = ("apt-get -y", "sysctl -p", "systemd-tmpfiles", "useradd", "usermod")
         changing += ("lvextend", "resize2fs", "dpkg --configure", "apt-get update")
+        changing += ("systemctl daemon-reload",)
         return [c for c in self.calls if " ".join(c).startswith(changing)]
 
 
@@ -211,15 +231,18 @@ class Phase01Test(unittest.TestCase):
         self.assertEqual(
             steps,
             [
+                "needrestart",  # D118 (A26 R48): before the first apt call
                 "dpkg-repair",
                 "apt-update",
                 "upgrade",
                 "install",
                 "purge-snapd",
+                "automatic-upgrades",  # D119 (A26 R50): after the packages changed
                 "sysctl",
                 "governor",
                 "accounts",
                 "root-volume",
+                "restart-due",  # A26 R49
             ],
         )
         self.assertTrue(BasePhase(ctx).check())

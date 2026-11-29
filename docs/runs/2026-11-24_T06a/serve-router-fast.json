@@ -1,0 +1,29 @@
+{
+ "exit": 0,
+ "instance_arguments": {
+  "--cache-type-k": "q8_0",
+  "--cache-type-v": "q8_0",
+  "--fit": "off",
+  "--flash-attn": "on",
+  "--kv-unified-per-slot": "262144",
+  "--parallel": "1"
+ },
+ "key_check": {
+  "pass": true,
+  "with_the_key": 200,
+  "without_the_key": 401
+ },
+ "known_answer": {
+  "pass": true,
+  "seconds": 8.02,
+  "status": 200
+ },
+ "load_line": {
+  "slots": 1,
+  "unified": false,
+  "window": 262144
+ },
+ "model": "fast",
+ "router_health_seconds": 0.6,
+ "started": true
+}

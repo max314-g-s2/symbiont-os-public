@@ -1,0 +1,139 @@
+{
+ "counts": {
+  "request": {
+   "prompt": null,
+   "read": 10886,
+   "read_from": "the response's timings",
+   "reused": 105
+  }
+ },
+ "exit": 0,
+ "fence": {
+  "lines": 0,
+  "own": 0,
+  "own_lines": [],
+  "since": "2026-11-25 13:41:23 UTC",
+  "until": "2026-11-25 14:06:14 UTC"
+ },
+ "instance": "vault",
+ "kernel": "7.0.0-44-generic",
+ "kind": "doc-above",
+ "model": "fast",
+ "pass": true,
+ "result": {
+  "answer": "(1) The provided context does not mention decision D2 or the date Intel archived IPEX-LLM.\n(2) The provided context does not state when the part 1 pull request was created or the duration in minutes until Max's merge.",
+  "characters": 310,
+  "deleted": 200,
+  "engine_timings": {
+   "cache_n": 105,
+   "predicted_n": 1715,
+   "prompt_n": 10886
+  },
+  "model": "fast",
+  "seconds": 820.374,
+  "seconds_to_first_byte": 485.782,
+  "seconds_to_first_token": 813.116,
+  "status": 200,
+  "stream": true,
+  "upload": {
+   "id": "<uuid>",
+   "processing": "completed",
+   "seconds": 0.016,
+   "status": 200
+  }
+ },
+ "samples": {
+  "engine_swap_most": {
+   "chat:1786": 52981760,
+   "chat:3589": 0,
+   "embed:1641": 1934475264,
+   "rerank:1642": 2529492992
+  },
+  "engine_swap_seen": {
+   "chat:1786": 52981760,
+   "embed:1641": 1932591104,
+   "rerank:1642": 2423943168
+  },
+  "host_at_end": {
+   "MemAvailable": 61539565568,
+   "SwapFree": 4164636672,
+   "engine_swap": {
+    "chat:1786": 52981760,
+    "chat:3589": 0,
+    "embed:1641": 1932591104,
+    "rerank:1642": 2423943168
+   },
+   "swap_in_use": 4425293824
+  },
+  "host_at_start": {
+   "MemAvailable": 61815042048,
+   "SwapFree": 4057198592,
+   "engine_swap": {
+    "chat:1786": 52981760,
+    "chat:3589": 0,
+    "embed:1641": 1934475264,
+    "rerank:1642": 2529492992
+   },
+   "swap_in_use": 4532731904
+  },
+  "host_lowest": {
+   "MemAvailable": 61518761984,
+   "SwapFree": 4057198592
+  },
+  "instance_swap_most": 0,
+  "lowest_beyond_file_part_and_swap": 57092947968,
+  "vm": {
+   "studio": {
+    "MemTotal": 4105355264,
+    "highest_need": 2184220672,
+    "lowest_SwapFree": 0,
+    "samples": 262
+   },
+   "vault": {
+    "MemTotal": 4105359360,
+    "highest_need": 2169901056,
+    "lowest_SwapFree": 0,
+    "samples": 262
+   }
+  },
+  "vm_need_that_set_vm_ram_gb": 3709300736
+ },
+ "since": "2026-11-25 13:41:23 UTC",
+ "small_requests": {
+  "symbiont-llm-embed.service": {
+   "requests": [],
+   "why": "its log holds no new-prompt line in the run"
+  },
+  "symbiont-llm-rerank.service": {
+   "requests": [],
+   "why": "its log holds no new-prompt line in the run"
+  }
+ },
+ "small_swap_after": {
+  "embed:1641": 1932591104,
+  "rerank:1642": 2423943168
+ },
+ "small_swap_before": {
+  "embed:1641": 1934475264,
+  "rerank:1642": 2529492992
+ },
+ "timings": [
+  {
+   "eval_ms": 212699.97,
+   "eval_per_second": 8.51,
+   "eval_tokens": 1810,
+   "prompt_ms": 3141.72,
+   "prompt_per_second": 127.0,
+   "prompt_tokens": 399
+  },
+  {
+   "eval_ms": 232184.43,
+   "eval_per_second": 7.386,
+   "eval_tokens": 1715,
+   "prompt_ms": 102421.59,
+   "prompt_per_second": 106.286,
+   "prompt_tokens": 10886
+  }
+ ],
+ "why": "10886 prompt tokens against the whole text's 106453: retrieval's pieces True"
+}

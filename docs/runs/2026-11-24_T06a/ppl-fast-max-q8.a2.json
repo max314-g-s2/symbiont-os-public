@@ -1,0 +1,75 @@
+{
+ "base_file": {
+  "size": 23902066692
+ },
+ "bound": 72813854720,
+ "cache": "q8_0",
+ "chunk": 48128,
+ "chunk_from_base": 48128,
+ "compare": true,
+ "exit": 0,
+ "final": [],
+ "flash_attn": "on",
+ "gpu_limit": {
+  "back": {
+   "pass": true,
+   "read_back": {
+    "0000:00:02.0": "20000",
+    "1": "20000",
+    "128": "20000"
+   },
+   "through": "1",
+   "written": 20000
+  },
+  "before": {
+   "0000:00:02.0": "20000",
+   "1": "20000",
+   "128": "20000"
+  },
+  "off": {
+   "pass": true,
+   "read_back": {
+    "0000:00:02.0": "0",
+    "1": "0",
+    "128": "0"
+   },
+   "through": "1",
+   "written": 0
+  }
+ },
+ "group": {
+  "absent": [
+   "memory.peak",
+   "memory.current",
+   "memory.events",
+   "memory.stat"
+  ]
+ },
+ "kernel": {
+  "for_the_pid": 0,
+  "hang_or_reset": 0,
+  "hang_or_reset_lines": [],
+  "lines": 0,
+  "pid_lines": [],
+  "since": "2026-11-24 20:19:27 UTC"
+ },
+ "lines": [
+  "Mean PPL(Q)                   :   5.778089 \u00b1   0.063313",
+  "Mean PPL(base)                :   5.774952 \u00b1   0.063203",
+  "Mean PPL(Q)/PPL(base)         :   1.000543 \u00b1   0.000672",
+  "Mean PPL(Q)-PPL(base)         :   0.003137 \u00b1   0.003880",
+  "Mean    KLD:   0.006276 \u00b1   0.000312",
+  "Maximum KLD:  13.463313",
+  "99.9%   KLD:   0.212559",
+  "Median  KLD:   0.002344",
+  "RMS \u0394p    :  2.123 \u00b1 0.068 %",
+  "Same top p: 96.137 \u00b1 0.088 %"
+ ],
+ "model": "fast",
+ "result": true,
+ "unit_end": {
+  "ExecMainCode": "1",
+  "ExecMainStatus": "0",
+  "Result": "success"
+ }
+}

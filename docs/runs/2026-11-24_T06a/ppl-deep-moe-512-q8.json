@@ -1,0 +1,24 @@
+{
+ "base_file": {
+  "size": 1640943508
+ },
+ "cache": "q8_0",
+ "chunk": 512,
+ "compare": true,
+ "exit": 0,
+ "flash_attn": "on",
+ "group": {},
+ "lines": [
+  "Mean PPL(Q)                   :  60.188454 \u00b1   2.809338",
+  "Mean PPL(base)                :  58.744070 \u00b1   2.740808",
+  "Mean PPL(Q)/PPL(base)         :   1.024588 \u00b1   0.006007",
+  "Mean PPL(Q)-PPL(base)         :   1.444384 \u00b1   0.355287",
+  "Mean    KLD:   0.039773 \u00b1   0.002257",
+  "Maximum KLD:   3.460394",
+  "99.9%   KLD:   2.180482",
+  "Median  KLD:   0.011222",
+  "RMS \u0394p    :  4.870 \u00b1 0.313 %",
+  "Same top p: 89.412 \u00b1 0.482 %"
+ ],
+ "model": "deep-moe"
+}

@@ -1,0 +1,6 @@
+7.0.0-44-generic
+DefaultDeviceTimeoutUSec=1min 30s
+Id=dev-dri-renderD128.device
+ActiveState=active
+DropInPaths=/etc/systemd/system/dev-dri-renderD128.device.d/symbiont-wait.conf
+JobRunningTimeoutUSec=infinity

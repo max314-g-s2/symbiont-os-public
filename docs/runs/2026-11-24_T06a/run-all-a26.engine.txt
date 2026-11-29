@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "backend": "vulkan",
+  "backend_reason": "auto: Intel(R) Arc(tm) Graphics (MTL)",
+  "archive": {
+    "name": "llama-b12359-bin-ubuntu-vulkan-x64.tar.gz",
+    "size": 36153377,
+    "sha256": "19b60f00395a3f4954e46a5037695bc1d843404fc9d3124f82a612ecd8fbe9f0"
+  },
+  "build": 12359,
+  "commit": "b1b770d90",
+  "server": "/opt/symbiont-llm/vulkan/llama-b12359/llama-server",
+  "bench": "/opt/symbiont-llm/vulkan/llama-b12359/llama-bench",
+  "tree_digest": "86b1c1e84dee4bf634c88b003a0d64e0466bc8d5ecf6bdbfbacc68e0225e66e0",
+  "render_nodes": [
+    "/dev/dri/renderD128"
+  ],
+  "verified": true,
+  "initramfs": {
+    "/boot/initrd.img-6.8.0-151-generic": {
+      "size": 77682789,
+      "mtime_ns": 1795151980971886774,
+      "module": false,
+      "conf": false
+    },
+    "/boot/initrd.img-7.0.0-43-generic": {
+      "size": 83998941,
+      "mtime_ns": 1795232113620343466,
+      "module": false,
+      "conf": false
+    },
+    "/boot/initrd.img-7.0.0-44-generic": {
+      "size": 83988082,
+      "mtime_ns": 1795573151483622856,
+      "module": false,
+      "conf": false
+    }
+  }
+}

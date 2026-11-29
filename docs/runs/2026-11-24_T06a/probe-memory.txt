@@ -1,0 +1,105 @@
+{
+ "H": 1634566144,
+ "Q": {
+  "studio": 305192960,
+  "vault": 298786816
+ },
+ "engine": [
+  {
+   "RssAnon": 55926784,
+   "RssFile": 68079616,
+   "RssShmem": 0,
+   "VmHWM": 152281088,
+   "VmLck": 0,
+   "VmRSS": 124006400,
+   "VmSwap": 0,
+   "drm_resident": 0,
+   "drm_total": 0,
+   "process": "main",
+   "role": "chat"
+  },
+  {
+   "RssAnon": 710598656,
+   "RssFile": 91836416,
+   "RssShmem": 106496,
+   "VmHWM": 802541568,
+   "VmLck": 0,
+   "VmRSS": 802541568,
+   "VmSwap": 0,
+   "drm_resident": 21548961792,
+   "drm_total": 21548961792,
+   "process": "instance",
+   "role": "chat"
+  },
+  {
+   "RssAnon": 1009729536,
+   "RssFile": 703811584,
+   "RssShmem": 0,
+   "VmHWM": 1713541120,
+   "VmLck": 0,
+   "VmRSS": 1713541120,
+   "VmSwap": 0,
+   "drm_resident": 0,
+   "drm_total": 0,
+   "process": "main",
+   "role": "embed"
+  },
+  {
+   "RssAnon": 1009729536,
+   "RssFile": 703602688,
+   "RssShmem": 0,
+   "VmHWM": 1713332224,
+   "VmLck": 0,
+   "VmRSS": 1713332224,
+   "VmSwap": 0,
+   "drm_resident": 0,
+   "drm_total": 0,
+   "process": "main",
+   "role": "rerank"
+  }
+ ],
+ "guest_memory_gib": {
+  "studio": 12.0,
+  "vault": 12.0
+ },
+ "meminfo": {
+  "MemAvailable": 48433737728,
+  "MemTotal": 100777140224,
+  "Shmem": 21599911936,
+  "SwapFree": 8589930496,
+  "SwapTotal": 8589930496
+ },
+ "qemu": {
+  "studio": {
+   "RssAnon": 13140905984,
+   "RssFile": 49184768,
+   "RssShmem": 4096,
+   "VmHWM": 13325115392,
+   "VmLck": 14969872384,
+   "VmRSS": 13190094848,
+   "VmSwap": 0,
+   "drm_resident": 0,
+   "drm_total": 0,
+   "start_ticks": 35759
+  },
+  "vault": {
+   "RssAnon": 13134499840,
+   "RssFile": 49184768,
+   "RssShmem": 4096,
+   "VmHWM": 13395513344,
+   "VmLck": 15570694144,
+   "VmRSS": 13183688704,
+   "VmSwap": 0,
+   "drm_resident": 0,
+   "drm_total": 0,
+   "start_ticks": 35557
+  }
+ },
+ "shmem_beside_drm": [
+  {
+   "RssShmem": 106496,
+   "drm_resident": 21548961792,
+   "role": "chat"
+  }
+ ]
+}

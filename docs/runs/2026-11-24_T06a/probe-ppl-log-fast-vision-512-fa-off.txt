@@ -1,0 +1,10 @@
+0.00.774.115 W load: control-looking token:    212 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.00.774.184 W load: control-looking token:     50 '<|tool_response>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.00.782.759 W load: '</s>' is a normal token here, removing it from EOG list
+0.07.862.488 W llama_kv_cache: the V embeddings have different sizes across layers and FA is not enabled - padding V cache to 2048
+0.07.863.734 W llama_kv_cache: the V embeddings have different sizes across layers and FA is not enabled - padding V cache to 2048
+0.07.899.198 I cmn          init: llama threadpool init, n_threads = 14
+0.08.024.863 I 
+0.08.024.973 I system_info: n_threads = 14 (n_threads_batch = 14) / 18 | CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX_VNNI = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | LLAMAFILE = 1 | OPENMP = 1 | REPACK = 1 | 
+0.08.024.992 E kl_divergence: failed to open /srv/symbiont/t06a-engine/ppl-fast-vision-512.base
+

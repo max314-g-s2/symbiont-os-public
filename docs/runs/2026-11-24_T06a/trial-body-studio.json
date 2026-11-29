@@ -1,0 +1,81 @@
+{
+ "exit": 0,
+ "fence": {
+  "lines": 0,
+  "own": 0,
+  "own_lines": [],
+  "since": "2026-11-25 03:00:35 UTC",
+  "until": "2026-11-25 03:00:52 UTC"
+ },
+ "instance": "studio",
+ "kernel": "7.0.0-44-generic",
+ "kind": "body",
+ "model": null,
+ "pass": true,
+ "result": {
+  "deleted": 200,
+  "id": "<uuid>",
+  "processing": null,
+  "seconds": 0.17,
+  "status": 200
+ },
+ "samples": {
+  "engine_swap_most": {
+   "chat:1661": 53432320,
+   "chat:4079": 0,
+   "embed:1659": 1997090816,
+   "rerank:1660": 2513276928
+  },
+  "engine_swap_seen": {
+   "chat:1661": 53432320,
+   "embed:1659": 1997090816,
+   "rerank:1660": 2513276928
+  },
+  "host_at_end": {
+   "MemAvailable": 65566666752,
+   "SwapFree": 4014927872,
+   "engine_swap": {
+    "chat:1661": 53432320,
+    "chat:4079": 0,
+    "embed:1659": 1997090816,
+    "rerank:1660": 2513276928
+   },
+   "swap_in_use": 4575002624
+  },
+  "host_at_start": {
+   "MemAvailable": 65575342080,
+   "SwapFree": 4014927872,
+   "engine_swap": {
+    "chat:1661": 53432320,
+    "chat:4079": 0,
+    "embed:1659": 1997090816,
+    "rerank:1660": 2513276928
+   },
+   "swap_in_use": 4575002624
+  },
+  "host_lowest": {
+   "MemAvailable": 65506095104,
+   "SwapFree": 4014927872
+  },
+  "instance_swap_most": 0,
+  "lowest_beyond_file_part_and_swap": 60931092480,
+  "vm": {
+   "studio": {
+    "MemTotal": 4105355264,
+    "highest_need": 2146500608,
+    "lowest_SwapFree": 0,
+    "samples": 3
+   },
+   "vault": {
+    "MemTotal": 4105363456,
+    "highest_need": 2064949248,
+    "lowest_SwapFree": 0,
+    "samples": 3
+   }
+  },
+  "vm_need_that_set_vm_ram_gb": 3709300736
+ },
+ "since": "2026-11-25 03:00:35 UTC",
+ "timings": [],
+ "why": "status 200 (not 413), deleted 200"
+}

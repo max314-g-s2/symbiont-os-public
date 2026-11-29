@@ -1,0 +1,19 @@
+{
+ "kernel": "7.0.0-44-generic",
+ "ok": true,
+ "swaps": [
+  {
+   "inside_the_encrypted_volume": true,
+   "lies_on": [
+    "file",
+    "crypt",
+    "lvm",
+    "disk",
+    "part"
+   ],
+   "size_bytes": 8589930496,
+   "type": "file",
+   "used_bytes": 4575010816
+  }
+ ]
+}

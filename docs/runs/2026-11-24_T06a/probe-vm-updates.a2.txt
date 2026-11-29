@@ -1,0 +1,429 @@
+{
+ "studio": {
+  "booted": "2026-11-25T07:32:36Z",
+  "containers": [
+   {
+    "created": "2026-11-25T02:23:03.590633071Z",
+    "restart_count": 0,
+    "service": "docling",
+    "started": "2026-11-25T07:32:43.8726672Z"
+   },
+   {
+    "created": "2026-11-25T02:23:03.943536643Z",
+    "restart_count": 0,
+    "service": "nginx",
+    "started": "2026-11-25T07:32:43.861061865Z"
+   },
+   {
+    "created": "2026-11-25T02:23:03.591621201Z",
+    "restart_count": 0,
+    "service": "open-webui",
+    "started": "2026-11-25T07:32:43.865993031Z"
+   },
+   {
+    "created": "2026-11-25T02:23:03.590237873Z",
+    "restart_count": 0,
+    "service": "searxng",
+    "started": "2026-11-25T07:32:43.845426362Z"
+   },
+   {
+    "created": "2026-11-25T02:23:03.590000013Z",
+    "restart_count": 0,
+    "service": "valkey",
+    "started": "2026-11-25T07:32:43.842308613Z"
+   }
+  ],
+  "dpkg_runs": [
+   {
+    "deferred": [],
+    "end": "2026-11-26T06:50:29Z",
+    "restarted": [],
+    "set_up": [
+     "libpcap0.8t64:amd64 (1.10.4-4.1ubuntu3.2)"
+    ],
+    "start": "2026-11-26T06:50:24Z"
+   },
+   {
+    "deferred": [],
+    "end": "2026-11-26T06:50:35Z",
+    "restarted": [
+     "systemctl restart packagekit.service"
+    ],
+    "set_up": [
+     "libelf1t64:amd64 (0.190-1.1ubuntu0.2)",
+     "libdw1t64:amd64 (0.190-1.1ubuntu0.2)"
+    ],
+    "start": "2026-11-26T06:50:30Z"
+   },
+   {
+    "deferred": [],
+    "end": "2026-11-26T06:50:40Z",
+    "restarted": [
+     "systemctl restart packagekit.service ssh.service"
+    ],
+    "set_up": [
+     "krb5-locales (1.20.1-6ubuntu2.12)",
+     "libkrb5support0:amd64 (1.20.1-6ubuntu2.12)",
+     "libk5crypto3:amd64 (1.20.1-6ubuntu2.12)",
+     "libkrb5-3:amd64 (1.20.1-6ubuntu2.12)",
+     "libgssapi-krb5-2:amd64 (1.20.1-6ubuntu2.12)"
+    ],
+    "start": "2026-11-26T06:50:36Z"
+   },
+   {
+    "deferred": [
+     "systemctl restart apt-daily-upgrade.service",
+     "/etc/needrestart/restart.d/dbus.service",
+     "systemctl restart unattended-upgrades.service"
+    ],
+    "end": "2026-11-26T06:50:46Z",
+    "restarted": [
+     "systemctl restart polkit.service"
+    ],
+    "set_up": [
+     "libexpat1:amd64 (2.6.1-2ubuntu0.7)"
+    ],
+    "start": "2026-11-26T06:50:41Z"
+   },
+   {
+    "deferred": [
+     "/etc/needrestart/restart.d/dbus.service",
+     "systemctl restart unattended-upgrades.service"
+    ],
+    "end": "2026-11-27T06:56:05Z",
+    "restarted": [],
+    "set_up": [
+     "libtiff6:amd64 (4.5.1+git230720-4ubuntu2.6)"
+    ],
+    "start": "2026-11-27T06:56:03Z"
+   },
+   {
+    "deferred": [
+     "/etc/needrestart/restart.d/dbus.service",
+     "systemctl restart unattended-upgrades.service"
+    ],
+    "end": "2026-11-27T06:56:07Z",
+    "restarted": [],
+    "set_up": [
+     "python3-jwt (2.7.0-1ubuntu0.6)"
+    ],
+    "start": "2026-11-27T06:56:05Z"
+   }
+  ],
+  "history": [
+   {
+    "commandline": "/usr/bin/unattended-upgrade",
+    "end": "2026-11-26T06:50:26Z",
+    "start": "2026-11-26T06:50:24Z",
+    "upgrade": [
+     [
+      "libpcap0.8t64:amd64",
+      "1.10.4-4.1ubuntu3.1, 1.10.4-4.1ubuntu3.2"
+     ]
+    ]
+   },
+   {
+    "commandline": "/usr/bin/unattended-upgrade",
+    "end": "2026-11-26T06:50:32Z",
+    "start": "2026-11-26T06:50:31Z",
+    "upgrade": [
+     [
+      "libdw1t64:amd64",
+      "0.190-1.1ubuntu0.1, 0.190-1.1ubuntu0.2"
+     ],
+     [
+      "libelf1t64:amd64",
+      "0.190-1.1ubuntu0.1, 0.190-1.1ubuntu0.2"
+     ]
+    ]
+   },
+   {
+    "commandline": "/usr/bin/unattended-upgrade",
+    "end": "2026-11-26T06:50:38Z",
+    "start": "2026-11-26T06:50:36Z",
+    "upgrade": [
+     [
+      "krb5-locales:amd64",
+      "1.20.1-6ubuntu2.10, 1.20.1-6ubuntu2.12"
+     ],
+     [
+      "libgssapi-krb5-2:amd64",
+      "1.20.1-6ubuntu2.10, 1.20.1-6ubuntu2.12"
+     ],
+     [
+      "libkrb5support0:amd64",
+      "1.20.1-6ubuntu2.10, 1.20.1-6ubuntu2.12"
+     ],
+     [
+      "libkrb5-3:amd64",
+      "1.20.1-6ubuntu2.10, 1.20.1-6ubuntu2.12"
+     ],
+     [
+      "libk5crypto3:amd64",
+      "1.20.1-6ubuntu2.10, 1.20.1-6ubuntu2.12"
+     ]
+    ]
+   },
+   {
+    "commandline": "/usr/bin/unattended-upgrade",
+    "end": "2026-11-26T06:50:43Z",
+    "start": "2026-11-26T06:50:42Z",
+    "upgrade": [
+     [
+      "libexpat1:amd64",
+      "2.6.1-2ubuntu0.6, 2.6.1-2ubuntu0.7"
+     ]
+    ]
+   },
+   {
+    "commandline": "/usr/bin/unattended-upgrade",
+    "end": "2026-11-27T06:56:04Z",
+    "start": "2026-11-27T06:56:03Z",
+    "upgrade": [
+     [
+      "libtiff6:amd64",
+      "4.5.1+git230720-4ubuntu2.5, 4.5.1+git230720-4ubuntu2.6"
+     ]
+    ]
+   },
+   {
+    "commandline": "/usr/bin/unattended-upgrade",
+    "end": "2026-11-27T06:56:06Z",
+    "start": "2026-11-27T06:56:05Z",
+    "upgrade": [
+     [
+      "python3-jwt:amd64",
+      "2.7.0-1ubuntu0.5, 2.7.0-1ubuntu0.6"
+     ]
+    ]
+   }
+  ],
+  "needrestart": {
+   "apt_hook": "DPkg::Post-Invoke {\"test -x /usr/lib/needrestart/apt-pinvoke && /usr/lib/needrestart/apt-pinvoke -m u || true\"; };",
+   "configured_restart_mode": "none configured",
+   "installed": "ii  3.6-7ubuntu4.6"
+  },
+  "needrestart_named_docker": [],
+  "now": "2026-11-28T22:20:21Z",
+  "periodic": [
+   "APT::Periodic::Update-Package-Lists \"1\";",
+   "APT::Periodic::Unattended-Upgrade \"1\";"
+  ],
+  "since": "2026-11-25T22:20:21Z",
+  "starts_on_runs": {
+   "container docling": {
+    "inside": [],
+    "start": "2026-11-25T07:32:43Z"
+   },
+   "container nginx": {
+    "inside": [],
+    "start": "2026-11-25T07:32:43Z"
+   },
+   "container open-webui": {
+    "inside": [],
+    "start": "2026-11-25T07:32:43Z"
+   },
+   "container searxng": {
+    "inside": [],
+    "start": "2026-11-25T07:32:43Z"
+   },
+   "container valkey": {
+    "inside": [],
+    "start": "2026-11-25T07:32:43Z"
+   },
+   "containerd.service": {
+    "inside": [],
+    "start": "2026-11-25T07:32:43Z"
+   },
+   "docker.service": {
+    "inside": [],
+    "start": "2026-11-25T07:32:44Z"
+   }
+  },
+  "timers": {
+   "apt-daily-upgrade.timer": {
+    "ActiveState": "active",
+    "LastTriggerUSec": "Sat 2026-11-28 06:19:41 UTC",
+    "NextElapseUSecRealtime": "Sun 2026-11-29 06:50:45 UTC",
+    "Persistent": "yes",
+    "UnitFileState": "enabled"
+   },
+   "apt-daily.timer": {
+    "ActiveState": "active",
+    "LastTriggerUSec": "Sat 2026-11-28 07:05:41 UTC",
+    "NextElapseUSecRealtime": "Sun 2026-11-29 05:58:01 UTC",
+    "Persistent": "yes",
+    "UnitFileState": "enabled"
+   }
+  },
+  "timezone": "Etc/UTC",
+  "unattended_log": [
+   "2026-11-26 03:24:22,444 INFO Starting unattended upgrades script",
+   "2026-11-26 03:24:22,445 INFO Allowed origins are: o=Ubuntu,a=noble, o=Ubuntu,a=noble-security, o=UbuntuESMApps,a=noble-apps-security, o=UbuntuESM,a=noble-infra-security",
+   "2026-11-26 03:24:22,445 INFO Initial blacklist: ",
+   "2026-11-26 03:24:22,445 INFO Initial whitelist (not strict): ",
+   "2026-11-26 06:50:17,692 INFO Starting unattended upgrades script",
+   "2026-11-26 06:50:17,692 INFO Allowed origins are: o=Ubuntu,a=noble, o=Ubuntu,a=noble-security, o=UbuntuESMApps,a=noble-apps-security, o=UbuntuESM,a=noble-infra-security",
+   "2026-11-26 06:50:17,693 INFO Initial blacklist: ",
+   "2026-11-26 06:50:17,693 INFO Initial whitelist (not strict): ",
+   "2026-11-26 06:50:23,978 INFO Packages that will be upgraded: krb5-locales libdw1t64 libelf1t64 libexpat1 libgssapi-krb5-2 libk5crypto3 libkrb5-3 libkrb5support0 libpcap0.8t64",
+   "2026-11-26 06:50:23,978 INFO Writing dpkg log to /var/log/unattended-upgrades/unattended-upgrades-dpkg.log",
+   "2026-11-26 06:50:46,907 INFO All upgrades installed",
+   "2026-11-27 01:30:47,929 INFO Starting unattended upgrades script",
+   "2026-11-27 01:30:47,929 INFO Allowed origins are: o=Ubuntu,a=noble, o=Ubuntu,a=noble-security, o=UbuntuESMApps,a=noble-apps-security, o=UbuntuESM,a=noble-infra-security",
+   "2026-11-27 01:30:47,929 INFO Initial blacklist: ",
+   "2026-11-27 01:30:47,929 INFO Initial whitelist (not strict): ",
+   "2026-11-27 06:56:02,143 INFO Starting unattended upgrades script",
+   "2026-11-27 06:56:02,143 INFO Allowed origins are: o=Ubuntu,a=noble, o=Ubuntu,a=noble-security, o=UbuntuESMApps,a=noble-apps-security, o=UbuntuESM,a=noble-infra-security",
+   "2026-11-27 06:56:02,143 INFO Initial blacklist: ",
+   "2026-11-27 06:56:02,143 INFO Initial whitelist (not strict): ",
+   "2026-11-27 06:56:03,315 INFO Packages that will be upgraded: libtiff6 python3-jwt",
+   "2026-11-27 06:56:03,315 INFO Writing dpkg log to /var/log/unattended-upgrades/unattended-upgrades-dpkg.log",
+   "2026-11-27 06:56:07,650 INFO All upgrades installed",
+   "2026-11-28 06:19:42,309 INFO Starting unattended upgrades script",
+   "2026-11-28 06:19:42,310 INFO Allowed origins are: o=Ubuntu,a=noble, o=Ubuntu,a=noble-security, o=UbuntuESMApps,a=noble-apps-security, o=UbuntuESM,a=noble-infra-security",
+   "2026-11-28 06:19:42,310 INFO Initial blacklist: ",
+   "2026-11-28 06:19:42,310 INFO Initial whitelist (not strict): ",
+   "2026-11-28 06:19:42,881 INFO No packages found that can be upgraded unattended and no pending auto-removals",
+   "2026-11-28 07:05:48,796 INFO Starting unattended upgrades script",
+   "2026-11-28 07:05:48,796 INFO Allowed origins are: o=Ubuntu,a=noble, o=Ubuntu,a=noble-security, o=UbuntuESMApps,a=noble-apps-security, o=UbuntuESM,a=noble-infra-security",
+   "2026-11-28 07:05:48,796 INFO Initial blacklist: ",
+   "2026-11-28 07:05:48,796 INFO Initial whitelist (not strict): "
+  ],
+  "unattended_upgrades": "ii  2.9.1+nmu4ubuntu1",
+  "units": {
+   "containerd.service": {
+    "ActiveEnterTimestamp": "Wed 2026-11-25 07:32:43 UTC",
+    "ExecMainStartTimestamp": "Wed 2026-11-25 07:32:42 UTC",
+    "Id": "containerd.service",
+    "NRestarts": "0"
+   },
+   "docker.service": {
+    "ActiveEnterTimestamp": "Wed 2026-11-25 07:32:44 UTC",
+    "ExecMainStartTimestamp": "Wed 2026-11-25 07:32:43 UTC",
+    "Id": "docker.service",
+    "NRestarts": "0"
+   }
+  }
+ },
+ "vault": {
+  "booted": "2026-11-25T07:32:36Z",
+  "containers": [
+   {
+    "created": "2026-11-25T02:22:32.111167735Z",
+    "restart_count": 0,
+    "service": "docling",
+    "started": "2026-11-25T07:32:44.451206183Z"
+   },
+   {
+    "created": "2026-11-25T02:22:32.251426641Z",
+    "restart_count": 0,
+    "service": "nginx",
+    "started": "2026-11-25T07:32:44.420089043Z"
+   },
+   {
+    "created": "2026-11-25T02:22:32.111193511Z",
+    "restart_count": 0,
+    "service": "open-webui",
+    "started": "2026-11-25T07:32:44.447844746Z"
+   }
+  ],
+  "dpkg_runs": [],
+  "history": [],
+  "needrestart": {
+   "apt_hook": "DPkg::Post-Invoke {\"test -x /usr/lib/needrestart/apt-pinvoke && /usr/lib/needrestart/apt-pinvoke -m u || true\"; };",
+   "configured_restart_mode": "none configured",
+   "installed": "ii  3.6-7ubuntu4.6"
+  },
+  "needrestart_named_docker": [],
+  "now": "2026-11-28T22:20:21Z",
+  "periodic": [
+   "APT::Periodic::Update-Package-Lists \"1\";",
+   "APT::Periodic::Unattended-Upgrade \"1\";"
+  ],
+  "since": "2026-11-25T22:20:21Z",
+  "starts_on_runs": {
+   "container docling": {
+    "inside": [],
+    "start": "2026-11-25T07:32:44Z"
+   },
+   "container nginx": {
+    "inside": [],
+    "start": "2026-11-25T07:32:44Z"
+   },
+   "container open-webui": {
+    "inside": [],
+    "start": "2026-11-25T07:32:44Z"
+   },
+   "containerd.service": {
+    "inside": [],
+    "start": "2026-11-25T07:32:43Z"
+   },
+   "docker.service": {
+    "inside": [],
+    "start": "2026-11-25T07:32:44Z"
+   }
+  },
+  "timers": {
+   "apt-daily-upgrade.timer": {
+    "ActiveState": "active",
+    "LastTriggerUSec": "Sat 2026-11-28 06:54:44 UTC",
+    "NextElapseUSecRealtime": "Sun 2026-11-29 06:42:50 UTC",
+    "Persistent": "yes",
+    "UnitFileState": "enabled"
+   },
+   "apt-daily.timer": {
+    "ActiveState": "active",
+    "LastTriggerUSec": "Sat 2026-11-28 13:15:39 UTC",
+    "NextElapseUSecRealtime": "Sun 2026-11-29 02:02:20 UTC",
+    "Persistent": "yes",
+    "UnitFileState": "enabled"
+   }
+  },
+  "timezone": "Etc/UTC",
+  "unattended_log": [
+   "2026-11-26 06:35:50,336 INFO Starting unattended upgrades script",
+   "2026-11-26 06:35:50,338 INFO Allowed origins are: o=Ubuntu,a=noble, o=Ubuntu,a=noble-security, o=UbuntuESMApps,a=noble-apps-security, o=UbuntuESM,a=noble-infra-security",
+   "2026-11-26 06:35:50,338 INFO Initial blacklist: ",
+   "2026-11-26 06:35:50,338 INFO Initial whitelist (not strict): ",
+   "2026-11-26 06:35:51,749 INFO No packages found that can be upgraded unattended and no pending auto-removals",
+   "2026-11-26 11:08:07,768 INFO Starting unattended upgrades script",
+   "2026-11-26 11:08:07,770 INFO Allowed origins are: o=Ubuntu,a=noble, o=Ubuntu,a=noble-security, o=UbuntuESMApps,a=noble-apps-security, o=UbuntuESM,a=noble-infra-security",
+   "2026-11-26 11:08:07,770 INFO Initial blacklist: ",
+   "2026-11-26 11:08:07,771 INFO Initial whitelist (not strict): ",
+   "2026-11-27 00:21:28,855 INFO Starting unattended upgrades script",
+   "2026-11-27 00:21:28,856 INFO Allowed origins are: o=Ubuntu,a=noble, o=Ubuntu,a=noble-security, o=UbuntuESMApps,a=noble-apps-security, o=UbuntuESM,a=noble-infra-security",
+   "2026-11-27 00:21:28,856 INFO Initial blacklist: ",
+   "2026-11-27 00:21:28,856 INFO Initial whitelist (not strict): ",
+   "2026-11-27 06:33:44,630 INFO Starting unattended upgrades script",
+   "2026-11-27 06:33:44,631 INFO Allowed origins are: o=Ubuntu,a=noble, o=Ubuntu,a=noble-security, o=UbuntuESMApps,a=noble-apps-security, o=UbuntuESM,a=noble-infra-security",
+   "2026-11-27 06:33:44,631 INFO Initial blacklist: ",
+   "2026-11-27 06:33:44,631 INFO Initial whitelist (not strict): ",
+   "2026-11-27 06:33:45,239 INFO No packages found that can be upgraded unattended and no pending auto-removals",
+   "2026-11-28 00:43:31,391 INFO Starting unattended upgrades script",
+   "2026-11-28 00:43:31,391 INFO Allowed origins are: o=Ubuntu,a=noble, o=Ubuntu,a=noble-security, o=UbuntuESMApps,a=noble-apps-security, o=UbuntuESM,a=noble-infra-security",
+   "2026-11-28 00:43:31,391 INFO Initial blacklist: ",
+   "2026-11-28 00:43:31,391 INFO Initial whitelist (not strict): ",
+   "2026-11-28 06:54:44,637 INFO Starting unattended upgrades script",
+   "2026-11-28 06:54:44,637 INFO Allowed origins are: o=Ubuntu,a=noble, o=Ubuntu,a=noble-security, o=UbuntuESMApps,a=noble-apps-security, o=UbuntuESM,a=noble-infra-security",
+   "2026-11-28 06:54:44,637 INFO Initial blacklist: ",
+   "2026-11-28 06:54:44,637 INFO Initial whitelist (not strict): ",
+   "2026-11-28 06:54:45,226 INFO No packages found that can be upgraded unattended and no pending auto-removals"
+  ],
+  "unattended_upgrades": "ii  2.9.1+nmu4ubuntu1",
+  "units": {
+   "containerd.service": {
+    "ActiveEnterTimestamp": "Wed 2026-11-25 07:32:43 UTC",
+    "ExecMainStartTimestamp": "Wed 2026-11-25 07:32:43 UTC",
+    "Id": "containerd.service",
+    "NRestarts": "0"
+   },
+   "docker.service": {
+    "ActiveEnterTimestamp": "Wed 2026-11-25 07:32:44 UTC",
+    "ExecMainStartTimestamp": "Wed 2026-11-25 07:32:43 UTC",
+    "Id": "docker.service",
+    "NRestarts": "0"
+   }
+  }
+ }
+}

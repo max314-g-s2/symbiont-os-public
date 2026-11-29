@@ -1,0 +1,12 @@
+7.0.0-44-generic
+ExecStart={ path=/opt/symbiont-llm/vulkan/llama-b12359/llama-server ; argv[]=/opt/symbiont-llm/vulkan/llama-b12359/llama-server --host 127.0.0.1 --port 8081 --api-key-file /run/credentials/symbiont-llm.service/engine-key --models-preset /etc/symbiont/engine/presets.ini --models-max 1 --timeout 2147483 --no-webui ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+DevicePolicy=closed
+DeviceAllow=char-rtc r
+DeviceAllow=/dev/dri/renderD128 rw
+Requires=system.slice -.mount dev-dri-renderD128.device sysinit.target
+After=systemd-remount-fs.service dev-dri-renderD128.device tmp.mount local-fs.target systemd-tmpfiles-setup.service sysinit.target "run-credentials-symbiont\\x2dllm.service.mount" basic.target system.slice systemd-journald.socket -.mount
+Id=dev-dri-renderD128.device
+ActiveState=active
+SubState=plugged
+DropInPaths=/etc/systemd/system/dev-dri-renderD128.device.d/symbiont-wait.conf
+JobRunningTimeoutUSec=infinity

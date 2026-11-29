@@ -1,0 +1,25 @@
+{
+ "ok": true,
+ "only_nginx_published_on_the_vm_address": true,
+ "services": {
+  "docling": {
+   "created": "2026-11-25T02:22:32.111167735Z",
+   "healthy": true,
+   "pinned_image": true,
+   "running": true
+  },
+  "nginx": {
+   "created": "2026-11-25T02:22:32.251426641Z",
+   "healthy": true,
+   "pinned_image": true,
+   "running": true
+  },
+  "open-webui": {
+   "created": "2026-11-25T02:22:32.111193511Z",
+   "healthy": true,
+   "pinned_image": true,
+   "running": true
+  }
+ },
+ "webui_network_nginx_and_open_webui_only": true
+}

@@ -377,6 +377,28 @@ def nginx_web(box: StackBox, config) -> FakeWeb:
     return FakeWeb({"*": route})
 
 
+# T06a: the windows phase 05 records beside each verified file (the thread's readings of the
+# headers, row model_own_context), from which phase 07 takes the whole-text number (D101).
+WINDOWS = {
+    "fast": 262144,
+    "fast-vision": 262144,
+    "deep": 262144,
+    "deep-moe": 131072,
+    "embed": 32768,
+    "rerank": 40960,
+    "qwen3-32b": 40960,
+}
+
+
+def write_windows(state_dir: Path) -> None:
+    from symbiont_install import manifest
+
+    records = {e.file: {"context_length": WINDOWS[e.name]} for e in manifest.load()}
+    (state_dir / defaults.MODEL_FILES_FILE).write_text(
+        json.dumps({"schema_version": 1, "files": records})
+    )
+
+
 class Base(unittest.TestCase):
     def setUp(self) -> None:
         self._tmp = tempfile.TemporaryDirectory()
@@ -397,6 +419,8 @@ class Base(unittest.TestCase):
         files.install(host, vmimage.login_key(), "made-up private half\n", 0o600)
         ctx.state_dir.mkdir(parents=True, exist_ok=True)
         vmimage.write_record(ctx.state_dir, {"schema_version": 1, "verified": True})
+        if not getattr(self, "no_windows", False):
+            write_windows(ctx.state_dir)
         return ctx, out
 
     def run_once(self, dry_run: bool = False):
@@ -745,6 +769,38 @@ class HelpersTest(unittest.TestCase):
         self.assertEqual((c["status"], c["exit_code"], c["error"]), ("exited", 128, True))
         self.assertEqual(parse_inspect(""), [])
         self.assertEqual(parse_inspect("not json"), [])
+
+
+class WholeTextTest(Base):
+    """T06a, D101 (the plan's 4.8): the number from the selection and phase 05's windows."""
+
+    def test_the_number_reaches_the_seed_and_the_route(self) -> None:
+        ok, evs, _phase, _ctx = self.run_once()
+        self.assertTrue(ok, evs[-1])
+        self.assertEqual(evs[-1]["data"]["whole_text"], 322579)  # deep-moe's, the minimum
+        for key, vm in self.box.vms.items():
+            with self.subTest(key=key):
+                compose = vm.files[stacks.stack_path(stacks.COMPOSE)]["text"]
+                self.assertIn("RAG_FULL_TEXT_CHAR_THRESHOLD", compose)
+                self.assertIn("322579", compose)
+        sent = [d for _k, action, d in self.box.settings_calls if action == "settings"]
+        self.assertTrue(sent)
+        for data in sent:
+            self.assertEqual(data["retrieval"]["RAG_FULL_TEXT_CHAR_THRESHOLD"], 322579)
+
+    def test_a_dry_run_before_phase_05_reports_the_missing_windows(self) -> None:
+        self.no_windows = True
+        ok, evs, _phase, _ctx = self.run_once(dry_run=True)
+        self.assertTrue(ok, evs[-1])
+        said = [e["msg"] for e in evs if e["status"] == "running" and e["step"] == "inputs"]
+        self.assertTrue(any("dry run: the whole-text number (D101)" in m for m in said), said)
+
+    def test_no_window_recorded_stops_naming_phase_05(self) -> None:
+        self.no_windows = True
+        ok, evs, _phase, _ctx = self.run_once()
+        self.assertFalse(ok)
+        self.assertIn("the whole-text number (D101)", evs[-1]["msg"])
+        self.assertIn("no window recorded (phase 05 records it)", evs[-1]["msg"])
 
 
 if __name__ == "__main__":

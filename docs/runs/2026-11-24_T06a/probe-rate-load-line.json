@@ -1,0 +1,39 @@
+{
+ "exit": 0,
+ "kernel": "7.0.0-44-generic",
+ "load": {
+  "end": "2026-11-25T05:12:44.083+00:00",
+  "lines": 6,
+  "load_line": {
+   "slots": 2,
+   "unified": false,
+   "window": 262144
+  },
+  "start": "2026-11-25T05:12:36.548+00:00",
+  "wanted": [
+   {
+    "line": "[54801] 0.06.940.015 I cmn          init: llama threadpool init, n_threads = 4",
+    "time": "2026-11-25T05:12:43.459+00:00"
+   },
+   {
+    "line": "[54801] 0.07.560.363 I srv    load_model: initializing, n_slots = 2, n_ctx_slot = 262144, kv_unified = 'false'",
+    "time": "2026-11-25T05:12:44.080+00:00"
+   },
+   {
+    "line": "[54801] 0.07.563.664 W srv          init: chat template supports preserving reasoning, it is enabled by default (may use more tokens, disable via --no-reasoning-preserve)",
+    "time": "2026-11-25T05:12:44.083+00:00"
+   }
+  ]
+ },
+ "load_line": {
+  "slots": 2,
+  "unified": false,
+  "window": 262144
+ },
+ "model": "fast",
+ "named": {
+  "slots": 2,
+  "window": 262144
+ },
+ "ok": true
+}

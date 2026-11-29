@@ -1,0 +1,33 @@
+{
+ "base_file": {
+  "chunks": 16,
+  "free": 770107953152,
+  "needs": 1647312896,
+  "size": 1640943508
+ },
+ "bound": 72828469248,
+ "cache": "f16",
+ "chunk": 512,
+ "compare": false,
+ "exit": 0,
+ "final": [
+  "Final estimate: PPL = 58.7441 +/- 2.74081"
+ ],
+ "flash_attn": "on",
+ "group": {
+  "absent": [
+   "memory.peak",
+   "memory.current",
+   "memory.events",
+   "memory.stat"
+  ]
+ },
+ "lines": [],
+ "model": "deep-moe",
+ "result": true,
+ "unit_end": {
+  "ExecMainCode": "1",
+  "ExecMainStatus": "0",
+  "Result": "success"
+ }
+}

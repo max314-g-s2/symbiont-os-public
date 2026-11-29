@@ -1,0 +1,349 @@
+{
+ "before": {
+  "MemAvailable": 72790659072,
+  "MemTotal": 100777140224,
+  "Shmem": 91181056,
+  "SwapFree": 6385123328,
+  "SwapTotal": 8589930496
+ },
+ "bound": 72790659072,
+ "cache": "q8_0",
+ "checkpoints": {
+  "checkpoint_ram": 5020615456,
+  "count": 2,
+  "largest_mib": "149.626",
+  "lines": [
+   "created context checkpoint 1 of 32 (pos_min = 15910, pos_max = 15910, n_tokens = 15911, size = 149.626 MiB)",
+   "created context checkpoint 2 of 32 (pos_min = 16422, pos_max = 16422, n_tokens = 16423, size = 149.626 MiB)"
+  ],
+  "of": [
+   32
+  ],
+  "size_bytes": 156894233
+ },
+ "depth": {
+  "answer": "2026-01-28",
+  "finish_reason": "stop",
+  "first_tokens": {
+   "asked": 16384,
+   "characters": 57073,
+   "of": 106453
+  },
+  "fit": {
+   "misfit_max_s": 3.637,
+   "misfit_rms_s": 1.895,
+   "seconds_at_0": 27.6184,
+   "seconds_per_token_of_depth": 0.004764055524553571,
+   "size": 2048,
+   "stretches": 7
+  },
+  "growth": {
+   "RssAnon": 365166592,
+   "drm_resident": 96194560
+  },
+  "instance_after": {
+   "RssAnon": 507764736,
+   "RssFile": 88363008,
+   "RssShmem": 172032,
+   "VmHWM": 596299776,
+   "VmLck": 0,
+   "VmRSS": 596299776,
+   "VmSwap": 0,
+   "drm_resident": 29723172864,
+   "drm_total": 29731561472
+  },
+  "instance_before": {
+   "RssAnon": 142598144,
+   "RssFile": 88182784,
+   "RssShmem": 57344,
+   "VmHWM": 230838272,
+   "VmLck": 0,
+   "VmRSS": 230838272,
+   "VmSwap": 0,
+   "drm_resident": 29626978304,
+   "drm_total": 29635366912
+  },
+  "kernel": {
+   "for_the_pid": 0,
+   "hang_or_reset": 0,
+   "hang_or_reset_lines": [],
+   "lines": 0,
+   "pid_lines": [],
+   "since": "2026-11-24 23:12:04 UTC"
+  },
+  "pass": true,
+  "positions": [
+   {
+    "logprob": -0.616452157497406,
+    "token": "2",
+    "top": [
+     [
+      "2",
+      -0.616452157497406
+     ]
+    ]
+   },
+   {
+    "logprob": -3.051804378628731e-05,
+    "token": "0",
+    "top": [
+     [
+      "0",
+      -3.051804378628731e-05
+     ]
+    ]
+   },
+   {
+    "logprob": -3.755163197638467e-05,
+    "token": "2",
+    "top": [
+     [
+      "2",
+      -3.755163197638467e-05
+     ]
+    ]
+   },
+   {
+    "logprob": -2.515347659937106e-05,
+    "token": "6",
+    "top": [
+     [
+      "6",
+      -2.515347659937106e-05
+     ]
+    ]
+   },
+   {
+    "logprob": -0.00023218704154714942,
+    "token": "-",
+    "top": [
+     [
+      "-",
+      -0.00023218704154714942
+     ]
+    ]
+   },
+   {
+    "logprob": -0.00022252889175433666,
+    "token": "0",
+    "top": [
+     [
+      "0",
+      -0.00022252889175433666
+     ]
+    ]
+   },
+   {
+    "logprob": -9.417578439752106e-06,
+    "token": "1",
+    "top": [
+     [
+      "1",
+      -9.417578439752106e-06
+     ]
+    ]
+   },
+   {
+    "logprob": -2.515347659937106e-05,
+    "token": "-",
+    "top": [
+     [
+      "-",
+      -2.515347659937106e-05
+     ]
+    ]
+   },
+   {
+    "logprob": -1.978893851628527e-05,
+    "token": "2",
+    "top": [
+     [
+      "2",
+      -1.978893851628527e-05
+     ]
+    ]
+   },
+   {
+    "logprob": -8.583106136939023e-06,
+    "token": "8",
+    "top": [
+     [
+      "8",
+      -8.583106136939023e-06
+     ]
+    ]
+   },
+   {
+    "logprob": -0.0019384921761229634,
+    "token": "",
+    "top": [
+     [
+      "",
+      -0.0019384921761229634
+     ]
+    ]
+   }
+  ],
+  "progress": [
+   [
+    "2048",
+    "0.12"
+   ],
+   [
+    "4096",
+    "0.25"
+   ],
+   [
+    "6144",
+    "0.37"
+   ],
+   [
+    "8192",
+    "0.50"
+   ],
+   [
+    "10240",
+    "0.62"
+   ],
+   [
+    "12288",
+    "0.75"
+   ],
+   [
+    "14336",
+    "0.87"
+   ],
+   [
+    "15911",
+    "0.97"
+   ],
+   [
+    "16423",
+    "1.00"
+   ]
+  ],
+  "progress_lines": [
+   "0.45.224.738 I slot print_timing: id  0 | task 0 | prompt processing, n_tokens =   2048, progress = 0.12, t =  28.86 s / 70.98 tokens per second",
+   "1.30.324.093 I slot print_timing: id  0 | task 0 | prompt processing, n_tokens =   4096, progress = 0.25, t =  73.95 s / 55.39 tokens per second",
+   "2.23.856.345 I slot print_timing: id  0 | task 0 | prompt processing, n_tokens =   6144, progress = 0.37, t = 127.49 s / 48.19 tokens per second",
+   "3.26.302.270 I slot print_timing: id  0 | task 0 | prompt processing, n_tokens =   8192, progress = 0.50, t = 189.93 s / 43.13 tokens per second",
+   "4.37.789.582 I slot print_timing: id  0 | task 0 | prompt processing, n_tokens =  10240, progress = 0.62, t = 261.42 s / 39.17 tokens per second",
+   "5.58.638.586 I slot print_timing: id  0 | task 0 | prompt processing, n_tokens =  12288, progress = 0.75, t = 342.27 s / 35.90 tokens per second",
+   "7.28.740.491 I slot print_timing: id  0 | task 0 | prompt processing, n_tokens =  14336, progress = 0.87, t = 432.37 s / 33.16 tokens per second",
+   "9.08.108.390 I slot print_timing: id  0 | task 0 | prompt processing, n_tokens =  15911, progress = 0.97, t = 531.74 s / 29.92 tokens per second",
+   "9.28.402.983 I slot print_timing: id  0 | task 0 | prompt processing, n_tokens =  16423, progress = 1.00, t = 552.03 s / 29.75 tokens per second"
+  ],
+  "seconds": 568.487,
+  "status": 200,
+  "timings": {
+   "cache_n": 0,
+   "predicted_ms": 5149.625,
+   "predicted_n": 11,
+   "predicted_per_second": 1.9418889724979973,
+   "predicted_per_token_ms": 514.9625,
+   "prompt_ms": 563302.178,
+   "prompt_n": 16427,
+   "prompt_per_second": 29.161967841707867,
+   "prompt_per_token_ms": 34.29123869239666
+  },
+  "usage": {
+   "completion_tokens": 11,
+   "prompt_tokens": 16427,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "total_tokens": 16438
+  },
+  "why": "date True"
+ },
+ "device_line": {
+  "device": "Intel(R) Arc(tm) Graphics (MTL)) (0000:00:02.0",
+  "free_mib": 62468
+ },
+ "exit": 0,
+ "file_size": 19403684480,
+ "flash_attn": "on",
+ "gpu_limit": {
+  "back": {
+   "pass": true,
+   "read_back": {
+    "0000:00:02.0": "20000",
+    "1": "20000",
+    "128": "20000"
+   },
+   "through": "1",
+   "written": 20000
+  },
+  "before": {
+   "0000:00:02.0": "20000",
+   "1": "20000",
+   "128": "20000"
+  },
+  "off": {
+   "pass": true,
+   "read_back": {
+    "0000:00:02.0": "0",
+    "1": "0",
+    "128": "0"
+   },
+   "through": "1",
+   "written": 0
+  }
+ },
+ "group": {
+  "memory.current": 47991529472,
+  "memory.events": {
+   "high": "0",
+   "low": "0",
+   "max": "0",
+   "oom": "0",
+   "oom_group_kill": "0",
+   "oom_kill": "0",
+   "sock_throttled": "0"
+  },
+  "memory.peak": 47991529472,
+  "memory.stat": {
+   "anon": 123633664,
+   "file": 47796043776
+  }
+ },
+ "instance": {
+  "RssAnon": 123645952,
+  "RssFile": 88182784,
+  "RssShmem": 57344,
+  "VmHWM": 211886080,
+  "VmLck": 0,
+  "VmRSS": 211886080,
+  "VmSwap": 0,
+  "drm_resident": 29626978304,
+  "drm_total": 29635366912
+ },
+ "key_check": {
+  "pass": true,
+  "with_the_key": 200,
+  "without_the_key": 401
+ },
+ "load_line": {
+  "slots": 1,
+  "unified": false,
+  "window": 262144
+ },
+ "load_seconds": 15.9,
+ "loaded": true,
+ "model": "deep",
+ "need": 29750681600,
+ "place": "gpu",
+ "predicted_need": 28530489984,
+ "slots": 1,
+ "started": true,
+ "unit_pid": 269212,
+ "unit_started_exit": 0,
+ "window": 262144,
+ "with_it": {
+  "MemAvailable": 43075796992,
+  "MemTotal": 100777140224,
+  "Shmem": 29660184576,
+  "SwapFree": 6385135616,
+  "SwapTotal": 8589930496
+ }
+}

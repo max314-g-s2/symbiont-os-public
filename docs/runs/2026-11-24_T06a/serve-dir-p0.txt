@@ -1,0 +1,6 @@
+{
+ "engine_folder_mode": "0o700",
+ "engine_folder_writable_for_the_account": true,
+ "scratch_folder_reachable_for_the_account": false,
+ "scratch_mode": "0o700"
+}

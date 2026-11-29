@@ -1,0 +1,73 @@
+{
+ "H": {
+  "read": 1648570368,
+  "set": 1634566144
+ },
+ "Q": {
+  "read": {
+   "studio": 409235456,
+   "vault": 439513088
+  },
+  "set": {
+   "studio": 422633472,
+   "vault": 433004544
+  }
+ },
+ "engine_swap": {
+  "chat": 0,
+  "embed": 1928491008,
+  "rerank": 2476515328
+ },
+ "entries": {
+  "deep": {
+   "difference": -421888,
+   "expected": 39269183488,
+   "file_part": 0,
+   "n": 2,
+   "n_again": 2,
+   "need_as_built": 39268761600
+  },
+  "deep-moe": {
+   "difference": -1068470272,
+   "expected": 66218213376,
+   "file_part": 5775151104,
+   "n": 2,
+   "n_again": 2,
+   "need_as_built": 65149743104
+  },
+  "fast": {
+   "difference": -274432,
+   "expected": 27424563200,
+   "file_part": 0,
+   "n": 2,
+   "n_again": 2,
+   "need_as_built": 27424288768
+  },
+  "fast-vision": {
+   "difference": -335872,
+   "expected": 19988533248,
+   "file_part": 14618145824,
+   "n": 2,
+   "n_again": 2,
+   "need_as_built": 19988197376
+  }
+ },
+ "guest_memory_gib": {
+  "studio": 4.0,
+  "vault": 4.0
+ },
+ "kernel": "7.0.0-43-generic",
+ "loaded_now": [
+  "fast"
+ ],
+ "meminfo": {
+  "MemAvailable": 62028574720,
+  "MemTotal": 100777140224,
+  "Shmem": 27251777536,
+  "SwapFree": 4075913216,
+  "SwapTotal": 8589930496
+ },
+ "ok": true,
+ "room_with_the_readings": 83780415968,
+ "vm_ram_gb": 4
+}

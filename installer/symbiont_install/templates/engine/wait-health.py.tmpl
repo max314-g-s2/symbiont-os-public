@@ -2,7 +2,9 @@
 """The start condition of the engine's units (D68): the server gives systemd no start
 notification, so a unit counts as started only when its own /health answers 200.
 
-  --wait <url> <seconds>   exit 0 once the url answers 200, exit 1 after the limit
+  --wait <url> <seconds>   exit 0 once the url answers 200; <seconds> is the measured start,
+                           and each time it passes again with no 200 one line says so; the
+                           wait ends for nothing else (D96 point 3, D104; T06a's 4.6)
   --status <url>           print the status of one GET (no key; the namespace probe)
 """
 
@@ -24,19 +26,28 @@ def status(url, timeout, opener=NO_PROXY):
         return None
 
 
-def wait(url, limit, opener=NO_PROXY, sleep=time.sleep, monotonic=time.monotonic):
-    end = monotonic() + limit
+def wait(url, measured, opener=NO_PROXY, sleep=time.sleep, monotonic=time.monotonic, out=None):
+    out = out or sys.stdout
+    start = monotonic()
+    reports = 0
     while True:
         if status(url, 5, opener) == 200:
             return 0
-        if monotonic() >= end:
-            return 1
+        elapsed = monotonic() - start
+        if measured > 0 and elapsed >= (reports + 1) * measured:
+            reports = int(elapsed // measured)
+            print(
+                f"still waiting for {url} after {elapsed:.1f} s; "
+                f"the measured duration is {measured} s",
+                file=out,
+                flush=True,
+            )
         sleep(0.5)
 
 
 def main(argv, opener=NO_PROXY, out=sys.stdout):
     if len(argv) == 4 and argv[1] == "--wait":
-        return wait(argv[2], float(argv[3]), opener)
+        return wait(argv[2], float(argv[3]), opener, out=out)
     if len(argv) == 3 and argv[1] == "--status":
         print(status(argv[2], 10, opener), file=out)
         return 0

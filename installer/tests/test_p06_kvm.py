@@ -91,6 +91,9 @@ class FakeKvmBox(CallRecorder):
         self.keygens = 0
         # domains: name -> {"xml": text, "running": bool, "autostart": bool}
         self.doms: dict[str, dict] = {}
+        # T06a: how many readings of dominfo a guest still runs after `virsh shutdown`.
+        self.shutdown_reads = 0
+        self.defined: list[str] = []
         self.ssh_silent: dict[str, int] = {}  # address -> SSH calls without an answer left
         self.cloud_init_exit = 0
         self.machine_ids = {"vault": "1" * 32, "studio": "2" * 32}
@@ -267,7 +270,17 @@ class FakeKvmBox(CallRecorder):
             return "Compiled against library: libvirt 10.0.0\n"
         if cmd == "net-list":
             return "".join(f"{n}\n" for n in self.nets) + "\n"
-        if cmd in ("list", "define", "dumpxml", "dominfo", "autostart", "start", "undefine"):
+        if cmd in (
+            "list",
+            "define",
+            "dumpxml",
+            "dominfo",
+            "autostart",
+            "start",
+            "undefine",
+            "shutdown",
+            "destroy",
+        ):
             return self.virsh_domain(cmd, rest)
         name = rest[-1]
         if cmd == "net-define":
@@ -327,7 +340,13 @@ class FakeKvmBox(CallRecorder):
         if cmd == "define":
             text = Path(rest[-1]).read_text(encoding="utf-8")
             name = re.search(r"<name>([^<]+)</name>", text).group(1)
-            self.doms[name] = {"xml": text, "running": False, "autostart": False}
+            kept = self.doms.get(name, {})  # libvirt keeps a defined domain's autostart
+            self.doms[name] = {
+                "xml": text,
+                "running": kept.get("running", False),
+                "autostart": kept.get("autostart", False),
+            }
+            self.defined.append(text)
             return f"Domain '{name}' defined from {rest[-1]}\n"
         name = rest[-1]
         if name not in self.doms:
@@ -336,6 +355,10 @@ class FakeKvmBox(CallRecorder):
         if cmd == "dumpxml":
             return self.dumped_domain(name, live="--inactive" not in rest)
         if cmd == "dominfo":
+            if dom.get("stopping", 0) > 0:
+                dom["stopping"] -= 1
+                if dom["stopping"] == 0:
+                    dom["running"] = False
             state = "running" if dom["running"] else "shut off"
             auto = "enable" if dom["autostart"] else "disable"
             return f"Name:           {name}\nState:          {state}\nAutostart:      {auto}\n"
@@ -343,6 +366,10 @@ class FakeKvmBox(CallRecorder):
             dom["autostart"] = True
         elif cmd == "start":
             dom["running"] = True
+        elif cmd == "shutdown":
+            dom["stopping"] = self.shutdown_reads
+            if self.shutdown_reads <= 0:
+                dom["running"] = False
         elif cmd == "undefine":
             del self.doms[name]
         return ""
@@ -1109,3 +1136,146 @@ class SocketsTest(PhaseCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ResizeTest(PhaseCase):
+    """T06a, the plan's 4.7 (D106, D107): a changed vm_ram_gb shuts the guest down, defines it
+    again with only the memory changed and starts it; any other difference still fails."""
+
+    def lowered(self):
+        return parse_config(dict(MINIMAL, vm_ram_gb=10))
+
+    def resize(self, *, wait=None, measured=None):
+        # the domains as T06 left them, at 12 GiB (the default is D112's since T06a)
+        ok, evs, _ = self.run_once(parse_config(dict(MINIMAL, vm_ram_gb=12)))
+        self.assertTrue(ok, evs[-1])
+        ctx, out = self.context(self.lowered())
+        real_emit = ctx.emitter.emit
+
+        def marking_emit(phase, step, status, **kw):
+            self.box.calls.append(("EVENT", step or "", status, kw.get("msg", "")))
+            return real_emit(phase, step, status, **kw)
+
+        ctx.emitter.emit = marking_emit
+        if wait is not None:
+            ctx.host.wait = wait
+        with mock.patch.object(defaults, "VM_SHUTDOWN_MEASURED_S", measured):
+            ok = run_phase(KvmPhase(ctx), ctx)
+        return ok, events(out)
+
+    def test_a_changed_memory_is_shut_down_defined_again_and_started(self) -> None:
+        ok, evs = self.resize()
+        self.assertTrue(ok, evs[-1])
+        for key, machine in kvm.vms().items():
+            with self.subTest(key=key):
+                dom = self.box.doms[machine.domain]
+                self.assertTrue(dom["running"] and dom["autostart"])
+                self.assertEqual(
+                    kvm.memory_gib(self.box.dumped_domain(machine.domain, live=False)), 10
+                )
+                self.assertTrue(all(evs[-1]["data"]["domains"][key].values()))
+        resized = evs[-1]["data"]["domains_resized"]
+        self.assertEqual(
+            [(r["instance"], r["memory_before_gib"], r["memory_after_gib"]) for r in resized],
+            [("vault", 12, 10), ("studio", 12, 10)],
+        )
+        self.assertEqual(len(self.calls(*kvm.VIRSH, "shutdown")), 2)
+        self.assertEqual(self.calls(*kvm.VIRSH, "undefine"), [])
+        # a further run finds it in place
+        ctx, _ = self.context(self.lowered())
+        self.assertTrue(KvmPhase(ctx).check())
+
+    def test_the_report_comes_before_the_first_command_that_changes_the_domain(self) -> None:
+        ok, _ = self.resize()
+        self.assertTrue(ok)
+        calls = self.box.calls
+        for machine in kvm.vms().values():
+            report = next(
+                i
+                for i, c in enumerate(calls)
+                if c[0] == "EVENT"
+                and machine.domain not in c[3]
+                and "the VM restarts" in c[3]
+                and ("Vault" in c[3] if machine.key == "vault" else "Studio" in c[3])
+            )
+            shutdown = next(i for i, c in enumerate(calls) if c[-2:] == ("acpi", machine.domain))
+            self.assertLess(report, shutdown)
+            self.assertIn("from 12 GiB to 10 GiB", calls[report][3])
+            self.assertIn("what its stack is working on now ends with it", calls[report][3])
+
+    def test_only_the_memory_changes_and_the_vault_keeps_its_one_interface(self) -> None:
+        ok, _ = self.resize()
+        self.assertTrue(ok)
+        machine = kvm.vm("vault")
+        redefined = [t for t in self.box.defined if "symbiont-vault" in t][-1]
+        kvm.refuse_other_networks(redefined, machine)  # one interface, on its own network
+        root = kvm.parse_xml(redefined)
+        self.assertEqual(root.find("memory").text, str(10 * 1024**2))
+        self.assertEqual(root.find("currentMemory").text, str(10 * 1024**2))
+        self.assertIsNotNone(root.find("memoryBacking/locked"))
+        self.assertNotIn("forward", redefined)
+
+    def test_a_slow_guest_is_reported_as_running_and_never_forced_off(self) -> None:
+        self.box.shutdown_reads = 3
+        periods = {"n": 0}
+
+        def slow_wait(event, seconds):
+            periods["n"] += 1
+            if periods["n"] <= 2:
+                self.clock.now += seconds
+                return False
+            return event.wait(10)
+
+        ok, evs = self.resize(wait=slow_wait, measured=42.0)
+        self.assertTrue(ok, evs[-1])
+        reports = [e for e in evs if e["step"] == "domains" and "still working" in e["msg"]]
+        self.assertEqual(len(reports), 2)
+        self.assertEqual(reports[0]["data"]["measured_s"], 42.0)
+        self.assertIn("the shutdown of symbiont-vault", reports[0]["msg"])
+        self.assertEqual(self.calls(*kvm.VIRSH, "destroy"), [])
+
+    def test_without_a_measured_duration_the_event_says_so(self) -> None:
+        ok, evs = self.resize(measured=None)
+        self.assertTrue(ok)
+        self.assertTrue(
+            any(
+                "no record holds a measured duration" in e["msg"]
+                for e in evs
+                if e["step"] == "domains"
+            )
+        )
+
+    def test_another_difference_beside_the_memory_still_fails(self) -> None:
+        ok, evs, _ = self.run_once()
+        self.assertTrue(ok)
+        real = self.box.dumped_domain
+        self.box.dumped_domain = lambda name, live: real(name, live).replace(
+            "<memballoon model='none'/>", "<memballoon model='virtio'/>"
+        )
+        ok, evs, _ = self.run_once(self.lowered())
+        self.assertFalse(ok)
+        failure = self.failure(evs)
+        self.assertIn("memory_from_config", failure["msg"])
+        self.assertIn("no_memballoon", failure["msg"])
+        self.assertEqual(self.calls(*kvm.VIRSH, "shutdown"), [])
+
+    def test_a_failed_read_back_defines_the_old_definition_again(self) -> None:
+        ok, _, _ = self.run_once(parse_config(dict(MINIMAL, vm_ram_gb=12)))  # as T06 left them
+        self.assertTrue(ok)
+        real = self.box.dumped_domain
+
+        def unlocked(name, live):
+            text = real(name, live)
+            return re.sub(r"<locked\s*/>", "", text) if ">10485760</memory>" in text else text
+
+        self.box.dumped_domain = unlocked
+        starts = len(self.calls(*kvm.VIRSH, "start"))
+        ok, evs, _ = self.run_once(self.lowered())
+        self.assertFalse(ok)
+        failure = self.failure(evs)
+        self.assertIn("memory_locked", failure["msg"])
+        self.assertIn("defined again", failure["msg"])
+        vault = [t for t in self.box.defined if "symbiont-vault" in t]
+        self.assertEqual(kvm.memory_gib(vault[-1]), 12)  # the definition before, again
+        self.assertEqual(len(self.calls(*kvm.VIRSH, "start")), starts)
+        self.assertFalse(self.box.doms["symbiont-vault"]["running"])

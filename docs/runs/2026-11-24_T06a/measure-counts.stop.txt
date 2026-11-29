@@ -1,0 +1,9 @@
+measure/counts, attempt 1: the stop as the driver of 24773e8 printed it (it wrote no record line for it).
+Written into the run folder by the session after the fact (A5, point 3). The driver's poll was
+  sudo -n python3 -I /opt/symbiont/tree/scripts/dev_install.py box measure progress --run measure-counts-1 --kind counts
+and its verdict compared the summed counters of the unit's live processes at two polls 15 s apart;
+the line names the second poll's readings; the first poll's were not printed.
+
+-> measure/counts (read-only)
+stop: measure/counts: no work counter grew between two polls after 31 s (counters {'symbiont-t06a-measure-counts-1.service': {'cpu_ticks': 24, 'gpu_engine': 2, 'read_bytes': 2027520}}); the step is left running (D96), --resume re-attaches
+exit 3

@@ -1,0 +1,50 @@
+[*]
+cache-ram = 0
+
+[fast]
+[fast]
+model = /srv/symbiont/models/Qwen3.6-35B-A3B-Q4_K_M.gguf
+n-gpu-layers = 99
+parallel = 2
+kv-unified-per-slot = 262144
+cache-type-k = q8_0
+cache-type-v = q8_0
+flash-attn = on
+fit = off
+load-on-startup = true
+
+[fast-vision]
+-- fast instance argv
+/opt/symbiont-llm/vulkan/llama-b12359/llama-server
+--host
+127.0.0.1
+--kv-unified-per-slot
+262144
+--log-colors
+off
+--port
+54801
+--no-webui
+--alias
+fast
+--cache-ram
+0
+--cache-type-k
+q8_0
+--cache-type-v
+q8_0
+--flash-attn
+on
+--fit
+off
+--model
+/srv/symbiont/models/Qwen3.6-35B-A3B-Q4_K_M.gguf
+--n-gpu-layers
+99
+--parallel
+2
+-- fast instance environment (LLAMA_, GGML_, VK_, MESA, XDG_, HOME, LC_ALL)
+HOME=/var/cache/symbiont-llm
+XDG_CACHE_HOME=/var/cache/symbiont-llm
+LC_ALL=C
+LLAMA_SERVER_ROUTER_PORT=8081

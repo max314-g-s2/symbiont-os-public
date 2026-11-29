@@ -126,3 +126,17 @@ All notable changes to SymbiontOS are recorded here. The format follows
   kick-off prompts of T06a; the sizes of a pull request's review and of a closing packet in each
   chat model's own tokens, and the thread's workspace runs of the pinned server's windows, slots
   and 8-bit cache, as rows of `docs/reference.md` with their records.
+- T06a, the models at their own windows: every model runs at the context length of its own file,
+  read from its GGUF header (`gguf.py`), two slots per chat model and one per small server with the
+  8-bit context cache, flash attention on and the fit off; phase 05's memory sum (`memory.py`) sets
+  the slots from the box's memory and measured terms and stops where a window does not fit; the
+  waits for a start and a known answer are reports (`waits.py`); phase 06 changes a VM's memory by
+  shutdown, define and start (4 GiB per VM, measured); nginx without a size check and with its
+  timeouts at nginx's own range, Docling's wait at its own limit, the session at 24 hours, the
+  whole-text number from the smallest own window; the router's timeout at the HTTP library's
+  range (D114), the i915 request timeout off (D108), the router's wait for its render nodes
+  without limit (D115, D117), the GPU guard (D116); needrestart restarts nothing on its own and
+  Ubuntu's automatic upgrades leave the kernel, libvirt, nftables and the GPU's user space to
+  phase 01 (D118, D119); the memory terms at the largest readings with swap counted (D120); the
+  ledger `docs/limits.md`, G39 and G40; measured and tried on the K9 in two stages with Max's two
+  steps and two reboots, recorded under `docs/runs/2026-11-24_T06a/`.

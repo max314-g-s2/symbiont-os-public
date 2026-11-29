@@ -1,0 +1,211 @@
+{
+ "dpkg_runs": [
+  {
+   "deferred": [
+    "/etc/needrestart/restart.d/dbus.service",
+    "systemctl restart libvirtd.service",
+    "systemctl restart unattended-upgrades.service",
+    "systemctl restart virtlockd.service",
+    "systemctl restart virtlogd.service"
+   ],
+   "end": "2026-11-28T06:11:35Z",
+   "restarted": [],
+   "set_up": [
+    "python3-jwt (2.7.0-1ubuntu0.6)"
+   ],
+   "start": "2026-11-28T06:11:33Z"
+  },
+  {
+   "deferred": [
+    "/etc/needrestart/restart.d/dbus.service",
+    "systemctl restart libvirtd.service",
+    "systemctl restart unattended-upgrades.service",
+    "systemctl restart virtlockd.service",
+    "systemctl restart virtlogd.service"
+   ],
+   "end": "2026-11-28T06:11:40Z",
+   "restarted": [],
+   "set_up": [
+    "binutils-common:amd64 (2.42-4ubuntu2.11)",
+    "libctf-nobfd0:amd64 (2.42-4ubuntu2.11)",
+    "libsframe1:amd64 (2.42-4ubuntu2.11)",
+    "libbinutils:amd64 (2.42-4ubuntu2.11)",
+    "libctf0:amd64 (2.42-4ubuntu2.11)",
+    "libgprofng0:amd64 (2.42-4ubuntu2.11)",
+    "binutils-x86-64-linux-gnu (2.42-4ubuntu2.11)",
+    "binutils (2.42-4ubuntu2.11)"
+   ],
+   "start": "2026-11-28T06:11:37Z"
+  },
+  {
+   "deferred": [
+    "/etc/needrestart/restart.d/dbus.service",
+    "systemctl restart libvirtd.service",
+    "systemctl restart unattended-upgrades.service",
+    "systemctl restart virtlockd.service",
+    "systemctl restart virtlogd.service"
+   ],
+   "end": "2026-11-28T06:11:44Z",
+   "restarted": [],
+   "set_up": [
+    "libasound2-data (1.2.11-1ubuntu0.5)",
+    "libasound2t64:amd64 (1.2.11-1ubuntu0.5)"
+   ],
+   "start": "2026-11-28T06:11:42Z"
+  }
+ ],
+ "history": [
+  {
+   "commandline": "/usr/bin/unattended-upgrade",
+   "end": "2026-11-28T06:11:33Z",
+   "start": "2026-11-28T06:11:33Z",
+   "upgrade": [
+    [
+     "python3-jwt:amd64",
+     "2.7.0-1ubuntu0.5, 2.7.0-1ubuntu0.6"
+    ]
+   ]
+  },
+  {
+   "commandline": "/usr/bin/unattended-upgrade",
+   "end": "2026-11-28T06:11:39Z",
+   "start": "2026-11-28T06:11:37Z",
+   "upgrade": [
+    [
+     "libctf-nobfd0:amd64",
+     "2.42-4ubuntu2.10, 2.42-4ubuntu2.11"
+    ],
+    [
+     "libbinutils:amd64",
+     "2.42-4ubuntu2.10, 2.42-4ubuntu2.11"
+    ],
+    [
+     "binutils-x86-64-linux-gnu:amd64",
+     "2.42-4ubuntu2.10, 2.42-4ubuntu2.11"
+    ],
+    [
+     "libctf0:amd64",
+     "2.42-4ubuntu2.10, 2.42-4ubuntu2.11"
+    ],
+    [
+     "binutils-common:amd64",
+     "2.42-4ubuntu2.10, 2.42-4ubuntu2.11"
+    ],
+    [
+     "libsframe1:amd64",
+     "2.42-4ubuntu2.10, 2.42-4ubuntu2.11"
+    ],
+    [
+     "libgprofng0:amd64",
+     "2.42-4ubuntu2.10, 2.42-4ubuntu2.11"
+    ],
+    [
+     "binutils:amd64",
+     "2.42-4ubuntu2.10, 2.42-4ubuntu2.11"
+    ]
+   ]
+  },
+  {
+   "commandline": "/usr/bin/unattended-upgrade",
+   "end": "2026-11-28T06:11:43Z",
+   "start": "2026-11-28T06:11:43Z",
+   "upgrade": [
+    [
+     "libasound2t64:amd64",
+     "1.2.11-1ubuntu0.3, 1.2.11-1ubuntu0.5"
+    ],
+    [
+     "libasound2-data:amd64",
+     "1.2.11-1ubuntu0.3, 1.2.11-1ubuntu0.5"
+    ]
+   ]
+  }
+ ],
+ "needrestart_named_the_product": [],
+ "restarted_by_the_run": [],
+ "since": "2026-11-27 06:00:00 UTC",
+ "starts_on_runs": {
+  "symbiont-install-t06a-all-a26-1.service": {
+   "inside": [],
+   "start": "2026-11-26T09:53:11Z"
+  },
+  "symbiont-install-t06a-all-again-a26-1.service": {
+   "inside": [],
+   "start": "2026-11-26T09:54:22Z"
+  },
+  "symbiont-llm-embed.service": {
+   "inside": [],
+   "start": "2026-11-26T06:56:53Z"
+  },
+  "symbiont-llm-proxy-chat-studio.service": {
+   "inside": [],
+   "start": "2026-11-26T06:56:54Z"
+  },
+  "symbiont-llm-proxy-chat-vault.service": {
+   "inside": [],
+   "start": "2026-11-26T06:56:54Z"
+  },
+  "symbiont-llm-proxy-chat.service": {
+   "inside": [],
+   "start": "2026-11-26T06:56:54Z"
+  },
+  "symbiont-llm-proxy-embed-studio.service": {
+   "start": null
+  },
+  "symbiont-llm-proxy-embed-vault.service": {
+   "inside": [],
+   "start": "2026-11-26T06:56:55Z"
+  },
+  "symbiont-llm-proxy-embed.service": {
+   "start": null
+  },
+  "symbiont-llm-proxy-rerank-studio.service": {
+   "start": null
+  },
+  "symbiont-llm-proxy-rerank-vault.service": {
+   "inside": [],
+   "start": "2026-11-26T06:56:55Z"
+  },
+  "symbiont-llm-proxy-rerank.service": {
+   "start": null
+  },
+  "symbiont-llm-rerank.service": {
+   "inside": [],
+   "start": "2026-11-26T06:56:53Z"
+  },
+  "symbiont-llm.service": {
+   "inside": [],
+   "start": "2026-11-26T06:56:53Z"
+  },
+  "symbiont-port-studio.service": {
+   "inside": [],
+   "start": "2026-11-26T08:39:44Z"
+  },
+  "symbiont-port-vault.service": {
+   "inside": [],
+   "start": "2026-11-26T08:39:44Z"
+  }
+ },
+ "unattended_log": [
+  "2026-11-27 06:16:39,135 INFO Starting unattended upgrades script",
+  "2026-11-27 06:16:39,135 INFO Allowed origins are: o=Ubuntu,a=noble, o=Ubuntu,a=noble-security, o=UbuntuESMApps,a=noble-apps-security, o=UbuntuESM,a=noble-infra-security",
+  "2026-11-27 06:16:39,136 INFO Initial blacklist: linux- libvirt nftables$ libvulkan1$ mesa\\-vulkan\\-drivers$",
+  "2026-11-27 06:16:39,136 INFO Initial whitelist (not strict): ",
+  "2026-11-27 06:16:41,383 INFO No packages found that can be upgraded unattended and no pending auto-removals",
+  "2026-11-27 13:25:12,201 INFO Starting unattended upgrades script",
+  "2026-11-27 13:25:12,202 INFO Allowed origins are: o=Ubuntu,a=noble, o=Ubuntu,a=noble-security, o=UbuntuESMApps,a=noble-apps-security, o=UbuntuESM,a=noble-infra-security",
+  "2026-11-27 13:25:12,202 INFO Initial blacklist: linux- libvirt nftables$ libvulkan1$ mesa\\-vulkan\\-drivers$",
+  "2026-11-27 13:25:12,202 INFO Initial whitelist (not strict): ",
+  "2026-11-28 06:11:29,081 INFO Starting unattended upgrades script",
+  "2026-11-28 06:11:29,082 INFO Allowed origins are: o=Ubuntu,a=noble, o=Ubuntu,a=noble-security, o=UbuntuESMApps,a=noble-apps-security, o=UbuntuESM,a=noble-infra-security",
+  "2026-11-28 06:11:29,082 INFO Initial blacklist: linux- libvirt nftables$ libvulkan1$ mesa\\-vulkan\\-drivers$",
+  "2026-11-28 06:11:29,082 INFO Initial whitelist (not strict): ",
+  "2026-11-28 06:11:32,983 INFO Packages that will be upgraded: binutils binutils-common binutils-x86-64-linux-gnu libasound2-data libasound2t64 libbinutils libctf-nobfd0 libctf0 libgprofng0 libsframe1 python3-jwt",
+  "2026-11-28 06:11:32,983 INFO Writing dpkg log to /var/log/unattended-upgrades/unattended-upgrades-dpkg.log",
+  "2026-11-28 06:11:46,619 INFO All upgrades installed",
+  "2026-11-28 13:11:40,419 INFO Starting unattended upgrades script",
+  "2026-11-28 13:11:40,420 INFO Allowed origins are: o=Ubuntu,a=noble, o=Ubuntu,a=noble-security, o=UbuntuESMApps,a=noble-apps-security, o=UbuntuESM,a=noble-infra-security",
+  "2026-11-28 13:11:40,420 INFO Initial blacklist: linux- libvirt nftables$ libvulkan1$ mesa\\-vulkan\\-drivers$",
+  "2026-11-28 13:11:40,420 INFO Initial whitelist (not strict): "
+ ]
+}

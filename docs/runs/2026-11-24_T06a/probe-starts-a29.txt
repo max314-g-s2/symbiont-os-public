@@ -1,0 +1,17 @@
+NRestarts=0
+ExecMainStartTimestamp=Thu 2026-11-26 06:56:53 UTC
+Id=symbiont-llm.service
+ActiveEnterTimestamp=Thu 2026-11-26 06:56:54 UTC
+
+NRestarts=0
+ExecMainStartTimestamp=Thu 2026-11-26 06:56:53 UTC
+Id=symbiont-llm-embed.service
+ActiveEnterTimestamp=Thu 2026-11-26 06:56:55 UTC
+
+NRestarts=0
+ExecMainStartTimestamp=Thu 2026-11-26 06:56:53 UTC
+Id=symbiont-llm-rerank.service
+ActiveEnterTimestamp=Thu 2026-11-26 06:56:55 UTC
+instance fast: since Sat Nov 28 05:22:24 2026
+symbiont-vault: running; QEMU since Wed Nov 25 07:32:37 2026
+symbiont-studio: running; QEMU since Wed Nov 25 07:32:38 2026

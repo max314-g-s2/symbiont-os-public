@@ -1,0 +1,128 @@
+{
+ "symbiont-llm-embed.service": {
+  "boot": "this",
+  "children": {},
+  "other_lines": 0,
+  "read": true,
+  "since": "2026-11-25T07:40:24",
+  "until": "2026-11-25T08:10:30"
+ },
+ "symbiont-llm-rerank.service": {
+  "boot": "this",
+  "children": {},
+  "other_lines": 0,
+  "read": true,
+  "since": "2026-11-25T07:40:24",
+  "until": "2026-11-25T08:10:30"
+ },
+ "symbiont-llm.service": {
+  "boot": "this",
+  "children": {
+   "58395#2": {
+    "failures": [],
+    "lines": [
+     {
+      "kind": "selected",
+      "line": "get_availabl: id  1 | task -1 | selected slot by LRU, n_tokens = 132",
+      "time": "2026-11-25T07:40:30.689328+00:00"
+     },
+     {
+      "kind": "launch",
+      "line": "launch_slot_: id  1 | task 36 | processing task",
+      "time": "2026-11-25T07:40:30.689328+00:00"
+     },
+     {
+      "kind": "prompt",
+      "line": "print_timing: id  1 | task 36 | prompt eval time = 1313182.24 ms / 49384 tokens",
+      "time": "2026-11-25T08:06:47.648810+00:00"
+     },
+     {
+      "kind": "eval",
+      "line": "print_timing: id  1 | task 36 |        eval time =  263777.49 ms /  1244 tokens",
+      "time": "2026-11-25T08:06:47.648810+00:00"
+     },
+     {
+      "kind": "release",
+      "line": "release: id  1 | task 36 | stop processing: n_tokens = 50732, truncated = 0",
+      "time": "2026-11-25T08:06:47.650040+00:00"
+     },
+     {
+      "kind": "selected",
+      "line": "get_availabl: id  1 | task -1 | selected slot by LCP similarity, f_sim_best = 1.000 (> 0.100 thold), f_keep = 0.975",
+      "time": "2026-11-25T08:07:13.249410+00:00"
+     },
+     {
+      "kind": "launch",
+      "line": "launch_slot_: id  1 | task 1306 | processing task",
+      "time": "2026-11-25T08:07:13.249410+00:00"
+     },
+     {
+      "kind": "prompt",
+      "line": "print_timing: id  1 | task 1306 | prompt eval time =     833.02 ms /     4 tokens",
+      "time": "2026-11-25T08:10:07.086126+00:00"
+     },
+     {
+      "kind": "eval",
+      "line": "print_timing: id  1 | task 1306 |        eval time =  173003.66 ms /   818 tokens",
+      "time": "2026-11-25T08:10:07.086126+00:00"
+     },
+     {
+      "kind": "release",
+      "line": "release: id  1 | task 1306 | stop processing: n_tokens = 50306, truncated = 0",
+      "time": "2026-11-25T08:10:07.087131+00:00"
+     }
+    ],
+    "load": {
+     "line": "load_model: initializing, n_slots = 2, n_ctx_slot = 262144, kv_unified = 'false'",
+     "time": "2026-11-25T07:35:42.877841+00:00"
+    },
+    "model": "fast",
+    "tasks": [
+     {
+      "end": "2026-11-25T08:06:47.650040+00:00",
+      "n_tokens_at_release": 50732,
+      "read_anew": 49384,
+      "read_anew_ms": 1313182.24,
+      "released": "2026-11-25T08:06:47.650040+00:00",
+      "seconds": 1576.961,
+      "selected": {
+       "by": "LRU",
+       "n_tokens": 132,
+       "time": "2026-11-25T07:40:30.689328+00:00"
+      },
+      "slot": 1,
+      "start": "2026-11-25T07:40:30.689328+00:00",
+      "status": "released (answered)",
+      "task": 36,
+      "written": 1244,
+      "written_ms": 263777.49
+     },
+     {
+      "end": "2026-11-25T08:10:07.087131+00:00",
+      "n_tokens_at_release": 50306,
+      "read_anew": 4,
+      "read_anew_ms": 833.02,
+      "released": "2026-11-25T08:10:07.087131+00:00",
+      "seconds": 173.838,
+      "selected": {
+       "by": "LCP similarity",
+       "f_keep": 0.975,
+       "f_sim_best": 1.0,
+       "time": "2026-11-25T08:07:13.249410+00:00"
+      },
+      "slot": 1,
+      "start": "2026-11-25T08:07:13.249410+00:00",
+      "status": "released (answered)",
+      "task": 1306,
+      "written": 818,
+      "written_ms": 173003.66
+     }
+    ]
+   }
+  },
+  "other_lines": 156,
+  "read": true,
+  "since": "2026-11-25T07:40:24",
+  "until": "2026-11-25T08:10:30"
+ }
+}

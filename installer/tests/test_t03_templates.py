@@ -81,6 +81,39 @@ class Phase01TemplatesTest(unittest.TestCase):
         self.assertEqual(fields, {"Package": "snapd", "Pin": "release a=*", "Pin-Priority": "-10"})
         self.assertNotIn("", lines)  # one stanza: no blank line splits it
 
+    def test_the_needrestart_file(self) -> None:
+        # D118 (A26 R48): a Perl assignment that needrestart.conf evaluates from conf.d
+        text = render_template("needrestart/symbiont.conf.tmpl", {})
+        self.assertIn(f"symbiont-install {__version__}", text.splitlines()[0])
+        self.assertEqual(
+            [x for x in body(text) if x and not x.startswith("#")], ["$nrconf{restart} = 'l';"]
+        )
+
+    def test_the_automatic_upgrades_file(self) -> None:
+        # D119 (A26 R50): apt's list syntax, one quoted entry per line, every comment "//"
+        entries = '    "linux-";\n    "mesa\\-vulkan\\-drivers$";'
+        text = render_template(
+            "apt/52symbiont-unattended-upgrades.tmpl", {"entries": entries}, comment="//"
+        )
+        lines = [x for x in text.splitlines() if x]
+        self.assertTrue(all(x.startswith("//") for x in lines[:-4]))
+        self.assertEqual(
+            lines[-4:],
+            ["Unattended-Upgrade::Package-Blacklist {", '    "linux-";',
+             '    "mesa\\-vulkan\\-drivers$";', "};"],
+        )  # fmt: skip
+        self.assertEqual(text.count("{"), text.count("}"))
+        self.assertNotIn("#", text)  # apt.conf(5) reads "//" and "/* */" as comments
+
+    def test_the_timers_drop_in(self) -> None:
+        import configparser
+
+        text = render_template("systemd/apt-timer-no-catch-up.conf.tmpl", {})
+        parsed = configparser.ConfigParser(comment_prefixes=("#",), strict=True)
+        parsed.read_string(text)
+        self.assertEqual(dict(parsed["Timer"]), {"persistent": "false"})
+        self.assertEqual(parsed.sections(), ["Timer"])
+
     def test_every_template_of_the_three_phases_has_a_test_here(self) -> None:
         # Each template of the families of phases 01 to 03 is named in a test of this file.
         source = Path(__file__).read_text(encoding="utf-8")

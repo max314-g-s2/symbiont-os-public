@@ -1,0 +1,88 @@
+{
+ "base_file": {
+  "chunks": 2,
+  "free": 768466571264,
+  "needs": 23902289920,
+  "size": 23902066692
+ },
+ "bound": 72792453120,
+ "cache": "f16",
+ "chunk": 48128,
+ "compare": false,
+ "exit": 0,
+ "final": [
+  "Final estimate: PPL = 5.7765 +/- 0.06327"
+ ],
+ "flash_attn": "on",
+ "gpu_limit": {
+  "back": {
+   "pass": true,
+   "read_back": {
+    "0000:00:02.0": "20000",
+    "1": "20000",
+    "128": "20000"
+   },
+   "through": "1",
+   "written": 20000
+  },
+  "before": {
+   "0000:00:02.0": "20000",
+   "1": "20000",
+   "128": "20000"
+  },
+  "off": {
+   "pass": true,
+   "read_back": {
+    "0000:00:02.0": "0",
+    "1": "0",
+    "128": "0"
+   },
+   "through": "1",
+   "written": 0
+  }
+ },
+ "group": {
+  "absent": [
+   "memory.peak",
+   "memory.current",
+   "memory.events",
+   "memory.stat"
+  ]
+ },
+ "kernel": {
+  "for_the_pid": 0,
+  "hang_or_reset": 0,
+  "hang_or_reset_lines": [],
+  "lines": 0,
+  "pid_lines": [],
+  "since": "2026-11-24 19:41:26 UTC"
+ },
+ "largest_chunk": {
+  "arithmetic": {
+   "batch_outputs_4BV": 2034237440,
+   "chunk_values_4CV": 47804579840,
+   "need_at_C": 22654865408,
+   "total": 72493682688
+  },
+  "available": 72792453120,
+  "batch": 2048,
+  "binds": "memory",
+  "bound_memory": 48128,
+  "bound_tool": 52736,
+  "cache_per_token": 20480,
+  "chunk": 48128,
+  "load_attempt": 1,
+  "need_one_slot": 27037913088,
+  "text_tokens": 106452,
+  "vocabulary": 248320,
+  "window_of_that_load": 262144
+ },
+ "lines": [],
+ "model": "fast",
+ "result": true,
+ "unit_end": {
+  "ExecMainCode": "1",
+  "ExecMainStatus": "0",
+  "Result": "success"
+ }
+}

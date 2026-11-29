@@ -1,0 +1,528 @@
+{
+ "cooling_devices": {
+  "cooling_device0": {
+   "class/thermal/cooling_device0/cur_state": "0",
+   "class/thermal/cooling_device0/max_state": "3",
+   "class/thermal/cooling_device0/type": "PCIe_Port_Link_Speed_0000:00:06.0"
+  },
+  "cooling_device1": {
+   "class/thermal/cooling_device1/cur_state": "2",
+   "class/thermal/cooling_device1/max_state": "3",
+   "class/thermal/cooling_device1/type": "PCIe_Port_Link_Speed_0000:00:1c.0"
+  },
+  "cooling_device10": {
+   "class/thermal/cooling_device10/cur_state": "0",
+   "class/thermal/cooling_device10/max_state": "3",
+   "class/thermal/cooling_device10/type": "Processor"
+  },
+  "cooling_device11": {
+   "class/thermal/cooling_device11/cur_state": "0",
+   "class/thermal/cooling_device11/max_state": "3",
+   "class/thermal/cooling_device11/type": "Processor"
+  },
+  "cooling_device12": {
+   "class/thermal/cooling_device12/cur_state": "0",
+   "class/thermal/cooling_device12/max_state": "3",
+   "class/thermal/cooling_device12/type": "Processor"
+  },
+  "cooling_device13": {
+   "class/thermal/cooling_device13/cur_state": "0",
+   "class/thermal/cooling_device13/max_state": "3",
+   "class/thermal/cooling_device13/type": "Processor"
+  },
+  "cooling_device14": {
+   "class/thermal/cooling_device14/cur_state": "0",
+   "class/thermal/cooling_device14/max_state": "3",
+   "class/thermal/cooling_device14/type": "Processor"
+  },
+  "cooling_device15": {
+   "class/thermal/cooling_device15/cur_state": "0",
+   "class/thermal/cooling_device15/max_state": "3",
+   "class/thermal/cooling_device15/type": "Processor"
+  },
+  "cooling_device16": {
+   "class/thermal/cooling_device16/cur_state": "0",
+   "class/thermal/cooling_device16/max_state": "3",
+   "class/thermal/cooling_device16/type": "Processor"
+  },
+  "cooling_device17": {
+   "class/thermal/cooling_device17/cur_state": "0",
+   "class/thermal/cooling_device17/max_state": "3",
+   "class/thermal/cooling_device17/type": "Processor"
+  },
+  "cooling_device18": {
+   "class/thermal/cooling_device18/cur_state": "0",
+   "class/thermal/cooling_device18/max_state": "3",
+   "class/thermal/cooling_device18/type": "Processor"
+  },
+  "cooling_device19": {
+   "class/thermal/cooling_device19/cur_state": "0",
+   "class/thermal/cooling_device19/max_state": "3",
+   "class/thermal/cooling_device19/type": "Processor"
+  },
+  "cooling_device2": {
+   "class/thermal/cooling_device2/cur_state": "2",
+   "class/thermal/cooling_device2/max_state": "3",
+   "class/thermal/cooling_device2/type": "PCIe_Port_Link_Speed_0000:00:1c.5"
+  },
+  "cooling_device20": {
+   "class/thermal/cooling_device20/cur_state": "0",
+   "class/thermal/cooling_device20/max_state": "3",
+   "class/thermal/cooling_device20/type": "Processor"
+  },
+  "cooling_device21": {
+   "class/thermal/cooling_device21/cur_state": "0",
+   "class/thermal/cooling_device21/max_state": "3",
+   "class/thermal/cooling_device21/type": "Processor"
+  },
+  "cooling_device22": {
+   "class/thermal/cooling_device22/cur_state": "0",
+   "class/thermal/cooling_device22/max_state": "3",
+   "class/thermal/cooling_device22/type": "Processor"
+  },
+  "cooling_device23": {
+   "class/thermal/cooling_device23/cur_state": "0",
+   "class/thermal/cooling_device23/max_state": "3",
+   "class/thermal/cooling_device23/type": "Processor"
+  },
+  "cooling_device24": {
+   "class/thermal/cooling_device24/cur_state": "0",
+   "class/thermal/cooling_device24/max_state": "3",
+   "class/thermal/cooling_device24/type": "Processor"
+  },
+  "cooling_device25": {
+   "class/thermal/cooling_device25/cur_state": "0",
+   "class/thermal/cooling_device25/max_state": "3",
+   "class/thermal/cooling_device25/type": "Processor"
+  },
+  "cooling_device26": {
+   "class/thermal/cooling_device26/cur_state": "0",
+   "class/thermal/cooling_device26/max_state": "3",
+   "class/thermal/cooling_device26/type": "Processor"
+  },
+  "cooling_device27": {
+   "class/thermal/cooling_device27/cur_state": "0",
+   "class/thermal/cooling_device27/max_state": "100",
+   "class/thermal/cooling_device27/type": "intel_powerclamp"
+  },
+  "cooling_device3": {
+   "class/thermal/cooling_device3/cur_state": "not read: Invalid argument",
+   "class/thermal/cooling_device3/max_state": "50",
+   "class/thermal/cooling_device3/type": "TFN1"
+  },
+  "cooling_device4": {
+   "class/thermal/cooling_device4/cur_state": "0",
+   "class/thermal/cooling_device4/max_state": "1",
+   "class/thermal/cooling_device4/type": "Fan"
+  },
+  "cooling_device5": {
+   "class/thermal/cooling_device5/cur_state": "0",
+   "class/thermal/cooling_device5/max_state": "1",
+   "class/thermal/cooling_device5/type": "Fan"
+  },
+  "cooling_device6": {
+   "class/thermal/cooling_device6/cur_state": "0",
+   "class/thermal/cooling_device6/max_state": "1",
+   "class/thermal/cooling_device6/type": "Fan"
+  },
+  "cooling_device7": {
+   "class/thermal/cooling_device7/cur_state": "0",
+   "class/thermal/cooling_device7/max_state": "1",
+   "class/thermal/cooling_device7/type": "Fan"
+  },
+  "cooling_device8": {
+   "class/thermal/cooling_device8/cur_state": "0",
+   "class/thermal/cooling_device8/max_state": "1",
+   "class/thermal/cooling_device8/type": "Fan"
+  },
+  "cooling_device9": {
+   "class/thermal/cooling_device9/cur_state": "0",
+   "class/thermal/cooling_device9/max_state": "3",
+   "class/thermal/cooling_device9/type": "Processor"
+  }
+ },
+ "cpufreq_by_value": {
+  "base_frequency": {
+   "1200000": "0-7",
+   "700000": "8-17"
+  },
+  "cpuinfo_max_freq": {
+   "2500000": "16-17",
+   "3600000": "8-15",
+   "4500000": "0-7"
+  },
+  "cpuinfo_min_freq": {
+   "400000": "0-17"
+  },
+  "energy_performance_preference": {
+   "default": "0-17"
+  },
+  "scaling_cur_freq": {
+   "400000": "0,2,4,7-17",
+   "4300000": "6",
+   "4341440": "1",
+   "4431400": "5",
+   "4500000": "3"
+  },
+  "scaling_driver": {
+   "intel_pstate": "0-17"
+  },
+  "scaling_governor": {
+   "performance": "0-17"
+  },
+  "scaling_max_freq": {
+   "2500000": "16-17",
+   "3600000": "8-15",
+   "4500000": "0-7"
+  },
+  "scaling_min_freq": {
+   "400000": "0-17"
+  }
+ },
+ "cpufreq_files": "devices/system/cpu/cpu<N>/cpufreq/<file>",
+ "gpu_files": {
+  "card1": {
+   "class/drm/card1/gt/gt0/punit_req_freq_mhz": "800",
+   "class/drm/card1/gt/gt0/rps_RP0_freq_mhz": "2200",
+   "class/drm/card1/gt/gt0/rps_RP1_freq_mhz": "800",
+   "class/drm/card1/gt/gt0/rps_RPn_freq_mhz": "800",
+   "class/drm/card1/gt/gt0/rps_act_freq_mhz": "350",
+   "class/drm/card1/gt/gt0/rps_boost_freq_mhz": "2200",
+   "class/drm/card1/gt/gt0/rps_cur_freq_mhz": "800",
+   "class/drm/card1/gt/gt0/rps_max_freq_mhz": "2200",
+   "class/drm/card1/gt/gt0/rps_min_freq_mhz": "800",
+   "class/drm/card1/gt/gt0/throttle_reason_pl1": "0",
+   "class/drm/card1/gt/gt0/throttle_reason_pl2": "0",
+   "class/drm/card1/gt/gt0/throttle_reason_pl4": "1",
+   "class/drm/card1/gt/gt0/throttle_reason_prochot": "0",
+   "class/drm/card1/gt/gt0/throttle_reason_ratl": "0",
+   "class/drm/card1/gt/gt0/throttle_reason_status": "1",
+   "class/drm/card1/gt/gt0/throttle_reason_thermal": "0",
+   "class/drm/card1/gt/gt0/throttle_reason_vr_tdc": "0",
+   "class/drm/card1/gt/gt0/throttle_reason_vr_thermalert": "0",
+   "class/drm/card1/gt/gt1/punit_req_freq_mhz": "1300",
+   "class/drm/card1/gt/gt1/rps_RP0_freq_mhz": "1300",
+   "class/drm/card1/gt/gt1/rps_RP1_freq_mhz": "100",
+   "class/drm/card1/gt/gt1/rps_RPn_freq_mhz": "100",
+   "class/drm/card1/gt/gt1/rps_act_freq_mhz": "1300",
+   "class/drm/card1/gt/gt1/rps_boost_freq_mhz": "1300",
+   "class/drm/card1/gt/gt1/rps_cur_freq_mhz": "1300",
+   "class/drm/card1/gt/gt1/rps_max_freq_mhz": "1300",
+   "class/drm/card1/gt/gt1/rps_min_freq_mhz": "100",
+   "class/drm/card1/gt/gt1/throttle_reason_pl1": "0",
+   "class/drm/card1/gt/gt1/throttle_reason_pl2": "0",
+   "class/drm/card1/gt/gt1/throttle_reason_pl4": "0",
+   "class/drm/card1/gt/gt1/throttle_reason_prochot": "0",
+   "class/drm/card1/gt/gt1/throttle_reason_ratl": "0",
+   "class/drm/card1/gt/gt1/throttle_reason_status": "0",
+   "class/drm/card1/gt/gt1/throttle_reason_thermal": "0",
+   "class/drm/card1/gt/gt1/throttle_reason_vr_tdc": "0",
+   "class/drm/card1/gt/gt1/throttle_reason_vr_thermalert": "0",
+   "class/drm/card1/gt_RP0_freq_mhz": "2200",
+   "class/drm/card1/gt_RP1_freq_mhz": "800",
+   "class/drm/card1/gt_RPn_freq_mhz": "800",
+   "class/drm/card1/gt_act_freq_mhz": "1300",
+   "class/drm/card1/gt_boost_freq_mhz": "2200",
+   "class/drm/card1/gt_cur_freq_mhz": "1300",
+   "class/drm/card1/gt_max_freq_mhz": "2200",
+   "class/drm/card1/gt_min_freq_mhz": "100"
+  }
+ },
+ "intel_pstate": {
+  "devices/system/cpu/intel_pstate/hwp_dynamic_boost": "0",
+  "devices/system/cpu/intel_pstate/max_perf_pct": "100",
+  "devices/system/cpu/intel_pstate/min_perf_pct": "8",
+  "devices/system/cpu/intel_pstate/no_turbo": "0",
+  "devices/system/cpu/intel_pstate/status": "active"
+ },
+ "kernel": "7.0.0-44-generic",
+ "kernel_lines_since_boot": [
+  {
+   "line": "CPU0: Thermal monitoring enabled (TM1)",
+   "time": "2026-11-25T02:40:36.281+00:00"
+  },
+  {
+   "line": "thermal_sys: Registered thermal governor 'fair_share'",
+   "time": "2026-11-25T02:40:36.282+00:00"
+  },
+  {
+   "line": "thermal_sys: Registered thermal governor 'bang_bang'",
+   "time": "2026-11-25T02:40:36.282+00:00"
+  },
+  {
+   "line": "thermal_sys: Registered thermal governor 'step_wise'",
+   "time": "2026-11-25T02:40:36.282+00:00"
+  },
+  {
+   "line": "thermal_sys: Registered thermal governor 'user_space'",
+   "time": "2026-11-25T02:40:36.282+00:00"
+  },
+  {
+   "line": "thermal_sys: Registered thermal governor 'power_allocator'",
+   "time": "2026-11-25T02:40:36.282+00:00"
+  },
+  {
+   "line": "acpi LNXTHERM:00: registered as thermal_zone0",
+   "time": "2026-11-25T02:40:36.298+00:00"
+  },
+  {
+   "line": "ACPI: thermal: Thermal Zone [TZ01] (-273 C)",
+   "time": "2026-11-25T02:40:36.298+00:00"
+  },
+  {
+   "line": "acpi LNXTHERM:01: registered as thermal_zone1",
+   "time": "2026-11-25T02:40:36.298+00:00"
+  },
+  {
+   "line": "ACPI: thermal: Thermal Zone [TZ00] (28 C)",
+   "time": "2026-11-25T02:40:36.298+00:00"
+  },
+  {
+   "line": "ACPI: bus type drm_connector registered",
+   "time": "2026-11-25T02:40:36.298+00:00"
+  },
+  {
+   "line": "simple-framebuffer simple-framebuffer.0: [drm] Registered 1 planes with drm panic",
+   "time": "2026-11-25T02:40:36.302+00:00"
+  },
+  {
+   "line": "[drm] Initialized simpledrm 1.0.0 for simple-framebuffer.0 on minor 0",
+   "time": "2026-11-25T02:40:36.302+00:00"
+  },
+  {
+   "line": "simple-framebuffer simple-framebuffer.0: [drm] fb0: simpledrmdrmfb frame buffer device",
+   "time": "2026-11-25T02:40:36.302+00:00"
+  },
+  {
+   "line": "Starting modprobe@drm.service - Load Kernel Module drm...",
+   "time": "2026-11-25T02:40:36.305+00:00"
+  },
+  {
+   "line": "modprobe@drm.service: Deactivated successfully.",
+   "time": "2026-11-25T02:40:36.305+00:00"
+  },
+  {
+   "line": "Finished modprobe@drm.service - Load Kernel Module drm.",
+   "time": "2026-11-25T02:40:36.305+00:00"
+  },
+  {
+   "line": "intel_vpu 0000:00:0b.0: [drm] Firmware: intel/vpu/vpu_37xx_v1.bin, version: 20251113*MTL_CLIENT_SILICON-NVR+NN-deployment*72f907ffc780df5579a2fed65afc4944da8b0e44*72f907ffc780df5579a2fed65afc4944da8b0e44*72f907ffc78",
+   "time": "2026-11-25T02:40:36.482+00:00"
+  },
+  {
+   "line": "intel_vpu 0000:00:0b.0: [drm] Scheduler mode: HW",
+   "time": "2026-11-25T02:40:36.483+00:00"
+  },
+  {
+   "line": "proc_thermal_pci 0000:00:04.0: enabling device (0000 -> 0002)",
+   "time": "2026-11-25T02:40:36.518+00:00"
+  },
+  {
+   "line": "[drm] Initialized intel_vpu 1.0.0 for 0000:00:0b.0 on minor 0",
+   "time": "2026-11-25T02:40:36.615+00:00"
+  },
+  {
+   "line": "i915 0000:00:02.0: [drm] Found meteorlake (device ID 7d55) integrated display version 14.00 stepping C0",
+   "time": "2026-11-25T02:40:36.928+00:00"
+  },
+  {
+   "line": "i915 0000:00:02.0: [drm] VT-d active for gfx access",
+   "time": "2026-11-25T02:40:36.930+00:00"
+  },
+  {
+   "line": "i915 0000:00:02.0: vgaarb: deactivate vga console",
+   "time": "2026-11-25T02:40:36.950+00:00"
+  },
+  {
+   "line": "i915 0000:00:02.0: [drm] Using Transparent Hugepages",
+   "time": "2026-11-25T02:40:36.951+00:00"
+  },
+  {
+   "line": "i915 0000:00:02.0: vgaarb: VGA decodes changed: olddecodes=io+mem,decodes=io+mem:owns=io+mem",
+   "time": "2026-11-25T02:40:36.963+00:00"
+  },
+  {
+   "line": "i915 0000:00:02.0: [drm] Finished loading DMC firmware i915/mtl_dmc.bin (v2.21)",
+   "time": "2026-11-25T02:40:36.973+00:00"
+  },
+  {
+   "line": "i915 0000:00:02.0: [drm] GT0: GuC firmware i915/mtl_guc_70.bin (70.53.0) is recommended, but only i915/mtl_guc_70.bin (70.36.0) was found",
+   "time": "2026-11-25T02:40:36.986+00:00"
+  },
+  {
+   "line": "i915 0000:00:02.0: [drm] GT0: Consider updating your linux-firmware pkg or downloading from https://git.kernel.org/pub/scm/linux/kernel/git/firmware/linux-firmware.git/tree/i915",
+   "time": "2026-11-25T02:40:36.987+00:00"
+  },
+  {
+   "line": "i915 0000:00:02.0: [drm] GT1: GuC firmware i915/mtl_guc_70.bin (70.53.0) is recommended, but only i915/mtl_guc_70.bin (70.36.0) was found",
+   "time": "2026-11-25T02:40:36.987+00:00"
+  },
+  {
+   "line": "i915 0000:00:02.0: [drm] GT1: Consider updating your linux-firmware pkg or downloading from https://git.kernel.org/pub/scm/linux/kernel/git/firmware/linux-firmware.git/tree/i915",
+   "time": "2026-11-25T02:40:36.987+00:00"
+  },
+  {
+   "line": "i915 0000:00:02.0: [drm] GT0: GuC firmware i915/mtl_guc_70.bin version 70.36.0",
+   "time": "2026-11-25T02:40:36.994+00:00"
+  },
+  {
+   "line": "i915 0000:00:02.0: [drm] GT0: GUC: submission enabled",
+   "time": "2026-11-25T02:40:37.003+00:00"
+  },
+  {
+   "line": "i915 0000:00:02.0: [drm] GT0: GUC: SLPC enabled",
+   "time": "2026-11-25T02:40:37.004+00:00"
+  },
+  {
+   "line": "i915 0000:00:02.0: [drm] GT0: GUC: RC enabled",
+   "time": "2026-11-25T02:40:37.004+00:00"
+  },
+  {
+   "line": "mei_gsc_proxy 0000:00:16.0-<uuid>: bound 0000:00:02.0 (ops i915_gsc_proxy_component_ops [i915])",
+   "time": "2026-11-25T02:40:37.008+00:00"
+  },
+  {
+   "line": "i915 0000:00:02.0: [drm] GT1: GuC firmware i915/mtl_guc_70.bin version 70.36.0",
+   "time": "2026-11-25T02:40:37.008+00:00"
+  },
+  {
+   "line": "i915 0000:00:02.0: [drm] GT1: HuC firmware i915/mtl_huc_gsc.bin version 8.5.4",
+   "time": "2026-11-25T02:40:37.009+00:00"
+  },
+  {
+   "line": "i915 0000:00:02.0: [drm] GT1: HuC: authenticated for clear media",
+   "time": "2026-11-25T02:40:37.031+00:00"
+  },
+  {
+   "line": "i915 0000:00:02.0: [drm] GT1: GUC: submission enabled",
+   "time": "2026-11-25T02:40:37.032+00:00"
+  },
+  {
+   "line": "i915 0000:00:02.0: [drm] GT1: GUC: SLPC enabled",
+   "time": "2026-11-25T02:40:37.032+00:00"
+  },
+  {
+   "line": "i915 0000:00:02.0: [drm] GT1: GUC: RC enabled",
+   "time": "2026-11-25T02:40:37.032+00:00"
+  },
+  {
+   "line": "i915 0000:00:02.0: [drm] Protected Xe Path (PXP) protected content support initialized",
+   "time": "2026-11-25T02:40:37.034+00:00"
+  },
+  {
+   "line": "i915 0000:00:02.0: [drm] Registered 4 planes with drm panic",
+   "time": "2026-11-25T02:40:37.065+00:00"
+  },
+  {
+   "line": "[drm] Initialized i915 1.6.0 for 0000:00:02.0 on minor 1",
+   "time": "2026-11-25T02:40:37.065+00:00"
+  },
+  {
+   "line": "sof-audio-pci-intel-mtl 0000:00:1f.3: bound 0000:00:02.0 (ops intel_audio_component_bind_ops [i915])",
+   "time": "2026-11-25T02:40:37.102+00:00"
+  },
+  {
+   "line": "i915 0000:00:02.0: [drm] GT1: Loaded GSC firmware i915/mtl_gsc_1.bin (cv1.0, r102.1.15.1926, svn 1)",
+   "time": "2026-11-25T02:40:37.173+00:00"
+  },
+  {
+   "line": "i915 0000:00:02.0: [drm] GT1: HuC: authenticated for all workloads",
+   "time": "2026-11-25T02:40:37.193+00:00"
+  },
+  {
+   "line": "i915 0000:00:02.0: [drm] fb0: i915drmfb frame buffer device",
+   "time": "2026-11-25T02:40:37.220+00:00"
+  },
+  {
+   "line": "Consider using thermal netlink events interface",
+   "time": "2026-11-25T02:40:37.555+00:00"
+  }
+ ],
+ "thermal_zones": {
+  "thermal_zone0": {
+   "class/thermal/thermal_zone0/mode": "enabled",
+   "class/thermal/thermal_zone0/policy": "user_space",
+   "class/thermal/thermal_zone0/temp": "-273300",
+   "class/thermal/thermal_zone0/type": "acpitz"
+  },
+  "thermal_zone1": {
+   "class/thermal/thermal_zone1/mode": "enabled",
+   "class/thermal/thermal_zone1/policy": "user_space",
+   "class/thermal/thermal_zone1/temp": "27800",
+   "class/thermal/thermal_zone1/type": "acpitz"
+  },
+  "thermal_zone2": {
+   "class/thermal/thermal_zone2/mode": "enabled",
+   "class/thermal/thermal_zone2/policy": "user_space",
+   "class/thermal/thermal_zone2/temp": "20000",
+   "class/thermal/thermal_zone2/type": "INT3400 Thermal"
+  },
+  "thermal_zone3": {
+   "class/thermal/thermal_zone3/mode": "enabled",
+   "class/thermal/thermal_zone3/policy": "user_space",
+   "class/thermal/thermal_zone3/temp": "51050",
+   "class/thermal/thermal_zone3/type": "TCPU"
+  },
+  "thermal_zone4": {
+   "class/thermal/thermal_zone4/mode": "enabled",
+   "class/thermal/thermal_zone4/policy": "user_space",
+   "class/thermal/thermal_zone4/temp": "51000",
+   "class/thermal/thermal_zone4/type": "TCPU_PCI"
+  },
+  "thermal_zone5": {
+   "class/thermal/thermal_zone5/mode": "enabled",
+   "class/thermal/thermal_zone5/policy": "user_space",
+   "class/thermal/thermal_zone5/temp": "51000",
+   "class/thermal/thermal_zone5/type": "x86_pkg_temp"
+  }
+ },
+ "throttle_by_value": {
+  "core_throttle_count": {
+   "0": "1-4,6-17",
+   "32073": "0",
+   "32090": "5"
+  },
+  "core_throttle_max_time_ms": {
+   "0": "1-4,6-17",
+   "29": "0,5"
+  },
+  "core_throttle_total_time_ms": {
+   "0": "1-4,6-17",
+   "16929": "0",
+   "16959": "5"
+  },
+  "package_throttle_count": {
+   "1074": "6",
+   "1098": "3",
+   "1119": "1",
+   "1252": "2",
+   "1266": "4",
+   "1329": "7",
+   "6431": "0",
+   "6455": "5",
+   "986": "8-17"
+  },
+  "package_throttle_max_time_ms": {
+   "214": "6",
+   "221": "0,5",
+   "226": "1-4,7-17"
+  },
+  "package_throttle_total_time_ms": {
+   "2878": "5",
+   "2888": "0",
+   "6073": "7",
+   "6232": "2",
+   "6431": "1",
+   "6465": "6",
+   "6603": "4",
+   "7025": "3",
+   "7336": "9",
+   "7338": "15-16",
+   "7339": "10,13,17",
+   "7340": "11",
+   "7341": "8,14",
+   "7347": "12"
+  }
+ },
+ "throttle_files": "devices/system/cpu/cpu<N>/thermal_throttle/<file>"
+}

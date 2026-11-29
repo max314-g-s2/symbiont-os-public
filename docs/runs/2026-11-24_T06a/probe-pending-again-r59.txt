@@ -1,0 +1,7 @@
+Unattended-Upgrade::Package-Blacklist:: "linux-";
+Unattended-Upgrade::Package-Blacklist:: "libvirt";
+Unattended-Upgrade::Package-Blacklist:: "nftables$";
+Unattended-Upgrade::Package-Blacklist:: "libvulkan1$";
+Unattended-Upgrade::Package-Blacklist:: "mesa\-vulkan\-drivers$";
+{"ts":"2026-11-29T16:07:33.460Z","phase":"01_base","step":null,"status":"running","pct":null,"msg":"Base system"}
+{"ts":"2026-11-29T16:07:33.907Z","phase":"01_base","step":null,"status":"done","pct":100,"msg":"already in place, nothing to do","data":{"reboot_required":false,"restart_due":"not read: the phase did not run","restart_due_s":null,"written":[],"to_write":[],"automatic_upgrades":null,"packages":{"installed":[],"upgraded":[],"removed":[],"held":[]},"named":{"linux-generic-hwe-24.04":"7.0.0-44.44~24.04.1","mesa-vulkan-drivers":"25.2.8-0ubuntu0.24.04.5","libvulkan1":"1.3.275.0-1build1","vulkan-tools":"1.3.275.0+dfsg1-1","wpasupplicant":"2:2.10-21ubuntu0.4"},"root_volume":{"device":"/dev/mapper/ubuntu--vg-ubuntu--lv","fstype":"ext4","vg":"ubuntu-vg","lv":"ubuntu-lv","lv_path":"/dev/ubuntu-vg/ubuntu-lv","lv_size":996906369024,"vg_size":996906369024,"vg_free":0,"extent":4194304}}}

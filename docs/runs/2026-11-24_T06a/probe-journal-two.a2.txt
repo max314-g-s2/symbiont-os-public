@@ -1,0 +1,372 @@
+{
+ "symbiont-llm-embed.service": {
+  "boot": "this",
+  "children": {},
+  "other_lines": 2,
+  "read": true,
+  "since": "2026-11-24T03:41:01",
+  "until": null
+ },
+ "symbiont-llm-rerank.service": {
+  "boot": "this",
+  "children": {},
+  "other_lines": 2,
+  "read": true,
+  "since": "2026-11-24T03:41:01",
+  "until": null
+ },
+ "symbiont-llm.service": {
+  "boot": "this",
+  "children": {
+   "57723#2": {
+    "failures": [],
+    "lines": [
+     {
+      "kind": "selected",
+      "line": "get_availabl: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.286 (> 0.100 thold), f_keep = 0.818",
+      "time": "2026-11-24T03:41:42.289190+00:00"
+     },
+     {
+      "kind": "launch",
+      "line": "launch_slot_: id  0 | task 10 | processing task",
+      "time": "2026-11-24T03:41:42.289190+00:00"
+     },
+     {
+      "kind": "selected",
+      "line": "get_availabl: id  1 | task -1 | selected slot by LRU, n_tokens = 0",
+      "time": "2026-11-24T03:41:44.267549+00:00"
+     },
+     {
+      "kind": "launch",
+      "line": "launch_slot_: id  1 | task 12 | processing task",
+      "time": "2026-11-24T03:41:44.267549+00:00"
+     },
+     {
+      "kind": "selected",
+      "line": "get_availabl: id  2 | task -1 | selected slot by LRU, n_tokens = 0",
+      "time": "2026-11-24T03:41:44.267549+00:00"
+     },
+     {
+      "kind": "launch",
+      "line": "launch_slot_: id  2 | task 13 | processing task",
+      "time": "2026-11-24T03:41:44.267549+00:00"
+     },
+     {
+      "kind": "selected",
+      "line": "get_availabl: id  3 | task -1 | selected slot by LRU, n_tokens = 0",
+      "time": "2026-11-24T03:41:44.267549+00:00"
+     },
+     {
+      "kind": "launch",
+      "line": "launch_slot_: id  3 | task 14 | processing task",
+      "time": "2026-11-24T03:41:44.267549+00:00"
+     },
+     {
+      "kind": "prompt",
+      "line": "print_timing: id  1 | task 12 | prompt eval time =    7130.30 ms /   124 tokens",
+      "time": "2026-11-24T03:43:41.807816+00:00"
+     },
+     {
+      "kind": "eval",
+      "line": "print_timing: id  1 | task 12 |        eval time =  109942.11 ms /   369 tokens",
+      "time": "2026-11-24T03:43:41.807816+00:00"
+     },
+     {
+      "kind": "release",
+      "line": "release: id  1 | task 12 | stop processing: n_tokens = 492, truncated = 0",
+      "time": "2026-11-24T03:43:41.807816+00:00"
+     },
+     {
+      "kind": "selected",
+      "line": "get_availabl: id  1 | task -1 | selected slot by LCP similarity, f_sim_best = 0.242 (> 0.100 thold), f_keep = 0.220",
+      "time": "2026-11-24T03:43:41.880558+00:00"
+     },
+     {
+      "kind": "launch",
+      "line": "launch_slot_: id  1 | task 386 | processing task",
+      "time": "2026-11-24T03:43:41.880558+00:00"
+     },
+     {
+      "kind": "prompt",
+      "line": "print_timing: id  2 | task 13 | prompt eval time =    7168.74 ms /   378 tokens",
+      "time": "2026-11-24T03:45:19.063702+00:00"
+     },
+     {
+      "kind": "eval",
+      "line": "print_timing: id  2 | task 13 |        eval time =  207159.54 ms /   669 tokens",
+      "time": "2026-11-24T03:45:19.063702+00:00"
+     },
+     {
+      "kind": "release",
+      "line": "release: id  2 | task 13 | stop processing: n_tokens = 1046, truncated = 0",
+      "time": "2026-11-24T03:45:19.063702+00:00"
+     },
+     {
+      "kind": "prompt",
+      "line": "print_timing: id  0 | task 10 | prompt eval time =    4456.87 ms /   273 tokens",
+      "time": "2026-11-24T03:46:48.467954+00:00"
+     },
+     {
+      "kind": "eval",
+      "line": "print_timing: id  0 | task 10 |        eval time =  301721.81 ms /  1000 tokens",
+      "time": "2026-11-24T03:46:48.467954+00:00"
+     },
+     {
+      "kind": "release",
+      "line": "release: id  0 | task 10 | stop processing: n_tokens = 1377, truncated = 0",
+      "time": "2026-11-24T03:46:48.467954+00:00"
+     },
+     {
+      "kind": "prompt",
+      "line": "print_timing: id  3 | task 14 | prompt eval time =    7206.62 ms /   124 tokens",
+      "time": "2026-11-24T03:48:39.905673+00:00"
+     },
+     {
+      "kind": "eval",
+      "line": "print_timing: id  3 | task 14 |        eval time =  407963.59 ms /  1479 tokens",
+      "time": "2026-11-24T03:48:39.905673+00:00"
+     },
+     {
+      "kind": "release",
+      "line": "release: id  3 | task 14 | stop processing: n_tokens = 1602, truncated = 0",
+      "time": "2026-11-24T03:48:39.905673+00:00"
+     },
+     {
+      "kind": "selected",
+      "line": "get_availabl: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.256 (> 0.100 thold), f_keep = 0.081",
+      "time": "2026-11-24T03:48:40.024784+00:00"
+     },
+     {
+      "kind": "launch",
+      "line": "launch_slot_: id  0 | task 1498 | processing task",
+      "time": "2026-11-24T03:48:40.024784+00:00"
+     },
+     {
+      "kind": "prompt",
+      "line": "print_timing: id  1 | task 386 | prompt eval time =    3432.38 ms /   341 tokens",
+      "time": "2026-11-24T03:51:05.691307+00:00"
+     },
+     {
+      "kind": "eval",
+      "line": "print_timing: id  1 | task 386 |        eval time =  440378.26 ms /  1709 tokens",
+      "time": "2026-11-24T03:51:05.691307+00:00"
+     },
+     {
+      "kind": "release",
+      "line": "release: id  1 | task 386 | stop processing: n_tokens = 2154, truncated = 0",
+      "time": "2026-11-24T03:51:05.691307+00:00"
+     },
+     {
+      "kind": "selected",
+      "line": "get_availabl: id  2 | task -1 | selected slot by LCP similarity, f_sim_best = 0.360 (> 0.100 thold), f_keep = 0.108",
+      "time": "2026-11-24T03:51:05.809804+00:00"
+     },
+     {
+      "kind": "launch",
+      "line": "launch_slot_: id  2 | task 2099 | processing task",
+      "time": "2026-11-24T03:51:05.809804+00:00"
+     },
+     {
+      "kind": "prompt",
+      "line": "print_timing: id  0 | task 1498 | prompt eval time =    3570.31 ms /   333 tokens",
+      "time": "2026-11-24T03:52:16.446284+00:00"
+     },
+     {
+      "kind": "eval",
+      "line": "print_timing: id  0 | task 1498 |        eval time =  212851.07 ms /   882 tokens",
+      "time": "2026-11-24T03:52:16.446284+00:00"
+     },
+     {
+      "kind": "release",
+      "line": "release: id  0 | task 1498 | stop processing: n_tokens = 1319, truncated = 0",
+      "time": "2026-11-24T03:52:16.446284+00:00"
+     },
+     {
+      "kind": "selected",
+      "line": "get_availabl: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.366 (> 0.100 thold), f_keep = 0.085",
+      "time": "2026-11-24T03:52:16.483561+00:00"
+     },
+     {
+      "kind": "launch",
+      "line": "launch_slot_: id  0 | task 2383 | processing task",
+      "time": "2026-11-24T03:52:16.483722+00:00"
+     },
+     {
+      "kind": "prompt",
+      "line": "print_timing: id  0 | task 2383 | prompt eval time =    3008.31 ms /   201 tokens",
+      "time": "2026-11-24T03:55:17.796786+00:00"
+     },
+     {
+      "kind": "eval",
+      "line": "print_timing: id  0 | task 2383 |        eval time =  178304.71 ms /   741 tokens",
+      "time": "2026-11-24T03:55:17.796786+00:00"
+     },
+     {
+      "kind": "release",
+      "line": "release: id  0 | task 2383 | stop processing: n_tokens = 1046, truncated = 0",
+      "time": "2026-11-24T03:55:17.796786+00:00"
+     },
+     {
+      "kind": "prompt",
+      "line": "print_timing: id  2 | task 2099 | prompt eval time =    3136.77 ms /   209 tokens",
+      "time": "2026-11-24T03:55:18.539001+00:00"
+     },
+     {
+      "kind": "eval",
+      "line": "print_timing: id  2 | task 2099 |        eval time =  249592.14 ms /  1030 tokens",
+      "time": "2026-11-24T03:55:18.539001+00:00"
+     },
+     {
+      "kind": "release",
+      "line": "release: id  2 | task 2099 | stop processing: n_tokens = 1343, truncated = 0",
+      "time": "2026-11-24T03:55:18.539001+00:00"
+     }
+    ],
+    "load": {
+     "line": "load_model: initializing, n_slots = 4, n_ctx_slot = 8192, kv_unified = 'true'",
+     "time": "2026-11-22T06:18:27.043726+00:00"
+    },
+    "model": "fast",
+    "tasks": [
+     {
+      "n_tokens_at_release": 1377,
+      "read_anew": 273,
+      "read_anew_ms": 4456.87,
+      "released": "2026-11-24T03:46:48.467954+00:00",
+      "selected": {
+       "by": "LCP similarity",
+       "f_keep": 0.818,
+       "f_sim_best": 0.286,
+       "time": "2026-11-24T03:41:42.289190+00:00"
+      },
+      "slot": 0,
+      "start": "2026-11-24T03:41:42.289190+00:00",
+      "task": 10,
+      "written": 1000,
+      "written_ms": 301721.81
+     },
+     {
+      "n_tokens_at_release": 492,
+      "read_anew": 124,
+      "read_anew_ms": 7130.3,
+      "released": "2026-11-24T03:43:41.807816+00:00",
+      "selected": {
+       "by": "LRU",
+       "n_tokens": 0,
+       "time": "2026-11-24T03:41:44.267549+00:00"
+      },
+      "slot": 1,
+      "start": "2026-11-24T03:41:44.267549+00:00",
+      "task": 12,
+      "written": 369,
+      "written_ms": 109942.11
+     },
+     {
+      "n_tokens_at_release": 1046,
+      "read_anew": 378,
+      "read_anew_ms": 7168.74,
+      "released": "2026-11-24T03:45:19.063702+00:00",
+      "selected": {
+       "by": "LRU",
+       "n_tokens": 0,
+       "time": "2026-11-24T03:41:44.267549+00:00"
+      },
+      "slot": 2,
+      "start": "2026-11-24T03:41:44.267549+00:00",
+      "task": 13,
+      "written": 669,
+      "written_ms": 207159.54
+     },
+     {
+      "n_tokens_at_release": 1602,
+      "read_anew": 124,
+      "read_anew_ms": 7206.62,
+      "released": "2026-11-24T03:48:39.905673+00:00",
+      "selected": {
+       "by": "LRU",
+       "n_tokens": 0,
+       "time": "2026-11-24T03:41:44.267549+00:00"
+      },
+      "slot": 3,
+      "start": "2026-11-24T03:41:44.267549+00:00",
+      "task": 14,
+      "written": 1479,
+      "written_ms": 407963.59
+     },
+     {
+      "n_tokens_at_release": 2154,
+      "read_anew": 341,
+      "read_anew_ms": 3432.38,
+      "released": "2026-11-24T03:51:05.691307+00:00",
+      "selected": {
+       "by": "LCP similarity",
+       "f_keep": 0.22,
+       "f_sim_best": 0.242,
+       "time": "2026-11-24T03:43:41.880558+00:00"
+      },
+      "slot": 1,
+      "start": "2026-11-24T03:43:41.880558+00:00",
+      "task": 386,
+      "written": 1709,
+      "written_ms": 440378.26
+     },
+     {
+      "n_tokens_at_release": 1319,
+      "read_anew": 333,
+      "read_anew_ms": 3570.31,
+      "released": "2026-11-24T03:52:16.446284+00:00",
+      "selected": {
+       "by": "LCP similarity",
+       "f_keep": 0.081,
+       "f_sim_best": 0.256,
+       "time": "2026-11-24T03:48:40.024784+00:00"
+      },
+      "slot": 0,
+      "start": "2026-11-24T03:48:40.024784+00:00",
+      "task": 1498,
+      "written": 882,
+      "written_ms": 212851.07
+     },
+     {
+      "n_tokens_at_release": 1343,
+      "read_anew": 209,
+      "read_anew_ms": 3136.77,
+      "released": "2026-11-24T03:55:18.539001+00:00",
+      "selected": {
+       "by": "LCP similarity",
+       "f_keep": 0.108,
+       "f_sim_best": 0.36,
+       "time": "2026-11-24T03:51:05.809804+00:00"
+      },
+      "slot": 2,
+      "start": "2026-11-24T03:51:05.809804+00:00",
+      "task": 2099,
+      "written": 1030,
+      "written_ms": 249592.14
+     },
+     {
+      "n_tokens_at_release": 1046,
+      "read_anew": 201,
+      "read_anew_ms": 3008.31,
+      "released": "2026-11-24T03:55:17.796786+00:00",
+      "selected": {
+       "by": "LCP similarity",
+       "f_keep": 0.085,
+       "f_sim_best": 0.366,
+       "time": "2026-11-24T03:52:16.483561+00:00"
+      },
+      "slot": 0,
+      "start": "2026-11-24T03:52:16.483722+00:00",
+      "task": 2383,
+      "written": 741,
+      "written_ms": 178304.71
+     }
+    ]
+   }
+  },
+  "other_lines": 630,
+  "read": true,
+  "since": "2026-11-24T03:41:01",
+  "until": null
+ }
+}

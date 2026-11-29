@@ -1,0 +1,92 @@
+{
+ "counts": {
+  "request": {
+   "prompt": null,
+   "read": null,
+   "reused": null
+  }
+ },
+ "exit": 0,
+ "fence": {
+  "lines": 0,
+  "own": 0,
+  "own_lines": [],
+  "since": "2026-11-25 14:06:22 UTC",
+  "until": "2026-11-25 14:07:36 UTC"
+ },
+ "instance": "vault",
+ "kernel": "7.0.0-44-generic",
+ "kind": "refuse-idle",
+ "model": "deep-moe",
+ "pass": true,
+ "result": {
+  "characters": 476498,
+  "model": "deep-moe",
+  "refusal": "{\"error\":{\"code\":400,\"message\":\"request (132714 tokens) exceeds the available context size (131072 tokens), try increasing it\",\"type\":\"exceed_context_size_error\",\"n_prompt_tokens\":132714,\"n_ctx\":131072}}",
+  "seconds": 57.093,
+  "seconds_to_first_byte": 57.093,
+  "status": 400,
+  "stream": true
+ },
+ "samples": {
+  "engine_swap_most": {
+   "chat:1786": 62443520,
+   "chat:3589": 0,
+   "chat:66052": 4086145024,
+   "embed:1641": 1952534528,
+   "rerank:1642": 2427297792
+  },
+  "engine_swap_seen": {
+   "chat:1786": 60702720,
+   "chat:66052": 3964223488,
+   "embed:1641": 1952534528,
+   "rerank:1642": 2427297792
+  },
+  "host_at_end": {
+   "MemAvailable": 27053277184,
+   "SwapFree": 124948480,
+   "engine_swap": {
+    "chat:1786": 60702720,
+    "chat:66052": 3964223488,
+    "embed:1641": 1952534528,
+    "rerank:1642": 2427297792
+   },
+   "swap_in_use": 8464982016
+  },
+  "host_at_start": {
+   "MemAvailable": 61597364224,
+   "SwapFree": 4164636672,
+   "engine_swap": {
+    "chat:1786": 52981760,
+    "chat:3589": 0,
+    "embed:1641": 1932591104,
+    "rerank:1642": 2423943168
+   },
+   "swap_in_use": 4425293824
+  },
+  "host_lowest": {
+   "MemAvailable": 27053277184,
+   "SwapFree": 8192
+  },
+  "instance_swap_most": 4086145024,
+  "lowest_beyond_file_part_and_swap": 12813144064,
+  "vm": {
+   "studio": {
+    "MemTotal": 4105355264,
+    "highest_need": 2187890688,
+    "lowest_SwapFree": 0,
+    "samples": 13
+   },
+   "vault": {
+    "MemTotal": 4105359360,
+    "highest_need": 2156138496,
+    "lowest_SwapFree": 0,
+    "samples": 13
+   }
+  },
+  "vm_need_that_set_vm_ram_gb": 3709300736
+ },
+ "since": "2026-11-25 14:06:22 UTC",
+ "timings": [],
+ "why": "status 400, refused True after 57.093 s"
+}

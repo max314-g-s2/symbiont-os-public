@@ -1,0 +1,4 @@
+# The job that waits for this render node has no limit (D117, Max: "No limit"); without this
+# drop-in it would time out after the manager's default (src/core/device.c lines 127 to 132).
+[Unit]
+JobRunningTimeoutSec=infinity

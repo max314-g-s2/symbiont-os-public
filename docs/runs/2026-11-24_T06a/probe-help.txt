@@ -1,0 +1,29 @@
+{
+ "contained": {
+  "--kv-unified-per-slot": true,
+  "-c,": true,
+  "-cms,": true,
+  "-fit,": true,
+  "-kvu,": true,
+  "-np,": true
+ },
+ "lines": {
+  "--fit-ctx": "-fitc, --fit-ctx N                      minimum ctx size that can be set by --fit option, default: 4096\n                                        (env: LLAMA_ARG_FIT_CTX)",
+  "--fit-target": "-fitt, --fit-target MiB0,MiB1,MiB2,...\n                                        target margin per device for --fit, comma-separated list of values,\n                                        single value is broadcast across all devices, default: 1024\n                                        (env: LLAMA_ARG_FIT_TARGET)",
+  "--kv-unified-per-slot": "--kv-unified-per-slot N                 context limit per parallel slot (default: unset, behavior unchanged).\n                                        when set without -c/--ctx-size, the shared KV pool is sized to\n                                        n_parallel*N\n                                        (env: LLAMA_ARG_KV_UNIFIED_PER_SLOT)",
+  "--models-max": "--models-max N                          for router server, maximum number of models to load simultaneously\n                                        (default: 4, 0 = unlimited)\n                                        (env: LLAMA_ARG_MODELS_MAX)",
+  "--sse-ping-interval": "--sse-ping-interval N                   server SSE ping interval in seconds (-1 = disabled, default: 30)\n                                        (env: LLAMA_ARG_SSE_PING_INTERVAL)",
+  "-c,": "-c,    --ctx-size N                     size of the prompt context (default: 0, 0 = loaded from model)\n                                        (env: LLAMA_ARG_CTX_SIZE)",
+  "-cms,": "-cms,  --checkpoint-min-step N          minimum spacing between context checkpoints in tokens (default: 8192,\n                                        0 = no minimum)\n                                        (env: LLAMA_ARG_CHECKPOINT_MIN_SPACING_NT)",
+  "-cram,": "-cram, --cache-ram N                    set the maximum cache size in MiB (default: 8192, 0 for decision\n                                        models, -1 - no limit, 0 - disable)[(more\n                                        info)](https://github.com/ggml-org/llama.cpp/pull/16391)\n                                        (env: LLAMA_ARG_CACHE_RAM)",
+  "-ctk,": "-ctk,  --cache-type-k TYPE              KV cache data type for K\n                                        allowed values: f32, f16, bf16, f8_e4m3, q8_0, q4_0, q4_1, iq4_nl,\n                                        q5_0, q5_1\n                                        (default: f16)\n                                        (env: LLAMA_ARG_CACHE_TYPE_K)",
+  "-ctv,": "-ctv,  --cache-type-v TYPE              KV cache data type for V\n                                        allowed values: f32, f16, bf16, f8_e4m3, q8_0, q4_0, q4_1, iq4_nl,\n                                        q5_0, q5_1\n                                        (default: f16)\n                                        (env: LLAMA_ARG_CACHE_TYPE_V)",
+  "-ctxcp,": "-ctxcp, --ctx-checkpoints, --swa-checkpoints N\n                                        max number of context checkpoints to create per slot (default:\n                                        32)[(more info)](https://github.com/ggml-org/llama.cpp/pull/15293)\n                                        (env: LLAMA_ARG_CTX_CHECKPOINTS)",
+  "-fa,": "-fa,   --flash-attn [on|off|auto]       set Flash Attention use ('on', 'off', or 'auto', default: 'auto')\n                                        (env: LLAMA_ARG_FLASH_ATTN)",
+  "-fit,": "-fit,  --fit [on|off]                   whether to adjust unset arguments to fit in device memory ('on' or\n                                        'off', default: 'on')\n                                        (env: LLAMA_ARG_FIT)",
+  "-kvu,": "-kvu,  --kv-unified, -no-kvu, --no-kv-unified\n                                        use single unified KV buffer shared across all sequences (default:\n                                        enabled if number of slots is auto)\n                                        (env: LLAMA_ARG_KV_UNIFIED)",
+  "-np,": "-np,   --parallel N                     number of server slots (default: -1, -1 = auto)\n                                        (env: LLAMA_ARG_N_PARALLEL)",
+  "-to,": "-to,   --timeout N                      server read/write timeout in seconds (default: 3600)\n                                        (env: LLAMA_ARG_TIMEOUT)"
+ },
+ "ok": true
+}

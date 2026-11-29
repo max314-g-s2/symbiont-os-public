@@ -1,0 +1,51 @@
+{
+ "exit": 0,
+ "fence": {
+  "lines": 0,
+  "own": 0,
+  "own_lines": [],
+  "since": "2026-11-25 02:46:31 UTC",
+  "until": "2026-11-25 02:46:47 UTC"
+ },
+ "instance": "vault",
+ "kernel": "7.0.0-44-generic",
+ "kind": "body",
+ "model": null,
+ "pass": true,
+ "result": {
+  "deleted": 200,
+  "id": "<uuid>",
+  "processing": null,
+  "seconds": 0.179,
+  "status": 200
+ },
+ "samples": {
+  "engine_swap_seen": {
+   "chat:1661": 53432320,
+   "embed:1659": 1997090816,
+   "rerank:1660": 2513276928
+  },
+  "host_lowest": {
+   "MemAvailable": 65367908352,
+   "SwapFree": 4014559232
+  },
+  "vm": {
+   "studio": {
+    "MemTotal": 4105355264,
+    "highest_need": 2167783424,
+    "lowest_SwapFree": 0,
+    "samples": 3
+   },
+   "vault": {
+    "MemTotal": 4105363456,
+    "highest_need": 2079903744,
+    "lowest_SwapFree": 0,
+    "samples": 3
+   }
+  },
+  "vm_need_that_set_vm_ram_gb": 3709300736
+ },
+ "since": "2026-11-25 02:46:31 UTC",
+ "timings": [],
+ "why": "status 200 (not 413), deleted 200"
+}

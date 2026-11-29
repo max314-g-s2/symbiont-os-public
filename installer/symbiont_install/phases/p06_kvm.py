@@ -48,7 +48,7 @@ from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
-from symbiont_install import defaults, download, engine, files, kvm, network, vmimage
+from symbiont_install import defaults, download, engine, files, kvm, network, vmimage, waits
 from symbiont_install.apt import Apt, installed, parse_dpkg_query, parse_simulation
 from symbiont_install.phases.base import Phase, PhaseError
 from symbiont_install.phases.p04_engine import verify_rejection
@@ -753,9 +753,11 @@ class KvmPhase(Phase):
         except kvm.GuardError as exc:
             raise PhaseError(step, f"{machine.domain}: {exc}; nothing was defined") from exc
         if machine.domain in self.defined_domains():
-            self._judge_domain(
-                machine, self.dom_xml(machine.domain, inactive=True) or "", undefine=False
-            )
+            dumped = self.dom_xml(machine.domain, inactive=True) or ""
+            if self._memory_alone_differs(machine, dumped):
+                self._resize(machine, dumped)
+            else:
+                self._judge_domain(machine, dumped, undefine=False)
         else:
             with self.scratch("symbiont-dom-") as scratch:
                 path = scratch / f"{machine.domain}.xml"
@@ -773,6 +775,99 @@ class KvmPhase(Phase):
             self.started_at[machine.key] = self.ctx.host.monotonic()
             self.virsh("start", machine.domain, step=step, timeout=300)
             self.record["domains_started"].append(machine.key)
+
+    # --- a changed memory (T06a, the plan's 4.7; D106, D107) ---------------------------------
+
+    def _memory_alone_differs(self, machine: kvm.Vm, dumped: str) -> bool:
+        try:
+            kvm.refuse_other_networks(dumped, machine)
+            verdicts = self.domain_verdicts(machine, dumped)
+        except kvm.GuardError:
+            return False
+        return kvm.only_memory_differs(verdicts)
+
+    def _instance_name(self, machine: kvm.Vm) -> str:
+        return getattr(self.config.instance_names, machine.key, machine.key)
+
+    def _resize(self, machine: kvm.Vm, dumped: str) -> None:
+        """Shut the guest down, define it again with the config's memory and every other element
+        as libvirt holds it, and leave the start to ``_domain``; a guest that takes longer than
+        its measured shutdown is reported and never forced off (D106, point 4)."""
+        step, host = "domains", self.ctx.host
+        held = kvm.memory_gib(dumped)
+        wanted = self.config.vm_ram_gb
+        held_text = f"{held:g}" if held is not None else "an unknown amount of"
+        self.ctx.emitter.emit(
+            self.id,
+            step,
+            "running",
+            pct=70,
+            msg=(
+                f"{self._instance_name(machine)}: the VM restarts to change its memory from "
+                f"{held_text} GiB to {wanted} GiB; what its stack is working on now ends with it"
+            ),
+            data={
+                "instance": machine.key,
+                "domain": machine.domain,
+                "memory_held_gib": held,
+                "memory_config_gib": wanted,
+            },
+        )
+        started = host.monotonic()
+        if self.dom_info(machine.domain).get("state") != "shut off":
+            self.virsh("shutdown", "--mode", "acpi", machine.domain, step=step)
+
+            def until_shut_off() -> None:
+                while self.dom_info(machine.domain).get("state") != "shut off":
+                    host.sleep(SSH_POLL_S)
+
+            waits.watch(
+                until_shut_off,
+                what=f"the shutdown of {machine.domain}",
+                measured_s=defaults.VM_SHUTDOWN_MEASURED_S,
+                report=lambda msg, data: self.ctx.emitter.emit(
+                    self.id, step, "running", msg=msg, data=data
+                ),
+                monotonic=host.monotonic,
+                wait=host.wait,
+            )
+        shutdown_s = round(host.monotonic() - started, 1)
+        text = kvm.with_memory(dumped, wanted)
+        try:
+            kvm.refuse_other_networks(text, machine)
+        except kvm.GuardError as exc:
+            raise PhaseError(step, f"{machine.domain}: {exc}; nothing was defined") from exc
+        self._define(machine, text)
+        back = self.dom_xml(machine.domain, inactive=True) or ""
+        try:
+            kvm.refuse_other_networks(back, machine)
+            failed = sorted(k for k, ok in self.domain_verdicts(machine, back).items() if not ok)
+        except kvm.GuardError as exc:
+            failed = [str(exc)]
+        if failed:
+            self._define(machine, dumped)
+            raise PhaseError(
+                step,
+                f"{machine.domain} defined with {wanted} GiB differs in: {', '.join(failed)}; "
+                "its definition before was defined again and it is left shut off",
+            )
+        resized = {
+            "instance": machine.key,
+            "memory_before_gib": held,
+            "memory_after_gib": wanted,
+            "shutdown_s": shutdown_s,
+        }
+        self.record.setdefault("domains_resized", []).append(resized)
+        record = self.vm_record()
+        record.setdefault("resized", []).append(resized)
+        vmimage.write_record(self.ctx.state_dir, record)
+
+    def _define(self, machine: kvm.Vm, text: str) -> None:
+        with self.scratch("symbiont-dom-") as scratch:
+            path = scratch / f"{machine.domain}.xml"
+            path.write_text(text, encoding="utf-8")
+            self._run(["virt-xml-validate", str(path), "domain"], "domains")
+            self.virsh("define", str(path), step="domains")
 
     def _boot(self, machine: kvm.Vm) -> None:
         host = self.ctx.host
@@ -964,6 +1059,7 @@ class KvmPhase(Phase):
             "disks_built": self.record["disks_built"],
             "domains_defined": self.record["domains_defined"],
             "domains_started": self.record["domains_started"],
+            "domains_resized": self.record.get("domains_resized", []),
             "boot_seconds": self.record["boot_seconds"],
             "cloud_init": self.record["cloud_init"],
             "domains": self.record["domains"],

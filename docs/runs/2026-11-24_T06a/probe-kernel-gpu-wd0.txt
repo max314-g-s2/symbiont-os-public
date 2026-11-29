@@ -1,0 +1,1 @@
+Nov 24 12:51:58 <host> kernel: workqueue: i915_hotplug_work_func [i915] hogged CPU for >10000us 11 times, consider switching to WQ_UNBOUND

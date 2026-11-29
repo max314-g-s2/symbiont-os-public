@@ -1,0 +1,6 @@
+# Phase 01 (D118): needrestart lists what needs a restart and restarts nothing on its own, for
+# Ubuntu's automatic upgrades as for the installer's runs. With a mode configured here, apt's hook
+# (apt-pinvoke -m u) no longer turns on Ubuntu's mode, which restarts automatically
+# (/usr/sbin/needrestart lines 262 to 275 at 3.6-7ubuntu4.6). Phase 01's final event names what
+# needrestart lists (restart_due).
+$nrconf{restart} = 'l';

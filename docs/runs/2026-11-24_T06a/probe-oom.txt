@@ -1,0 +1,3 @@
+Nov 24 06:15:24 <host> kernel: llama-server invoked oom-killer: gfp_mask=0xcc0(GFP_KERNEL), order=0, oom_score_adj=1000
+Nov 24 06:15:24 <host> kernel: oom-kill:constraint=CONSTRAINT_MEMCG,nodemask=(null),cpuset=system.slice,mems_allowed=0,oom_memcg=/system.slice/symbiont-t06a-serve-serve-bound-1.service,task_memcg=/system.slice/symbiont-t06a-serve-serve-bound-1.service,task=llama-server,pid=56634,uid=999
+Nov 24 06:15:24 <host> kernel: Memory cgroup out of memory: Killed process 56634 (llama-server) total-vm:5277316kB, anon-rss:2021164kB, file-rss:690384kB, shmem-rss:0kB, UID:999 pgtables:5752kB oom_score_adj:1000

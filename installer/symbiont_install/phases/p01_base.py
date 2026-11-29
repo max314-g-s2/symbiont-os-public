@@ -2,6 +2,9 @@
 
 In this order:
 
+0. ``needrestart``: before its first apt call, the file that makes needrestart list what needs a
+   restart and restart nothing on its own, for Ubuntu's automatic upgrades as for the installer's
+   runs (D118).
 1. ``dpkg-repair``: finish a half-configured dpkg (G36).
 2. ``apt-update``: refresh the package lists.
 3. ``upgrade``: bring the installed packages up to date with ``apt-get upgrade --with-new-pkgs``:
@@ -13,9 +16,15 @@ In this order:
 5. ``purge-snapd``: purge snapd; the only other removal allowed is ``ubuntu-server-minimal``, a
    metapackage that depends on snapd on noble (approved in the T03 plan review, A4); then a pin
    keeps snapd from coming back.
-6. ``sysctl``, 7. ``governor``, 8. ``accounts`` (the engine's account ``symbiont-llm`` with the
-   groups of the render node), 9. ``root-volume`` (D29: the logical volume of ``/`` into all free
+6. ``automatic-upgrades``: Ubuntu's automatic upgrades stay and leave alone what this phase
+   upgrades under its checks: the kernel's packages and linux-firmware, libvirt, nftables and the
+   GPU's user space, read from dpkg after the install; their two timers do not catch a missed run
+   up at a boot (D119).
+7. ``sysctl``, 8. ``governor``, 9. ``accounts`` (the engine's account ``symbiont-llm`` with the
+   groups of the render node), 10. ``root-volume`` (D29: the logical volume of ``/`` into all free
    space of its volume group, then the filesystem; checked exactly in the same step).
+11. ``restart-due``: needrestart's own list in batch mode, the services and the kernel's state,
+    through the wait reports; "not read" where needrestart is absent (R49).
 
 Every package operation is preceded by a simulation, and a simulation that would remove a package
 this phase does not name stops it. ``check()`` needs no network. The phase does not reboot; its
@@ -27,9 +36,10 @@ Gotchas: G15 (return codes), G17 (files from Python), G36 (dpkg repair, resumabl
 from __future__ import annotations
 
 import json
+import re
 from typing import Any
 
-from symbiont_install import defaults, files
+from symbiont_install import defaults, files, waits
 from symbiont_install.apt import Apt, Simulation, absent, installed
 from symbiont_install.phases.base import Phase, PhaseError
 from symbiont_install.templates import render_template
@@ -46,6 +56,34 @@ PURGE_ALLOWED = ("snapd", "ubuntu-server-minimal")
 UPGRADE_ARGS = ("upgrade", "--with-new-pkgs")
 CPU_GLOB = "devices/system/cpu/cpu[0-9]*/cpufreq"
 FILE_MODE = 0o644
+NEEDRESTART = "/usr/sbin/needrestart"
+SOURCE_QUERY = "-f=${db:Status-Abbrev}\t${Package}\t${source:Package}\n"
+
+
+def timer_dropin(timer: str) -> str:
+    return f"/etc/systemd/system/{timer}.d/{defaults.APT_TIMER_DROPIN}"
+
+
+def parse_needrestart_batch(text: str) -> dict[str, Any]:
+    """needrestart's batch mode (``-b``): the units of its NEEDRESTART-SVC lines and the kernel's
+    state (NEEDRESTART-KCUR, -KEXP, -KSTA: 0 unknown, 1 none pending, 2 an ABI-compatible upgrade
+    pending, 3 a version upgrade pending)."""
+    services: list[str] = []
+    kernel: dict[str, Any] = {}
+    for line in text.splitlines():
+        key, sep, value = line.partition(":")
+        value = value.strip()
+        if not sep:
+            continue
+        if key == "NEEDRESTART-SVC" and value:
+            services.append(value)
+        elif key == "NEEDRESTART-KCUR":
+            kernel["current"] = value
+        elif key == "NEEDRESTART-KEXP":
+            kernel["expected"] = value
+        elif key == "NEEDRESTART-KSTA":
+            kernel["state"] = int(value) if value.isdigit() else value
+    return {"services": sorted(set(services)), "kernel": kernel}
 
 
 def sysctl_settings(text: str) -> list[tuple[str, str]]:
@@ -84,6 +122,11 @@ class BasePhase(Phase):
         self.apt = Apt(self)
         self.record: dict[str, Any] = {"installed": [], "upgraded": [], "removed": [], "held": []}
         self.volume: dict[str, Any] | None = None
+        self.written: list[str] = []
+        self.to_write: list[str] = []  # a dry run's files that differ from their renders
+        self.upgrades: dict[str, Any] | None = None
+        self.restart_due: dict[str, Any] | str = "not read: the phase did not run"
+        self.restart_due_s: float | None = None
 
     # --- rendered files -------------------------------------------------------------------
 
@@ -96,7 +139,39 @@ class BasePhase(Phase):
             defaults.APT_PIN: render_template(
                 "apt/symbiont-no-snapd.tmpl", {}, comment="Explanation:"
             ),
+            defaults.NEEDRESTART_CONF: render_template("needrestart/symbiont.conf.tmpl", {}),
         }
+
+    def gpu_userspace(self) -> list[str]:
+        """R50 d: the installed binary packages built from mesa's source, and libvulkan1."""
+        result = self.ctx.runner.run(
+            ["dpkg-query", "-W", SOURCE_QUERY], timeout=60, ok_codes=(0, 1)
+        )
+        names = set(defaults.GPU_USERSPACE_PACKAGES)
+        for line in result.stdout.splitlines():
+            status, _, rest = line.partition("\t")
+            name, _, source = rest.partition("\t")
+            if status.strip() == "ii" and source.strip() == defaults.GPU_USERSPACE_SOURCE:
+                names.add(name.strip())
+        return sorted(names)
+
+    def blacklist(self) -> list[str]:
+        """D119: the entries, each installed package of the GPU's user space as its escaped name
+        with "$", the form unattended-upgrade builds itself."""
+        return [*defaults.UNATTENDED_BLACKLIST, *(re.escape(p) + "$" for p in self.gpu_userspace())]
+
+    def upgrade_files(self, entries: list[str] | None = None) -> dict[str, str]:
+        """The apt file of Ubuntu's automatic upgrades and the two timers' drop-ins (D119)."""
+        entries = self.blacklist() if entries is None else entries
+        lines = "\n".join(f'    "{e}";' for e in entries)
+        out = {
+            defaults.UNATTENDED_CONF: render_template(
+                "apt/52symbiont-unattended-upgrades.tmpl", {"entries": lines}, comment="//"
+            )
+        }
+        dropin = render_template("systemd/apt-timer-no-catch-up.conf.tmpl", {})
+        out.update({timer_dropin(t): dropin for t in defaults.APT_TIMERS})
+        return out
 
     # --- readings -------------------------------------------------------------------------
 
@@ -234,7 +309,7 @@ class BasePhase(Phase):
         if not apt.simulate(UPGRADE_ARGS, "check").changes_nothing:
             return False
         host = self.ctx.host
-        for path, text in self.rendered().items():
+        for path, text in {**self.rendered(), **self.upgrade_files()}.items():
             if not files.same(host, path, text, FILE_MODE):
                 return False
         if not (self.sysctl_ok() and self.governor_ok() and self.account_ok()):
@@ -255,6 +330,8 @@ class BasePhase(Phase):
 
     def run(self) -> None:
         apt, host, dry = self.apt, self.ctx.host, self.ctx.dry_run
+        with self.step("needrestart", pct=2, msg="needrestart lists and restarts nothing (D118)"):
+            self._needrestart(dry)
         with self.step("dpkg-repair", pct=5, msg="finishing any interrupted package work (G36)"):
             if dry:
                 self._dry("dpkg-repair", f"dpkg --audit is clean: {apt.audit_clean()}")
@@ -271,6 +348,10 @@ class BasePhase(Phase):
             self._note(apt.simulate_and_apply(("purge", *PURGE), "purge-snapd", PURGE_ALLOWED))
             if not dry:
                 files.install(host, defaults.APT_PIN, self.rendered()[defaults.APT_PIN], FILE_MODE)
+        with self.step(
+            "automatic-upgrades", pct=60, msg="Ubuntu's upgrades leave this phase's packages alone"
+        ):
+            self._automatic_upgrades(dry)
         with self.step("sysctl", pct=65, msg="IPv4 forwarding and gateway hardening"):
             if not dry:
                 text = self.rendered()[defaults.SYSCTL_CONF]
@@ -282,6 +363,71 @@ class BasePhase(Phase):
             self._account(dry)
         with self.step("root-volume", pct=90, msg="the root volume into all free space (D29)"):
             self._extend(dry)
+        with self.step("restart-due", pct=95, msg="what needs a restart, by needrestart's list"):
+            self._restart_due(dry)
+
+    def _needrestart(self, dry: bool) -> None:
+        path, text = defaults.NEEDRESTART_CONF, self.rendered()[defaults.NEEDRESTART_CONF]
+        if dry:
+            same = files.same(self.ctx.host, path, text, FILE_MODE)
+            if not same:
+                self.to_write.append(path)
+            self._dry("needrestart", f"{path} in place: {same}")
+            return
+        if files.install(self.ctx.host, path, text, FILE_MODE):
+            self.written.append(path)
+
+    def _automatic_upgrades(self, dry: bool) -> None:
+        step, host = "automatic-upgrades", self.ctx.host
+        entries = self.blacklist()
+        texts = self.upgrade_files(entries)
+        self.upgrades = {"blacklist": entries}
+        if dry:
+            differ = [p for p, t in texts.items() if not files.same(host, p, t, FILE_MODE)]
+            self.upgrades["to_write"] = differ
+            self.to_write.extend(differ)
+            self._dry(
+                step, f"to write: {', '.join(differ) or 'nothing'}; entries {', '.join(entries)}"
+            )
+            return
+        changed = [p for p, t in texts.items() if files.install(host, p, t, FILE_MODE)]
+        self.written.extend(changed)
+        self.upgrades["written"] = changed
+        if any(p != defaults.UNATTENDED_CONF for p in changed):
+            self._run(["systemctl", "daemon-reload"], step)
+            self.upgrades["daemon_reload"] = True
+
+    def _restart_due(self, dry: bool) -> None:
+        """R49: needrestart's list through the wait reports; no measured duration yet, so its
+        report says "not measured"; its seconds, the first measurement, go into the record."""
+        step = "restart-due"
+        if dry:
+            self.restart_due = "not read: dry run"
+            self._dry(step, "needrestart -b is read by the run")
+            return
+        if not self.ctx.host.path(NEEDRESTART).exists():
+            self.restart_due = "not read: needrestart is not installed"
+            return
+        what = "needrestart's list (needrestart -b)"
+        start = self.ctx.host.monotonic()
+        result = waits.watch(
+            lambda: self.ctx.runner.run(
+                ["needrestart", "-b"], timeout=None, ok_codes=tuple(range(256))
+            ),
+            what=what,
+            measured_s=None,
+            report=lambda msg, data: self.ctx.emitter.emit(
+                self.id, step, "running", msg=msg, data=data
+            ),
+            monotonic=self.ctx.host.monotonic,
+            wait=self.ctx.host.wait,
+            unmeasured=f"{what}: not measured; waited for without a measured duration (R49)",
+        )
+        self.restart_due_s = round(self.ctx.host.monotonic() - start, 3)
+        if result.returncode != 0:
+            self.restart_due = f"not read: needrestart -b exited {result.returncode}"
+            return
+        self.restart_due = parse_needrestart_batch(result.stdout)
 
     def _governor(self, dry: bool) -> None:
         host = self.ctx.host
@@ -375,11 +521,20 @@ class BasePhase(Phase):
             raise PhaseError("verify", f"{defaults.ENGINE_USER} lacks its groups")
         if not self.volume_ok(self.volume, "verify"):
             raise PhaseError("verify", "the root volume does not fill its volume group")
+        host = self.ctx.host
+        for path, text in {**self.rendered(), **self.upgrade_files()}.items():
+            if not files.same(host, path, text, FILE_MODE):
+                raise PhaseError("verify", f"{path} differs from its render")
 
     def final_data(self) -> dict[str, Any]:
         versions = self.apt.versions(PACKAGES)
         return {
             "reboot_required": self.apt.reboot_required(),
+            "restart_due": self.restart_due,
+            "restart_due_s": self.restart_due_s,
+            "written": list(self.written),
+            "to_write": list(self.to_write),
+            "automatic_upgrades": self.upgrades,
             "packages": dict(self.record),
             "named": {p: versions[p][0] for p in PACKAGES if p in versions},
             "root_volume": self.volume,

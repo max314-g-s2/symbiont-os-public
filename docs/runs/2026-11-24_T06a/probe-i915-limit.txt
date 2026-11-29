@@ -1,0 +1,13 @@
+{
+ "conf_sha256": "6a0b12c18f3df9cc3996c376c547daf032269976e037c0397175a6b272881c03",
+ "device_copy": {
+  "0000:00:02.0": "0",
+  "1": "0",
+  "128": "0"
+ },
+ "kernel": "7.0.0-44-generic",
+ "notice_lines": 1,
+ "request_timeout_ms": "0",
+ "taint_user_bit_64": true,
+ "tainted": "64"
+}

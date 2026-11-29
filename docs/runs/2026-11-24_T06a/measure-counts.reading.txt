@@ -1,0 +1,11 @@
+measure/counts, attempt 1: the session's read-only reading after the stop, run before it was named
+to Max; the thread took it into the record (A5, point 3). Two commands over the LAN path:
+  sudo -n python3 -I /opt/symbiont/tree/scripts/dev_install.py box measure progress --run measure-counts-1 --kind counts
+  sudo -n cat /sys/fs/cgroup/system.slice/symbiont-t06a-measure-counts-1.service/cpu.stat | head -1
+The first command's JSON is shown as the session printed three of its fields (unit, counters,
+latest); the second line is the first line of the unit's cgroup's cpu.stat.
+
+{'ActiveState': 'active', 'ExecMainStatus': '0', 'SubState': 'running'}
+{'symbiont-t06a-measure-counts-1.service': {'cpu_ticks': 57, 'gpu_engine': 2, 'read_bytes': 2027520}}
+{'model': 'deep', 'of': 78, 'text': 5}
+usage_usec 64907227

@@ -1,0 +1,136 @@
+{
+ "counts": {
+  "request": {
+   "line": "trial/log-deep-moe",
+   "prompt": null,
+   "read": 96936,
+   "read_from": "the response's timings",
+   "reused": 0
+  }
+ },
+ "exit": 0,
+ "fence": {
+  "lines": 0,
+  "own": 0,
+  "own_lines": [],
+  "since": "2026-11-26 09:56:33 UTC",
+  "until": "2026-11-27 00:02:46 UTC"
+ },
+ "growth": {
+  "from": "the instance's first sample in the run (after its load) to its last",
+  "growth": {
+   "RssAnon": 66287976448,
+   "drm_resident": 0
+  },
+  "n_times_checkpoint_ram": 160591488,
+  "part0": {
+   "RssAnon": 126562304,
+   "drm_resident": 0,
+   "prompt_tokens": 16482
+  },
+  "prompt_tokens": [
+   96936
+  ]
+ },
+ "instance": "vault",
+ "kernel": "7.0.0-44-generic",
+ "kind": "log",
+ "margin": {
+  "file_part": 5775151104,
+  "host_lowest": {
+   "MemAvailable": 20830748672,
+   "SwapFree": 16384
+  },
+  "instance_swap_most": 5588574208,
+  "lowest_beyond_file_part_and_swap": 10764537856,
+  "margin": 11633570656
+ },
+ "model": "deep-moe",
+ "pass": true,
+ "result": {
+  "answer": "(1) Intel archived IPEX\u2011LLM on **2026\u201101\u201128**.  \n(2) **63\u202fminutes** elapsed between the creation of the part\u202f1 docs pull request and Max\u2019s merge.",
+  "characters": 348836,
+  "engine_timings": {
+   "cache_n": 0,
+   "predicted_n": 266,
+   "prompt_n": 96936
+  },
+  "line": "trial/log-deep-moe",
+  "model": "deep-moe",
+  "seconds": 50760.078,
+  "seconds_to_first_byte": 75.322,
+  "seconds_to_first_token": 50703.706,
+  "status": 200,
+  "stream": true
+ },
+ "samples": {
+  "engine_swap_most": {
+   "chat:524682": 56881152,
+   "chat:524764": 0,
+   "chat:747235": 5588574208,
+   "embed:524688": 844611584,
+   "rerank:524698": 2034769920
+  },
+  "engine_swap_seen": {
+   "chat:524682": 55209984,
+   "chat:747235": 22966272,
+   "embed:524688": 844595200,
+   "rerank:524698": 2034753536
+  },
+  "host_at_end": {
+   "MemAvailable": 21102723072,
+   "SwapFree": 4298870784,
+   "engine_swap": {
+    "chat:524682": 55209984,
+    "chat:747235": 22966272,
+    "embed:524688": 844595200,
+    "rerank:524698": 2034753536
+   },
+   "swap_in_use": 4291059712
+  },
+  "host_at_start": {
+   "MemAvailable": 57598058496,
+   "SwapFree": 8568086528,
+   "engine_swap": {
+    "chat:524682": 0,
+    "chat:524764": 0,
+    "embed:524688": 0,
+    "rerank:524698": 0
+   },
+   "swap_in_use": 21843968
+  },
+  "host_lowest": {
+   "MemAvailable": 20830748672,
+   "SwapFree": 16384
+  },
+  "instance_swap_most": 5588574208,
+  "lowest_beyond_file_part_and_swap": 10764537856,
+  "vm": {
+   "studio": {
+    "MemTotal": 4105355264,
+    "highest_need": 2230693888,
+    "lowest_SwapFree": 0,
+    "samples": 8096
+   },
+   "vault": {
+    "MemTotal": 4105359360,
+    "highest_need": 2227412992,
+    "lowest_SwapFree": 0,
+    "samples": 8096
+   }
+  },
+  "vm_need_that_set_vm_ram_gb": 3709300736
+ },
+ "since": "2026-11-26 09:56:33 UTC",
+ "timings": [
+  {
+   "eval_ms": 323466.12,
+   "eval_per_second": 0.822,
+   "eval_tokens": 266,
+   "prompt_ms": 50361179.76,
+   "prompt_per_second": 1.925,
+   "prompt_tokens": 96936
+  }
+ ],
+ "why": "date True, minutes True"
+}

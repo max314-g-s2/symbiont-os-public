@@ -1,0 +1,516 @@
+{
+ "answer": "2026-01-28",
+ "batches": [
+  {
+   "line_s": 9.108,
+   "middle_depth": 1024.0,
+   "n_tokens": 2048,
+   "ratio": 0.892,
+   "scaled": false,
+   "seconds": 8.12,
+   "size": 2048,
+   "time": "2026-11-25T07:36:16.378+00:00"
+  },
+  {
+   "line_s": 12.861,
+   "middle_depth": 3072.0,
+   "n_tokens": 4096,
+   "ratio": 1.064,
+   "scaled": false,
+   "seconds": 13.69,
+   "size": 2048,
+   "time": "2026-11-25T07:36:30.067+00:00"
+  },
+  {
+   "line_s": 16.615,
+   "middle_depth": 5120.0,
+   "n_tokens": 6144,
+   "ratio": 1.029,
+   "scaled": false,
+   "seconds": 17.1,
+   "size": 2048,
+   "time": "2026-11-25T07:36:47.170+00:00"
+  },
+  {
+   "line_s": 20.369,
+   "middle_depth": 7168.0,
+   "n_tokens": 8192,
+   "ratio": 1.013,
+   "scaled": false,
+   "seconds": 20.63,
+   "size": 2048,
+   "time": "2026-11-25T07:37:07.792+00:00"
+  },
+  {
+   "line_s": 24.122,
+   "middle_depth": 9216.0,
+   "n_tokens": 10240,
+   "ratio": 1.007,
+   "scaled": false,
+   "seconds": 24.29,
+   "size": 2048,
+   "time": "2026-11-25T07:37:32.085+00:00"
+  },
+  {
+   "line_s": 27.876,
+   "middle_depth": 11264.0,
+   "n_tokens": 12288,
+   "ratio": 0.997,
+   "scaled": false,
+   "seconds": 27.79,
+   "size": 2048,
+   "time": "2026-11-25T07:37:59.878+00:00"
+  },
+  {
+   "line_s": 31.629,
+   "middle_depth": 13312.0,
+   "n_tokens": 14336,
+   "ratio": 0.993,
+   "scaled": false,
+   "seconds": 31.4,
+   "size": 2048,
+   "time": "2026-11-25T07:38:31.276+00:00"
+  },
+  {
+   "line_s": 26.878,
+   "middle_depth": 15123.5,
+   "n_tokens": 15911,
+   "ratio": 1.303,
+   "scaled": true,
+   "seconds": 35.02,
+   "size": 1575,
+   "time": "2026-11-25T07:39:06.296+00:00"
+  },
+  {
+   "line_s": 9.215,
+   "middle_depth": 16167.0,
+   "n_tokens": 16423,
+   "ratio": 0.732,
+   "scaled": true,
+   "seconds": 6.75,
+   "size": 512,
+   "time": "2026-11-25T07:39:13.043+00:00"
+  }
+ ],
+ "exit": 0,
+ "fence": {
+  "lines": 0,
+  "own": 0,
+  "own_lines": [],
+  "since": "2026-11-25 07:36:08 UTC",
+  "until": "2026-11-25 07:39:19 UTC"
+ },
+ "first_tokens": {
+  "asked": 16384,
+  "characters": 57073,
+  "of": 106453
+ },
+ "fit": {
+  "misfit_max_s": 1.037,
+  "misfit_rms_s": 0.538,
+  "seconds_at_0": 7.2777,
+  "seconds_per_token_of_depth": 0.0018350655691964292,
+  "size": 2048,
+  "stretches": 7
+ },
+ "kernel": "7.0.0-44-generic",
+ "line": {
+  "of": "ckpt/fast (part 0)",
+  "seconds_at_0": 7.2311,
+  "seconds_per_token_of_depth": 0.001832799
+ },
+ "load": null,
+ "model": "fast",
+ "pass": true,
+ "samples": {
+  "gpu_range": {
+   "card1/gt/gt0/rps_act_freq_mhz": [
+    2200,
+    2200
+   ],
+   "card1/gt/gt0/rps_cur_freq_mhz": [
+    2200,
+    2200
+   ],
+   "card1/gt/gt0/rps_min_freq_mhz": [
+    800,
+    800
+   ],
+   "card1/gt/gt0/throttle_reason_status": [
+    0,
+    0
+   ],
+   "card1/gt/gt1/rps_act_freq_mhz": [
+    1300,
+    1300
+   ],
+   "card1/gt/gt1/rps_cur_freq_mhz": [
+    1300,
+    1300
+   ],
+   "card1/gt/gt1/rps_min_freq_mhz": [
+    100,
+    100
+   ],
+   "card1/gt/gt1/throttle_reason_status": [
+    0,
+    0
+   ],
+   "card1/gt_act_freq_mhz": [
+    1300,
+    2200
+   ],
+   "card1/gt_cur_freq_mhz": [
+    2200,
+    2200
+   ]
+  },
+  "interval_s": 15.0,
+  "per_interval": [
+   {
+    "at_s": 15.0,
+    "cpu_s_per_s": 0.19,
+    "gpu_mhz": {
+     "card1/gt/gt0/rps_act_freq_mhz": 2200,
+     "card1/gt/gt0/rps_cur_freq_mhz": 2200,
+     "card1/gt/gt0/rps_min_freq_mhz": 800,
+     "card1/gt/gt0/throttle_reason_status": 0,
+     "card1/gt/gt1/rps_act_freq_mhz": 1300,
+     "card1/gt/gt1/rps_cur_freq_mhz": 1300,
+     "card1/gt/gt1/rps_min_freq_mhz": 100,
+     "card1/gt/gt1/throttle_reason_status": 0,
+     "card1/gt_act_freq_mhz": 2200,
+     "card1/gt_cur_freq_mhz": 2200
+    },
+    "threads_working": 2
+   },
+   {
+    "at_s": 30.0,
+    "cpu_s_per_s": 0.22,
+    "gpu_mhz": {
+     "card1/gt/gt0/rps_act_freq_mhz": 2200,
+     "card1/gt/gt0/rps_cur_freq_mhz": 2200,
+     "card1/gt/gt0/rps_min_freq_mhz": 800,
+     "card1/gt/gt0/throttle_reason_status": 0,
+     "card1/gt/gt1/rps_act_freq_mhz": 1300,
+     "card1/gt/gt1/rps_cur_freq_mhz": 1300,
+     "card1/gt/gt1/rps_min_freq_mhz": 100,
+     "card1/gt/gt1/throttle_reason_status": 0,
+     "card1/gt_act_freq_mhz": 2200,
+     "card1/gt_cur_freq_mhz": 2200
+    },
+    "threads_working": 1
+   },
+   {
+    "at_s": 45.0,
+    "cpu_s_per_s": 0.2,
+    "gpu_mhz": {
+     "card1/gt/gt0/rps_act_freq_mhz": 2200,
+     "card1/gt/gt0/rps_cur_freq_mhz": 2200,
+     "card1/gt/gt0/rps_min_freq_mhz": 800,
+     "card1/gt/gt0/throttle_reason_status": 0,
+     "card1/gt/gt1/rps_act_freq_mhz": 1300,
+     "card1/gt/gt1/rps_cur_freq_mhz": 1300,
+     "card1/gt/gt1/rps_min_freq_mhz": 100,
+     "card1/gt/gt1/throttle_reason_status": 0,
+     "card1/gt_act_freq_mhz": 2200,
+     "card1/gt_cur_freq_mhz": 2200
+    },
+    "threads_working": 1
+   },
+   {
+    "at_s": 60.0,
+    "cpu_s_per_s": 0.23,
+    "gpu_mhz": {
+     "card1/gt/gt0/rps_act_freq_mhz": 2200,
+     "card1/gt/gt0/rps_cur_freq_mhz": 2200,
+     "card1/gt/gt0/rps_min_freq_mhz": 800,
+     "card1/gt/gt0/throttle_reason_status": 0,
+     "card1/gt/gt1/rps_act_freq_mhz": 1300,
+     "card1/gt/gt1/rps_cur_freq_mhz": 1300,
+     "card1/gt/gt1/rps_min_freq_mhz": 100,
+     "card1/gt/gt1/throttle_reason_status": 0,
+     "card1/gt_act_freq_mhz": 2200,
+     "card1/gt_cur_freq_mhz": 2200
+    },
+    "threads_working": 1
+   },
+   {
+    "at_s": 75.0,
+    "cpu_s_per_s": 0.17,
+    "gpu_mhz": {
+     "card1/gt/gt0/rps_act_freq_mhz": 2200,
+     "card1/gt/gt0/rps_cur_freq_mhz": 2200,
+     "card1/gt/gt0/rps_min_freq_mhz": 800,
+     "card1/gt/gt0/throttle_reason_status": 0,
+     "card1/gt/gt1/rps_act_freq_mhz": 1300,
+     "card1/gt/gt1/rps_cur_freq_mhz": 1300,
+     "card1/gt/gt1/rps_min_freq_mhz": 100,
+     "card1/gt/gt1/throttle_reason_status": 0,
+     "card1/gt_act_freq_mhz": 2200,
+     "card1/gt_cur_freq_mhz": 2200
+    },
+    "threads_working": 1
+   },
+   {
+    "at_s": 90.0,
+    "cpu_s_per_s": 0.24,
+    "gpu_mhz": {
+     "card1/gt/gt0/rps_act_freq_mhz": 2200,
+     "card1/gt/gt0/rps_cur_freq_mhz": 2200,
+     "card1/gt/gt0/rps_min_freq_mhz": 800,
+     "card1/gt/gt0/throttle_reason_status": 0,
+     "card1/gt/gt1/rps_act_freq_mhz": 1300,
+     "card1/gt/gt1/rps_cur_freq_mhz": 1300,
+     "card1/gt/gt1/rps_min_freq_mhz": 100,
+     "card1/gt/gt1/throttle_reason_status": 0,
+     "card1/gt_act_freq_mhz": 2200,
+     "card1/gt_cur_freq_mhz": 2200
+    },
+    "threads_working": 1
+   },
+   {
+    "at_s": 105.0,
+    "cpu_s_per_s": 0.24,
+    "gpu_mhz": {
+     "card1/gt/gt0/rps_act_freq_mhz": 2200,
+     "card1/gt/gt0/rps_cur_freq_mhz": 2200,
+     "card1/gt/gt0/rps_min_freq_mhz": 800,
+     "card1/gt/gt0/throttle_reason_status": 0,
+     "card1/gt/gt1/rps_act_freq_mhz": 1300,
+     "card1/gt/gt1/rps_cur_freq_mhz": 1300,
+     "card1/gt/gt1/rps_min_freq_mhz": 100,
+     "card1/gt/gt1/throttle_reason_status": 0,
+     "card1/gt_act_freq_mhz": 2200,
+     "card1/gt_cur_freq_mhz": 2200
+    },
+    "threads_working": 1
+   },
+   {
+    "at_s": 120.0,
+    "cpu_s_per_s": 0.22,
+    "gpu_mhz": {
+     "card1/gt/gt0/rps_act_freq_mhz": 2200,
+     "card1/gt/gt0/rps_cur_freq_mhz": 2200,
+     "card1/gt/gt0/rps_min_freq_mhz": 800,
+     "card1/gt/gt0/throttle_reason_status": 0,
+     "card1/gt/gt1/rps_act_freq_mhz": 1300,
+     "card1/gt/gt1/rps_cur_freq_mhz": 1300,
+     "card1/gt/gt1/rps_min_freq_mhz": 100,
+     "card1/gt/gt1/throttle_reason_status": 0,
+     "card1/gt_act_freq_mhz": 2200,
+     "card1/gt_cur_freq_mhz": 2200
+    },
+    "threads_working": 1
+   },
+   {
+    "at_s": 135.0,
+    "cpu_s_per_s": 0.23,
+    "gpu_mhz": {
+     "card1/gt/gt0/rps_act_freq_mhz": 2200,
+     "card1/gt/gt0/rps_cur_freq_mhz": 2200,
+     "card1/gt/gt0/rps_min_freq_mhz": 800,
+     "card1/gt/gt0/throttle_reason_status": 0,
+     "card1/gt/gt1/rps_act_freq_mhz": 1300,
+     "card1/gt/gt1/rps_cur_freq_mhz": 1300,
+     "card1/gt/gt1/rps_min_freq_mhz": 100,
+     "card1/gt/gt1/throttle_reason_status": 0,
+     "card1/gt_act_freq_mhz": 2200,
+     "card1/gt_cur_freq_mhz": 2200
+    },
+    "threads_working": 1
+   },
+   {
+    "at_s": 150.0,
+    "cpu_s_per_s": 0.14,
+    "gpu_mhz": {
+     "card1/gt/gt0/rps_act_freq_mhz": 2200,
+     "card1/gt/gt0/rps_cur_freq_mhz": 2200,
+     "card1/gt/gt0/rps_min_freq_mhz": 800,
+     "card1/gt/gt0/throttle_reason_status": 0,
+     "card1/gt/gt1/rps_act_freq_mhz": 1300,
+     "card1/gt/gt1/rps_cur_freq_mhz": 1300,
+     "card1/gt/gt1/rps_min_freq_mhz": 100,
+     "card1/gt/gt1/throttle_reason_status": 0,
+     "card1/gt_act_freq_mhz": 2200,
+     "card1/gt_cur_freq_mhz": 2200
+    },
+    "threads_working": 1
+   },
+   {
+    "at_s": 165.0,
+    "cpu_s_per_s": 0.23,
+    "gpu_mhz": {
+     "card1/gt/gt0/rps_act_freq_mhz": 2200,
+     "card1/gt/gt0/rps_cur_freq_mhz": 2200,
+     "card1/gt/gt0/rps_min_freq_mhz": 800,
+     "card1/gt/gt0/throttle_reason_status": 0,
+     "card1/gt/gt1/rps_act_freq_mhz": 1300,
+     "card1/gt/gt1/rps_cur_freq_mhz": 1300,
+     "card1/gt/gt1/rps_min_freq_mhz": 100,
+     "card1/gt/gt1/throttle_reason_status": 0,
+     "card1/gt_act_freq_mhz": 2200,
+     "card1/gt_cur_freq_mhz": 2200
+    },
+    "threads_working": 1
+   },
+   {
+    "at_s": 180.0,
+    "cpu_s_per_s": 0.3,
+    "gpu_mhz": {
+     "card1/gt/gt0/rps_act_freq_mhz": 2200,
+     "card1/gt/gt0/rps_cur_freq_mhz": 2200,
+     "card1/gt/gt0/rps_min_freq_mhz": 800,
+     "card1/gt/gt0/throttle_reason_status": 0,
+     "card1/gt/gt1/rps_act_freq_mhz": 1300,
+     "card1/gt/gt1/rps_cur_freq_mhz": 1300,
+     "card1/gt/gt1/rps_min_freq_mhz": 100,
+     "card1/gt/gt1/throttle_reason_status": 0,
+     "card1/gt_act_freq_mhz": 2200,
+     "card1/gt_cur_freq_mhz": 2200
+    },
+    "threads_working": 1
+   },
+   {
+    "at_s": 191.4,
+    "cpu_s_per_s": 0.27,
+    "gpu_mhz": {
+     "card1/gt/gt0/rps_act_freq_mhz": 2200,
+     "card1/gt/gt0/rps_cur_freq_mhz": 2200,
+     "card1/gt/gt0/rps_min_freq_mhz": 800,
+     "card1/gt/gt0/throttle_reason_status": 0,
+     "card1/gt/gt1/rps_act_freq_mhz": 1300,
+     "card1/gt/gt1/rps_cur_freq_mhz": 1300,
+     "card1/gt/gt1/rps_min_freq_mhz": 100,
+     "card1/gt/gt1/throttle_reason_status": 0,
+     "card1/gt_act_freq_mhz": 1300,
+     "card1/gt_cur_freq_mhz": 2200
+    },
+    "threads_working": 2
+   }
+  ],
+  "per_thread_cpu_s": [
+   {
+    "cpu_s": 42.06,
+    "thread": "llama-server"
+   },
+   {
+    "cpu_s": 0.02,
+    "thread": "llama-server"
+   }
+  ],
+  "samples": 14,
+  "threads": 25,
+  "threads_that_worked": 2
+ },
+ "seconds": 191.358,
+ "since": "2026-11-25 07:36:08 UTC",
+ "slots": null,
+ "status": 200,
+ "timings": {
+  "cache_n": 0,
+  "predicted_ms": 1558.209,
+  "predicted_n": 11,
+  "predicted_per_second": 6.417624336658304,
+  "predicted_per_token_ms": 155.8209,
+  "prompt_ms": 189764.652,
+  "prompt_n": 16427,
+  "prompt_per_second": 86.56512067379124,
+  "prompt_per_token_ms": 11.55199683447982
+ },
+ "usage": {
+  "completion_tokens": 11,
+  "prompt_tokens": 16427,
+  "prompt_tokens_details": {
+   "cached_tokens": 0
+  },
+  "total_tokens": 16438
+ },
+ "via": "product",
+ "why": "date True",
+ "window": {
+  "batches": [
+   {
+    "n_tokens": 2048,
+    "port": "58395",
+    "progress": 0.12,
+    "t_s": 8.12,
+    "time": "2026-11-25T07:36:16.378+00:00"
+   },
+   {
+    "n_tokens": 4096,
+    "port": "58395",
+    "progress": 0.25,
+    "t_s": 21.81,
+    "time": "2026-11-25T07:36:30.067+00:00"
+   },
+   {
+    "n_tokens": 6144,
+    "port": "58395",
+    "progress": 0.37,
+    "t_s": 38.91,
+    "time": "2026-11-25T07:36:47.170+00:00"
+   },
+   {
+    "n_tokens": 8192,
+    "port": "58395",
+    "progress": 0.5,
+    "t_s": 59.54,
+    "time": "2026-11-25T07:37:07.792+00:00"
+   },
+   {
+    "n_tokens": 10240,
+    "port": "58395",
+    "progress": 0.62,
+    "t_s": 83.83,
+    "time": "2026-11-25T07:37:32.085+00:00"
+   },
+   {
+    "n_tokens": 12288,
+    "port": "58395",
+    "progress": 0.75,
+    "t_s": 111.62,
+    "time": "2026-11-25T07:37:59.878+00:00"
+   },
+   {
+    "n_tokens": 14336,
+    "port": "58395",
+    "progress": 0.87,
+    "t_s": 143.02,
+    "time": "2026-11-25T07:38:31.276+00:00"
+   },
+   {
+    "n_tokens": 15911,
+    "port": "58395",
+    "progress": 0.97,
+    "t_s": 178.04,
+    "time": "2026-11-25T07:39:06.296+00:00"
+   },
+   {
+    "n_tokens": 16423,
+    "port": "58395",
+    "progress": 1.0,
+    "t_s": 184.79,
+    "time": "2026-11-25T07:39:13.043+00:00"
+   }
+  ],
+  "cancels": [],
+  "client_errors": [],
+  "in_flight_at_once": [],
+  "other_lines_by_form": {
+   "N.N.N.N I slot get_availabl: id  N | task -N | selected slot by LRU, n_tokens = N, t_last = N": 1
+  },
+  "tasks": [
+   {
+    "first": "2026-11-25T07:36:08.256+00:00",
+    "first_line": "[58395] 0.39.763.356 I slot launch_slot_: id  0 | task 15 | processing task, is_child = 0",
+    "last": "2026-11-25T07:39:19.590+00:00",
+    "last_line": "[58395] 3.51.096.910 I slot      release: id  0 | task 15 | stop processing: n_tokens = 16437, truncated = 0",
+    "lines": 16,
+    "port": "58395",
+    "slot": 0,
+    "task": 15
+   }
+  ]
+ }
+}

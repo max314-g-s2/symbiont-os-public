@@ -103,6 +103,38 @@ def root_crypt(lsblk_json: str) -> tuple[str, str] | None:
     return None
 
 
+# --- the initramfs images: phase 03's, shared with phase 04 (T06a addendum 1, R18) ------------
+
+
+def initramfs_images(host) -> list[str]:
+    """Every initramfs image in /boot (no link), sorted."""
+    boot = host.path("/boot")
+    return sorted(
+        f"/boot/{p.name}" for p in boot.glob("initrd.img-*") if p.is_file() and not p.is_symlink()
+    )
+
+
+def initramfs_listing(runner, host, image: str, step: str = "verify") -> list[str]:
+    """``lsinitramfs`` of one image: its paths."""
+    result = runner.run(["lsinitramfs", str(host.path(image))], timeout=300)
+    if not result.ok:
+        raise PhaseError(step, f"lsinitramfs {image} exited {result.returncode}")
+    return result.stdout.splitlines()
+
+
+def missing_entries(listed: list[str]) -> list[str]:
+    """The names of IMAGE_ENTRIES that a listing lacks."""
+    return [n for n, rx in IMAGE_ENTRIES.items() if not any(rx.search(p) for p in listed)]
+
+
+def rebuild_initramfs(runner, step: str) -> None:
+    """``update-initramfs -u -k all``; a failure stops ``step`` with its last lines."""
+    result = runner.run(["update-initramfs", "-u", "-k", "all"], timeout=1800)
+    if not result.ok:
+        last = (result.stderr.strip() or result.stdout.strip()).splitlines()[-3:]
+        raise PhaseError(step, "update-initramfs failed: " + " / ".join(last))
+
+
 class EncryptionPhase(Phase):
     id = "03_encryption"
     name = "encryption"
@@ -168,22 +200,13 @@ class EncryptionPhase(Phase):
         }
 
     def images(self) -> list[str]:
-        boot = self.ctx.host.path("/boot")
-        return sorted(
-            f"/boot/{p.name}"
-            for p in boot.glob("initrd.img-*")
-            if p.is_file() and not p.is_symlink()
-        )
+        return initramfs_images(self.ctx.host)
 
     def listing(self, image: str) -> list[str]:
-        result = self.ctx.runner.run(["lsinitramfs", str(self.ctx.host.path(image))], timeout=300)
-        if not result.ok:
-            raise PhaseError("verify", f"lsinitramfs {image} exited {result.returncode}")
-        return result.stdout.splitlines()
+        return initramfs_listing(self.ctx.runner, self.ctx.host, image)
 
     def missing_entries(self, image: str) -> list[str]:
-        listed = self.listing(image)
-        return [n for n, rx in IMAGE_ENTRIES.items() if not any(rx.search(p) for p in listed)]
+        return missing_entries(self.listing(image))
 
     def read_host_keys(self, step: str) -> list[dict[str, str]]:
         keys = []
@@ -266,10 +289,7 @@ class EncryptionPhase(Phase):
             self.host_keys = self.read_host_keys("host-key")
             self._write_unlock_file()
         with self.step("initramfs", pct=75, msg="rebuilding the initramfs of every kernel"):
-            result = self.ctx.runner.run(["update-initramfs", "-u", "-k", "all"], timeout=1800)
-            if not result.ok:
-                last = (result.stderr.strip() or result.stdout.strip()).splitlines()[-3:]
-                raise PhaseError("initramfs", "update-initramfs failed: " + " / ".join(last))
+            rebuild_initramfs(self.ctx.runner, "initramfs")
 
     def _write_unlock_file(self) -> None:
         roles = self.roles()

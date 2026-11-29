@@ -1,0 +1,37 @@
+Unattended-Upgrade::Package-Blacklist:: "linux-";
+Unattended-Upgrade::Package-Blacklist:: "libvirt";
+Unattended-Upgrade::Package-Blacklist:: "nftables$";
+Unattended-Upgrade::Package-Blacklist:: "libvulkan1$";
+Unattended-Upgrade::Package-Blacklist:: "mesa\-vulkan\-drivers$";
+{"ts":"2026-11-29T16:06:41.687Z","phase":"01_base","step":null,"status":"running","pct":null,"msg":"Base system"}
+{"ts":"2026-11-29T16:06:42.373Z","phase":"01_base","step":"needrestart","status":"running","pct":2,"msg":"needrestart lists and restarts nothing (D118)"}
+{"ts":"2026-11-29T16:06:42.374Z","phase":"01_base","step":"needrestart","status":"done","pct":null,"msg":"dry run: /etc/needrestart/conf.d/symbiont.conf in place: True"}
+{"ts":"2026-11-29T16:06:42.374Z","phase":"01_base","step":"needrestart","status":"done","pct":2,"msg":""}
+{"ts":"2026-11-29T16:06:42.374Z","phase":"01_base","step":"dpkg-repair","status":"running","pct":5,"msg":"finishing any interrupted package work (G36)"}
+{"ts":"2026-11-29T16:06:42.383Z","phase":"01_base","step":"dpkg-repair","status":"done","pct":null,"msg":"dry run: dpkg --audit is clean: True"}
+{"ts":"2026-11-29T16:06:42.383Z","phase":"01_base","step":"dpkg-repair","status":"done","pct":5,"msg":""}
+{"ts":"2026-11-29T16:06:42.383Z","phase":"01_base","step":"apt-update","status":"running","pct":10,"msg":"refreshing the package lists"}
+{"ts":"2026-11-29T16:06:42.383Z","phase":"01_base","step":"apt-update","status":"done","pct":10,"msg":""}
+{"ts":"2026-11-29T16:06:42.383Z","phase":"01_base","step":"upgrade","status":"running","pct":20,"msg":"bringing the installed packages up to date"}
+{"ts":"2026-11-29T16:06:43.060Z","phase":"01_base","step":"upgrade","status":"done","pct":20,"msg":""}
+{"ts":"2026-11-29T16:06:43.060Z","phase":"01_base","step":"install","status":"running","pct":40,"msg":"HWE stack, Vulkan, wpasupplicant"}
+{"ts":"2026-11-29T16:06:43.376Z","phase":"01_base","step":"install","status":"done","pct":40,"msg":""}
+{"ts":"2026-11-29T16:06:43.376Z","phase":"01_base","step":"purge-snapd","status":"running","pct":55,"msg":"purging snapd"}
+{"ts":"2026-11-29T16:06:43.695Z","phase":"01_base","step":"purge-snapd","status":"done","pct":55,"msg":""}
+{"ts":"2026-11-29T16:06:43.695Z","phase":"01_base","step":"automatic-upgrades","status":"running","pct":60,"msg":"Ubuntu's upgrades leave this phase's packages alone"}
+{"ts":"2026-11-29T16:06:43.701Z","phase":"01_base","step":"automatic-upgrades","status":"done","pct":null,"msg":"dry run: to write: nothing; entries linux-, libvirt, nftables$, libvulkan1$, mesa\\-vulkan\\-drivers$"}
+{"ts":"2026-11-29T16:06:43.701Z","phase":"01_base","step":"automatic-upgrades","status":"done","pct":60,"msg":""}
+{"ts":"2026-11-29T16:06:43.701Z","phase":"01_base","step":"sysctl","status":"running","pct":65,"msg":"IPv4 forwarding and gateway hardening"}
+{"ts":"2026-11-29T16:06:43.701Z","phase":"01_base","step":"sysctl","status":"done","pct":65,"msg":""}
+{"ts":"2026-11-29T16:06:43.701Z","phase":"01_base","step":"governor","status":"running","pct":72,"msg":"CPU governor performance"}
+{"ts":"2026-11-29T16:06:43.702Z","phase":"01_base","step":"governor","status":"done","pct":72,"msg":""}
+{"ts":"2026-11-29T16:06:43.702Z","phase":"01_base","step":"accounts","status":"running","pct":80,"msg":"the engine's account symbiont-llm"}
+{"ts":"2026-11-29T16:06:43.705Z","phase":"01_base","step":"accounts","status":"done","pct":null,"msg":"dry run: symbiont-llm exists: True"}
+{"ts":"2026-11-29T16:06:43.705Z","phase":"01_base","step":"accounts","status":"done","pct":80,"msg":""}
+{"ts":"2026-11-29T16:06:43.705Z","phase":"01_base","step":"root-volume","status":"running","pct":90,"msg":"the root volume into all free space (D29)"}
+{"ts":"2026-11-29T16:06:43.785Z","phase":"01_base","step":"root-volume","status":"done","pct":null,"msg":"dry run: 0 bytes free in ubuntu-vg"}
+{"ts":"2026-11-29T16:06:43.785Z","phase":"01_base","step":"root-volume","status":"done","pct":90,"msg":""}
+{"ts":"2026-11-29T16:06:43.785Z","phase":"01_base","step":"restart-due","status":"running","pct":95,"msg":"what needs a restart, by needrestart's list"}
+{"ts":"2026-11-29T16:06:43.785Z","phase":"01_base","step":"restart-due","status":"done","pct":null,"msg":"dry run: needrestart -b is read by the run"}
+{"ts":"2026-11-29T16:06:43.785Z","phase":"01_base","step":"restart-due","status":"done","pct":95,"msg":""}
+{"ts":"2026-11-29T16:06:43.791Z","phase":"01_base","step":null,"status":"done","pct":100,"msg":"","data":{"reboot_required":false,"restart_due":"not read: dry run","restart_due_s":null,"written":[],"to_write":[],"automatic_upgrades":{"blacklist":["linux-","libvirt","nftables$","libvulkan1$","mesa\\-vulkan\\-drivers$"],"to_write":[]},"packages":{"installed":[],"upgraded":[["libsqlite3-0","3.45.1-1ubuntu2.9","3.45.1-1ubuntu2.11"]],"removed":[],"held":[]},"named":{"linux-generic-hwe-24.04":"7.0.0-44.44~24.04.1","mesa-vulkan-drivers":"25.2.8-0ubuntu0.24.04.5","libvulkan1":"1.3.275.0-1build1","vulkan-tools":"1.3.275.0+dfsg1-1","wpasupplicant":"2:2.10-21ubuntu0.4"},"root_volume":{"device":"/dev/mapper/ubuntu--vg-ubuntu--lv","fstype":"ext4","vg":"ubuntu-vg","lv":"ubuntu-lv","lv_path":"/dev/ubuntu-vg/ubuntu-lv","lv_size":996906369024,"vg_size":996906369024,"vg_free":0,"extent":4194304}}}

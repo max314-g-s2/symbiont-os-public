@@ -1,0 +1,101 @@
+{
+ "exit": 0,
+ "fence": {
+  "lines": 0,
+  "own": 0,
+  "own_lines": [],
+  "since": "2026-11-25 07:40:24 UTC",
+  "until": "2026-11-25 08:06:57 UTC"
+ },
+ "instance": "vault",
+ "kernel": "7.0.0-44-generic",
+ "kind": "silence",
+ "model": "fast",
+ "pass": true,
+ "result": {
+  "answer": "(1) `0e8d:7961`\n(2) `symbiont-pin`",
+  "characters": 137169,
+  "error": null,
+  "model": "fast",
+  "seconds": 1577.029,
+  "seconds_to_first_byte": 1577.029,
+  "status": 200,
+  "stream": false,
+  "usage": {
+   "completion_tokens": 1244,
+   "prompt_tokens": 49489,
+   "prompt_tokens_details": {
+    "cached_tokens": 105
+   },
+   "total_tokens": 50733
+  }
+ },
+ "samples": {
+  "engine_swap_most": {
+   "chat:1786": 53424128,
+   "chat:3589": 0,
+   "embed:1641": 2045603840,
+   "rerank:1642": 2529492992
+  },
+  "engine_swap_seen": {
+   "chat:1786": 53317632,
+   "embed:1641": 2045603840,
+   "rerank:1642": 2529492992
+  },
+  "host_at_end": {
+   "MemAvailable": 62048067584,
+   "SwapFree": 3945283584,
+   "engine_swap": {
+    "chat:1786": 53317632,
+    "chat:3589": 0,
+    "embed:1641": 2045603840,
+    "rerank:1642": 2529492992
+   },
+   "swap_in_use": 4644646912
+  },
+  "host_at_start": {
+   "MemAvailable": 62178664448,
+   "SwapFree": 3944992768,
+   "engine_swap": {
+    "chat:1786": 53424128,
+    "chat:3589": 0,
+    "embed:1641": 2045603840,
+    "rerank:1642": 2529492992
+   },
+   "swap_in_use": 4644937728
+  },
+  "host_lowest": {
+   "MemAvailable": 61898735616,
+   "SwapFree": 3944992768
+  },
+  "instance_swap_most": 0,
+  "lowest_beyond_file_part_and_swap": 57254072320,
+  "vm": {
+   "studio": {
+    "MemTotal": 4105355264,
+    "highest_need": 2188017664,
+    "lowest_SwapFree": 0,
+    "samples": 289
+   },
+   "vault": {
+    "MemTotal": 4105359360,
+    "highest_need": 2078154752,
+    "lowest_SwapFree": 0,
+    "samples": 289
+   }
+  },
+  "vm_need_that_set_vm_ram_gb": 3709300736
+ },
+ "since": "2026-11-25 07:40:24 UTC",
+ "timings": [
+  {
+   "eval_ms": 263777.49,
+   "eval_per_second": 4.716,
+   "eval_tokens": 1244,
+   "prompt_ms": 1313182.24,
+   "prompt_per_second": 37.606,
+   "prompt_tokens": 49384
+  }
+ ],
+ "why": "usb id True, tag True; first byte after 1577.029 s (above 600)"
+}

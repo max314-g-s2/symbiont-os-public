@@ -1,0 +1,121 @@
+{
+ "counts": {
+  "request": {
+   "line": "trial/log-deep-moe",
+   "prompt": null,
+   "read": null,
+   "reused": null
+  }
+ },
+ "exit": 3,
+ "fence": {
+  "lines": 0,
+  "own": 0,
+  "own_lines": [],
+  "since": "2026-11-26 06:56:33 UTC",
+  "until": "2026-11-26 06:57:03 UTC"
+ },
+ "growth": {
+  "from": "the instance's first sample in the run (after its load) to its last",
+  "growth": {
+   "RssAnon": 0,
+   "drm_resident": 0
+  },
+  "n_times_checkpoint_ram": 160591488,
+  "part0": {
+   "RssAnon": 126562304,
+   "drm_resident": 0,
+   "prompt_tokens": 16482
+  },
+  "prompt_tokens": []
+ },
+ "instance": "vault",
+ "kernel": "7.0.0-44-generic",
+ "kind": "log",
+ "margin": {
+  "file_part": 5775151104,
+  "host_lowest": {
+   "MemAvailable": 18511822848,
+   "SwapFree": 8337195008
+  },
+  "instance_swap_most": 148160512,
+  "lowest_beyond_file_part_and_swap": 12483936256,
+  "margin": 11633570656
+ },
+ "model": "deep-moe",
+ "pass": false,
+ "result": {
+  "characters": 348836,
+  "line": "trial/log-deep-moe",
+  "model": "deep-moe",
+  "refusal": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+  "seconds": 13.406,
+  "seconds_to_first_byte": 13.406,
+  "status": 502,
+  "stream": true
+ },
+ "samples": {
+  "engine_swap_most": {
+   "chat:1786": 77426688,
+   "chat:444970": 148160512,
+   "chat:524204": 0,
+   "chat:524230": 0,
+   "chat:524682": 0,
+   "chat:524764": 0,
+   "embed:524031": 0,
+   "embed:524688": 0,
+   "rerank:524025": 0,
+   "rerank:524698": 0
+  },
+  "engine_swap_seen": {
+   "chat:1786": 77426688,
+   "chat:444970": 148160512
+  },
+  "host_at_end": {
+   "MemAvailable": 61821468672,
+   "SwapFree": 8567152640,
+   "engine_swap": {
+    "chat:524682": 0,
+    "chat:524764": 0,
+    "embed:524688": 0,
+    "rerank:524698": 0
+   },
+   "swap_in_use": 22777856
+  },
+  "host_at_start": {
+   "MemAvailable": 18511822848,
+   "SwapFree": 8337195008,
+   "engine_swap": {
+    "chat:1786": 77426688,
+    "chat:444970": 148160512,
+    "embed:524031": 0,
+    "rerank:524025": 0
+   },
+   "swap_in_use": 252735488
+  },
+  "host_lowest": {
+   "MemAvailable": 18511822848,
+   "SwapFree": 8337195008
+  },
+  "instance_swap_most": 148160512,
+  "lowest_beyond_file_part_and_swap": 12483936256,
+  "vm": {
+   "studio": {
+    "MemTotal": 4105355264,
+    "highest_need": 2180718592,
+    "lowest_SwapFree": 0,
+    "samples": 5
+   },
+   "vault": {
+    "MemTotal": 4105359360,
+    "highest_need": 2173509632,
+    "lowest_SwapFree": 0,
+    "samples": 5
+   }
+  },
+  "vm_need_that_set_vm_ram_gb": 3709300736
+ },
+ "since": "2026-11-26 06:56:33 UTC",
+ "timings": [],
+ "why": "date False, minutes False"
+}

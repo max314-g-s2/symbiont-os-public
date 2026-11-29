@@ -6,7 +6,11 @@ handoff). Applying runs non-interactively and keeps modified configuration files
 
 - ``DEBIAN_FRONTEND=noninteractive``: no debconf prompt on the detached run (G37).
 - ``NEEDRESTART_MODE=l``: needrestart lists what would need a restart and restarts nothing in the
-  middle of an install; the phase reports whether a reboot is pending instead.
+  middle of an install; the phase reports whether a reboot is pending instead. needrestart reads
+  the environment before its configuration (``/usr/sbin/needrestart`` lines 278 and 279 at
+  3.6-7ubuntu4.6). Phase 01's file ``defaults.NEEDRESTART_CONF`` sets the same mode for every
+  other apt run, Ubuntu's automatic upgrades among them (D118): without it the hook's ``-m u``
+  gives Ubuntu's mode, which restarts on its own (lines 262 to 275).
 - ``--force-confdef --force-confold``: a configuration file that a phase rendered stays.
 
 Ubuntu's own apt services (``apt-daily``, ``apt-daily-upgrade`` with unattended-upgrades) may hold

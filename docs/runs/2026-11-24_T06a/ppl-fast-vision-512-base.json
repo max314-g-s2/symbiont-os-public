@@ -1,0 +1,16 @@
+{
+ "base_file": {
+  "chunks": 16,
+  "free": 772258541568,
+  "needs": 2147483648,
+  "size": 2139160468
+ },
+ "cache": "f16",
+ "chunk": 512,
+ "compare": false,
+ "exit": 0,
+ "flash_attn": "on",
+ "group": {},
+ "lines": [],
+ "model": "fast-vision"
+}

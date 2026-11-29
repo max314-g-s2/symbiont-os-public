@@ -45,8 +45,9 @@ the lock.
 ### 00 preflight
 Detects the hardware and checks the prerequisites, then writes `hardware.json`:
 
-- OS Ubuntu 24.04.x, root, UEFI x86_64, VT-x, RAM (at least 89 GiB, D54), disk, NICs, GPU, LUKS
-  on root, TPM, internet.
+- OS Ubuntu 24.04.x, root, UEFI x86_64, VT-x, RAM (at least `MIN_RAM_BYTES`, the memory sum's floor
+  for the default lineup, D112 and D120; D54's 89 GiB before T06a), disk, NICs, GPU, LUKS on root, TPM,
+  internet.
 - The `nics` check names every wired port that is administratively down (the `flags` attribute,
   `admin_up` in `hardware.json`) as a warning inside a passing check: phase 02 configures both
   ports, and until then the box cannot be found over a cable in such a port (D31, C7).
@@ -59,6 +60,11 @@ Detects the hardware and checks the prerequisites, then writes `hardware.json`:
 In this order, every package operation after a simulation that may remove only what the phase
 names (`apt.py`):
 
+0. Before its first apt call, `/etc/needrestart/conf.d/symbiont.conf` (`NEEDRESTART_CONF`) with
+   `$nrconf{restart} = 'l';`: needrestart lists what needs a restart and restarts nothing on its
+   own, at the installer's runs as at Ubuntu's automatic upgrades (D118). Without it apt's hook
+   (`-m u`) gives needrestart's Ubuntu mode, which restarts every service on old libraries at once
+   (G40). The installer's own runs also carry `NEEDRESTART_MODE=l`.
 1. `dpkg --configure -a` (G36), `apt-get update`; dpkg and apt wait up to
    `APT_LOCK_TIMEOUT_S` for a lock held by Ubuntu's own apt services.
 2. `apt-get upgrade --with-new-pkgs`: the installed packages up to date, new dependencies
@@ -67,16 +73,36 @@ names (`apt.py`):
    loader and tools (D42) and `wpasupplicant` (D40).
 4. snapd purged; `ubuntu-server-minimal`, a metapackage that depends on it, is the only other
    removal allowed; a pin keeps snapd away.
-5. `/etc/sysctl.d/60-symbiont.conf`: IPv4 forwarding (the gateway role), no ICMP redirects,
+5. Ubuntu's automatic upgrades as the reference build had them (D119): they stay on and leave
+   alone what this phase upgrades under its checks. `/etc/apt/apt.conf.d/52symbiont-unattended-upgrades`
+   (`UNATTENDED_CONF`, no dot in the name, so apt reads it) holds the blacklist `linux-` (the
+   kernel's packages and linux-firmware), `libvirt`, `nftables$` and the GPU's user space: every
+   installed binary package of the source package `mesa` and `libvulkan1`, each as its escaped name
+   with `$`, read from dpkg at the run. The entries are Python regular expressions matched from the
+   start of a package's name. A drop-in `symbiont.conf` for `apt-daily.timer` and for
+   `apt-daily-upgrade.timer` sets `Persistent=false`, so a run missed while the box was off is not
+   made up at the next boot; then one `systemctl daemon-reload`. With `linux-` in the list Ubuntu no
+   longer removes unused kernels either (unattended-upgrade keeps a blacklisted auto-removable
+   package); nothing removes them, and they gather in `/boot` (row `t06a_boot_kernels`).
+6. `/etc/sysctl.d/60-symbiont.conf`: IPv4 forwarding (the gateway role), no ICMP redirects,
    strict reverse-path filtering. IPv6 stays on (D31).
-6. The CPU governor (`CPU_GOVERNOR`) of every core through `/etc/tmpfiles.d/`.
-7. The engine's account `symbiont-llm` with the groups of the render node (render, video).
-8. The logical volume of `/` into all free space of its volume group, then `resize2fs`; checked in
+7. The CPU governor (`CPU_GOVERNOR`) of every core through `/etc/tmpfiles.d/`.
+8. The engine's account `symbiont-llm` with the groups of the render node (render, video).
+9. The logical volume of `/` into all free space of its volume group, then `resize2fs`; checked in
    the same step: the filesystem's block count times its block size equals the volume (D29).
+10. `restart_due`: needrestart's own list in batch mode (`needrestart -b`, which shows no dialog
+    and restarts nothing): the units of its `NEEDRESTART-SVC` lines and the kernel's state
+    (`NEEDRESTART-KCUR`, `-KEXP`, `-KSTA`); "not read" where needrestart is not installed. The call
+    goes through the wait reports of `waits.py`. Between two runs of the installer nothing of v0.1
+    shows this list (`docs/limits.md`, the row of the timers' window).
 
-`check()` needs no network. The final progress event carries the packages installed, upgraded
-and removed with their versions and whether a reboot is pending; the phase does not reboot.
-Verify: `dpkg-query`, the sysctl and governor readbacks, the account, the volume. Gotchas: 15, 17, 36.
+`check()` needs no network; it compares every file of steps 0 and 5 with its render, the
+blacklist with dpkg's reading of the moment, so a mesa package installed later makes the phase
+run again. The final progress event carries the packages installed, upgraded and removed with
+their versions, whether a reboot is pending, the files written (or, in a dry run, to write) and
+`restart_due` with its seconds; the phase does not reboot.
+Verify: `dpkg-query`, the sysctl and governor readbacks, the account, the volume, the files of
+steps 0 and 5. Gotchas: 15, 17, 36, 40.
 
 ### 02 network
 - Cable roles found by function (`network.py`, D55, D40): the WAN carries the default route (the
@@ -148,12 +174,24 @@ order, `check()` first and without network:
 6. `dirs` and `key`: `/srv/symbiont/models`, `/etc/symbiont/secrets` (0700), `/etc/symbiont/engine`;
    the key is made with `secrets` into `/etc/symbiont/secrets/engine-api-key` (root 0600) unless a
    key is there, and joins the installer's redactor at once.
-7. `units`: nine units in `/etc/systemd/system` and the start helper `/opt/symbiont-llm/wait-health`,
+7. `render-node` (D115, D117): where the backend has render nodes, the udev rule
+   `/etc/udev/rules.d/72-symbiont-render.rules` gives each node a device unit, and a drop-in of
+   that unit sets `JobRunningTimeoutSec=infinity`; the router's unit `Requires=` and `After=` its
+   nodes' device units. A node that has not come is no failure: the router's start waits for it
+   with no limit, and the start step names the device unit it waits for (that case ran on the fake
+   runner alone).
+8. `units`: nine units in `/etc/systemd/system` and the start helper `/opt/symbiont-llm/wait-health`,
    checked with `systemd-analyze verify --recursive-errors=one` in a root-only scratch directory
    before anything is installed (a non-zero exit or a message that names one of the nine stops):
-   - `symbiont-llm.service`, the router (`--models-preset`, `--models-max 1`, `--no-webui`, no model
-     option on its command line); `symbiont-llm-embed.service` and `symbiont-llm-rerank.service`,
-     plain servers with `--embedding` or `--rerank`, `--device none`, `-c 8192`, `--cache-ram 0`;
+   - `symbiont-llm.service`, the router (`--models-preset`, `--models-max 1`, `--no-webui`,
+     `--timeout 2147483` (`ENGINE_ROUTER_TIMEOUT_S`, D114: the largest whole number of seconds
+     whose milliseconds fit the pinned HTTP library's C int; at the server's default of 3600 s the
+     router's proxy ended a request whose prompt took longer than an hour), no model option on its
+     command line); `symbiont-llm-embed.service` and `symbiont-llm-rerank.service`, plain servers
+     with `--embedding` or `--rerank`, `--device none`, the window and the slot count from their
+     environment files `embed.env` and `rerank.env` (`EnvironmentFile=` without a dash, so a
+     missing file fails the start), `--kv-unified-per-slot`, `--parallel`, the 8-bit cache, flash
+     attention on, `--fit off`, `--cache-ram 0`, no `-c` (T06a);
    - per port a `symbiont-llm-proxy-<role>.socket` on `127.0.0.1` (8081, 8082, 8083) and a
      `symbiont-llm-proxy-<role>.service` that runs `systemd-socket-proxyd` inside its engine's
      namespace (`JoinsNamespaceOf=`, `Requires=`, `After=`); phase 06 adds per bridge and port a
@@ -167,12 +205,21 @@ order, `check()` first and without network:
      Restrict directives, `SystemCallFilter=@system-service`); the GPU router gets
      `DevicePolicy=closed` with `DeviceAllow=` the detected render nodes, every other unit
      `PrivateDevices=yes`; the shader cache is `CacheDirectory=symbiont-llm`;
-   - the start condition: `Type=exec` and `ExecStartPost=` the helper, which waits up to 300 s for
-     the unit's own `/health` to answer 200 (the server sends systemd no notification), so the
-     proxy, ordered after it, never meets a port that does not listen yet.
+   - the start condition: `Type=exec` and `ExecStartPost=` the helper, which polls the unit's own
+     `/health` until it answers 200 (the server sends systemd no notification), so the proxy,
+     ordered after it, never meets a port that does not listen yet. The wait has no limit
+     (`TimeoutStartSec=infinity`); past each `ENGINE_START_MEASURED_S` the helper writes one line
+     to the journal, and the installer's own wait reports once per further duration (`waits.py`;
+     D96 point 3, D104).
    The preset with `[*]` only is written when none exists; its content is phase 05's.
-8. `start`: the router and its socket enabled and started; they come back after a boot by
-   themselves.
+9. `i915-timeout` (D108, G39): where a GPU's driver is i915 and the kernel has the parameter,
+   `/etc/modprobe.d/symbiont-i915.conf` sets `request_timeout_ms=0`. The module takes it at the
+   next start of the box; until then the phase's final data and the invocation's summary line say
+   `reboot_due`. An initramfs image that lists `i915.ko` is rebuilt with phase 03's functions and
+   checked against phase 03's entries (way (i) of addendum 1, on the fake runner alone).
+10. `start`: the router and its socket enabled and started; they come back after a boot by
+   themselves. A change of the units restarts the router only: the two servers are phase 05's,
+   which writes their environment files first (R4).
 
 Verify: the router and its socket active; `/health` through the proxied port 200; `/v1/models`
 401 without the key and with a wrong one, 200 with it; the namespace probe: the ports an engine
@@ -183,37 +230,69 @@ proxy's. A passed verify is recorded in `engine.json`; a phase whose verify fail
 Gotchas: 3, 4, 5, 28.
 
 ### 05 models
-Built in T04 (`phases/p05_models.py`):
+Built in T04 (`phases/p05_models.py`); the windows, the slots and the memory sum in T06a:
 
 1. `select`: the entries of D71 (an empty `models` list is the default lineup, six entries, a list
    names exactly those; an unknown name is a config error in the loader) and the place of each
    (D50: the manifest's `device` for the backend, the CPU where it has no key or on `cpu`); the
-   physical cores from `/proc/cpuinfo` (one thread per core for the models on the CPU).
-2. `space`: the free bytes of `/srv/symbiont/models` against the missing bytes; too little stops
+   physical cores from `/proc/cpuinfo` (one thread per core for the models on the CPU). A selected
+   entry whose memory at its own window was not measured (a null field of the sum in the
+   manifest) stops here, before any load.
+2. `domains`: the memory of each defined domain, read-only (`virsh dominfo`); a domain that holds
+   more than `vm_ram_gb` stops the phase before any load and names both values and that phase 06
+   changes it first (D106). No libvirt or no domain yet: the config's value counts.
+3. `space`: the free bytes of `/srv/symbiont/models` against the missing bytes; too little stops
    before a byte is fetched.
-3. `download-<name>`: to `<file>.part` beside the target, resumed with a range request, started
+4. `download-<name>`: to `<file>.part` beside the target, resumed with a range request, started
    again when the server answers a range request with the whole file; a minute without a byte is
    a stall, five failures in a row without a new byte stop and keep the partial file; the sha256
    of the whole file decides, a difference removes it and stops naming the entry; progress events
    carry the bytes done and the total. A file counts as complete by its size and a record in
    `/var/lib/symbiont/model-files.json` of its verified sha256 with its inode and mtime, so no run
    hashes 119 GB again.
-4. `preset`: `/etc/symbiont/engine/presets.ini` (D69): `[*]` with `c = 8192` and `cache-ram = 0`;
-   one section per selected chat entry with `model`; on the GPU `n-gpu-layers = 99` and
-   `flash-attn = off` (D50); on the CPU `device = none`, `threads` = the physical cores and
-   `flash-attn` = `ENGINE_CPU_FLASH_ATTN` (off, settled by T04's eight cells,
-   `docs/runs/2026-11-20_T04/cells.txt`); `load-on-startup = true` for `fast` (G4).
-5. `servers`: the router restarted when the preset changed; the embedding and reranker servers with
-   their sockets enabled and started when their entries are selected, disabled when not.
+5. `windows`: each selected file's own context length from its GGUF header (`gguf.py`, standard
+   library only, the header read as data and the tensors never), recorded beside the file's
+   verified record (D93). That is the model's window.
+6. `memory`: the memory sum (`memory.py`; D104, D105). For a chat entry with n slots it needs
+   `min_ram + n * (window_ram + checkpoint_ram)` of the manifest, against the box's total memory
+   as the preflight reads it, less the two VMs (`vm_ram_gb` each plus `VM_QEMU_RAM_BYTES` per
+   instance), the two small servers and the host (`HOST_RAM_BYTES`). It never reads MemAvailable
+   of the moment, so the same box, config and selection always give the same slot counts. Each
+   chat entry gets `SLOTS` (2, D110) or fewer where the box holds fewer; the small servers get
+   `SLOTS_EMBED` and `SLOTS_RERANK` (1 each). Where the box holds no whole window of an entry, the
+   phase stops before it writes the preset and names the entry, its window, what one window needs
+   and what the box holds; it never starts a model with a smaller window.
+7. `preset`: `/etc/symbiont/engine/presets.ini` (D69): `[*]` with `cache-ram = 0` and no context;
+   one section per selected chat entry with `model`, its window per slot (`kv-unified-per-slot`),
+   its slots (`parallel`), the 8-bit cache (`cache-type-k`, `cache-type-v` = `CACHE_TYPE`, D95),
+   `flash-attn = on` for every model (the 8-bit V cache needs it) and `fit = off` (the window, the
+   layers and the device are all named, so nothing is fitted to the free memory of the moment);
+   on the GPU `n-gpu-layers = 99`; on the CPU `device = none` and `threads` = the physical cores;
+   `load-on-startup = true` for `fast` (G4).
+8. `servers`: the router restarted when the preset changed; for each selected small server its
+   environment file (`embed.env`, `rerank.env`: `SYMBIONT_WINDOW`, `SYMBIONT_SLOTS`), then a restart
+   where the file was written anew or its running command line (`/proc/<MainPID>/cmdline`) differs
+   from what its unit and file give, then its unit and socket enabled and started; disabled when
+   not selected. Phase 05 alone starts the two servers, always after their files (R4).
+
+The waits for a start and for a known answer are reports, not limits (`waits.py`; D96 point 3,
+D104): the call runs with no timeout of ours, and each `ENGINE_START_MEASURED_S` or
+`KNOWN_ANSWER_MEASURED_S` that passes with it still working gives one running event with the
+seconds so far.
 
 Verify: each chat entry answers T02's prompt 1 through the router's proxied port with the key
-(temperature 0, seed 42, 256 tokens, `reasoning_budget_tokens: 0`; limit 360 s, which covers the
-swap), in turn and ending with `fast`; the embedding server returns one finite vector; the
-reranker scores the relevant one of three documents highest; both servers refuse a request
-without the key; the namespace probe with the instance of `fast` up. A wrong or empty reply stops
-the phase with the reply (C10). The final event carries per chat entry the resident size and the
-DRM memory keys of its instance, the evidence of where its weights sit at the default verbosity.
-Gotcha: 5.
+(temperature 0, seed 42, 256 tokens, `reasoning_budget_tokens: 0`), in turn and ending with
+`fast`; then its load line in the router's journal since the router's main process started
+(`n_slots`, `n_ctx_slot`, `kv_unified = 'false'`) and the instance's own `/props` and `/slots`
+must name the slots and the window the phase gave it, else the phase fails with both values. After
+a GPU entry's answer its instance must hold a drm client with device memory (D116), else it ran on
+the CPU and the phase fails naming both readings. The embedding server returns one finite vector;
+the reranker scores the relevant one of three documents highest; both name their slots and window
+the same way; both refuse a request without the key; the namespace probe with the instance of
+`fast` up. A wrong or empty reply stops the phase with the reply (C10). The final event carries per
+entry its window, slots and the sum's bound, and per chat entry the resident size and the DRM
+memory keys of its instance.
+Gotchas: 4, 5.
 
 ### 06 kvm
 Built in T05 (`phases/p06_kvm.py`, `kvm.py`, `vmimage.py`, templates `libvirt/`, `kvm/`, `vm/`).
@@ -261,7 +340,16 @@ In this order, `check()` first and read-only:
     no memory balloon, memory locked and not shared, `vm_ram_gb`, BIOS, a serial console logged on
     the host, no display) validated, guarded to one interface on their own network, defined, read
     back and judged element by element, autostarted, started; SSH by key with the known host key
-    and no other, then cloud-init.
+    and no other, then cloud-init. A defined domain whose only difference is its memory
+    (`vm_ram_gb` changed, T06a, D106) takes this path: one event before the first command that
+    changes it says that the VM restarts and that what its stack is working on ends with it (D107);
+    `virsh shutdown --mode acpi`, then the state read until "shut off", a wait that reports after
+    each `VM_SHUTDOWN_MEASURED_S` and never forces the guest off; the inactive definition with only
+    `<memory>` and `<currentMemory>` changed, guarded and validated, defined, read back (any other
+    difference defines the old definition again and stops, the domain shut off); then the start
+    and the boot step as above. The memory before and after and the shutdown's seconds go into
+    `vms.json` (`domains_resized`). Docker in the guest stops each container with SIGTERM and after
+    its own 10 s SIGKILL; phase 07 in the same invocation brings up what did not come back.
 13. `sockets`: per bridge and selected role a socket on the gateway address with `FreeBind=yes`,
     started from `sockets.target` and bound to no device, so no boot waits for a bridge, and a proxy
     of its own joined to the engine's namespace (D68). A stop of the Studio's network leaves the
@@ -328,7 +416,13 @@ In this order, `check()` first:
    written and read back like every other field of a profile, and `check()` compares it. The
    Vault's G31 list: API keys, web search, memories, community sharing, channels and
    webhooks off; direct connections have no setting at the pin and nginx refuses Tether's route
-   (D89).
+   (D89). The whole-text number (`RAG_FULL_TEXT_CHAR_THRESHOLD`, D100, D101; T06a): the smallest,
+   over the selected chat entries, of the window phase 05 recorded times the entry's characters
+   over its tokens in `WHOLE_TEXT_CHARS_PER_TOKEN`, rounded down; an entry without a pair stops
+   the phase. It goes into the environment's seed and through the retrieval route, read back. A
+   document under it reaches the model whole, one above it through retrieval's pieces. Docling's
+   synchronous wait (`DOCLING_SERVE_MAX_SYNC_WAIT`) is `DOCLING_SYNC_WAIT_S`, docling-serve's own
+   limit of a conversion (604800 s).
 
 The networks (D91): Open WebUI shares its Docker network with nginx alone; Docling shares one with
 nginx alone; in the Studio SearXNG shares `edge` with nginx alone and `cache` with Valkey. nginx is
@@ -337,7 +431,9 @@ services: its inner servers, published nowhere, pass exactly what Open WebUI cal
 Docling (`POST /v1/convert/file`), to SearXNG (`GET /search`) and to the engine at the bridge's
 gateway (`/v1/models`, `/v1/chat/completions`, `/models`, `/models/sse`, `/models/load`,
 `/models/unload` on 8081, `/v1/embeddings` on 8082, `/v1/rerank` on 8083; G32), each with the body
-limit and the timeouts of `NGINX_BODY_LIMIT` and `NGINX_TIMEOUT_S`. nginx answers its inner servers
+limit and the timeouts of `NGINX_BODY_LIMIT` and `NGINX_TIMEOUT_S` (T06a: `client_max_body_size 0`,
+no size check; `proxy_read_timeout` and `proxy_send_timeout` at 4611686018427387 s, 2^62 ms, since
+nginx has no value that switches them off; `docs/limits.md`). nginx answers its inner servers
 on every network it is on, so Docling's container can reach SearXNG's search route through nginx
 and SearXNG's container Docling's convert route; the engine's routes still need the key and nginx's
 published server the pair (the thread's measurement at round 2 of the plan review, R15 b).
@@ -346,7 +442,7 @@ The login (D15, D26, D88): nginx admits a request with valid Basic credentials a
 file, or with a session that Open WebUI confirms on its own session route through `auth_request`;
 the trusted header is set only on the sign-in route, from the name Basic established, and every
 other route drops a client's own header of that name. A token Open WebUI issued works without the
-Basic login until it expires after `SESSION_LIFETIME` (12h, G29). A container whose published
+Basic login until it expires after `SESSION_LIFETIME` (24h since T06a, D97; G29). A container whose published
 address is missing when Docker starts is not restarted by Docker (R15 a); phase 07's `up` brings
 it back.
 

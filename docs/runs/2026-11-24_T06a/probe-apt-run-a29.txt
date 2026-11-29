@@ -1,0 +1,27 @@
+NextElapseUSecRealtime=Sun 2026-11-29 06:33:17 UTC
+LastTriggerUSec=Sat 2026-11-28 06:11:28 UTC
+Result=success
+Id=apt-daily-upgrade.timer
+ActiveState=active
+InactiveEnterTimestamp=
+
+NextElapseUSecRealtime=Sun 2026-11-29 12:36:45 UTC
+LastTriggerUSec=Sat 2026-11-28 20:43:58 UTC
+Result=success
+Id=apt-daily.timer
+ActiveState=active
+InactiveEnterTimestamp=
+
+Result=success
+ExecMainStartTimestamp=Sat 2026-11-28 06:11:28 UTC
+ExecMainExitTimestamp=Sat 2026-11-28 06:11:46 UTC
+Id=apt-daily-upgrade.service
+ActiveState=inactive
+InactiveEnterTimestamp=Sat 2026-11-28 06:11:46 UTC
+
+Result=success
+ExecMainStartTimestamp=Sat 2026-11-28 20:43:58 UTC
+ExecMainExitTimestamp=Sat 2026-11-28 20:43:59 UTC
+Id=apt-daily.service
+ActiveState=inactive
+InactiveEnterTimestamp=Sat 2026-11-28 20:43:59 UTC

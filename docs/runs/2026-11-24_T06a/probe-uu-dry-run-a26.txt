@@ -1,0 +1,22 @@
+{
+ "dpkg_status_unchanged": true,
+ "entries": [
+  "linux-",
+  "libvirt",
+  "nftables$",
+  "libvulkan1$",
+  "mesa\\-vulkan\\-drivers$"
+ ],
+ "exit": 0,
+ "initial_blacklist": "Initial blacklist: linux- libvirt nftables$ libvulkan1$ mesa\\-vulkan\\-drivers$",
+ "lines": 63,
+ "lines_kept": [
+  "Initial blacklist: linux- libvirt nftables$ libvulkan1$ mesa\\-vulkan\\-drivers$",
+  "Initial whitelist (not strict): ",
+  "Packages blacklist due to conffile prompts: []",
+  "No packages found that can be upgraded unattended and no pending auto-removals",
+  "The list of kept packages can't be calculated in dry-run mode."
+ ],
+ "seconds": 2.2,
+ "units_restarted": []
+}

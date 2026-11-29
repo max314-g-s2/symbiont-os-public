@@ -1,0 +1,37 @@
+{
+ "ok": true,
+ "only_nginx_published_on_the_vm_address": true,
+ "services": {
+  "docling": {
+   "created": "2026-11-25T02:23:03.590633071Z",
+   "healthy": true,
+   "pinned_image": true,
+   "running": true
+  },
+  "nginx": {
+   "created": "2026-11-25T02:23:03.943536643Z",
+   "healthy": true,
+   "pinned_image": true,
+   "running": true
+  },
+  "open-webui": {
+   "created": "2026-11-25T02:23:03.591621201Z",
+   "healthy": true,
+   "pinned_image": true,
+   "running": true
+  },
+  "searxng": {
+   "created": "2026-11-25T02:23:03.590237873Z",
+   "healthy": null,
+   "pinned_image": true,
+   "running": true
+  },
+  "valkey": {
+   "created": "2026-11-25T02:23:03.590000013Z",
+   "healthy": true,
+   "pinned_image": true,
+   "running": true
+  }
+ },
+ "webui_network_nginx_and_open_webui_only": true
+}

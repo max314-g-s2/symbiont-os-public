@@ -1,0 +1,31 @@
+{
+ "base_file": {
+  "size": 2026356628
+ },
+ "cache": "q8_0",
+ "chunk": 512,
+ "compare": true,
+ "exit": 0,
+ "fence": {
+  "lines": 0,
+  "own": 0,
+  "own_lines": [],
+  "since": "2026-11-24 17:29:45 UTC",
+  "until": "2026-11-24 17:32:41 UTC"
+ },
+ "flash_attn": "on",
+ "group": {},
+ "lines": [
+  "Mean PPL(Q)                   :   9.986877 \u00b1   0.412645",
+  "Mean PPL(base)                :   9.984060 \u00b1   0.412271",
+  "Mean PPL(Q)/PPL(base)         :   1.000282 \u00b1   0.000823",
+  "Mean PPL(Q)-PPL(base)         :   0.002816 \u00b1   0.008223",
+  "Mean    KLD:   0.000557 \u00b1   0.000022",
+  "Maximum KLD:   0.060102",
+  "99.9%   KLD:   0.013440",
+  "Median  KLD:   0.000326",
+  "RMS \u0394p    :  0.576 \u00b1 0.040 %",
+  "Same top p: 98.186 \u00b1 0.209 %"
+ ],
+ "model": "deep"
+}

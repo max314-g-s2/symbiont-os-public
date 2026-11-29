@@ -74,11 +74,31 @@ CUDA_MESSAGE = "this version pins no CUDA archive (O14); nothing was downloaded"
 
 # --- values of D69 and D50 (decision lines; they change only by a decision) -------------------
 
-CONTEXT_TOKENS = 8192  # D69 item 3: the context of every preset and server
+# D69 item 3 named a context of 8192 tokens for every preset and server; D93 gives each model its
+# own window, read from its file (gguf.py), named per slot (--kv-unified-per-slot). T06's value
+# stays only for the record of T06's renders (T06_UNITS, test_engine_t06a).
+T06_CONTEXT_TOKENS = 8192
 MODELS_MAX = 1  # D69 item 2: the router holds one chat model at a time
 CACHE_RAM_MIB = 0  # D69 item 4: the prompt cache in RAM off, per instance
+# D110 (R26 b): two requests in flight per chat model: one chat with its title request in one
+# instance; a request of the other instance waits in the server's queue. The memory sum bounds it
+# (memory.slots). The two small servers one slot each: more slots bought no time (stage 1,
+# serve/embed 1 and serve/rerank 1 in docs/runs/2026-11-24_T06a/measurements.txt).
+SLOTS = 2
+SLOTS_EMBED = 1
+SLOTS_RERANK = 1
+# R27 d (D111): the pinned server's own count of context checkpoints per slot, which the build
+# leaves in place (common/common.h line 654, n_ctx_checkpoints = 32; the help's "-ctxcp" line,
+# docs/runs/2026-11-24_T06a/probe-help.txt line 21). No --ctx-checkpoints is named: the
+# constant only enters the memory sum.
+CTX_CHECKPOINTS = 32
 GPU_LAYERS = 99  # T02's serves (-ngl 99), D50
-GPU_FLASH_ATTN = "off"  # D50: the state of the GPU models' verdict cells
+# D95: the 8-bit context cache for every model, and flash attention on, which the 8-bit V cache
+# requires (point 3); D102 point 6: the fit off, so that no argument a later change leaves unset
+# is fitted to the free memory of the moment (the window, the layers and the device are named).
+GPU_FLASH_ATTN = "on"
+CACHE_TYPE = "q8_0"
+FIT = "off"
 # D69 items 6 and 7: never on a command line or in a preset.
 EXCLUDED_OPTIONS = (
     "--tools",
@@ -268,8 +288,116 @@ def diag_variants(render_nodes: Sequence[str]) -> dict[str, list[Directive]]:
 
 # --- rendering --------------------------------------------------------------------------------
 
+# T06a (the plan's 4.1 and 4.3): the window named per slot, the slots explicit, the cache's type,
+# flash attention and the fit; the two small servers read their window and slots from a file of
+# phase 05's, which knows the model file's header and the memory sum.
+SERVER_WINDOW_VAR = "SYMBIONT_WINDOW"
+SERVER_SLOTS_VAR = "SYMBIONT_SLOTS"
 
-def _common(backend: str, render_nodes: Sequence[str] | None) -> dict[str, Any]:
+
+@dataclass(frozen=True)
+class UnitSettings:
+    """What the units name beyond their model: the start condition and the servers' options."""
+
+    start_s: int | float  # the helper's measured duration (T06: its limit)
+    timeout_start: int | str  # TimeoutStartSec (T06: the limit plus 30 s)
+    windows_from_file: bool  # the small servers' window and slots from phase 05's file
+    cache_type: str | None = None  # None: the server's own default (f16)
+    flash_attn: str | None = None  # None: the server's own default
+    fit: str | None = None  # None: the server's own default (on)
+    ctx: int | None = None  # T06's -c; None names no context (D93)
+    wait_for_devices: bool = False  # D115: the router's Requires= and After= on its nodes
+    router_timeout: int | None = None  # the router's --timeout; None: the server's own (3600)
+
+    def environment(self, role: str) -> str:
+        lines = ["Environment=LC_ALL=C"]
+        if self.windows_from_file:
+            lines.append(f"EnvironmentFile={server_env_path(role)}")
+        return "\n".join(lines)
+
+    def server_options(self) -> str:
+        opts: list[str] = []
+        if self.windows_from_file:
+            opts += [
+                "--parallel",
+                "${" + SERVER_SLOTS_VAR + "}",
+                "--kv-unified-per-slot",
+                "${" + SERVER_WINDOW_VAR + "}",
+            ]
+        elif self.ctx is not None:
+            opts += ["-c", str(self.ctx)]
+        if self.cache_type is not None:
+            opts += ["--cache-type-k", self.cache_type, "--cache-type-v", self.cache_type]
+        if self.flash_attn is not None:
+            opts += ["--flash-attn", self.flash_attn]
+        if self.fit is not None:
+            opts += ["--fit", self.fit]
+        opts += ["--cache-ram", str(CACHE_RAM_MIB)]
+        return " ".join(opts)
+
+    def device_order(self, gpu_nodes: Sequence[str]) -> str:
+        """The router's lines after ``After=local-fs.target`` (D115, R37): Requires= and After=
+        on each render node's device unit, each with a leading newline; none on T06's units."""
+        if not self.wait_for_devices:
+            return ""
+        return "".join(f"\nRequires={u}\nAfter={u}" for u in device_units(gpu_nodes))
+
+    def router_options(self) -> str:
+        """The router's own options beyond T06's line, each with a leading space (D114)."""
+        if self.router_timeout is None:
+            return ""
+        return f" --timeout {self.router_timeout}"
+
+
+# T06's units, byte for byte, for the record of T06's renders (test_engine_t06a's digests): its
+# start limit of 300 s (ENGINE_START_TIMEOUT_S until T06a) and TimeoutStartSec 30 s beyond it.
+T06_UNITS = UnitSettings(
+    start_s=300,
+    timeout_start=330,
+    windows_from_file=False,
+    ctx=T06_CONTEXT_TOKENS,
+)
+
+
+def unit_settings() -> UnitSettings:
+    """The units as this version installs them (the T06a plan's 4.3 and 4.6): the helper reports
+    past the measured start and ends nothing, systemd waits without a limit, and the small
+    servers (on the CPU) take their window and slots from phase 05's file."""
+    return UnitSettings(
+        start_s=defaults.ENGINE_START_MEASURED_S,
+        timeout_start="infinity",
+        windows_from_file=True,
+        cache_type=CACHE_TYPE,
+        flash_attn=defaults.ENGINE_CPU_FLASH_ATTN,
+        fit=FIT,
+        ctx=None,
+        router_timeout=defaults.ENGINE_ROUTER_TIMEOUT_S,
+        wait_for_devices=True,
+    )
+
+
+def chat_settings(window: int, slots: int) -> ChatSettings:
+    """A chat entry's section as this version writes it: its own window per slot, its slot
+    count, the 8-bit cache, flash attention as its place has it (on, both) and the fit off."""
+    return ChatSettings(window=window, slots=slots, cache_type=CACHE_TYPE, fit=FIT)
+
+
+def server_env_path(role: str) -> str:
+    """The small server's file of phase 05: its window and slot count."""
+    return f"{defaults.ENGINE_CONF_DIR}/{role}.env"
+
+
+def render_server_env(window: int, slots: int) -> str:
+    """The file a small server's unit reads (``EnvironmentFile=``), written by phase 05."""
+    for name, value in (("window", window), ("slots", slots)):
+        if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+            raise ValueError(f"the server's {name} must be a positive integer")
+    return render_template("engine/server-window.tmpl", {"window": window, "slots": slots})
+
+
+def _common(
+    backend: str, render_nodes: Sequence[str] | None, settings: UnitSettings
+) -> dict[str, Any]:
     return {
         "user": defaults.ENGINE_USER,
         "credential": CREDENTIAL,
@@ -277,10 +405,8 @@ def _common(backend: str, render_nodes: Sequence[str] | None) -> dict[str, Any]:
         "server": server_path(backend),
         "python": defaults.PYTHON3,
         "helper": defaults.ENGINE_HELPER,
-        "start_timeout": defaults.ENGINE_START_TIMEOUT_S,
-        "timeout_start": defaults.ENGINE_START_TIMEOUT_S + 30,
-        "ctx": CONTEXT_TOKENS,
-        "cache_ram": CACHE_RAM_MIB,
+        "start_timeout": str(settings.start_s),
+        "timeout_start": str(settings.timeout_start),
         "sandbox": sandbox_text(render_nodes),
     }
 
@@ -290,23 +416,29 @@ def unit_path(name: str) -> str:
 
 
 def render_units(
-    backend: str, render_nodes: Sequence[str], servers: Mapping[str, Entry]
+    backend: str,
+    render_nodes: Sequence[str],
+    servers: Mapping[str, Entry],
+    settings: UnitSettings | None = None,
 ) -> dict[str, tuple[str, int]]:
     """Path -> (text, mode) of the units and the helper (phase 04).
 
     ``servers`` maps ``embed`` and ``rerank`` to their manifest entries; a role without an entry
     gets no unit. The router gets the render nodes on the ``vulkan`` backend, every other unit
-    no device.
+    no device. ``settings`` defaults to :func:`unit_settings`.
     """
+    settings = settings or unit_settings()
     gpu_nodes = list(render_nodes) if backend == "vulkan" else []
     out: dict[str, tuple[str, int]] = {}
     chat = ROLES["chat"]
     values = {
-        **_common(backend, gpu_nodes or None),
+        **_common(backend, gpu_nodes or None, settings),
         "port": chat.port,
         "what": chat.what,
         "preset": preset_path(),
         "models_max": MODELS_MAX,
+        "router_options": settings.router_options(),
+        "device_order": settings.device_order(gpu_nodes),
         "cache_dir": defaults.ENGINE_CACHE_DIR,
         "cache_name": cache_name(),
     }
@@ -318,11 +450,13 @@ def render_units(
             continue
         role = ROLES[role_name]
         values = {
-            **_common(backend, None),
+            **_common(backend, None, settings),
             "port": role.port,
             "what": role.what,
             "model": model_path(entry),
             "flag": SERVER_FLAGS[role_name],
+            "environment": settings.environment(role_name),
+            "server_options": settings.server_options(),
         }
         out[unit_path(role.unit)] = (
             render_template("engine/symbiont-llm-server.service.tmpl", values),
@@ -356,35 +490,176 @@ def preset_section(name: str, options: Sequence[tuple[str, Any]]) -> str:
     return "\n".join(lines)
 
 
-def preset_options(entry: Entry, place: str, threads: int, cpu_flash_attn: str) -> list:
-    """The options of a chat entry's section (the T04 plan, 3.3, with their sources)."""
+@dataclass(frozen=True)
+class ChatSettings:
+    """What a chat entry's section of the preset names beside its model, its device and its
+    threads (the T06a plan's 4.3). ``window`` None is T06's form: no slot count, no window of its
+    own, the context in ``[*]``."""
+
+    window: int | None = None  # kv-unified-per-slot: the window of each slot (D93, D102)
+    slots: int | None = None  # parallel: an explicit slot count (D102)
+    cache_type: str | None = None  # cache-type-k and cache-type-v (D95)
+    flash_attn: str | None = None  # None: T06's states (D50 on the GPU; the CPU's argument)
+    fit: str | None = None  # fit (D102, point 6)
+
+
+def preset_options(
+    entry: Entry,
+    place: str,
+    threads: int,
+    cpu_flash_attn: str,
+    settings: ChatSettings | None = None,
+) -> list:
+    """The options of a chat entry's section (the T04 plan, 3.3; the T06a plan, 4.3)."""
+    s = settings or ChatSettings()
     options: list[tuple[str, Any]] = [("model", model_path(entry))]
     if place == "gpu":
-        options += [("n-gpu-layers", GPU_LAYERS), ("flash-attn", GPU_FLASH_ATTN)]
+        options.append(("n-gpu-layers", GPU_LAYERS))
+        flash = GPU_FLASH_ATTN
     else:
-        options += [("device", "none"), ("threads", threads), ("flash-attn", cpu_flash_attn)]
+        options += [("device", "none"), ("threads", threads)]
+        flash = cpu_flash_attn
+    if s.slots is not None:
+        options.append(("parallel", s.slots))
+    if s.window is not None:
+        options.append(("kv-unified-per-slot", s.window))
+    if s.cache_type is not None:
+        options += [("cache-type-k", s.cache_type), ("cache-type-v", s.cache_type)]
+    options.append(("flash-attn", s.flash_attn if s.flash_attn is not None else flash))
+    if s.fit is not None:
+        options.append(("fit", s.fit))
     if entry.use == "fast":
         options.append(("load-on-startup", True))  # G4: the default model stays loaded
     return options
 
 
-def preset_for(selected: Iterable[Entry], backend: str, threads: int, cpu_flash_attn: str) -> str:
-    """The preset of the selected chat entries on ``backend`` (D50, D69, D70)."""
+def preset_for(
+    selected: Iterable[Entry],
+    backend: str,
+    threads: int,
+    cpu_flash_attn: str,
+    settings: Mapping[str, ChatSettings] | None = None,
+    ctx: int | None = None,
+) -> str:
+    """The preset of the selected chat entries on ``backend`` (D50, D69, D70; T06a's 4.3).
+    ``settings`` by entry name; ``ctx`` the context of ``[*]``, None for none (D93)."""
     from symbiont_install import manifest
 
+    settings = settings or {}
     sections = [
-        (e.name, preset_options(e, manifest.place(e, backend), threads, cpu_flash_attn))
+        (
+            e.name,
+            preset_options(
+                e, manifest.place(e, backend), threads, cpu_flash_attn, settings.get(e.name)
+            ),
+        )
         for e in selected
         if e.role == "chat"
     ]
-    return render_preset(sections)
+    return render_preset(sections, ctx)
 
 
-def render_preset(sections: Sequence[tuple[str, Sequence[tuple[str, Any]]]]) -> str:
-    """The preset INI (D69): ``[*]`` with the context and the cache, then one section each."""
+def render_preset(
+    sections: Sequence[tuple[str, Sequence[tuple[str, Any]]]], ctx: int | None = None
+) -> str:
+    """The preset INI (D69): ``[*]`` with the cache (and T06's context), then one section each."""
+    shared = ([f"c = {ctx}"] if ctx is not None else []) + [f"cache-ram = {CACHE_RAM_MIB}"]
     body = "".join("\n\n" + preset_section(name, options) for name, options in sections)
-    values = {"ctx": CONTEXT_TOKENS, "cache_ram": CACHE_RAM_MIB, "sections": body}
+    values = {"shared": "\n".join(shared), "sections": body}
     return render_template("engine/presets.ini.tmpl", values, comment=";")
+
+
+DRM_UNITS = {"": 1, "KiB": 1024, "MiB": 1024**2, "GiB": 1024**3}
+
+
+def drm_memory(keys: Sequence[Mapping[str, str]]) -> dict[str, int | None]:
+    """The device memory of a process's render-node descriptors (their drm keys, the kernel's
+    drm-usage-stats): the sums of the drm-resident-* and of the drm-total-* keys in bytes, None
+    where no descriptor has a key of that kind."""
+    sums: dict[str, int | None] = {"resident": None, "total": None}
+    for fd in keys:
+        for key, value in fd.items():
+            kind = (
+                "resident"
+                if key.startswith("drm-resident-")
+                else ("total" if key.startswith("drm-total-") else None)
+            )
+            parts = value.split()
+            if kind is None or not parts or not parts[0].isdigit():
+                continue
+            factor = DRM_UNITS.get(parts[1] if len(parts) > 1 else "", 1)
+            sums[kind] = (sums[kind] or 0) + int(parts[0]) * factor
+    return sums
+
+
+def gpu_guard(instance: Mapping[str, Any] | None) -> dict[str, Any]:
+    """D116 (R39): after a GPU entry's known answer, its instance holds a drm client and its drm
+    keys read device memory above 0; a client whose driver gives no memory key is "no reading"
+    and passes. The anonymous and the device reading stand beside each other."""
+    instance = instance or {}
+    out: dict[str, Any] = {"anonymous": instance.get("RssAnon")}
+    keys = instance.get("drm") or []
+    if not instance:
+        return {**out, "device": None, "pass": False, "why": "its instance was not found"}
+    if not keys:
+        return {**out, "device": None, "pass": False,
+                "why": "its instance holds no drm client (no render node open)"}  # fmt: skip
+    memory = drm_memory(keys)
+    device = memory["resident"] if memory["resident"] is not None else memory["total"]
+    if device is None:
+        return {**out, "device": "no reading", "pass": True,
+                "why": "a drm client whose driver gives no memory key: no reading"}  # fmt: skip
+    if device == 0:
+        return {**out, "device": 0, "pass": False, "why": "its drm keys read no device memory"}
+    return {**out, "device": device, "pass": True, "why": "device memory held"}
+
+
+def path_unit_name(path: str, suffix: str) -> str:
+    """systemd's escaping of a path into a unit name (man/systemd.unit.xml lines 279 to 300 at
+    v255.4, "String Escaping for Inclusion in Unit Names"): the path simplified, its leading "/"
+    dropped, "/" as "-", every other character outside ASCII alphanumerics, ":", "_" and "." as
+    a C-style \\xNN escape of its bytes, and a leading "." escaped too; the root is "-"."""
+    parts = [p for p in path.split("/") if p and p != "."]
+    if not parts:
+        return f"-.{suffix}"
+    out = []
+    for i, ch in enumerate("/".join(parts)):
+        if ch == "/":
+            out.append("-")
+        elif ch.isascii() and (ch.isalnum() or ch in ":_.") and not (i == 0 and ch == "."):
+            out.append(ch)
+        else:
+            out.extend(f"\\x{b:02x}" for b in ch.encode("utf-8"))
+    return "".join(out) + "." + suffix
+
+
+def device_units(render_nodes: Sequence[str]) -> list[str]:
+    """The device unit of each render node (D115): ``/dev/dri/renderD128`` is
+    ``dev-dri-renderD128.device``."""
+    return [path_unit_name(node, "device") for node in render_nodes]
+
+
+def device_wait_path(unit: str) -> str:
+    """The drop-in of a render node's device unit (D117)."""
+    return f"{defaults.SYSTEMD_UNIT_DIR}/{unit}.d/{defaults.DEVICE_WAIT_DROPIN}"
+
+
+def render_render_rule() -> str:
+    """The udev rule of the product (D115): every render node gets a device unit."""
+    return render_template("engine/symbiont-render.rules.tmpl", {})
+
+
+def render_device_wait() -> str:
+    """The drop-in of a render node's device unit (D117): the job that waits for it has no limit."""
+    return render_template("engine/device-wait.conf.tmpl", {})
+
+
+def render_i915_conf() -> str:
+    """The i915 module's option file (T06a, D108; phase 04's step ``i915-timeout``)."""
+    return render_template(
+        "engine/symbiont-i915.conf.tmpl",
+        {"request_timeout_ms": defaults.I915_REQUEST_TIMEOUT_MS},
+    )
 
 
 # --- the key ----------------------------------------------------------------------------------
@@ -867,8 +1142,10 @@ def _kib_fields(text: str, names: Sequence[str]) -> dict[str, int]:
 
 
 def process_memory(host, pid: int) -> dict[str, int]:
+    """The process's resident memory and, for the sum as built (T06a, R30 c), its anonymous,
+    file and shared parts and its swap, as /proc/<pid>/status gives them."""
     text = host.read(host.proc_root / str(pid) / "status") or ""
-    return _kib_fields(text, ("VmRSS", "VmHWM"))
+    return _kib_fields(text, ("VmRSS", "VmHWM", "RssAnon", "RssFile", "RssShmem", "VmSwap"))
 
 
 def mem_available(host) -> int | None:
@@ -919,3 +1196,153 @@ def instance_ports(host, runner) -> list[int]:
     return sorted(
         {i["port"] for i in listeners(host, runner, ROLES["chat"].unit) if i["pid"] != router}
     )
+
+
+# --- the load line read back (T06a, the plan's 4.1, R13) --------------------------------------
+
+LOADING_RE = re.compile(r"load_model: loading model '([^']*)'")
+LOAD_LINE_RE = re.compile(
+    r"load_model: initializing, n_slots = (\d+), n_ctx_slot = (\d+), kv_unified = '(\w+)'"
+)
+PORT_PREFIX_RE = re.compile(r"^\[(\d+)\] ")
+
+
+@dataclass(frozen=True)
+class LoadLine:
+    slots: int
+    window: int
+    unified: bool
+
+
+def _load_line(line: str) -> LoadLine | None:
+    m = LOAD_LINE_RE.search(line)
+    if m is None:
+        return None
+    return LoadLine(int(m.group(1)), int(m.group(2)), m.group(3) == "true")
+
+
+def _port(line: str) -> str | None:
+    m = PORT_PREFIX_RE.match(line)
+    return m.group(1) if m else None
+
+
+def router_load_line(journal: str, model_file: str) -> LoadLine | None:
+    """The router's journal since its main process started (``-o cat``): the last line
+    ``loading model '<path>'`` whose path is the entry's file, and the first load line of the
+    same bracketed port after it; with ``--models-max 1`` that is the instance that answered.
+    None where no such line stands (R13: a failure of its own, never a wrong value)."""
+    lines = journal.splitlines()
+    found: int | None = None
+    port: str | None = None
+    for i, line in enumerate(lines):
+        m = LOADING_RE.search(line)
+        if m and m.group(1) == model_file:
+            found, port = i, _port(line)
+    if found is None:
+        return None
+    for line in lines[found + 1 :]:
+        if _port(line) != port:
+            continue
+        load = _load_line(line)
+        if load is not None:
+            return load
+    return None
+
+
+def server_load_line(journal: str) -> LoadLine | None:
+    """A small server's journal since its start: its last load line."""
+    found = None
+    for line in journal.splitlines():
+        load = _load_line(line)
+        if load is not None:
+            found = load
+    return found
+
+
+def start_epoch(runner, unit: str) -> str | None:
+    """The unit's main process start as ``@<seconds>``, for ``journalctl --since`` (R13: the
+    main process's start, not the unit's activation, which comes after the helper)."""
+    result = runner.run(
+        ["systemctl", "show", "--timestamp=unix", "-p", "ExecMainStartTimestamp", "--value", unit],
+        timeout=30,
+    )
+    value = result.stdout.strip() if result.ok else ""
+    return value if re.fullmatch(r"@\d+", value) else None
+
+
+def journal_since(runner, unit: str, since: str) -> str:
+    """The unit's journal since ``since``, the messages only (``-o cat``)."""
+    result = runner.run(
+        ["journalctl", "-u", unit, "--since", since, "-o", "cat", "--no-pager"],
+        timeout=120,
+        ok_codes=(0, 1),
+    )
+    return result.stdout
+
+
+def server_argv(backend: str, role: str, entry: Entry, window: int, slots: int) -> list[str]:
+    """A small server's command line as its unit and phase 05's file give it, ``%d`` left as
+    systemd writes it in the unit (R4: phase 05 compares it with the running process's)."""
+    import shlex
+
+    units = render_units(backend, [], {role: entry})
+    text, _mode = units[unit_path(ROLES[role].unit)]
+    line = next(x for x in text.splitlines() if x.startswith("ExecStart="))
+    values = {SERVER_WINDOW_VAR: str(window), SERVER_SLOTS_VAR: str(slots)}
+    return [
+        values.get(w[2:-1], w) if w.startswith("${") and w.endswith("}") else w
+        for w in shlex.split(line.removeprefix("ExecStart="))
+    ]
+
+
+def argv_matches(expected: Sequence[str], running: Sequence[str]) -> bool:
+    """The running command line is the expected one; a ``%d/<name>`` argument matches the
+    credential's path that systemd gave it (``/run/credentials/<unit>/<name>``)."""
+    if len(expected) != len(running):
+        return False
+    for want, have in zip(expected, running, strict=True):
+        if want.startswith("%d/"):
+            if not have.endswith("/" + want[3:]):
+                return False
+        elif want != have:
+            return False
+    return True
+
+
+def props_reading(props: bytes, slots: bytes) -> tuple[int | None, list[int]]:
+    """``GET /props`` (``total_slots``) and ``GET /slots`` (each slot's ``n_ctx``) of an
+    instance: its slot count and the windows of its slots."""
+    p, s = _json(props), _json(slots)
+    total = p.get("total_slots") if isinstance(p, dict) else None
+    windows = []
+    for item in s if isinstance(s, list) else []:
+        if isinstance(item, dict) and isinstance(item.get("n_ctx"), int):
+            windows.append(item["n_ctx"])
+    return (total if isinstance(total, int) else None), windows
+
+
+def load_mismatch(
+    name: str,
+    slots: int,
+    window: int,
+    line: LoadLine | None,
+    reading: tuple[int | None, list[int]] | None = None,
+) -> str | None:
+    """None when the load line (and the instance's own reading) name the slots and the window
+    the installer gave; else the message, with both values."""
+    named = f"{slots} slots of {window} tokens, not unified"
+    if line is None:
+        return f"{name}: no load line stands in the journal for it (named {named})"
+    if (line.slots, line.window, line.unified) != (slots, window, False):
+        unified = "unified" if line.unified else "not unified"
+        return (
+            f"{name}: named {named}; the load line says {line.slots} slots of "
+            f"{line.window} tokens, {unified}"
+        )
+    if reading is not None:
+        total, windows = reading
+        if total != slots or len(windows) != slots or any(w != window for w in windows):
+            return (
+                f"{name}: named {named}; the instance reports {total} slots with windows {windows}"
+            )
+    return None

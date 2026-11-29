@@ -25,7 +25,7 @@ import contextlib
 import sys
 import traceback
 from collections.abc import Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -58,12 +58,18 @@ class Context:
     state: StateStore | None = None  # None in --dry-run: nothing is written
     config: Config | None = None  # None only for phase 00 without --config
     dry_run: bool = False
+    # The phases whose final data says ``reboot_due`` true, with what the restart changes, for
+    # the invocation's summary line (T06a addendum 1, R20).
+    reboot_due: list[tuple[str, str]] = field(default_factory=list)
 
 
 class Phase:
     id: str = ""
     name: str = ""
     title: str = ""
+    # What a user meets until the box restarts, where this phase's final data says
+    # ``reboot_due`` true; the invocation's summary line carries it.
+    reboot_effect: str = ""
 
     def __init__(self, ctx: Context) -> None:
         self.ctx = ctx
@@ -119,6 +125,7 @@ def run_phase(phase: Phase, ctx: Context) -> bool:
             )
             if state is not None:
                 state.mark_done(phase.id, "already in place")
+            _note_reboot(ctx, phase, data)
             return True
         phase.run()
         phase.current_step = "verify"
@@ -141,9 +148,28 @@ def run_phase(phase: Phase, ctx: Context) -> bool:
         ctx.emitter.emit(phase.id, None, "done", pct=100, data=data)
         if state is not None:
             state.mark_done(phase.id)
+        _note_reboot(ctx, phase, data)
         return True
     _record_failure(ctx, state, phase.id, step, message)
     return False
+
+
+def _note_reboot(ctx: Context, phase: Phase, data: dict | None) -> None:
+    if isinstance(data, dict) and data.get("reboot_due") is True:
+        ctx.reboot_due.append((phase.id, phase.reboot_effect))
+
+
+def summary_event(ctx: Context) -> None:
+    """The invocation's summary line, only where a phase's final data says ``reboot_due`` true
+    (T06a addendum 1, R20): every other invocation's output stays as it was."""
+    if not ctx.reboot_due:
+        return
+    ids = [pid for pid, _ in ctx.reboot_due]
+    effects = list(dict.fromkeys(effect for _, effect in ctx.reboot_due if effect))
+    msg = f"done; a restart of the box is due ({', '.join(ids)})"
+    if effects:
+        msg += ". " + ". ".join(effects)
+    ctx.emitter.emit("all", None, "done", pct=100, msg=msg, data={"reboot_due": ids})
 
 
 def _record_failure(

@@ -33,8 +33,13 @@ PORT_ENGINE_EMBEDDINGS = 8082
 # --- Instances and VMs (Plan Section 6) ------------------------------------------------------
 
 INSTANCE_NAMES = {"vault": "Vault", "studio": "Studio"}
-# D54: two VMs of 12 GiB beside the Deep MoE model loaded alone fit a box of the 96 GB class.
-VM_RAM_GB = 12
+# D112 (T06a, R28): each VM's measured need in whole GiB, the larger of the two: the Studio's
+# 3709300736 bytes in use at its lowest MemAvailable during a 40-page conversion
+# (docs/runs/2026-11-24_T06a/measurements.txt line 18, measure/vm-convert-studio 1) plus the
+# 342704128 bytes that 12 GiB hold beyond the guest's MemTotal of 12542197760 there: 4052004864,
+# up to whole GiB because the config key and the domain take whole GiB. Larger documents are
+# T06b's to measure.
+VM_RAM_GB = 4
 
 # --- Paths on the box ------------------------------------------------------------------------
 
@@ -53,12 +58,29 @@ SECRETS_DIR = "/etc/symbiont/secrets"
 # /etc/os-release ID -> accepted VERSION_ID values (D4: Ubuntu Server 24.04.x).
 SUPPORTED_OS = {"ubuntu": ("24.04",)}
 
-# Floors (D54). RAM: v0.1 requires a box of the 96 GB class; 89 GiB are two VMs of 12 GiB,
-# 61 GiB for the Deep MoE model loaded alone, 2 GiB for the embedding and reranker models and
-# 2 GiB for the host. Disk: still PROVISIONAL (D54): the model part of the lineup is known, the
-# VM disks, the images and the Library are measured in T05 and T06.
-MIN_RAM_BYTES = 89 * 1024**3
+# Floors. RAM (D112, D120, R27 e): the floor below which some model of the default lineup holds
+# no window with its checkpoints: V + S + H + max over the lineup's chat entries of (B + R + C) =
+# 9737928704 (two VMs of VM_RAM_GB with VM_QEMU_RAM_BYTES) + 6042971680 (embed and rerank at one
+# slot, models.json as D120 sets them) + 1898258432 (HOST_RAM_BYTES) + 69538400448 (deep-moe), by
+# memory.floor over models.json (tests/test_memory.py, BoxValuesTest). Disk: still PROVISIONAL
+# (D54): the model part of the lineup is known, the VM disks, the images and the Library are
+# measured in T05 and T06.
+MIN_RAM_BYTES = 87217559264
 MIN_FREE_DISK_BYTES = 200 * 1000**3
+# The terms of the memory sum that are neither per model nor readable when phase 05 runs (D105),
+# each the largest reading in T06a's records taken while no model was loading (D120), by
+# memory.host_term and memory.qemu_term (the files under docs/runs/2026-11-24_T06a/):
+# - the host as phases 00 to 08 leave it: probe/terms-after-trial 1 (probe-terms-after-trial.txt),
+#   deep-moe loaded after its trial. Left out: the 2125340672 of probe/terms-end 1
+#   (probe-terms-end.txt), read 2 s after engine/start-chat while fast's startup load ran; it
+#   holds memory of the load, which stands in the model's term once the load has ended (D112,
+#   D120). It holds the kernel's own memory that MemAvailable does not count as available and
+#   every process of the host but the engine and QEMU; not the page cache, the engine or the VMs.
+HOST_RAM_BYTES = 1898258432
+# - what each VM's QEMU process holds beyond its guest, per instance (D105 point 2), both with
+#   4 GiB guests: the Vault's from probe/terms-after-trial 1 (probe-terms-after-trial.txt), the
+#   Studio's from probe/after-boot-terms 1 (probe-after-boot-terms.txt) (D120).
+VM_QEMU_RAM_BYTES = {"vault": 600952832, "studio": 547041280}
 
 # Hosts the later phases download from (llama.cpp releases, models). The Ubuntu archive mirrors
 # are read from the box's apt sources at run time.
@@ -78,6 +100,21 @@ APT_LOCK_TIMEOUT_S = 600
 SYSCTL_CONF = "/etc/sysctl.d/60-symbiont.conf"
 GOVERNOR_TMPFILES = "/etc/tmpfiles.d/symbiont-governor.conf"
 APT_PIN = "/etc/apt/preferences.d/symbiont-no-snapd"
+# D118 (A26 R48): needrestart lists what needs a restart and restarts nothing on its own, for
+# Ubuntu's runs as for the installer's; needrestart.conf evaluates conf.d/*.conf in sorted order
+# (its lines 229 to 235 at 3.6-7ubuntu4.6).
+NEEDRESTART_CONF = "/etc/needrestart/conf.d/symbiont.conf"
+# D119 (A26 R50, Max's ruling): Ubuntu's automatic upgrades stay as the reference build had them
+# and leave these to phase 01: Python regular expressions matched from the start of a package's
+# name (50unattended-upgrades lines 20 to 40; unattended-upgrade lines 1005 to 1009 at
+# 2.9.1+nmu4ubuntu1). The GPU's user space joins them by its installed binary packages.
+UNATTENDED_CONF = "/etc/apt/apt.conf.d/52symbiont-unattended-upgrades"
+UNATTENDED_BLACKLIST = ("linux-", "libvirt", "nftables$")
+GPU_USERSPACE_SOURCE = "mesa"
+GPU_USERSPACE_PACKAGES = ("libvulkan1",)
+# D119: their two timers do not catch a missed run up at a boot (a drop-in each).
+APT_TIMERS = ("apt-daily.timer", "apt-daily-upgrade.timer")
+APT_TIMER_DROPIN = "symbiont.conf"
 
 # Phase 02, network. The DHCP pool as host offsets inside lan_subnet, and its lease time
 # (the reference build's range in its /24).
@@ -154,17 +191,53 @@ SYSTEMD_UNIT_DIR = "/etc/systemd/system"
 SOCKET_PROXYD = "/usr/lib/systemd/systemd-socket-proxyd"
 PYTHON3 = "/usr/bin/python3"
 
-# Flash attention of the models on the CPU, one state for all (D69 item 5). "on" for the first
-# run, then settled by T04's cells at depth 4096 (docs/runs/2026-11-20_T04/cells.txt): deep-moe
-# a tie, fast-vision with off ahead; two different verdicts give off by the handoff's rule.
-ENGINE_CPU_FLASH_ATTN = "off"
+# Flash attention of the models on the CPU, one state for all (D69 item 5): on, because the
+# 8-bit V cache requires it (D95, point 3; "quantized V cache requires flash_attn to be
+# enabled", the thread's engine/server_kv_q8_fa_off.log.txt). T04's cells had settled off.
+ENGINE_CPU_FLASH_ATTN = "on"
 
-# Limits in seconds. The start condition: 5 times T02's slowest start to health (60.10 s); a
-# known-answer request: twice (69.45 s, the slowest start to first token, plus 256 tokens at
-# 2.58 tok/s), 337 s, rounded up; other requests to a loaded server.
-ENGINE_START_TIMEOUT_S = 300
-KNOWN_ANSWER_TIMEOUT_S = 360
+# Two waits as reports, never limits (D96 point 3, D104; the T06a plan's 4.6): a start of an
+# engine unit, or a known answer, that takes longer than its measured duration is reported once
+# per further duration and ended by nothing of ours.
+# - The slowest start of an engine unit to its own /health 200 that stage 1 measured, over all
+#   its settings: the reranker with 4 slots (docs/runs/2026-11-24_T06a/stage1-report.md line 174,
+#   serve/rerank 1); the build's own state was not measured (D112).
+ENGINE_START_MEASURED_S = 5.7
+# - The slowest known answer, load included, over all of stage 1's settings: deep-moe with 4
+#   slots at its own window, its load 75.1 s and its answer 9.839 s
+#   (docs/runs/2026-11-24_T06a/measurements.txt line 49, serve/deep-moe-q8-k 1; D112).
+KNOWN_ANSWER_MEASURED_S = 84.9
+# Other requests to a loaded server (T04's; T06c's to settle).
 ENGINE_REQUEST_TIMEOUT_S = 60
+# T06a, D114 (R35): the router's read and write timeout (``--timeout``), which in router mode is
+# also the read timeout of its proxy to an instance (tools/server/server-models.cpp lines 2680
+# to 2682, the 500 of line 2805; common/arg.cpp lines 3581 to 3587, at b12359): the server's own
+# default of 3600 s ended trial/silence-vault's request at 3600.026 s
+# (docs/runs/2026-11-24_T06a/trial-silence-vault.json). The value is the option's own arithmetic:
+# the pinned HTTP library hands the seconds to poll as milliseconds in a C int
+# (vendor/cpp-httplib/httplib.cpp lines 1872 and 1940 at b12359), and 2147483 is the largest
+# whole number of seconds that fits; above it the value overflows. The router only: the small
+# servers are plain servers and end no request that is being worked on.
+ENGINE_ROUTER_TIMEOUT_S = 2147483
+# T06a, D108: the i915 driver's request timeout, "Default request/fence/batch buffer expiration
+# timeout." in the kernel's own text (modinfo -p i915; docs/runs/2026-11-24_T06a/
+# probe-i915-boot.txt line 4); 0 sets no expiry (gem/i915_gem_context.c lines 993 to 996 at
+# v7.0). The module's option file, which the module loader applies when it loads i915.
+I915_REQUEST_TIMEOUT_MS = 0
+I915_MODPROBE_CONF = "/etc/modprobe.d/symbiont-i915.conf"
+# T06a, D115 (addendum 3, 2.1): udev gives a render node no device unit (rules.d/99-systemd.rules.in
+# has no drm line; 71-seat.rules.in line 34 tags card* for the seat only, at v255.4), so the
+# product's rule tags every render node for systemd (man/systemd.device.xml lines 42 to 44 and 55
+# to 56) and the router's unit can order itself after its nodes. The number places the file after
+# 71-seat.rules and before 99-systemd.rules.
+RENDER_RULE_FILE = "/etc/udev/rules.d/72-symbiont-render.rules"
+# T06a, D117 (R38, Max: "No limit"): a job that waits for a device unit times out by default
+# (src/core/device.c lines 127 to 132, the manager's default of 90 s, at v255.4), a number of
+# systemd's; the drop-in of each render node's device unit sets JobRunningTimeoutSec=infinity,
+# systemd's own way to set one device's wait (src/shared/generator.c lines 398 to 402;
+# man/systemd.unit.xml lines 1114 to 1127; a device unit loads its drop-ins, src/core/device.c
+# lines 150 to 153). The drop-in's file name inside the device unit's directory:
+DEVICE_WAIT_DROPIN = "symbiont-wait.conf"
 # Downloads. Assumptions of the session: a minute without a byte is a stall; five failures in a
 # row without a new byte stop the phase; half a minute between attempts.
 DOWNLOAD_READ_TIMEOUT_S = 60
@@ -202,6 +275,11 @@ VM_USER = "symbiont"
 VM_CUSTOMIZE_TIMEOUT_S = 1800
 VM_BOOT_TIMEOUT_S = 600
 VM_COMMAND_TIMEOUT_S = 120
+# T06a (D106, point 4): the guest's shutdown when its memory changes compares with the guests'
+# shutdown at T06's reboot, the slower of the two (the Studio's; the Vault's 5.163 s):
+# docs/runs/2026-11-24_T06a/measurements.txt line 10, probe/vm-shutdown 1 (D112). None would say
+# that no record holds one. It is a report and ends nothing (D96).
+VM_SHUTDOWN_MEASURED_S: float | None = 5.179
 # The engine's ports on the two bridges (D68, D75 item 3): per instance and role a socket and a
 # proxy service of their own, joined to the same engine namespace.
 ENGINE_BRIDGE_PROXIES = {
@@ -244,14 +322,35 @@ STACK_SECRET_FILES = {
 TRUSTED_EMAIL_HEADER = "X-Symbiont-Email"
 TRUSTED_NAME_HEADER = "X-Symbiont-Name"
 INTERNAL_DOMAINS = {"vault": "vault.invalid", "studio": "studio.invalid"}
-# G29: a session with an end. An assumption: a working day; the page signs in again by itself
-# through the trusted header while the browser holds the Basic credentials.
-SESSION_LIFETIME = "12h"
-# nginx (row ref_build_nginx_settings): the body limit and the read and send timeouts of every
-# server; Docling may convert for as long as a request may wait.
-NGINX_BODY_LIMIT = "50m"
-NGINX_TIMEOUT_S = 600
-DOCLING_SYNC_WAIT_S = 600
+# G29: a session with an end: 24 hours, Max's policy as the owner of the product (D97); the
+# page signs in again by itself through the trusted header while the browser holds the Basic
+# credentials.
+SESSION_LIFETIME = "24h"
+# nginx on the way of a request or a document (the T06a plan's 4.8): no size check of ours, "0
+# switches the check off" (row nginx_body_check_workspace); the read and send timeouts of every
+# server at 2^62 ms in whole seconds, half the range of the signed comparison of nginx's timer
+# tree (src/core/ngx_rbtree.c lines 121 to 147 at release-1.30.7; the plan's R3, R17): nginx has
+# no value that switches them off, and the longest silence on the engine's path has no bound.
+NGINX_BODY_LIMIT = "0"
+NGINX_TIMEOUT_S = 4611686018427387
+# Docling's synchronous wait: docling-serve's own max_document_timeout, 3_600 * 24 * 7
+# (docling_serve/settings.py at v1.38.2; row docling_serve_limits), so the conversion's own limit
+# is the one that can be reached.
+DOCLING_SYNC_WAIT_S = 604800
+# The whole-text number (D100, D101, D112; the T06a plan's 4.8): per chat entry the characters
+# and the tokens of the representative text that gives it the fewest characters per token by its
+# own vocabulary (docs/benchmarks/2026-11-k9.md at 06fa265, 82370 characters; measure/counts 1,
+# docs/runs/2026-11-24_T06a/stage1-report.md lines 353 to 356); qwen3-32b by the thread's count
+# on the head of its file with the pinned llama-tokenize over the same texts (its transcript in
+# the thread's packet).
+# Phase 07 takes the smallest floor(window * characters / tokens) over the selection.
+WHOLE_TEXT_CHARS_PER_TOKEN = {
+    "fast": (82370, 42323),
+    "deep": (82370, 42323),
+    "fast-vision": (82370, 45427),
+    "deep-moe": (82370, 33469),
+    "qwen3-32b": (82370, 41670),
+}
 # Retrieval (row ref_build_rag_settings).
 RAG_CHUNK_TOKENS = 1024
 RAG_CHUNK_OVERLAP = 100

@@ -1,0 +1,300 @@
+{
+ "busy_at_once": {
+  "most": 2,
+  "summary": "2 tasks busy at once; launched right after a release while every slot was busy (waited, or arrived after it): none",
+  "waited": []
+ },
+ "counts": {
+  "studio": {
+   "line": "trial/two studio",
+   "prompt": null,
+   "read": 49494,
+   "read_from": "the response's timings",
+   "reused": 0
+  },
+  "vault": {
+   "line": "trial/two vault",
+   "prompt": null,
+   "read": 106545,
+   "read_from": "the response's timings",
+   "reused": 105
+  }
+ },
+ "exit": 0,
+ "fence": {
+  "lines": 0,
+  "own": 0,
+  "own_lines": [],
+  "since": "2026-11-25 14:33:39 UTC",
+  "until": "2026-11-25 16:41:04 UTC"
+ },
+ "growth": {
+  "from": "the instance's first sample in the run (after its load) to its last",
+  "growth": {
+   "RssAnon": 280805376,
+   "drm_resident": 0
+  },
+  "n_times_checkpoint_ram": 4215309056,
+  "part0": {
+   "RssAnon": 170622976,
+   "drm_resident": 46489600,
+   "prompt_tokens": 16427
+  },
+  "prompt_tokens": [
+   106545,
+   49494
+  ]
+ },
+ "instance": "vault",
+ "journal": {
+  "symbiont-llm-embed.service": {
+   "boot": "this",
+   "children": {},
+   "other_lines": 0,
+   "read": true,
+   "since": "2026-11-25T14:33:39",
+   "until": null
+  },
+  "symbiont-llm-rerank.service": {
+   "boot": "this",
+   "children": {},
+   "other_lines": 0,
+   "read": true,
+   "since": "2026-11-25T14:33:39",
+   "until": null
+  },
+  "symbiont-llm.service": {
+   "boot": "this",
+   "children": {
+    "46129#2": {
+     "failures": [],
+     "lines": [
+      {
+       "kind": "selected",
+       "line": "get_availabl: id  1 | task -1 | selected slot by LRU, n_tokens = 0",
+       "time": "2026-11-25T14:33:45.059180+00:00"
+      },
+      {
+       "kind": "launch",
+       "line": "launch_slot_: id  1 | task 982 | processing task",
+       "time": "2026-11-25T14:33:45.059180+00:00"
+      },
+      {
+       "kind": "selected",
+       "line": "get_availabl: id  0 | task -1 | selected slot by LRU, n_tokens = 50447",
+       "time": "2026-11-25T14:33:45.960620+00:00"
+      },
+      {
+       "kind": "launch",
+       "line": "launch_slot_: id  0 | task 984 | processing task",
+       "time": "2026-11-25T14:33:45.960620+00:00"
+      },
+      {
+       "kind": "prompt",
+       "line": "print_timing: id  0 | task 984 | prompt eval time = 5776541.13 ms / 106545 tokens",
+       "time": "2026-11-25T16:40:21.894500+00:00"
+      },
+      {
+       "kind": "eval",
+       "line": "print_timing: id  0 | task 984 |        eval time = 1819392.40 ms /  1036 tokens",
+       "time": "2026-11-25T16:40:21.894500+00:00"
+      },
+      {
+       "kind": "release",
+       "line": "release: id  0 | task 984 | stop processing: n_tokens = 107685, truncated = 0",
+       "time": "2026-11-25T16:40:21.897001+00:00"
+      },
+      {
+       "kind": "prompt",
+       "line": "print_timing: id  1 | task 982 | prompt eval time = 7076607.39 ms / 49494 tokens",
+       "time": "2026-11-25T16:40:54.249491+00:00"
+      },
+      {
+       "kind": "eval",
+       "line": "print_timing: id  1 | task 982 |        eval time =  552582.66 ms /  1164 tokens",
+       "time": "2026-11-25T16:40:54.249491+00:00"
+      },
+      {
+       "kind": "release",
+       "line": "release: id  1 | task 982 | stop processing: n_tokens = 50657, truncated = 0",
+       "time": "2026-11-25T16:40:54.250702+00:00"
+      }
+     ],
+     "load": {
+      "line": "load_model: initializing, n_slots = 2, n_ctx_slot = 262144, kv_unified = 'false'",
+      "time": "2026-11-25T14:08:03.876425+00:00"
+     },
+     "model": "fast",
+     "tasks": [
+      {
+       "end": "2026-11-25T16:40:54.250702+00:00",
+       "n_tokens_at_release": 50657,
+       "read_anew": 49494,
+       "read_anew_ms": 7076607.39,
+       "released": "2026-11-25T16:40:54.250702+00:00",
+       "seconds": 7629.192,
+       "selected": {
+        "by": "LRU",
+        "n_tokens": 0,
+        "time": "2026-11-25T14:33:45.059180+00:00"
+       },
+       "slot": 1,
+       "start": "2026-11-25T14:33:45.059180+00:00",
+       "status": "released (answered)",
+       "task": 982,
+       "written": 1164,
+       "written_ms": 552582.66
+      },
+      {
+       "end": "2026-11-25T16:40:21.897001+00:00",
+       "n_tokens_at_release": 107685,
+       "read_anew": 106545,
+       "read_anew_ms": 5776541.13,
+       "released": "2026-11-25T16:40:21.897001+00:00",
+       "seconds": 7595.936,
+       "selected": {
+        "by": "LRU",
+        "n_tokens": 50447,
+        "time": "2026-11-25T14:33:45.960620+00:00"
+       },
+       "slot": 0,
+       "start": "2026-11-25T14:33:45.960620+00:00",
+       "status": "released (answered)",
+       "task": 984,
+       "written": 1036,
+       "written_ms": 1819392.4
+      }
+     ]
+    }
+   },
+   "other_lines": 404,
+   "read": true,
+   "since": "2026-11-25T14:33:39",
+   "until": null
+  }
+ },
+ "kernel": "7.0.0-44-generic",
+ "kind": "two",
+ "margin": {
+  "file_part": null,
+  "host_lowest": {
+   "MemAvailable": 61167665152,
+   "SwapFree": 4128219136
+  },
+  "instance_swap_most": 0,
+  "lowest_beyond_file_part_and_swap": 56706224128,
+  "margin": 52147654368
+ },
+ "model": "fast",
+ "pass": true,
+ "result": {
+  "studio": {
+   "answer": "(1) The USB Wi-Fi adapter has USB ID `0e8d:7961`.\n(2) A loaded image in the Vault gets the local tag `symbiont-pin`.",
+   "characters": 137187,
+   "engine_timings": {
+    "cache_n": 0,
+    "predicted_n": 1164,
+    "prompt_n": 49494
+   },
+   "line": "trial/two studio",
+   "model": "fast",
+   "seconds": 7629.265,
+   "seconds_to_first_byte": 0.077,
+   "seconds_to_first_token": 7620.133,
+   "status": 200,
+   "stream": true
+  },
+  "vault": {
+   "answer": "(1) 2026-01-28\n(2) 63 minutes",
+   "characters": 348833,
+   "engine_timings": {
+    "cache_n": 105,
+    "predicted_n": 1036,
+    "prompt_n": 106545
+   },
+   "line": "trial/two vault",
+   "model": "fast",
+   "seconds": 7596.913,
+   "seconds_to_first_byte": 1.131,
+   "seconds_to_first_token": 7585.565,
+   "status": 200,
+   "stream": true
+  }
+ },
+ "samples": {
+  "engine_swap_most": {
+   "chat:1786": 60555264,
+   "chat:66891": 0,
+   "embed:1641": 1952534528,
+   "rerank:1642": 2427297792
+  },
+  "engine_swap_seen": {
+   "chat:1786": 60334080,
+   "embed:1641": 1952534528,
+   "rerank:1642": 2427297792
+  },
+  "host_at_end": {
+   "MemAvailable": 61188317184,
+   "SwapFree": 4128489472,
+   "engine_swap": {
+    "chat:1786": 60334080,
+    "chat:66891": 0,
+    "embed:1641": 1952534528,
+    "rerank:1642": 2427297792
+   },
+   "swap_in_use": 4461441024
+  },
+  "host_at_start": {
+   "MemAvailable": 61735264256,
+   "SwapFree": 4128219136,
+   "engine_swap": {
+    "chat:1786": 60555264,
+    "chat:66891": 0,
+    "embed:1641": 1952534528,
+    "rerank:1642": 2427297792
+   },
+   "swap_in_use": 4461711360
+  },
+  "host_lowest": {
+   "MemAvailable": 61167665152,
+   "SwapFree": 4128219136
+  },
+  "instance_swap_most": 0,
+  "lowest_beyond_file_part_and_swap": 56706224128,
+  "vm": {
+   "studio": {
+    "MemTotal": 4105355264,
+    "highest_need": 2205937664,
+    "lowest_SwapFree": 0,
+    "samples": 1391
+   },
+   "vault": {
+    "MemTotal": 4105359360,
+    "highest_need": 2200080384,
+    "lowest_SwapFree": 0,
+    "samples": 1391
+   }
+  },
+  "vm_need_that_set_vm_ram_gb": 3709300736
+ },
+ "since": "2026-11-25 14:33:39 UTC",
+ "timings": [
+  {
+   "eval_ms": 1819392.4,
+   "eval_per_second": 0.569,
+   "eval_tokens": 1036,
+   "prompt_ms": 5776541.13,
+   "prompt_per_second": 18.444,
+   "prompt_tokens": 106545
+  },
+  {
+   "eval_ms": 552582.66,
+   "eval_per_second": 2.106,
+   "eval_tokens": 1164,
+   "prompt_ms": 7076607.39,
+   "prompt_per_second": 6.994,
+   "prompt_tokens": 49494
+  }
+ ],
+ "why": "vault date True, minutes True; studio usb id True, tag True"
+}

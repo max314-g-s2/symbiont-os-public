@@ -230,6 +230,46 @@ def from_config(config) -> dict[str, Instance]:
     return instances(names)
 
 
+# --- the whole-text number (D101; the T06a plan's 4.8) -----------------------------------------
+
+# Open WebUI's one number of characters for all models: the environment's seed and the key of
+# /api/v1/retrieval/config and its update (routers/retrieval.py at v0.13.4, RETRIEVAL_CONFIG_KEYS
+# and ConfigForm; config.py lines 964 to 972, rag.full_context_char_threshold).
+WHOLE_TEXT_SETTING = "RAG_FULL_TEXT_CHAR_THRESHOLD"
+
+
+class StackError(ValueError):
+    """A value the stack needs cannot be derived."""
+
+
+def whole_text_number(
+    entries: Iterable[manifest.Entry],
+    windows: Mapping[str, int],
+    pairs: Mapping[str, tuple[int, int]],
+) -> int:
+    """The smallest of ``floor(window * characters / tokens)`` over the selected chat entries:
+    each entry's own window (its file's header) times the fewest characters per token its own
+    vocabulary gives on the representative documents (D100, D101). Under it no model refuses a
+    document for its size alone; a chat entry without its window or its pair stops."""
+    numbers = []
+    for e in entries:
+        if e.role != "chat":
+            continue
+        if e.name not in windows:
+            raise StackError(f"{e.name}: no window recorded (phase 05 records it)")
+        pair = pairs.get(e.name)
+        if not pair or len(pair) != 2 or pair[1] <= 0 or pair[0] <= 0:
+            raise StackError(
+                f"{e.name}: no characters per token in WHOLE_TEXT_CHARS_PER_TOKEN for the "
+                "whole-text number (D101)"
+            )
+        characters, tokens = pair
+        numbers.append(windows[e.name] * characters // tokens)
+    if not numbers:
+        raise StackError("the selection has no chat entry for the whole-text number")
+    return min(numbers)
+
+
 # --- quoting ------------------------------------------------------------------------------------
 
 
@@ -257,9 +297,12 @@ def engine_url(role: str) -> str:
     return f"http://nginx:{engine.ROLES[role].port}"
 
 
-def webui_environment(instance: Instance, default_model: str) -> list[tuple[str, str]]:
+def webui_environment(
+    instance: Instance, default_model: str, whole_text: int | None = None
+) -> list[tuple[str, str]]:
     """The variables of Open WebUI's environment, in the plan's order; the keys are in the env
-    file. Settings with a database key are seeds of the first start (G22)."""
+    file. Settings with a database key are seeds of the first start (G22). ``whole_text`` is the
+    whole-text number of D101 (T06a); None leaves Open WebUI's own as T06 did."""
     vault = instance.key == "vault"
     connection = {"0": {"enable": True, "provider": "llama.cpp", "connection_type": "external"}}
     env = [
@@ -322,6 +365,8 @@ def webui_environment(instance: Instance, default_model: str) -> list[tuple[str,
         ("CHUNK_OVERLAP", str(defaults.RAG_CHUNK_OVERLAP)),
         ("ENABLE_MARKDOWN_HEADER_TEXT_SPLITTER", "true"),
     ]
+    if whole_text is not None:
+        env.append((WHOLE_TEXT_SETTING, str(whole_text)))
     return env
 
 
@@ -349,7 +394,9 @@ def default_model(entries: Iterable[manifest.Entry]) -> str:
     return fast[0]
 
 
-def render_compose(instance: Instance, default_chat_model: str = "fast") -> str:
+def render_compose(
+    instance: Instance, default_chat_model: str = "fast", whole_text: int | None = None
+) -> str:
     pins = {p.name.replace("-", "_"): compose_quoted(p.ref) for p in instance.pins}
     values = {
         "project": compose_quoted(defaults.STACK_PROJECT),
@@ -359,7 +406,9 @@ def render_compose(instance: Instance, default_chat_model: str = "fast") -> str:
         "nginx_conf": compose_quoted(f"./{NGINX_CONF}:/etc/nginx/conf.d/default.conf:ro"),
         "users": compose_quoted(f"./{USERS}:{NGINX_USERS_PATH}:ro"),
         "webui_env": compose_quoted(WEBUI_ENV),
-        "webui_environment": _environment_block(webui_environment(instance, default_chat_model)),
+        "webui_environment": _environment_block(
+            webui_environment(instance, default_chat_model, whole_text)
+        ),
         "webui_health": compose_quoted(
             f"curl --silent --fail http://localhost:{WEBUI_PORT}/health"
         ),
@@ -525,10 +574,15 @@ class Secrets:
 
 
 def stack_files(
-    instance: Instance, secrets: Secrets, default_chat_model: str = "fast"
+    instance: Instance,
+    secrets: Secrets,
+    default_chat_model: str = "fast",
+    whole_text: int | None = None,
 ) -> list[VmFile]:
     files = [
-        VmFile(stack_path(COMPOSE), render_compose(instance, default_chat_model), 0o644),
+        VmFile(
+            stack_path(COMPOSE), render_compose(instance, default_chat_model, whole_text), 0o644
+        ),
         VmFile(stack_path(NGINX_CONF), render_nginx(instance), 0o644),
         VmFile(stack_path(USERS), render_users(secrets.users_line), 0o640, 0, NGINX_GID),
         VmFile(
@@ -555,8 +609,10 @@ def settings_payload(
     engine_key: str,
     entries: Iterable[manifest.Entry],
     avatar_png_b64: str | None = None,
+    whole_text: int | None = None,
 ) -> dict[str, Any]:
-    """What ``stack_webui`` gets on standard input: who signs in, what each route must hold."""
+    """What ``stack_webui`` gets on standard input: who signs in, what each route must hold.
+    ``whole_text`` (T06a, D101) joins the retrieval group; None leaves it as T06 did."""
     entries = list(entries)
     vault = instance.key == "vault"
     admin = {
@@ -591,6 +647,8 @@ def settings_payload(
         "CHUNK_OVERLAP": defaults.RAG_CHUNK_OVERLAP,
         "ENABLE_MARKDOWN_HEADER_TEXT_SPLITTER": True,
     }
+    if whole_text is not None:
+        retrieval[WHOLE_TEXT_SETTING] = whole_text
     features = {"api_keys": False}
     if vault:
         features.update(memories=False, web_search=False)

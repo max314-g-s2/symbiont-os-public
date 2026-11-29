@@ -1,0 +1,11 @@
+measure/counts, attempt 1: the read-only look before upload/tree-s1 (A5, point 4), run by the
+session over the LAN path:
+  systemctl show -p ActiveState -p SubState -p ExecMainStatus -p ExecMainStartTimestampMonotonic -p ExecMainExitTimestampMonotonic symbiont-t06a-measure-counts-1.service
+
+ExecMainStartTimestampMonotonic=166240728149
+ExecMainExitTimestampMonotonic=166364371247
+ExecMainStatus=0
+ActiveState=active
+SubState=exited
+
+The unit has ended with status 0; its main process ran 123.6 s by systemd's monotonic stamps.

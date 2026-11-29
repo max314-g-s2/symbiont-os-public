@@ -1,0 +1,14 @@
+Void (R42 g): boot 0's readings before the router's start at 2026-11-25 05:12:36 UTC, while the router's device filter left out /dev/dri/renderD128 (probe-boot-order.txt, addendum 3 section 1); replaced by the readings after A22's boot.
+void: probe/after-boot-load-lines attempt 1 at 2026-11-25T02:42:11Z, exit 0, outputs ['probe-after-boot-load-lines.txt']
+void: probe/after-boot-terms attempt 1 at 2026-11-25T02:42:12Z, exit 0, outputs ['probe-after-boot-terms.txt']
+void: measure/known-answers-s2 attempt 1 at 2026-11-25T02:42:30Z, exit 0, outputs []
+void: measure/known-answers-s2 attempt 1 at 2026-11-25T02:42:31Z, exit 209, outputs []
+void: measure/known-answers-s2 attempt 2 at 2026-11-25T02:43:19Z, exit 0, outputs []
+void: measure/known-answers-s2 attempt 2 at 2026-11-25T02:45:41Z, exit 0, outputs ['measure-known-answers-s2.a2.json']
+void: probe/after-boot-chat-vault attempt 1 at 2026-11-25T02:46:06Z, exit 0, outputs ['probe-after-boot-chat-vault.txt']
+void: probe/after-boot-chat-studio attempt 1 at 2026-11-25T02:46:09Z, exit 0, outputs ['probe-after-boot-chat-studio.txt']
+void: trial/silence-vault attempt 1 at 2026-11-25T03:01:07Z, exit 0, outputs []
+void: trial/silence-vault attempt 1 at 2026-11-25T04:01:32Z, exit 3, outputs ['trial-silence-vault.json']
+void: probe/rate-product attempt 1 at 2026-11-25T04:52:59Z, exit 0, outputs []
+void: probe/rate-product attempt 1 at 2026-11-25T05:05:47Z, exit 0, outputs ['probe-rate-product.json']
+void: A20 II.4's 7.0.0-44 column (measure/known-answers-s2 attempt 2's seconds)

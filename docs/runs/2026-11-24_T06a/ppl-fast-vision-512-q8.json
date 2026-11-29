@@ -1,0 +1,24 @@
+{
+ "base_file": {
+  "size": 2139160468
+ },
+ "cache": "q8_0",
+ "chunk": 512,
+ "compare": true,
+ "exit": 0,
+ "flash_attn": "on",
+ "group": {},
+ "lines": [
+  "Mean PPL(Q)                   : 631.947356 \u00b1  52.005234",
+  "Mean PPL(base)                : 578.566382 \u00b1  46.043092",
+  "Mean PPL(Q)/PPL(base)         :   1.092264 \u00b1   0.013920",
+  "Mean PPL(Q)-PPL(base)         :  53.380974 \u00b1   9.604325",
+  "Mean    KLD:   0.096168 \u00b1   0.003553",
+  "Maximum KLD:   3.115668",
+  "99.9%   KLD:   2.786309",
+  "Median  KLD:   0.030175",
+  "RMS \u0394p    :  4.173 \u00b1 0.244 %",
+  "Same top p: 86.078 \u00b1 0.542 %"
+ ],
+ "model": "fast-vision"
+}

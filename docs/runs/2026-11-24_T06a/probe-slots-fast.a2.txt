@@ -1,0 +1,20 @@
+{
+ "busy": 0,
+ "kernel": "7.0.0-44-generic",
+ "model": "fast",
+ "models_status": 200,
+ "slots": [
+  {
+   "id": 0,
+   "is_processing": false,
+   "n_ctx": 262144
+  },
+  {
+   "id": 1,
+   "is_processing": false,
+   "n_ctx": 262144
+  }
+ ],
+ "slots_status": 200,
+ "status": "loaded"
+}

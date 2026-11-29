@@ -1,0 +1,27 @@
+kernel release: 7.0.0-43-generic
+i915 built into the kernel: 0
+i915 module file: /lib/modules/7.0.0-43-generic/kernel/drivers/gpu/drm/i915/i915.ko.zst
+the kernel's text of the parameter: request_timeout_ms:Default request/fence/batch buffer expiration timeout. (uint)
+initramfs images in /boot: 2
+i915.ko in the initramfs of 7.0.0-43-generic: 0
+modprobe.d files in the initramfs of 7.0.0-43-generic: amd64-microcode-blacklist.conf blacklist-ath_pci.conf blacklist-firewire.conf blacklist-framebuffer.conf blacklist-rare-network.conf blacklist.conf disable-algif_aead.conf intel-microcode-blacklist.conf iwlwifi.conf mdadm.conf 
+MODULES in initramfs.conf: MODULES=most
+i915 named in /etc/initramfs-tools/modules: 0
+files in /etc/modprobe.d naming i915: 0
+i915 options on the kernel command line: 0
+boot loader and initramfs packages:
+  dracut un 
+  grub-common ii 2.12-1ubuntu7.3
+  grub-efi-amd64 ii 2.12-1ubuntu7.3
+  grub-efi-amd64-bin ii 2.12-1ubuntu7.3
+  grub-efi-amd64-signed ii 1.202.5+2.12-1ubuntu7.3
+  grub-pc un 
+  initramfs-tools ii 0.142ubuntu25.8
+  systemd-boot un 
+/etc/default/grub: present; GRUB_CMDLINE lines: 2
+files in /etc/default/grub.d: 
+/boot/grub/grub.cfg: present
+kernel tainted: 0
+this boot: Run /init at 0.850289 s; first i915 line at 353.267992 s; first systemd[1] line at 352.461179 s
+render node renderD128: driver i915
+module parameter now: 20000

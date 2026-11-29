@@ -1,0 +1,66 @@
+{
+ "ok": true,
+ "preset": {
+  "deep": {
+   "cache-type-k": true,
+   "cache-type-v": true,
+   "fit": true,
+   "flash-attn": true,
+   "kv-unified-per-slot": true,
+   "parallel": true
+  },
+  "deep-moe": {
+   "cache-type-k": true,
+   "cache-type-v": true,
+   "fit": true,
+   "flash-attn": true,
+   "kv-unified-per-slot": true,
+   "parallel": true
+  },
+  "fast": {
+   "cache-type-k": true,
+   "cache-type-v": true,
+   "fit": true,
+   "flash-attn": true,
+   "kv-unified-per-slot": true,
+   "parallel": true
+  },
+  "fast-vision": {
+   "cache-type-k": true,
+   "cache-type-v": true,
+   "fit": true,
+   "flash-attn": true,
+   "kv-unified-per-slot": true,
+   "parallel": true
+  },
+  "shared": {
+   "cache-ram": "0"
+  }
+ },
+ "router": {
+  "models_max_1": true,
+  "no_excluded_option": true,
+  "no_model_option": true
+ },
+ "router_children": {
+  "fast": {
+   "cache-ram": true,
+   "cache-type": true,
+   "fit": true,
+   "flash-attn": true,
+   "kv-unified-per-slot": true,
+   "no_excluded_option": true,
+   "parallel": true
+  }
+ },
+ "servers": {
+  "embed": {
+   "as_its_unit_and_file_give_it": true,
+   "no_excluded_option": true
+  },
+  "rerank": {
+   "as_its_unit_and_file_give_it": true,
+   "no_excluded_option": true
+  }
+ }
+}

@@ -36,7 +36,7 @@ class ParseConfigTest(unittest.TestCase):
         self.assertEqual(c.wan_iface, "auto")
         self.assertEqual(c.lan_subnet, defaults.LAN_SUBNET)
         self.assertEqual(c.backend, "auto")
-        self.assertEqual(c.vm_ram_gb, 12)  # D54
+        self.assertEqual(c.vm_ram_gb, 4)  # D54, D112 (T06a)
         self.assertTrue(c.features.deep_research)
         self.assertEqual(c.features.luks_unlock, "ssh")
         self.assertEqual(c.library.pdf_engine, "paddleocr-vl")

@@ -1,0 +1,625 @@
+{
+ "batches": [
+  {
+   "n_tokens": 168,
+   "port": "41237",
+   "progress": 0.0,
+   "t_s": 6.4,
+   "time": "2026-11-26T03:55:31.597+00:00"
+  },
+  {
+   "n_tokens": 2216,
+   "port": "41237",
+   "progress": 0.02,
+   "t_s": 72.69,
+   "time": "2026-11-26T03:56:37.885+00:00"
+  },
+  {
+   "n_tokens": 4264,
+   "port": "41237",
+   "progress": 0.04,
+   "t_s": 157.17,
+   "time": "2026-11-26T03:58:02.373+00:00"
+  },
+  {
+   "n_tokens": 6312,
+   "port": "41237",
+   "progress": 0.07,
+   "t_s": 269.43,
+   "time": "2026-11-26T03:59:54.625+00:00"
+  },
+  {
+   "n_tokens": 8360,
+   "port": "41237",
+   "progress": 0.09,
+   "t_s": 410.33,
+   "time": "2026-11-26T04:02:15.528+00:00"
+  },
+  {
+   "n_tokens": 10408,
+   "port": "41237",
+   "progress": 0.11,
+   "t_s": 582.64,
+   "time": "2026-11-26T04:05:07.830+00:00"
+  },
+  {
+   "n_tokens": 12456,
+   "port": "41237",
+   "progress": 0.13,
+   "t_s": 788.92,
+   "time": "2026-11-26T04:08:34.118+00:00"
+  },
+  {
+   "n_tokens": 14504,
+   "port": "41237",
+   "progress": 0.15,
+   "t_s": 1034.45,
+   "time": "2026-11-26T04:12:39.648+00:00"
+  },
+  {
+   "n_tokens": 16552,
+   "port": "41237",
+   "progress": 0.17,
+   "t_s": 1327.24,
+   "time": "2026-11-26T04:17:32.433+00:00"
+  },
+  {
+   "n_tokens": 18600,
+   "port": "41237",
+   "progress": 0.19,
+   "t_s": 1675.53,
+   "time": "2026-11-26T04:23:20.723+00:00"
+  },
+  {
+   "n_tokens": 20648,
+   "port": "41237",
+   "progress": 0.21,
+   "t_s": 2082.12,
+   "time": "2026-11-26T04:30:07.313+00:00"
+  },
+  {
+   "n_tokens": 22696,
+   "port": "41237",
+   "progress": 0.23,
+   "t_s": 2546.69,
+   "time": "2026-11-26T04:37:51.888+00:00"
+  },
+  {
+   "n_tokens": 24744,
+   "port": "41237",
+   "progress": 0.26,
+   "t_s": 3064.98,
+   "time": "2026-11-26T04:46:30.173+00:00"
+  },
+  {
+   "n_tokens": 26792,
+   "port": "41237",
+   "progress": 0.28,
+   "t_s": 3636.91,
+   "time": "2026-11-26T04:56:02.102+00:00"
+  },
+  {
+   "n_tokens": 28840,
+   "port": "41237",
+   "progress": 0.3,
+   "t_s": 4260.8,
+   "time": "2026-11-26T05:06:25.991+00:00"
+  },
+  {
+   "n_tokens": 30888,
+   "port": "41237",
+   "progress": 0.32,
+   "t_s": 4934.35,
+   "time": "2026-11-26T05:17:39.546+00:00"
+  },
+  {
+   "n_tokens": 32936,
+   "port": "41237",
+   "progress": 0.34,
+   "t_s": 5656.39,
+   "time": "2026-11-26T05:29:41.581+00:00"
+  },
+  {
+   "n_tokens": 34984,
+   "port": "41237",
+   "progress": 0.36,
+   "t_s": 6427.34,
+   "time": "2026-11-26T05:42:32.535+00:00"
+  },
+  {
+   "n_tokens": 37032,
+   "port": "41237",
+   "progress": 0.38,
+   "t_s": 7244.02,
+   "time": "2026-11-26T05:56:09.218+00:00"
+  },
+  {
+   "n_tokens": 39080,
+   "port": "41237",
+   "progress": 0.4,
+   "t_s": 8105.3,
+   "time": "2026-11-26T06:10:30.497+00:00"
+  },
+  {
+   "n_tokens": 41128,
+   "port": "41237",
+   "progress": 0.42,
+   "t_s": 9013.04,
+   "time": "2026-11-26T06:25:38.231+00:00"
+  },
+  {
+   "n_tokens": 43176,
+   "port": "41237",
+   "progress": 0.45,
+   "t_s": 9965.27,
+   "time": "2026-11-26T06:41:30.468+00:00"
+  },
+  {
+   "n_tokens": 168,
+   "port": "35697",
+   "progress": 0.0,
+   "t_s": 6.8,
+   "time": "2026-11-26T09:58:01.441+00:00"
+  },
+  {
+   "n_tokens": 2216,
+   "port": "35697",
+   "progress": 0.02,
+   "t_s": 71.89,
+   "time": "2026-11-26T09:59:06.532+00:00"
+  },
+  {
+   "n_tokens": 4264,
+   "port": "35697",
+   "progress": 0.04,
+   "t_s": 156.43,
+   "time": "2026-11-26T10:00:31.072+00:00"
+  },
+  {
+   "n_tokens": 6312,
+   "port": "35697",
+   "progress": 0.07,
+   "t_s": 269.29,
+   "time": "2026-11-26T10:02:23.929+00:00"
+  },
+  {
+   "n_tokens": 8360,
+   "port": "35697",
+   "progress": 0.09,
+   "t_s": 410.44,
+   "time": "2026-11-26T10:04:45.077+00:00"
+  },
+  {
+   "n_tokens": 10408,
+   "port": "35697",
+   "progress": 0.11,
+   "t_s": 585.11,
+   "time": "2026-11-26T10:07:39.750+00:00"
+  },
+  {
+   "n_tokens": 12456,
+   "port": "35697",
+   "progress": 0.13,
+   "t_s": 801.26,
+   "time": "2026-11-26T10:11:15.901+00:00"
+  },
+  {
+   "n_tokens": 14504,
+   "port": "35697",
+   "progress": 0.15,
+   "t_s": 1062.69,
+   "time": "2026-11-26T10:15:37.325+00:00"
+  },
+  {
+   "n_tokens": 16552,
+   "port": "35697",
+   "progress": 0.17,
+   "t_s": 1375.39,
+   "time": "2026-11-26T10:20:50.034+00:00"
+  },
+  {
+   "n_tokens": 18600,
+   "port": "35697",
+   "progress": 0.19,
+   "t_s": 1741.11,
+   "time": "2026-11-26T10:26:55.745+00:00"
+  },
+  {
+   "n_tokens": 20648,
+   "port": "35697",
+   "progress": 0.21,
+   "t_s": 2158.3,
+   "time": "2026-11-26T10:33:52.943+00:00"
+  },
+  {
+   "n_tokens": 22696,
+   "port": "35697",
+   "progress": 0.23,
+   "t_s": 2625.82,
+   "time": "2026-11-26T10:41:40.457+00:00"
+  },
+  {
+   "n_tokens": 24744,
+   "port": "35697",
+   "progress": 0.26,
+   "t_s": 3142.2,
+   "time": "2026-11-26T10:50:16.839+00:00"
+  },
+  {
+   "n_tokens": 26792,
+   "port": "35697",
+   "progress": 0.28,
+   "t_s": 3707.61,
+   "time": "2026-11-26T10:59:42.251+00:00"
+  },
+  {
+   "n_tokens": 28840,
+   "port": "35697",
+   "progress": 0.3,
+   "t_s": 4324.48,
+   "time": "2026-11-26T11:09:59.116+00:00"
+  },
+  {
+   "n_tokens": 30888,
+   "port": "35697",
+   "progress": 0.32,
+   "t_s": 4989.29,
+   "time": "2026-11-26T11:21:03.930+00:00"
+  },
+  {
+   "n_tokens": 32936,
+   "port": "35697",
+   "progress": 0.34,
+   "t_s": 5703.04,
+   "time": "2026-11-26T11:32:57.681+00:00"
+  },
+  {
+   "n_tokens": 34984,
+   "port": "35697",
+   "progress": 0.36,
+   "t_s": 6464.07,
+   "time": "2026-11-26T11:45:38.714+00:00"
+  },
+  {
+   "n_tokens": 37032,
+   "port": "35697",
+   "progress": 0.38,
+   "t_s": 7271.83,
+   "time": "2026-11-26T11:59:06.472+00:00"
+  },
+  {
+   "n_tokens": 39080,
+   "port": "35697",
+   "progress": 0.4,
+   "t_s": 8127.37,
+   "time": "2026-11-26T12:13:22.006+00:00"
+  },
+  {
+   "n_tokens": 41128,
+   "port": "35697",
+   "progress": 0.42,
+   "t_s": 9027.51,
+   "time": "2026-11-26T12:28:22.150+00:00"
+  },
+  {
+   "n_tokens": 43176,
+   "port": "35697",
+   "progress": 0.45,
+   "t_s": 9971.1,
+   "time": "2026-11-26T12:44:05.741+00:00"
+  },
+  {
+   "n_tokens": 45224,
+   "port": "35697",
+   "progress": 0.47,
+   "t_s": 10959.54,
+   "time": "2026-11-26T13:00:34.182+00:00"
+  },
+  {
+   "n_tokens": 47272,
+   "port": "35697",
+   "progress": 0.49,
+   "t_s": 11990.08,
+   "time": "2026-11-26T13:17:44.718+00:00"
+  },
+  {
+   "n_tokens": 49320,
+   "port": "35697",
+   "progress": 0.51,
+   "t_s": 13066.1,
+   "time": "2026-11-26T13:35:40.741+00:00"
+  },
+  {
+   "n_tokens": 51368,
+   "port": "35697",
+   "progress": 0.53,
+   "t_s": 14187.3,
+   "time": "2026-11-26T13:54:21.941+00:00"
+  },
+  {
+   "n_tokens": 53416,
+   "port": "35697",
+   "progress": 0.55,
+   "t_s": 15350.22,
+   "time": "2026-11-26T14:13:44.863+00:00"
+  },
+  {
+   "n_tokens": 55464,
+   "port": "35697",
+   "progress": 0.57,
+   "t_s": 16555.58,
+   "time": "2026-11-26T14:33:50.217+00:00"
+  },
+  {
+   "n_tokens": 57512,
+   "port": "35697",
+   "progress": 0.59,
+   "t_s": 17808.06,
+   "time": "2026-11-26T14:54:42.703+00:00"
+  },
+  {
+   "n_tokens": 59560,
+   "port": "35697",
+   "progress": 0.61,
+   "t_s": 19102.63,
+   "time": "2026-11-26T15:16:17.274+00:00"
+  },
+  {
+   "n_tokens": 61608,
+   "port": "35697",
+   "progress": 0.64,
+   "t_s": 20440.55,
+   "time": "2026-11-26T15:38:35.190+00:00"
+  },
+  {
+   "n_tokens": 63656,
+   "port": "35697",
+   "progress": 0.66,
+   "t_s": 21825.07,
+   "time": "2026-11-26T16:01:39.708+00:00"
+  },
+  {
+   "n_tokens": 65704,
+   "port": "35697",
+   "progress": 0.68,
+   "t_s": 23250.49,
+   "time": "2026-11-26T16:25:25.134+00:00"
+  },
+  {
+   "n_tokens": 67752,
+   "port": "35697",
+   "progress": 0.7,
+   "t_s": 24720.32,
+   "time": "2026-11-26T16:49:54.963+00:00"
+  },
+  {
+   "n_tokens": 69800,
+   "port": "35697",
+   "progress": 0.72,
+   "t_s": 26231.73,
+   "time": "2026-11-26T17:15:06.369+00:00"
+  },
+  {
+   "n_tokens": 71848,
+   "port": "35697",
+   "progress": 0.74,
+   "t_s": 27790.01,
+   "time": "2026-11-26T17:41:04.653+00:00"
+  },
+  {
+   "n_tokens": 73896,
+   "port": "35697",
+   "progress": 0.76,
+   "t_s": 29385.29,
+   "time": "2026-11-26T18:07:39.928+00:00"
+  },
+  {
+   "n_tokens": 75944,
+   "port": "35697",
+   "progress": 0.78,
+   "t_s": 31029.26,
+   "time": "2026-11-26T18:35:03.904+00:00"
+  },
+  {
+   "n_tokens": 77992,
+   "port": "35697",
+   "progress": 0.8,
+   "t_s": 32714.46,
+   "time": "2026-11-26T19:03:09.097+00:00"
+  },
+  {
+   "n_tokens": 80040,
+   "port": "35697",
+   "progress": 0.83,
+   "t_s": 34446.48,
+   "time": "2026-11-26T19:32:01.117+00:00"
+  },
+  {
+   "n_tokens": 82088,
+   "port": "35697",
+   "progress": 0.85,
+   "t_s": 36218.57,
+   "time": "2026-11-26T20:01:33.209+00:00"
+  },
+  {
+   "n_tokens": 84136,
+   "port": "35697",
+   "progress": 0.87,
+   "t_s": 38033.41,
+   "time": "2026-11-26T20:31:48.051+00:00"
+  },
+  {
+   "n_tokens": 86184,
+   "port": "35697",
+   "progress": 0.89,
+   "t_s": 39893.08,
+   "time": "2026-11-26T21:02:47.715+00:00"
+  },
+  {
+   "n_tokens": 88232,
+   "port": "35697",
+   "progress": 0.91,
+   "t_s": 41797.15,
+   "time": "2026-11-26T21:34:31.786+00:00"
+  },
+  {
+   "n_tokens": 90280,
+   "port": "35697",
+   "progress": 0.93,
+   "t_s": 43743.47,
+   "time": "2026-11-26T22:06:58.112+00:00"
+  },
+  {
+   "n_tokens": 92328,
+   "port": "35697",
+   "progress": 0.95,
+   "t_s": 45729.93,
+   "time": "2026-11-26T22:40:04.570+00:00"
+  },
+  {
+   "n_tokens": 94376,
+   "port": "35697",
+   "progress": 0.97,
+   "t_s": 47761.65,
+   "time": "2026-11-26T23:13:56.287+00:00"
+  },
+  {
+   "n_tokens": 96420,
+   "port": "35697",
+   "progress": 0.99,
+   "t_s": 49831.69,
+   "time": "2026-11-26T23:48:26.334+00:00"
+  },
+  {
+   "n_tokens": 96932,
+   "port": "35697",
+   "progress": 1.0,
+   "t_s": 50357.28,
+   "time": "2026-11-26T23:57:11.920+00:00"
+  }
+ ],
+ "cancels": [
+  {
+   "line": "[41237] 182.11.809.363 W srv          stop: cancel task, id_task = 0",
+   "time": "2026-11-26T06:56:33.837+00:00"
+  },
+  {
+   "line": "0.08.886.113 W srv    operator(): got exception: {\"error\":{\"code\":500,\"message\":\"request cancelled while waiting for model name=deep-moe\",\"type\":\"server_error\"}}",
+   "time": "2026-11-26T06:56:53.588+00:00"
+  }
+ ],
+ "client_errors": [
+  {
+   "line": "1403.57.116.543 E srv    operator(): http client error: Failed to read connection",
+   "time": "2026-11-26T06:56:32.834+00:00"
+  }
+ ],
+ "entries": 390,
+ "in_flight_at_once": [],
+ "kernel": "7.0.0-44-generic",
+ "other_lines_by_form": {
+  "N.N.N.N I cmn          init: llama threadpool init, n_threads = N": 3,
+  "N.N.N.N I cmn  common_param: common_params_print_info: verbosity = N (adjust with the `-lv N` CLI arg)": 6,
+  "N.N.N.N I slot get_availabl: id  N | task -N | selected slot by LRU, n_tokens = N, t_last = -N": 2,
+  "N.N.N.N I srv           run: instance name=deep-moe exited with status N": 1,
+  "N.N.N.N I srv           run: instance name=fast exited with status N": 2,
+  "N.N.N.N I srv           run: instance name=fast-vision exited with status N": 1,
+  "N.N.N.N I srv          join: request for name=deep-moe queued at position N": 3,
+  "N.N.N.N I srv          load:   --alias": 4,
+  "N.N.N.N I srv          load:   --cache-ram": 4,
+  "N.N.N.N I srv          load:   --cache-type-k": 4,
+  "N.N.N.N I srv          load:   --cache-type-v": 4,
+  "N.N.N.N I srv          load:   --device": 2,
+  "N.N.N.N I srv          load:   --fit": 4,
+  "N.N.N.N I srv          load:   --flash-attn": 4,
+  "N.N.N.N I srv          load:   --host": 4,
+  "N.N.N.N I srv          load:   --kv-unified-per-slot": 4,
+  "N.N.N.N I srv          load:   --log-colors": 4,
+  "N.N.N.N I srv          load:   --model": 4,
+  "N.N.N.N I srv          load:   --n-gpu-layers": 2,
+  "N.N.N.N I srv          load:   --no-webui": 4,
+  "N.N.N.N I srv          load:   --parallel": 4,
+  "N.N.N.N I srv          load:   --port": 4,
+  "N.N.N.N I srv          load:   --threads": 2,
+  "N.N.N.N I srv          load:   --timeout": 4,
+  "N.N.N.N I srv          load:   /opt/symbiont-llm/vulkan/llama-bN/llama-server": 4,
+  "N.N.N.N I srv          load:   /srv/symbiont/models/QwenN.N-NB-ANB-QN_K_M.gguf": 2,
+  "N.N.N.N I srv          load:   /srv/symbiont/models/gpt-oss-Nb-MXFPN.gguf": 2,
+  "N.N.N.N I srv          load:   N": 24,
+  "N.N.N.N I srv          load:   N.N.N.N": 4,
+  "N.N.N.N I srv          load:   deep-moe": 2,
+  "N.N.N.N I srv          load:   fast": 2,
+  "N.N.N.N I srv          load:   none": 2,
+  "N.N.N.N I srv          load:   off": 8,
+  "N.N.N.N I srv          load:   on": 4,
+  "N.N.N.N I srv          load:   qN_N": 8,
+  "N.N.N.N I srv          load: spawning server instance with args:": 4,
+  "N.N.N.N I srv          load: spawning server instance with name=deep-moe on port N": 2,
+  "N.N.N.N I srv          load: spawning server instance with name=fast on port N": 2,
+  "N.N.N.N I srv          tick: evicting idle LRU name=fast for a queued request": 1,
+  "N.N.N.N I srv          tick: evicting idle LRU name=fast-vision for a queued request": 1,
+  "N.N.N.N I srv    load_model: initializing, n_slots = N, n_ctx_slot = N, kv_unified = 'false'": 3,
+  "N.N.N.N I srv    load_model: loading model '/srv/symbiont/models/QwenN.N-NB-ANB-QN_K_M.gguf'": 2,
+  "N.N.N.N I srv    load_model: loading model '/srv/symbiont/models/gpt-oss-Nb-MXFPN.gguf'": 2,
+  "N.N.N.N I srv    operator(): Available models (N):": 2,
+  "N.N.N.N I srv    operator(): child server monitoring thread started, waiting for EOF on stdin...": 3,
+  "N.N.N.N I srv    operator(): exit command received, exiting...": 3,
+  "N.N.N.N I srv    operator(): operator(): cleaning up before exit...": 4,
+  "N.N.N.N I srv    unload_all: stopping model instance name=deep-moe": 1,
+  "N.N.N.N I srv  ensure_model: slot available, loading queued model name=deep-moe": 2,
+  "N.N.N.N I srv  ensure_model: waiting until model name=deep-moe is fully loaded...": 3,
+  "N.N.N.N I srv  init_listene: The UI is disabled": 6,
+  "N.N.N.N I srv  init_listene: Use --ui/--no-ui (or deprecated --webui/--no-webui) to enable/disable": 6,
+  "N.N.N.N I srv  llama_server: initializing ...": 6,
+  "N.N.N.N I srv  load_startup: (startup) loading model fast": 2,
+  "N.N.N.N I srv  server_on_li: listening on http://N.N.N.N:N": 5,
+  "N.N.N.N I srv  server_prepa: --kv-unified-per-slot: sizing KV pool to n_parallel * kv_unified_per_slot = N * N = N": 4,
+  "N.N.N.N I srv  server_run_i: model loaded": 3,
+  "N.N.N.N I srv  server_run_r: starting server in router mode. models will be automatically loaded on-demand": 2,
+  "N.N.N.N W load: setting token '<|channel|>' (N) attribute to USER_DEFINED (N), old attributes: N": 2,
+  "N.N.N.N W load: setting token '<|constrain|>' (N) attribute to USER_DEFINED (N), old attributes: N": 2,
+  "N.N.N.N W load: setting token '<|message|>' (N) attribute to USER_DEFINED (N), old attributes: N": 2,
+  "N.N.N.N W load: setting token '<|start|>' (N) attribute to USER_DEFINED (N), old attributes: N": 2,
+  "N.N.N.N W load: special_eog_ids contains both '<|return|>' and '<|call|>', or '<|calls|>' and '<|flush|>' tokens, removi": 2,
+  "N.N.N.N W srv           run: force-killing child process for name=deep-moe after timeout": 1,
+  "N.N.N.N W srv          init: --cache-idle-slots requires --cache-ram, disabling": 3,
+  "N.N.N.N W srv          init: chat template supports preserving reasoning, it is enabled by default (may use more tokens,": 1,
+  "N.N.N.N W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/ll": 4,
+  "N.N.N.N W srv  server_setup: security: router mode enabled - do not expose to untrusted environments": 2,
+  "Started symbiont-llm.service - SymbiontOS engine: the chat router (symbiont-llm).": 2,
+  "Starting symbiont-llm.service - SymbiontOS engine: the chat router (symbiont-llm)...": 2,
+  "Stopped symbiont-llm.service - SymbiontOS engine: the chat router (symbiont-llm).": 2,
+  "Stopping symbiont-llm.service - SymbiontOS engine: the chat router (symbiont-llm)...": 2,
+  "deep": 2,
+  "deep-moe": 2,
+  "fast": 2,
+  "fast-vision": 2,
+  "symbiont-llm.service: Consumed N.Ns CPU time, N.NG memory peak, NB memory swap peak.": 1,
+  "symbiont-llm.service: Consumed Nd Nh Nmin N.Ns CPU time, N.NG memory peak, N.NG memory swap peak.": 1,
+  "symbiont-llm.service: Deactivated successfully.": 2
+ },
+ "since": "2026-11-26 03:54:15 UTC",
+ "tasks": [
+  {
+   "first": "2026-11-26T03:55:25.194+00:00",
+   "first_line": "[41237] 1.03.170.500 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0",
+   "last": "2026-11-26T06:41:30.468+00:00",
+   "last_line": "[41237] 167.08.443.661 I slot print_timing: id  0 | task 0 | prompt processing, n_tokens =  43176, progress = 0.45, t = 9965.27 s / 4.33 tokens per second",
+   "lines": 23,
+   "port": "41237",
+   "slot": 0,
+   "task": 0
+  },
+  {
+   "first": "2026-11-26T09:57:54.640+00:00",
+   "first_line": "[35697] 1.15.121.240 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0",
+   "last": "2026-11-27T00:02:39.406+00:00",
+   "last_line": "[35697] 845.59.887.282 I slot      release: id  0 | task 0 | stop processing: n_tokens = 97201, truncated = 0",
+   "lines": 112,
+   "port": "35697",
+   "slot": 0,
+   "task": 0
+  }
+ ],
+ "until": "2026-11-27 00:02:47 UTC"
+}

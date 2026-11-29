@@ -1,0 +1,56 @@
+{
+ "base_file": {
+  "size": 12
+ },
+ "cache": "q8_0",
+ "chunk": 67584,
+ "compare": true,
+ "exit": 0,
+ "flash_attn": "on",
+ "gpu_limit": {
+  "back": {
+   "pass": true,
+   "read_back": {
+    "0000:00:02.0": "20000",
+    "1": "20000",
+    "128": "20000"
+   },
+   "through": "1",
+   "written": 20000
+  },
+  "before": {
+   "0000:00:02.0": "20000",
+   "1": "20000",
+   "128": "20000"
+  },
+  "off": {
+   "pass": true,
+   "read_back": {
+    "0000:00:02.0": "0",
+    "1": "0",
+    "128": "0"
+   },
+   "through": "1",
+   "written": 0
+  }
+ },
+ "group": {},
+ "kernel": {
+  "for_the_pid": 0,
+  "hang_or_reset": 0,
+  "hang_or_reset_lines": [],
+  "lines": 0,
+  "pid_lines": [],
+  "since": "2026-11-24 17:50:28 UTC"
+ },
+ "largest_chunk": {
+  "available": 72645206016,
+  "chunk": 67584,
+  "per_token_f16": 20480,
+  "text_tokens": null,
+  "vocabulary": 248320,
+  "weights_counted": 20542732576
+ },
+ "lines": [],
+ "model": "fast"
+}

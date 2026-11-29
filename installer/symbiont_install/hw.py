@@ -28,6 +28,7 @@ import re
 import shlex
 import shutil
 import socket
+import threading
 import time
 import urllib.error
 import urllib.parse
@@ -37,7 +38,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from symbiont_install import defaults
+from symbiont_install import defaults, waits
 from symbiont_install.proc import CommandError, Runner
 
 REPORT_SCHEMA_VERSION = 1
@@ -131,6 +132,8 @@ class Host:
     # loopback) and a TCP connect test from the host's namespace (the namespace probe, D68).
     urlopen: Callable[..., Any] = urllib.request.urlopen
     connect: Callable[[str, int, float], bool] = tcp_accepts
+    # T06a: a wait of ours as a report (waits.py): how a phase waits for a call it watches.
+    wait: Callable[[threading.Event, float | None], bool] = waits.event_wait
 
     def sys(self, rel: str) -> Path:
         return self.sys_root / rel

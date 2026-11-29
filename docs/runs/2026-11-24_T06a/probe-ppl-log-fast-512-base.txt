@@ -1,0 +1,11 @@
+0.12.269.904 I cmn          init: llama threadpool init, n_threads = 4
+0.12.546.257 I 
+0.12.546.349 I system_info: n_threads = 4 (n_threads_batch = 4) / 18 | CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX_VNNI = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | LLAMAFILE = 1 | OPENMP = 1 | REPACK = 1 | 
+0.12.546.414 I perplexity: saving all logits to /srv/symbiont/t06a-engine/ppl-fast-512.base
+0.12.546.419 I perplexity: tokenizing the input ..
+0.12.639.327 I perplexity: tokenization took 92.901 ms
+0.12.639.391 I perplexity: calculating perplexity over 16 chunks, n_ctx=512, batch_size=512, n_seq=1
+0.15.508.314 I perplexity: 2.80 seconds per pass - ETA 0.73 minutes
+[1]15.9612,[2]18.6867,[3]21.7739,[4]18.8240,[5]18.4422,[6]18.1075,[7]17.8334,[8]17.9548,[9]16.7052,[10]17.0327,[11]17.3645,[12]16.5914,[13]16.4543,[14]15.6859,[15]15.6829,[16]15.4783,
+1.22.120.007 I Final estimate: PPL = 15.4783 +/- 0.69511
+
