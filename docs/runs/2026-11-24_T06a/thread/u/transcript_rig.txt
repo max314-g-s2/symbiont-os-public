@@ -1,0 +1,42 @@
+clock at the run's start: 2026-11-25 02:21:05 UTC
+== the state line, box initramfs, bracketed paste: yes
+   state: the box waits for its passphrase
+   PROMPT$ exit
+   exit
+== the state line, box initramfs, bracketed paste: no
+   state: the box waits for its passphrase
+   PROMPT$ 
+   PROMPT$ exit
+   exit
+== the state line, box up, bracketed paste: yes
+   state: the system is up, kernel 7.0.0-43-generic
+   PROMPT$ exit
+   exit
+== the state line, box up, bracketed paste: no
+   state: the system is up, kernel 7.0.0-43-generic
+   PROMPT$ 
+   PROMPT$ exit
+   exit
+== the state line, box down, bracketed paste: yes
+   state: no answer (ssh exit 255): ssh: connect to host 10.10.10.1 port 22: No route to host
+   PROMPT$ exit
+   exit
+== the state line, box down, bracketed paste: no
+   state: no answer (ssh exit 255): ssh: connect to host 10.10.10.1 port 22: No route to host
+   PROMPT$ 
+   PROMPT$ exit
+   exit
+== the unlock line, box in the initramfs, bracketed paste: yes
+   Please unlock disk dm_crypt-0: 
+   cryptsetup: dm_crypt-0 set up successfully
+   Connection to 10.10.10.1 closed.
+   PROMPT$ exit
+   exit
+== the unlock line, box in the initramfs, bracketed paste: no
+   Please unlock disk dm_crypt-0: 
+   cryptsetup: dm_crypt-0 set up successfully
+   Connection to 10.10.10.1 closed.
+   PROMPT$ 
+   PROMPT$ exit
+   exit
+bash -n: the state block parses

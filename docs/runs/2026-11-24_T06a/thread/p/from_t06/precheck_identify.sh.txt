@@ -1,0 +1,1 @@
+git -C ~/symbiont-os cat-file -e "e37d7bf3d4f6166b43377515ce06489134be4980^{commit}" 2>/dev/null && echo "main's commit e37d7bf is in the clone" || echo "problem: main's commit e37d7bf is not in the clone"

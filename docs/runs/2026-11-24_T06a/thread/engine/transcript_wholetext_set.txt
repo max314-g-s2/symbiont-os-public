@@ -1,0 +1,34 @@
+texts: 78; characters from 462 to 945115
+== fast, window 262144: the five texts with the fewest characters per token
+   1.9462 | docs/benchmarks/2026-11-k9.md | 82370 characters, 42323 tokens | number 510190
+   2.6097 | pr18_diff_whole.txt | 945115 characters, 362148 tokens | number 684129
+   2.7767 | docs/reference.md | 136963 characters, 49326 tokens | number 727892
+   2.8141 | docs/sync_addenda/2026-11-20_T02_quick_add.md | 3678 characters, 1307 tokens | number 737693
+   3.0134 | docs/reference-build.md | 23526 characters, 7807 tokens | number 789957
+   among the texts of at least 10000 characters (37): 1.9462 | docs/benchmarks/2026-11-k9.md | number 510190
+   among the texts of at least 100000 characters (4): 2.6097 | pr18_diff_whole.txt | number 684129
+== fast-vision, window 262144: the five texts with the fewest characters per token
+   1.8132 | docs/benchmarks/2026-11-k9.md | 82370 characters, 45427 tokens | number 475329
+   2.4610 | pr18_diff_whole.txt | 945115 characters, 384042 tokens | number 645127
+   2.6519 | docs/reference.md | 136963 characters, 51647 tokens | number 695181
+   2.7571 | docs/sync_addenda/2026-11-20_T02_quick_add.md | 3678 characters, 1334 tokens | number 722762
+   2.8564 | docs/prompts/T04_prepush_check.md | 25028 characters, 8762 tokens | number 748794
+   among the texts of at least 10000 characters (37): 1.8132 | docs/benchmarks/2026-11-k9.md | number 475329
+   among the texts of at least 100000 characters (4): 2.4610 | pr18_diff_whole.txt | number 645127
+== deep, window 262144: the five texts with the fewest characters per token
+   1.9462 | docs/benchmarks/2026-11-k9.md | 82370 characters, 42323 tokens | number 510190
+   2.6097 | pr18_diff_whole.txt | 945115 characters, 362148 tokens | number 684129
+   2.7767 | docs/reference.md | 136963 characters, 49326 tokens | number 727892
+   2.8141 | docs/sync_addenda/2026-11-20_T02_quick_add.md | 3678 characters, 1307 tokens | number 737693
+   3.0134 | docs/reference-build.md | 23526 characters, 7807 tokens | number 789957
+   among the texts of at least 10000 characters (37): 1.9462 | docs/benchmarks/2026-11-k9.md | number 510190
+   among the texts of at least 100000 characters (4): 2.6097 | pr18_diff_whole.txt | number 684129
+== deep-moe, window 131072: the five texts with the fewest characters per token
+   2.4611 | docs/benchmarks/2026-11-k9.md | 82370 characters, 33469 tokens | number 322579
+   3.0001 | pr18_diff_whole.txt | 945115 characters, 315023 tokens | number 393235
+   3.1866 | docs/reference.md | 136963 characters, 42981 tokens | number 417673
+   3.3135 | docs/sync_addenda/2026-11-20_T02_quick_add.md | 3678 characters, 1110 tokens | number 434308
+   3.3211 | docs/prompts/T04_prepush_check.md | 25028 characters, 7536 tokens | number 435306
+   among the texts of at least 10000 characters (37): 2.4611 | docs/benchmarks/2026-11-k9.md | number 322579
+   among the texts of at least 100000 characters (4): 3.0001 | pr18_diff_whole.txt | number 393235
+the plan's formula over the whole set and the default lineup: 322579 characters, from deep-moe on docs/benchmarks/2026-11-k9.md

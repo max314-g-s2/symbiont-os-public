@@ -1,0 +1,15 @@
+1. stage 1's line
+   batch ending at   4096:   14.7 s; read from 0 to there:    25.7 s
+   batch ending at  16384:   37.3 s; read from 0 to there:   193.0 s
+   batch ending at  34816:   71.0 s; read from 0 to there:   697.2 s
+   batch ending at  34921:   71.2 s; read from 0 to there:   700.9 s
+   batch ending at  49326:   97.6 s; read from 0 to there:  1307.9 s
+   stage 1 measured: 34816 tokens at 665 s; 16427 tokens in 189.2 s; the plan's 1280 s for docs/reference.md
+2. the trial's two batch readings against the line
+   depth   4096: seen about    47 s, line  14.7 s, ratio 3.19 (at +-15 s: 2.17 to 4.21); more than the line by  32.3 s,  7.88 ms per token of depth
+   depth  34921: seen about   379 s, line  71.2 s, ratio 5.32 (at +-15 s: 5.11 to 5.53); more than the line by 307.8 s,  8.81 ms per token of depth
+   a line through the two readings: 2.9 + 0.010770 D; its slope is 5.9 times stage 1's; it reads 0 to 34921 in 3443 s (seen: about 3529 s)
+3. the prompt that takes 3600 s to read, by stage 1's line
+   84870 tokens of fast's 262144 (32.4%); the line was fitted to 16384 and held to 34816 (665 s seen, 697 s by the line)
+4. depth-probe/fast's request (16384 tokens) by each line
+   stage 1's line 193 s (measured 189.2 s for 16427 tokens); the trial's two-point line 817 s

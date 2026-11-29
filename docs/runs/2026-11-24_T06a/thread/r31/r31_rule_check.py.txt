@@ -1,0 +1,58 @@
+"""R31's stop as A19 gives it, tried against the box's figures (thread, 2026-11-25 UTC).
+
+The rule: stop when MemAvailable < file_part(entry) + swap_in_use, swap_in_use = SwapTotal - SwapFree.
+Claim checked here: MemAvailable - file_part - swap_in_use is the memory sum's margin as the box shows it, so the
+rule fires exactly when that margin is negative. Sources of every figure: see the comments.
+"""
+T = 100777140224  # the sum's T (D112; revision R27)
+V = 9445572608  # two domains of 4 GiB and their qemu parts (D112)
+S = 5909470752  # the two small servers, base and window (D112)
+H = 1634566144  # HOST_RAM_BYTES (D112)
+ROOM = T - V - S - H
+ROUTER_SWAP = 53432320  # the router's main process in swap at the stop's poll (report 5520f143, line 51)
+# entry: (min_ram B, window_ram R, checkpoint_ram C, file part F); models.json as set by D112, F by A15 point 5
+ENTRIES = {
+    "fast": (21524766720, 2949898240, 2107654528, 0),
+    "deep": (20575965184, 9346609152, 5020615456, 0),
+    "fast-vision": (28537971744, 3034353664, 3565561056, 14618145824),
+    "deep-moe": (66813833216, 2589765632, 80295744, 5775151104),
+}
+N = 2
+
+print(f"room of the sum: {ROOM}")
+assert ROOM == 83787530720
+
+print("\n1. The poll that stopped trial/body-vault (report 5520f143, lines 49 to 53), entry fast, file part 0:")
+mem_available = 65367908352
+swap_total, swap_free = 8589930496, 4014559232
+in_use = swap_total - swap_free
+by_process = 1997090816 + 2513276928 + 53432320
+print(f"   swap in use {in_use}; of it the engine's three processes {by_process}; the rest {in_use - by_process}")
+print(f"   MemAvailable {mem_available} against file part 0 plus swap in use {in_use}: "
+      f"{'STOP' if mem_available < in_use else 'no stop'}, by {mem_available - in_use}")
+need = ENTRIES["fast"][0] + N * (ENTRIES["fast"][1] + ENTRIES["fast"][2])
+print(f"   the sum's margin for fast at {N} slots: {ROOM - need}")
+
+print("\n2. Each chat entry at 2 slots with windows and checkpoints full, as the sum has it; two states of the small servers:")
+for name, (b, r, c, f) in ENTRIES.items():
+    need = b + N * (r + c)
+    margin = ROOM - need
+    anon = need - f  # the instance without its file part
+    for label, s_resident, swap in (("small servers in memory", S, 0), ("small servers in swap", 0, S)):
+        # what the kernel would show: everything not held by locked VMs, the host, the instance's own memory and
+        # the small servers' resident part is free or file memory, the entry's file part included
+        mem_avail = T - V - H - s_resident - anon
+        shown = mem_avail - f - swap
+        assert shown == margin, (name, label, shown, margin)
+        verdict = "STOP" if mem_avail < f + swap else "no stop"
+        print(f"   {name:12s} {label:24s} MemAvailable {mem_avail:>12d}  file part {f:>11d}  swap {swap:>10d}"
+              f"  shown margin {shown:>+12d}  {verdict}")
+    print(f"   {name:12s} the sum's margin {margin:+d}; equal to the shown margin in both states")
+
+print("\n3. The rule the session proposed (stop on growth of the engine's swap during a run), same states:")
+print("   after trial/doc-above has read the small servers back (swap near 0), a large load pushes them out again")
+print(f"   during the run: growth up to {S} bytes with the sum's margin unchanged; that rule stops, this one does not.")
+
+print("\n4. The Studio's qemu part read after the boot: 547041280 against the set 422633472")
+dq = 547041280 - 422633472
+print(f"   difference {dq}; smallest margin of the sum less that: {ROOM - (ENTRIES['deep-moe'][0] + N * (ENTRIES['deep-moe'][1] + ENTRIES['deep-moe'][2])) - dq:+d}")

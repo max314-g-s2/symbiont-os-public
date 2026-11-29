@@ -1,0 +1,75 @@
+#!/usr/bin/env python3
+"""T06a companion thread, workspace only: does one line of its own before a text keep a request from reusing the
+tokens an earlier request with the same text left in a slot? The pinned server (build 12359, CPU archive) in router
+mode, 2 slots, the prompt cache in RAM off, the manifest's 0.6B embedding model in a chat model's place. Nothing runs
+on the box. Predictions, written before the run:
+  P1 (0.9) the same text and question a second time: nearly every prompt token is reported as reused.
+  P2 (0.9) the same text and question with one line of its own before it: only the tokens before the line are reused
+     (the template's start), and the text is read again.
+  P3 (0.8) the slots endpoint gives counts and no text (server-context.cpp lines 811 to 846 and 3215 at b12359).
+usage: python3 -I label_line_test.py <log dir>"""
+import json
+import os
+import sys
+import time
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import eng  # noqa: E402
+
+logdir = sys.argv[1]
+print(time.strftime("clock at the run's start: %Y-%m-%d %H:%M:%S UTC", time.gmtime()))
+TEXT = eng.sentences(60, "k")
+QUESTION = "\n\nAnswer in one short line: which word stands first in the text above?"
+preset = os.path.join(logdir, "preset.ini")
+open(preset, "w").write(f"""version = 1
+
+[*]
+cache-ram = 0
+
+[stand-in]
+model = {eng.EMBED}
+device = none
+threads = 2
+parallel = 2
+kv-unified-per-slot = 8192
+cache-type-k = q8_0
+cache-type-v = q8_0
+flash-attn = on
+fit = off
+load-on-startup = true
+""")
+s = eng.Server(["--models-preset", preset, "--models-max", "1"], os.path.join(logdir, "router.log"), port=18091)
+t = time.monotonic()
+while time.monotonic() - t < 120 and "model loaded" not in s.log():
+    time.sleep(0.1)
+
+
+def ask(label, content):
+    st, body, took = eng.chat(s, content, n_predict=4, model="stand-in", timeout=600)
+    tm = (body or {}).get("timings") or {}
+    us = (body or {}).get("usage") or {}
+    det = us.get("prompt_tokens_details") or {}
+    print(f"   {label}: status {st} in {took:.1f} s; prompt tokens {us.get('prompt_tokens')}, reused {tm.get('cache_n')} "
+          f"(usage says {det.get('cached_tokens')}), read {tm.get('prompt_n')}")
+    return tm.get("cache_n"), us.get("prompt_tokens")
+
+
+print("== 1. the text and its question, first time")
+ask("first", TEXT + QUESTION)
+print("== 2. the same a second time")
+c2, n2 = ask("second", TEXT + QUESTION)
+print("== 3. the same with one line of its own before it")
+c3, n3 = ask("with its line", "trial/silence-studio\n\n" + TEXT + QUESTION)
+print("== 4. another line before it")
+c4, n4 = ask("with another line", "trial/log-fast\n\n" + TEXT + QUESTION)
+print(f"   P1 holds: {c2 is not None and n2 is not None and c2 >= n2 - 8}; P2 holds: {c3 is not None and c3 < 64 and c4 is not None and c4 < 64}")
+st, raw = eng.http("GET", s.url("/slots?model=stand-in"), timeout=30)
+slots = eng.js(raw)
+if isinstance(slots, list):
+    keys = sorted({k for x in slots for k in x})
+    print(f"== 5. the slots endpoint: status {st}, {len(slots)} slots, keys {keys}")
+    print(f"   holds 'prompt' or 'generated': {any(k in x for x in slots for k in ('prompt', 'generated'))}; "
+          f"prompt token counts per slot: {[x.get('n_prompt_tokens') for x in slots]}")
+else:
+    print(f"== 5. the slots endpoint: status {st}, {raw[:120]!r}")
+s.stop()

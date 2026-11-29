@@ -1,0 +1,66 @@
+#!/usr/bin/env python3
+"""Which tokens of the shape of a key the check found in the thread's own records, each told by its digest.
+
+Usage: python3 -I own_text_tokens.py <the check's output> <repository at the head it checked>
+
+The check prints a token of the shape of a key by its length and the first 16 digits of its sha256, never
+by its text. This script builds every text that the thread says such a token is, from parts, so that this
+file holds none of them in one piece, and prints for each whether the check's output names that digest.
+A token is told when the digests are equal; nothing here is judged by eye.
+"""
+import hashlib
+import re
+import subprocess
+import sys
+
+out = open(sys.argv[1], encoding="utf-8").read()
+repo = sys.argv[2]
+seen = dict(
+    (m.group(2), int(m.group(1)))
+    for m in re.finditer(r"of the shape of a key: (\d+) characters, sha256 begins ([0-9a-f]{16})", out)
+)
+
+
+def d16(text):
+    return hashlib.sha256(text.encode()).hexdigest()[:16]
+
+
+def key_shape(t):
+    # the check's rule for the shape (the template's shapes(), first branch), without its allowances
+    return (
+        len(t) >= 40
+        and not re.fullmatch(r"[0-9A-Fa-f]+", t)
+        and re.search(r"[A-Z]", t)
+        and re.search(r"[a-z]", t)
+        and len(re.findall(r"[0-9]", t)) >= 2
+        and len(set(t)) >= 20
+    )
+
+
+made = "docs/runs/2026-01-02_T99/thread/" + "Made_Up_Record_0"
+claims = [
+    ("the control's made-up path, slashes as two underscores", (made + "7").replace("/", "__")),
+    ("the control's made-up path, slashes as two hyphens", (made + "7").replace("/", "--")),
+    ("the control's made-up path of a neighbour (08), two underscores", (made + "8").replace("/", "__")),
+    ("the control's made-up path, the last slash as one underscore", (made + "7").replace("/", "__", 3).replace("/", "_")),
+    ("the control's made-up path with its ending joined by an underscore", (made + "7").replace("/", "__") + "_md"),
+    ("the rig's made-up name for the case names_off (standin_t06a)", "abcdefghijklmnopqrstuvwxyz" + "ABCDEFGHIJKLMN0123"),
+    ("the rig's first made-up upload name, to the end of its first word", "1b4e28ba-2fa1-" + "41d2-883f-0016d3cca427_Erd" + "achte"),
+    ("the rig's second made-up upload name, to the end of its first word", "6fa459ea-ee8a-" + "4ca4-894e-db77e160355e_Dri" + "ttes"),
+    ("the name of Max's upload of addendum 4 in this chat, without its ending", "e57e15a7" + "-T06a-addendum-4-" + "automatic-upgrades"),
+]
+paths = subprocess.run(["git", "-C", repo, "ls-files", "-z"], capture_output=True, check=True).stdout.decode().split("\0")
+for p in paths:
+    for tok in re.findall(r"(?<![A-Za-z0-9_-])[A-Za-z0-9_-]{40,}(?![A-Za-z0-9_-])", p):
+        if key_shape(tok) and d16(tok) in seen:
+            claims.append(("a part of the path of a file of the checked head: " + p, tok))
+
+told = set()
+for what, text in claims:
+    d = d16(text)
+    ok = d in seen and seen[d] == len(text) and key_shape(text)
+    told.add(d) if ok else None
+    print(f"{d} {len(text):3d} characters | {'named by the check' if ok else 'NOT named by the check'} | {what}")
+left = sorted(set(seen) - told)
+print(f"tokens of the shape of a key in the check's output: {len(seen)} different; told by digest: {len(told)}; not told: {len(left)} {left}")
+sys.exit(0 if not left and len(told) == len(seen) else 1)

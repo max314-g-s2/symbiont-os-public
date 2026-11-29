@@ -1,0 +1,12 @@
+p/standin_t06a.py before and after its made-up names were written in parts (2026-11-29 UTC, about 23:35), compared by Python's parser
+(ast: every string constant of the module; adjacent literals are one constant):
+string constants before/after: 306 307
+constants only before: 1 | only after: 2
+  before only: 44 characters
+  after only: 18 characters
+  after only: 26 characters
+the names_off name the same: True 49
+compiles
+The 44 characters are the run of letters and digits of the case names_off, now two literals joined by a plus sign; the
+expression's value was evaluated before and after and is equal (49 characters with its two-character start and its ending).
+The text before the change is in no commit and in no record: it held the names in one piece.

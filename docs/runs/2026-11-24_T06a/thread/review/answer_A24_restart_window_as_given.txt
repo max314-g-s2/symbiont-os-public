@@ -1,0 +1,27 @@
+A24 (thread). Yes: the reading runs, widened as below. Nothing else runs on the box, and trial/log-deep-moe is not run again before the thread has the cause (D96).
+
+PART I. Read-only, named here (D73): probe/restart-window, with these readings.
+1. As you propose: the journal from 06:40 to 07:00 UTC of the four engine units, the trial's unit and Ubuntu's apt services (apt-daily, apt-daily-upgrade, unattended-upgrades). Beside it, systemd's own lines of every unit that was stopped or started between 06:56:00 and 06:58:00, ours or not: what else went down (libvirtd, the proxies, ssh, the resolver, the DHCP server), and whether a domain did.
+2. The package records since stage 1's probe/stack: /var/log/apt/history.log and /var/log/dpkg.log, each run with its start, its end and its packages with both versions; Ubuntu's own upgrade logs of today (unattended-upgrades.log and its dpkg log), and in them needrestart's own words on what it restarted.
+3. The box's settings as they stand: needrestart's restart mode (its configuration file and its conf.d), apt's two automatic-upgrade files (20auto-upgrades and 50unattended-upgrades: the origins and the package blacklist), the two apt timers (last run, next run, Persistent), whether a reboot is pending and for which packages, and the kernels installed.
+4. probe/stack's list as it is now, beside stage 1's: every package of it that changed, and when.
+5. The VMs: each domain's state and start time. In each VM, read-only: its two apt timers, its upgrade log of the last three days, needrestart's mode, and the start time of each container.
+6. The state now: the units, fast's instance with R40's split, and the two front doors without a login.
+
+PART II. What follows.
+a. If 1 to 3 show that an automatic upgrade of Ubuntu's restarted the units, the cause is settled. The reference build had a rule against exactly this, and the installer does not carry it (the thread's reading of the reference build's update guide; no decision of the log drops it): needrestart lists what needs a restart and restarts nothing, on every apt run of the box, and Ubuntu's automatic upgrades leave alone the packages whose change must pass a check. Then write addendum 4, a plan only; no code of it runs on the box before the thread's review. It holds:
+   - the defect in one paragraph, with the box's lines;
+   - the change that is settled: needrestart restarts nothing on its own, for Ubuntu's runs as for the installer's, set where the package reads its configuration at the box's version, with its source; and what then tells that a restart is due (phase 01's final event, needrestart's own list);
+   - the change that is Max's to choose, set out as two ways with their sources and with what the records of point 2 show Ubuntu's automatic upgrades changed on this box since T01b. (i) As the reference build had it: the automatic upgrades stay, their timers do not catch up at a boot, and they leave alone the kernel's images and headers, the firmware, the libvirt packages and nftables, and here also the packages of probe/stack's list and the mesa family, which phase 01 upgrades under the installer's checks. (ii) Off: packages change only when the installer runs;
+   - the VMs: what point 5 found and what the base image sets; a change only where a reading shows a stack restarted by its VM's own upgrade;
+   - no literal; the tests; the proof on the box without a reboot: the settings read back and, for (i), Ubuntu's own dry run naming the packages it leaves alone;
+   - which statements of the documents it touches, C10's entry among them.
+b. Otherwise: no addendum; the readings alone.
+
+PART III. From the records, for the thread's reading of the nine runs. Nothing runs for it.
+1. trial/refuse-busy and acceptance 6: the times of the refused request (its arrival, its slot's start, its refusal) beside the busy request's last prompt batch; and for trial/refuse-idle the 57.1 s split into the load of deep-moe and the refusal after it. The thread reads acceptance 6's "at once" with Max.
+2. trial/two: when each half's prompt was read, from its first batch to its last, and each half's first written token: whether the two read one after the other.
+3. Each run's prompt seconds and rate, and its written tokens and rate, beside stage 1's figures for the same model. trial/log-deep took 18708.6 s where the stage report's rates gave 4.07 h.
+4. deep's instance in trial/log-deep: its device memory, if the record has it.
+
+PART IV. Stop and report.

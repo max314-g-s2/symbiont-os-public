@@ -1,0 +1,198 @@
+#!/usr/bin/env python3
+"""T06a companion thread, workspace only: a stand-in for the engine's three ports on the Vault bridge's
+gateway address (chat router 8081, embeddings 8082, reranker 8083). No chat model fits the workspace,
+so nothing here says how the engine answers; it records what Open WebUI sends: every request with its
+size, its shape, when it came and went, and how many requests of its port were in flight with it.
+Bodies are kept in a folder outside the records (they hold Open WebUI's own texts and the test text).
+The control file is read at every request: {"hold_s": seconds a request without streaming is held,
+"first_s": seconds before a stream's first piece, "markers": {name: text to look for in a body}}.
+usage: python3 -I standin_engine.py <address> <file with the made value> <record.jsonl> <body dir> <control.json>"""
+import hashlib
+import json
+import os
+import struct
+import sys
+import threading
+import time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+ADDRESS, VALUE_FILE, RECORD, BODIES, CONTROL = sys.argv[1:6]
+VALUE = open(VALUE_FILE).read().strip()
+PORTS = {8081: "chat", 8082: "embed", 8083: "rerank"}
+MODELS = ["fast", "fast-vision", "deep", "deep-moe"]
+T0 = time.monotonic()
+LOCK = threading.Lock()
+STATE = {"seq": sum(1 for _ in open(RECORD)) if os.path.exists(RECORD) else 0, "flight": {"chat": 0, "embed": 0, "rerank": 0}}
+# a restart goes on counting after the record's last line, so that no kept body is overwritten
+os.makedirs(BODIES, exist_ok=True)
+TASKS = (
+    ("title", "concise title summarizing", {"title": "Stand-in title"}),
+    ("follow_ups", "messages this user might naturally send next", {"follow_ups": ["What follows from it?", "Where is it written?", "Who decided it?"]}),
+    ("tags", "broad tags", {"tags": ["General"]}),
+    ("queries", "search queries", {"queries": ["the window of a model"]}),
+    ("autocomplete", "autocompletion", {"text": ""}),
+)
+
+
+def control():
+    try:
+        return json.load(open(CONTROL))
+    except (OSError, ValueError):
+        return {}
+
+
+def content_text(msg):
+    c = msg.get("content")
+    if isinstance(c, str):
+        return c
+    if isinstance(c, list):
+        return "".join(p.get("text", "") for p in c if isinstance(p, dict))
+    return ""
+
+
+class H(BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+
+    def log_message(self, *a):
+        pass
+
+    def _send(self, code, obj):
+        body = json.dumps(obj).encode()
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _any(self):
+        role = PORTS[self.server.server_port]
+        n = int(self.headers.get("Content-Length") or 0)
+        body = self.rfile.read(n) if n else b""
+        auth = self.headers.get("Authorization", "")
+        keyed = auth == "Bearer " + VALUE
+        try:
+            req = json.loads(body) if body else {}
+        except ValueError:
+            req = {}
+        ctl = control()
+        with LOCK:
+            STATE["seq"] += 1
+            seq = STATE["seq"]
+            STATE["flight"][role] += 1
+            flight = STATE["flight"][role]
+        rec = {"seq": seq, "port": role, "start_s": round(time.monotonic() - T0, 3), "utc": time.strftime("%H:%M:%S", time.gmtime()),
+               "method": self.command, "path": self.path, "value": "right" if keyed else ("none" if not auth else "other"),
+               "body_bytes": len(body), "in_flight_at_start": flight}
+        text = ""
+        if isinstance(req, dict) and req:
+            rec["keys"] = sorted(req)
+            for k in ("model", "stream", "max_tokens", "max_completion_tokens", "temperature", "top_n"):
+                if k in req:
+                    rec[k] = req[k]
+            if isinstance(req.get("messages"), list):
+                msgs = req["messages"]
+                parts = [content_text(m) for m in msgs]
+                text = "\n".join(parts)
+                rec["messages"] = [[m.get("role"), len(p)] for m, p in zip(msgs, parts)]
+                rec["content_chars"] = sum(len(p) for p in parts)
+                rec["tools"] = len(req.get("tools") or [])
+                kind = "chat"
+                # A task is told by the first lines of the last message alone: the first version looked at the whole text,
+                # and a document that holds the words of a task's template was taken for that task (the thread's erratum (d)).
+                last = parts[-1].lstrip()[:600] if parts else ""
+                for name, mark, _ in TASKS:
+                    if last.startswith("### Task") and mark in last:
+                        kind = name
+                        break
+                rec["kind"] = kind
+            if "input" in req:
+                inputs = req["input"] if isinstance(req["input"], list) else [req["input"]]
+                text = "\n".join(str(x) for x in inputs)
+                rec["inputs"] = len(inputs)
+                rec["input_chars_sum"] = sum(len(str(x)) for x in inputs)
+                rec["input_chars_max"] = max((len(str(x)) for x in inputs), default=0)
+            if "documents" in req:
+                docs = req.get("documents") or []
+                text = str(req.get("query", "")) + "\n" + "\n".join(str(d) for d in docs)
+                rec["documents"] = len(docs)
+                rec["query_chars"] = len(str(req.get("query", "")))
+                rec["document_chars_sum"] = sum(len(str(d)) for d in docs)
+                rec["document_chars_max"] = max((len(str(d)) for d in docs), default=0)
+            rec["markers"] = {name: (mark in text) for name, mark in (ctl.get("markers") or {}).items()}
+            open(os.path.join(BODIES, f"{seq:04d}.json"), "wb").write(body)
+        status = 200
+        try:
+            if not keyed:
+                status = 401
+                self._send(401, {"error": {"message": "Invalid API Key", "type": "authentication_error", "code": 401}})
+            elif role == "chat" and self.command == "GET" and self.path in ("/v1/models", "/models"):
+                self._send(200, {"object": "list", "data": [{"id": m, "object": "model", "created": 0, "owned_by": "llamacpp"} for m in MODELS]})
+            elif role == "chat" and self.command == "POST" and self.path == "/v1/chat/completions":
+                answer = "Stand-in answer fifty-one."
+                for name, _mark, obj in TASKS:
+                    if rec.get("kind") == name:
+                        answer = json.dumps(obj)
+                if req.get("stream"):
+                    time.sleep(float(ctl.get("first_s", 0)))
+                    self.send_response(200)
+                    self.send_header("Content-Type", "text/event-stream")
+                    self.send_header("Transfer-Encoding", "chunked")
+                    self.end_headers()
+
+                    def chunk(s):
+                        b = s.encode()
+                        self.wfile.write(b"%x\r\n" % len(b) + b + b"\r\n")
+                        self.wfile.flush()
+
+                    for piece in answer.split(" "):
+                        chunk("data: " + json.dumps({"id": "c1", "object": "chat.completion.chunk", "model": req.get("model"), "choices": [{"index": 0, "delta": {"content": piece + " "}, "finish_reason": None}]}) + "\n\n")
+                        time.sleep(0.05)
+                    chunk("data: " + json.dumps({"id": "c1", "object": "chat.completion.chunk", "model": req.get("model"), "choices": [{"index": 0, "delta": {}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 1, "completion_tokens": 4, "total_tokens": 5}}) + "\n\n")
+                    chunk("data: [DONE]\n\n")
+                    self.wfile.write(b"0\r\n\r\n")
+                else:
+                    time.sleep(float(ctl.get("hold_s", 0)))
+                    self._send(200, {"id": "c1", "object": "chat.completion", "model": req.get("model"), "choices": [{"index": 0, "message": {"role": "assistant", "content": answer}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 1, "completion_tokens": 1, "total_tokens": 2}})
+            elif role == "embed" and self.command == "POST" and self.path == "/v1/embeddings":
+                inputs = req["input"] if isinstance(req.get("input"), list) else [req.get("input")]
+                time.sleep(float(ctl.get("embed_hold_s", 0)))
+                data = []
+                for i, x in enumerate(inputs):
+                    seed = hashlib.sha256(str(x).encode()).digest()
+                    raw = b"".join(hashlib.sha256(seed + struct.pack("<I", j)).digest() for j in range(32))
+                    vec = [(b - 127.5) / 2048.0 for b in raw]
+                    data.append({"object": "embedding", "index": i, "embedding": vec})
+                self._send(200, {"object": "list", "data": data, "model": req.get("model"), "usage": {"prompt_tokens": 1, "total_tokens": 1}})
+            elif role == "rerank" and self.command == "POST" and self.path == "/v1/rerank":
+                docs = req.get("documents") or []
+                time.sleep(float(ctl.get("rerank_hold_s", 0)))
+                self._send(200, {"model": req.get("model"), "object": "list", "usage": {"prompt_tokens": 1, "total_tokens": 1},
+                                 "results": [{"index": i, "relevance_score": round(1.0 / (1 + i), 4)} for i in range(len(docs))]})
+            else:
+                status = 404
+                self._send(404, {"error": {"message": "not in the stand-in", "code": 404}})
+        except (BrokenPipeError, ConnectionResetError):
+            status = "the client closed the connection"
+        finally:
+            with LOCK:
+                STATE["flight"][role] -= 1
+            rec["status"] = status
+            rec["end_s"] = round(time.monotonic() - T0, 3)
+            with LOCK:
+                with open(RECORD, "a") as f:
+                    f.write(json.dumps(rec) + "\n")
+
+    do_GET = do_POST = do_DELETE = do_PUT = _any
+
+
+class Server(ThreadingHTTPServer):
+    # The first version listened with the class's own backlog of 5; Open WebUI opens more connections at once while a file
+    # is taken in, a connection was refused, nginx answered 502 and the intake failed: the rig's fault, the thread's erratum (c).
+    request_queue_size = 256
+    daemon_threads = True
+
+
+servers = [Server((ADDRESS, port), H) for port in PORTS]
+for s in servers[1:]:
+    threading.Thread(target=s.serve_forever, daemon=True).start()
+servers[0].serve_forever()

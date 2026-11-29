@@ -1,0 +1,211 @@
+#!/usr/bin/env python3
+"""T06a companion thread, workspace only. Four questions the plan of T06a will stand on and that no
+record answers yet. The pinned server (build 12359, CPU archive), the manifest's 0.6B embedding model
+in a chat model's place, 2 CPU threads; nothing runs on the box. The transcript's first line is the
+clock at the run's start; the predictions below were written before that.
+
+B. A request above a slot's window while every slot is busy: when does the refusal come?
+   (acceptance item 6 of the handoff: "gets the engine's refusal at once")
+   P5 (0.7) with both slots busy the refusal comes only when a slot is free, after the first busy
+      request has ended, tens of seconds later; P6 (0.85) with a slot free it comes within 2 s.
+C. Is a streamed request silent while its prompt is read? (nginx's read timeout sees silence)
+   P7 (0.6) no: while the prompt is read the server sends a line every 30 s (--sse-ping-interval,
+      default 30), so a streamed request is never silent for longer; a request without streaming
+      sends nothing until its end (certain, not run here).
+D. Router mode with a preset as the installer could render it: what /health says while the model
+   of the preset loads, whether the window and the slot count can be read back through the router
+   (/props, /slots) as well as from the load line, whether "fit = off" reaches the instance, and
+   what /tokenize does for a model that is loaded and for one that is not.
+   P8 (0.8) the router's /health answers 200 before the instance has loaded; P9 (0.6) /props?model=
+      through the router gives total_slots and the slot's n_ctx; P10 (0.6) /tokenize for a model
+      that is not loaded loads it and, with --models-max 1, unloads the other.
+E. llama-tokenize of the archive on docs/decision_log.md: the count, the time, the memory.
+   P11 (0.8) under 20 s and under 1.5 GB resident with the stand-in's file (vocabulary only).
+usage: python3 -I slots_router_test.py <log dir> <text file> <part>..."""
+import http.client
+import json
+import os
+import resource
+import subprocess
+import sys
+import threading
+import time
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import eng  # noqa: E402
+
+logdir, textfile, parts = sys.argv[1], sys.argv[2], sys.argv[3:]
+print(time.strftime("clock at the run's start: %Y-%m-%d %H:%M:%S UTC", time.gmtime()))
+
+
+def usage(body):
+    u = (body or {}).get("usage") or {}
+    return f"prompt {u.get('prompt_tokens')} tokens, written {u.get('completion_tokens')}"
+
+
+def err(body):
+    e = (body or {}).get("error") or {}
+    return e.get("message") if isinstance(e, dict) else e
+
+
+def part_b():
+    args = ["-m", eng.EMBED, "--device", "none", "--threads", "2", "--cache-ram", "0", "--parallel", "2", "--kv-unified-per-slot", "4096"]
+    print("== B: two slots of 4096 tokens each: llama-server " + " ".join(args[2:]))
+    s = eng.Server(args, os.path.join(logdir, "partB.log"))
+    print(f"   start: {s.wait_health()} | load line {s.load_line()}")
+    t0 = time.monotonic()
+    out = {}
+
+    def send(name, n, predict):
+        sent = time.monotonic() - t0
+        status, body, took = eng.chat(s, eng.sentences(n, name), predict)
+        out[name] = (sent, time.monotonic() - t0, status, usage(body) if status == 200 else err(body))
+
+    th = [threading.Thread(target=send, args=("first", 200, 300)), threading.Thread(target=send, args=("second", 176, 300))]
+    th[0].start(); time.sleep(1); th[1].start(); time.sleep(4)
+    busy = eng.js(eng.http("GET", s.url("/slots"), timeout=30)[1])
+    print(f"   at {time.monotonic() - t0:.0f} s the slots' is_processing: {[x.get('is_processing') for x in busy] if isinstance(busy, list) else busy}")
+    big = threading.Thread(target=send, args=("above", 270, 8)); big.start()
+    for t in th + [big]:
+        t.join()
+    for name in ("first", "second", "above"):
+        sent, end, status, what = out[name]
+        print(f"   {name}: sent at {sent:.1f} s, status {status} at {end:.1f} s; {what}")
+    print("  the same request above the window with one slot busy and one free:")
+    out.clear(); t0 = time.monotonic()
+    one = threading.Thread(target=send, args=("busy", 200, 300)); one.start(); time.sleep(4)
+    send("above-free", 270, 8); one.join()
+    for name in ("busy", "above-free"):
+        sent, end, status, what = out[name]
+        print(f"   {name}: sent at {sent:.1f} s, status {status} at {end:.1f} s; {what}")
+    s.stop()
+
+
+def part_c():
+    args = ["-m", eng.EMBED, "--device", "none", "--threads", "2", "--cache-ram", "0", "--parallel", "1", "--kv-unified-per-slot", "16384"]
+    print("== C: one slot of 16384 tokens, a streamed chat request of about 7800 tokens: llama-server " + " ".join(args[2:]))
+    s = eng.Server(args, os.path.join(logdir, "partC.log"))
+    print(f"   start: {s.wait_health()} | load line {s.load_line()}")
+    body = json.dumps({"messages": [{"role": "user", "content": eng.sentences(460, "c")}], "max_tokens": 12, "stream": True, "temperature": 0})
+    conn = http.client.HTTPConnection("127.0.0.1", s.port, timeout=3600)
+    t0 = time.monotonic()
+    conn.request("POST", "/v1/chat/completions", body, {"Content-Type": "application/json"})
+    r = conn.getresponse()
+    print(f"   response headers at {time.monotonic() - t0:.1f} s: status {r.status}, content-type {r.getheader('Content-Type')}")
+    seen, last, gaps = 0, t0, []
+    while True:
+        line = r.readline()
+        if not line:
+            break
+        if not line.strip():
+            continue
+        now = time.monotonic()
+        gaps.append(now - last); last = now; seen += 1
+        text = line.decode("utf-8", "replace").strip()
+        kind = "content" if '"content":"' in text else ("ping or comment" if text.startswith(":") else "other")
+        if seen <= 12 or kind != "content":
+            print(f"   line {seen} at {now - t0:.1f} s ({kind}): {text[:110]}")
+        if text == "data: [DONE]":
+            break
+    print(f"   lines {seen}; the longest silence between two lines, the first included: {max(gaps):.1f} s")
+    log = s.log()
+    print(f"   the server's own count: {[x[14:] for x in log.splitlines() if 'prompt eval time' in x][-1:]}")
+    s.stop()
+
+
+def part_d():
+    preset = os.path.join(logdir, "partD_preset.ini")
+    text = f"""version = 1
+
+[*]
+cache-ram = 0
+
+[stand-in]
+model = {eng.EMBED}
+device = none
+threads = 2
+parallel = 2
+kv-unified-per-slot = 8192
+cache-type-k = q8_0
+cache-type-v = q8_0
+flash-attn = on
+fit = off
+load-on-startup = true
+
+[other]
+model = {eng.RERANK}
+device = none
+threads = 2
+parallel = 1
+kv-unified-per-slot = 8192
+cache-type-k = q8_0
+cache-type-v = q8_0
+flash-attn = on
+fit = off
+"""
+    open(preset, "w").write(text)
+    print("== D: router mode: llama-server --models-preset <file> --models-max 1, the preset:")
+    for line in text.splitlines():
+        print("     " + line.replace(os.path.dirname(eng.EMBED), "<models>"))
+    s = eng.Server(["--models-preset", preset, "--models-max", "1"], os.path.join(logdir, "partD.log"))
+    seen, first200, loaded_at = [], None, None
+    while time.monotonic() - s.t0 < 120:
+        st, _ = eng.http("GET", s.url("/health"), timeout=2)
+        now = time.monotonic() - s.t0
+        if not seen or seen[-1][1] != st:
+            seen.append((round(now, 2), st))
+        if st == 200 and first200 is None:
+            first200 = now
+        if "model loaded" in s.log() and loaded_at is None:
+            loaded_at = now
+            break
+        time.sleep(0.05)
+    print(f"   the router's /health over time (seconds, status): {seen}")
+    print(f"   first 200 at {first200:.2f} s; the instance's 'model loaded' line seen at {loaded_at} s")
+    st, raw = eng.http("GET", s.url("/v1/models"), timeout=30)
+    data = (eng.js(raw) or {}).get("data") or []
+    print(f"   /v1/models: status {st} | {[(m.get('id'), (m.get('status') or {}).get('value')) for m in data]}")
+    log = s.log()
+    print(f"   the instance's load line in the router's log: {s.load_line()}")
+    argline = [x for x in log.splitlines() if "--kv-unified-per-slot" in x or "kv-unified-per-slot" in x]
+    print(f"   lines of the router's log that carry the instance's arguments: {len(argline)}; 'fit' in them: {[('--fit off' in x or '--fit' in x) for x in argline][:3]}")
+    for x in argline[:1]:
+        print("     " + x[:400].replace(os.path.dirname(eng.EMBED), "<models>"))
+    for route in ("/props?model=stand-in", "/slots?model=stand-in", "/props", "/slots"):
+        st, raw = eng.http("GET", s.url(route), timeout=30)
+        p = eng.js(raw)
+        if isinstance(p, dict):
+            what = f"total_slots {p.get('total_slots')} | n_ctx of a slot {(p.get('default_generation_settings') or {}).get('n_ctx')} | keys {sorted(p)[:6]}"
+        elif isinstance(p, list):
+            what = f"{len(p)} slots, n_ctx {[x.get('n_ctx') for x in p]}"
+        else:
+            what = raw[:120]
+        print(f"   GET {route}: status {st} | {what}")
+    words = eng.sentences(50, "t")
+    for model in ("stand-in", "other", "stand-in"):
+        t = time.monotonic()
+        st, raw = eng.http("POST", s.url("/tokenize"), {"model": model, "content": words}, timeout=600)
+        p = eng.js(raw) or {}
+        n = len(p.get("tokens") or [])
+        st2, raw2 = eng.http("GET", s.url("/v1/models"), timeout=30)
+        data = (eng.js(raw2) or {}).get("data") or []
+        print(f"   POST /tokenize for the model {model}: status {st} after {time.monotonic() - t:.1f} s, {n} tokens{'' if st == 200 else ' | ' + str(raw[:160])}; then /v1/models: {[(m.get('id'), (m.get('status') or {}).get('value')) for m in data]}")
+    st, raw = eng.http("POST", s.url("/tokenize"), {"content": words}, timeout=60)
+    print(f"   POST /tokenize with no model named: status {st} | {raw[:160]}")
+    s.stop()
+
+
+def part_e():
+    print(f"== E: llama-tokenize -m <the stand-in's file> -f {os.path.basename(textfile)} --show-count --ids --log-disable")
+    raw = open(textfile, "rb").read()
+    t = time.monotonic()
+    out = subprocess.run([os.path.join(eng.TOOL, "llama-tokenize"), "-m", eng.EMBED, "-f", textfile, "--show-count", "--ids", "--log-disable"], env=eng.ENV, capture_output=True, text=True, check=False)
+    took = time.monotonic() - t
+    peak = resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss
+    count = [x for x in out.stdout.splitlines() if "Total number of tokens" in x]
+    print(f"   exit {out.returncode} after {took:.1f} s; {count}; the file has {len(raw)} bytes, {len(raw.decode('utf-8', 'replace'))} characters; highest resident size of the tool {peak} kB")
+
+
+for name, fn in (("B", part_b), ("C", part_c), ("D", part_d), ("E", part_e)):
+    if name in parts:
+        fn()

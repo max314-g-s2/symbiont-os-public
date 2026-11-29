@@ -1,0 +1,39 @@
+#!/usr/bin/env python3
+"""T06a companion thread, workspace only: arithmetic on the eight tasks of probe/journal-two as the session reported them
+in the chat (its table; not the box's file). usage: python3 -I journal_two_reading.py"""
+import time
+T = [  # task, slot, launched, released, read anew, written, seconds of writing
+    (10, 0, "03:41:42.289", "03:46:48.467", 273, 1000, 301.7),
+    (12, 1, "03:41:44.267", "03:43:41.807", 124, 369, 109.9),
+    (13, 2, "03:41:44.267", "03:45:19.063", 378, 669, 207.2),
+    (14, 3, "03:41:44.267", "03:48:39.905", 124, 1479, 408.0),
+    (386, 1, "03:43:41.880", "03:51:05.691", 341, 1709, 440.4),
+    (1498, 0, "03:48:40.024", "03:52:16.446", 333, 882, 212.9),
+    (2099, 2, "03:51:05.809", "03:55:18.539", 209, 1030, 249.6),
+    (2383, 0, "03:52:16.483", "03:55:17.796", 201, 741, 178.3),
+]
+s = lambda x: int(x[0:2]) * 3600 + int(x[3:5]) * 60 + float(x[6:])  # noqa: E731
+print(time.strftime("clock at the run's start: %Y-%m-%d %H:%M:%S UTC", time.gmtime()))
+ev = sorted([(s(a), 1) for _, _, a, _, _, _, _ in T] + [(s(b), -1) for _, _, _, b, _, _, _ in T])
+busy, last, spans = 0, None, {}
+for t, d in ev:
+    if last is not None and busy:
+        spans[busy] = spans.get(busy, 0) + (t - last)
+    busy += d
+    last = t
+print("seconds with n tasks busy:", {k: round(v, 1) for k, v in sorted(spans.items())})
+def busy_over(a, b):
+    pts = sorted({a, b} | {s(x[2]) for x in T if a < s(x[2]) < b} | {s(x[3]) for x in T if a < s(x[3]) < b})
+    out = {}
+    for p, q in zip(pts, pts[1:]):
+        n = sum(1 for x in T if s(x[2]) <= p and s(x[3]) >= q)
+        out[n] = out.get(n, 0) + q - p
+    return {k: round(v) for k, v in sorted(out.items())}
+for task, slot, a, b, read, written, sec in T:
+    print(f"task {task}: {written / sec:.2f} tok/s over {sec} s of writing; busy beside it (n: seconds) {busy_over(s(a), s(b))}; from launch to release {s(b) - s(a):.1f} s")
+total = sum(x[5] for x in T)
+chats = 369 + 1479
+print(f"written in all: {total}; the two chats: {chats}; the six other requests: {total - chats} ({100 * (total - chats) / total:.1f} percent)")
+print(f"first launch to last release: {s('03:55:18.539') - s('03:41:42.289'):.1f} s; line 1 of Max's file to the first launch: {s('03:41:42.289') - s('03:41:01'):.1f} s")
+print("gaps release to next launch in the same chain: 12 to 386:", round((s('03:43:41.880') - s('03:43:41.807')) * 1000), "ms; 14 to 1498:", round((s('03:48:40.024') - s('03:48:39.905')) * 1000), "ms; 386 to 2099:", round((s('03:51:05.809') - s('03:51:05.691')) * 1000), "ms; 1498 to 2383:", round((s('03:52:16.483') - s('03:52:16.446')) * 1000), "ms")
+print("the title's request for this question by the replica's body and fast's vocabulary: system 100 + task text 263 + the template's own 15 (124 - 109 for the chat) = 378; 378 - 273 =", 378 - 273)

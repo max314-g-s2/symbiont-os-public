@@ -1,0 +1,29 @@
+clock at the run's start: 2026-11-25 04:27:43 UTC
+== 1. --timeout 5, a request without streaming
+   router and instance: loaded
+   status 500 at 5.0 s; body b'null'
+   the instance's slots after the answer (seconds since the request, is_processing): [(5.0, [True, False]), (17.1, [False, False])]
+   the router's lines: ['0.24.117.853 E srv    operator(): http client error: Failed to read connection', '[46713] 0.22.981.735 W srv          stop: cancel task, id_task = 0']
+== 2. --timeout 5, the same request streamed, pings every 2 s
+   router and instance: loaded
+   status 200, headers at 0.0 s, 5 pings, 8 content lines, longest silence 3.0 s, end at 17.2 s, last line b'data: [DONE]'
+== 3. --timeout 5, the same request streamed, pings as shipped (30 s)
+   router and instance: loaded
+   status 200, headers at 0.0 s, 0 pings, 0 content lines, longest silence 5.0 s, end at 5.0 s, last line b'proxy error: Failed to read connection'
+   the router's lines: ['0.06.408.201 E srv    operator(): http client error: Failed to read connection']
+== 4. --timeout -1, a request without streaming
+   router and instance: loaded
+   status 200 at 18.3 s; prompt 1339 tokens, written 8
+   the router's lines: []
+== 4. --timeout 2147483, a request without streaming
+   router and instance: loaded
+   status 200 at 18.3 s; prompt 1339 tokens, written 8
+   the router's lines: []
+== 4. --timeout 2147484, a request without streaming
+   router and instance: loaded
+   status 200 at 19.1 s; prompt 1339 tokens, written 8
+   the router's lines: []
+== 4. --timeout 0, a request without streaming
+   router and instance: loaded
+   status 400 at 0.0 s; body b'null'
+   the router's lines: []

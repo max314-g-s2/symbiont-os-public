@@ -1,0 +1,13 @@
+4766122369c8f821  53 characters | named by the check | the control's made-up path, slashes as two underscores
+d684eeb39e3f9be4  53 characters | named by the check | the control's made-up path, slashes as two hyphens
+88bfb304fef17a4d  53 characters | named by the check | the control's made-up path of a neighbour (08), two underscores
+9bf6f59a9b0166a8  52 characters | named by the check | the control's made-up path, the last slash as one underscore
+ad849eb73dea7b80  56 characters | named by the check | the control's made-up path with its ending joined by an underscore
+69be3040e44cca88  44 characters | named by the check | the rig's made-up name for the case names_off (standin_t06a)
+ef2541c05477158c  45 characters | named by the check | the rig's first made-up upload name, to the end of its first word
+5bdb866f6ea48bfb  44 characters | named by the check | the rig's second made-up upload name, to the end of its first word
+bcc104615dc9a6ae  43 characters | named by the check | the name of Max's upload of addendum 4 in this chat, without its ending
+9f33c0c716caa133  43 characters | named by the check | a part of the path of a file of the checked head: docs/runs/2026-11-24_T06a/thread/review/answer_A25_before_addendum4_review_as_given.txt
+c2571373ea1f95a8  40 characters | named by the check | a part of the path of a file of the checked head: docs/runs/2026-11-24_T06a/thread/review/answer_A28_pr_body_gotcha_count_as_given.txt
+53063f33fe5fafde  41 characters | named by the check | a part of the path of a file of the checked head: docs/runs/2026-11-24_T06a/thread/review/answer_A29_look_done_hung_upload_as_given.txt
+tokens of the shape of a key in the check's output: 12 different; told by digest: 12; not told: 0 []

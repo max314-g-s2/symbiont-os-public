@@ -1,0 +1,46 @@
+the block arrived unchanged: yes
+branch docs/T06a-closing-part1 at 5af759e, 1 commits ahead of 9ed13fb; objects new on the branch: 372 {'blob': 293, 'commit': 1, 'tree': 78}
+read for the allowances: 2310 files of 9ed13fb, 3 default subnets, 97 tokens and 25 networks that 9ed13fb already holds
+host keys of the installed system read from the qube's known hosts, searched by value: 3
+the ledgers of the run folders (commands.jsonl), every version new on the branch: 0; each record's digest searched among those of the 2346 different files of the branch and of 9ed13fb
+the engine's line with the end of its key (api_keys: and four stars, then a character of a key), searched by its form: in every new object, path, uncommitted file and the body; not in the archive
+names under documents/ of the capture archive, searched by value and never printed: 6 files, 8 patterns, 1 more left out because 9ed13fb holds them
+allowed by name, each after the thread's judgement: 0 hardware addresses, 0 addresses, 0 alphabets (by digest), 0 made-up lines of the engine's form (by path and ending)
+the generic rule of the scanner (gitleaks 8.24.3) over the lines that 1 commits add, and over the range as one commit (662 hunks): 0 candidate(s), 0 ignored by .gitleaksignore
+the scanner's files on the branch: .gitleaksignore as expected (14 entries of the generic rule); no scanner config
+uncommitted files (changed, staged or untracked): 0
+archive files: 3 (the Wi-Fi name, keys and private key blocks only; the originals hold the login and the addresses by design)
+the pull request's body: 1930 bytes read
+lines of the engine's form left out by name (made up, in a test): 0
+names of files that 9ed13fb holds, written with another sign for the slash (the shape of a key, and none), left out: 1 different, 2 times
+    docs/runs/2026-11-20_T04/thread/README.md: x2
+control (every pattern finds its own value, and none finds a neighbour): ok
+the patterns are the ones the thread tested: yes
+  hit: the shape of a key x5 in blob 237a838 docs/prompts/T06a_prepush_check.md, first at line 615
+  hit: the shape of a key x5 in blob 537c375 docs/runs/2026-11-24_T06a/thread/p/block2_as_given_values_out.txt, first at line 509
+  hit: the shape of a key x5 in blob e95eb20 docs/runs/2026-11-24_T06a/thread/p/block3_as_given_values_out.txt, first at line 539
+  hit: the shape of a key x5 in blob c237a14 docs/runs/2026-11-24_T06a/thread/p/make_t06a.py.txt, first at line 198
+  hit: a name under documents/ of the capture archive x13 in blob 30102cc docs/runs/2026-11-24_T06a/thread/p/standin_t06a.py.txt, first at line 212
+  hit: the shape of a key x3 in blob 30102cc docs/runs/2026-11-24_T06a/thread/p/standin_t06a.py.txt, first at line 195
+  hit: a UUID x2 in blob 30102cc docs/runs/2026-11-24_T06a/thread/p/standin_t06a.py.txt, first at line 212
+  hit: the shape of a key x5 in blob 1a94851 docs/runs/2026-11-24_T06a/thread/p/t06a_template.py.txt, first at line 538
+  hit: a UUID x2 in blob c0e3b11 docs/runs/2026-11-24_T06a/thread/replica/transcript_look_file.txt, first at line 11
+  hit: a UUID x2 in blob 4176f36 docs/runs/2026-11-24_T06a/thread/replica/transcript_look_file_run1_rig_fault.txt, first at line 11
+  hit: a UUID x2 in blob 061ae20 docs/runs/2026-11-24_T06a/thread/replica/transcript_look_file_whole.txt, first at line 11
+  hit: a UUID x1 in blob f1a0809 docs/runs/2026-11-24_T06a/thread/replica/transcript_look_paste.txt, first at line 8
+  hit: a UUID x1 in blob 2a3fbb0 docs/runs/2026-11-24_T06a/thread/replica/transcript_look_short.txt, first at line 7
+  hit: the engine's line with the end of its key x2 in blob 25ae780 docs/runs/2026-11-24_T06a/thread/review/README.txt
+  hit: the shape of a key x4 in blob 25ae780 docs/runs/2026-11-24_T06a/thread/review/README.txt, first at line 519
+  of the shape of a key: 53 characters, sha256 begins 4766122369c8f821, x5, first in blob 237a838 docs/prompts/T06a_prepush_check.md
+  of the shape of a key: 53 characters, sha256 begins d684eeb39e3f9be4, x5, first in blob 237a838 docs/prompts/T06a_prepush_check.md
+  of the shape of a key: 53 characters, sha256 begins 88bfb304fef17a4d, x5, first in blob 237a838 docs/prompts/T06a_prepush_check.md
+  of the shape of a key: 52 characters, sha256 begins 9bf6f59a9b0166a8, x5, first in blob 237a838 docs/prompts/T06a_prepush_check.md
+  of the shape of a key: 56 characters, sha256 begins ad849eb73dea7b80, x5, first in blob 237a838 docs/prompts/T06a_prepush_check.md
+  of the shape of a key: 43 characters, sha256 begins 9f33c0c716caa133, x1, first in blob 25ae780 docs/runs/2026-11-24_T06a/thread/review/README.txt
+  of the shape of a key: 43 characters, sha256 begins bcc104615dc9a6ae, x1, first in blob 25ae780 docs/runs/2026-11-24_T06a/thread/review/README.txt
+  of the shape of a key: 40 characters, sha256 begins c2571373ea1f95a8, x1, first in blob 25ae780 docs/runs/2026-11-24_T06a/thread/review/README.txt
+  of the shape of a key: 41 characters, sha256 begins 53063f33fe5fafde, x1, first in blob 25ae780 docs/runs/2026-11-24_T06a/thread/review/README.txt
+  of the shape of a key: 44 characters, sha256 begins 69be3040e44cca88, x1, first in blob 30102cc docs/runs/2026-11-24_T06a/thread/p/standin_t06a.py.txt
+  of the shape of a key: 45 characters, sha256 begins ef2541c05477158c, x1, first in blob 30102cc docs/runs/2026-11-24_T06a/thread/p/standin_t06a.py.txt
+  of the shape of a key: 44 characters, sha256 begins 5bdb866f6ea48bfb, x1, first in blob 30102cc docs/runs/2026-11-24_T06a/thread/p/standin_t06a.py.txt
+RESULT: STOP

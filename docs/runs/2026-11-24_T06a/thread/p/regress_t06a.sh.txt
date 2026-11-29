@@ -1,0 +1,54 @@
+#!/bin/bash
+# T06a companion thread, workspace only: the check before the push on the stand-ins.
+# Usage: regress_t06a.sh <private dir> <run name>. Holds no value; the fill reads the values file of the private dir.
+# The wrapper lets the stand-in's own SSH configuration be read (ssh takes the home of the passwd entry, not $HOME).
+# Every stand-in is built anew under <private dir>/<run name>/, which must not exist: nothing is removed.
+P=$1; R=$P/$2; T=$(dirname "$(readlink -f "$0")"); PYTHON=${PYTHON:-python3}
+BASE=06fa265895559255605213173e83f4dedbc76eab
+[ -e "$R" ] && { echo "the run folder exists already"; exit 2; }
+mkdir -p "$R/fakebin" "$R/fakebin1"
+printf '#!/bin/sh\nexec /usr/bin/ssh -F "$HOME/.ssh/config" -o UserKnownHostsFile="$HOME/.ssh/known_hosts_box" "$@"\n' > "$R/fakebin/ssh"; chmod +x "$R/fakebin/ssh"
+printf '#!/bin/sh\nexec /usr/bin/ssh -F "$HOME/.ssh/config" -o UserKnownHostsFile="$HOME/.ssh/known_hosts_one" "$@"\n' > "$R/fakebin1/ssh"; chmod +x "$R/fakebin1/ssh"
+printf '#!/bin/sh\nexec %s "$@"\n' "$(command -v $PYTHON)" > "$R/fakebin/python3"; chmod +x "$R/fakebin/python3"; cp "$R/fakebin/python3" "$R/fakebin1/python3"
+for m in clean planted kept rewritten madeup names names_off ledger_off ledger_hist; do python3 -I "$T/standin_t06a.py" /home/claude/symbiont-os $BASE "$P/values.env" "$R/standin-$m" $m > "$R/standin-$m.log" 2>&1 || { echo "stand-in $m failed"; tail -3 "$R/standin-$m.log"; }; done
+run() { # name standin head-or-empty path-prefix [extra fill args]
+  local name=$1 home=$R/$2/home head=$3 prefix=$4; shift 4
+  [ -n "$head" ] || head=$(git -C "$home/symbiont-os" rev-parse HEAD)
+  python3 -I "$T/fill_t06a.py" "$T/t06a_template.py.txt" "$R/g_$name.sh" "$P/values.env" BRANCH=task/T06a BASE=$BASE PUSHED= 'PRBODY=~/symbiont-archive/t06a-pr-body.md' ARCHIVE=t06a-fetched CAPTURE=reference-build-2026-11-18-run2 MACS= V4S= ALPHAS= HOSTKEYS=3 HEAD=$head "$@" > "$R/g_$name.fill" 2>&1 || { echo "$name: the fill failed"; tail -2 "$R/g_$name.fill"; return; }
+  (cd / && env -i HOME="$home" PATH=$prefix/usr/local/bin:/usr/bin:/bin bash "$R/g_$name.sh" > "$R/g_$name.out" 2>&1); local rc=$?
+  echo "== $name: exit $rc | $(tail -1 "$R/g_$name.out") | hits $(grep -c '^  hit:' "$R/g_$name.out") problems $(grep -c '^  problem:' "$R/g_$name.out") candidates $(grep -c '^  candidate' "$R/g_$name.out") | $(grep '^host keys' "$R/g_$name.out" | sed 's/.*searched by value: /host keys /') | engine-line hits $(grep -c "hit: the engine" "$R/g_$name.out") | $(python3 -I "$P/check_values.py" "$P/values.env" "$R/g_$name.out")"
+}
+W=$R/fakebin:
+run clean      standin-clean     "" "$W"
+run planted    standin-planted   "" "$W"
+run kept       standin-kept      "" "$W"
+run rewritten  standin-rewritten "" "$W"
+run otherhead  standin-clean     0000000000000000000000000000000000000001 "$W"
+run nokeys     standin-clean     "" ""
+run onekey     standin-clean     "" "$R/fakebin1:"
+run nobody     standin-clean     "" "$W" 'PRBODY=~/symbiont-archive/no-such-body.md'
+TP=installer/tests/test_key_line_drop_standin.py
+run madeup_no        standin-madeup "" "$W"
+run madeup_yes       standin-madeup "" "$W" "ENGKS=$TP:abcd,$TP:Wx_9,$TP:0Zz-"
+run madeup_onemissing standin-madeup "" "$W" "ENGKS=$TP:abcd,$TP:0Zz-"
+run madeup_otherpath standin-madeup "" "$W" "ENGKS=installer/tests/other.py:abcd,installer/tests/other.py:Wx_9,installer/tests/other.py:0Zz-"
+for n in madeup_no madeup_yes madeup_onemissing madeup_otherpath; do echo "   $n: $(grep -a "hit: the engine\|left out by name\|^allowed by name\|^control" "$R/g_$n.out" | sed 's/^allowed by name, each after the thread.s judgement: /allowed: /' | tr '\n' '|' | cut -c1-420)"; done
+run names      standin-names     "" "$W"
+run names_off  standin-names_off "" "$W"
+for n in names names_off; do echo "   $n: $(grep -a "^names of files\|^    docs\|hit: the shape\|of the shape of a key\|^control" "$R/g_$n.out" | tr '\n' '|' | cut -c1-1500)"; done
+run ledger_off  standin-ledger_off  "" "$W"
+run ledger_hist standin-ledger_hist "" "$W"
+for n in ledger_off ledger_hist; do echo "   $n: $(grep -a "^the ledgers\|hit: a record\|^control" "$R/g_$n.out" | tr '\n' '|' | cut -c1-700)"; done
+# the head's name from the session's file (HEADFILE), where HEAD is left empty
+HF=$R/standin-clean/home/symbiont-archive
+git -C "$R/standin-clean/home/symbiont-os" rev-parse HEAD > "$HF/head-right.txt"; echo 0000000000000000000000000000000000000001 > "$HF/head-other.txt"; echo "not a name" > "$HF/head-bad.txt"
+runf() { # name file-under-archive
+  local name=$1 home=$R/standin-clean/home
+  python3 -I "$T/fill_t06a.py" "$T/t06a_template.py.txt" "$R/g_$name.sh" "$P/values.env" BRANCH=task/T06a BASE=$BASE PUSHED= 'PRBODY=~/symbiont-archive/t06a-pr-body.md' ARCHIVE=t06a-fetched CAPTURE=reference-build-2026-11-18-run2 MACS= V4S= ALPHAS= HOSTKEYS=3 HEAD= "HEADFILE=~/symbiont-archive/$2" > "$R/g_$name.fill" 2>&1 || { echo "$name: the fill failed"; tail -2 "$R/g_$name.fill"; return; }
+  (cd / && env -i HOME="$home" PATH=$W/usr/local/bin:/usr/bin:/bin bash "$R/g_$name.sh" > "$R/g_$name.out" 2>&1); local rc=$?
+  echo "== $name: exit $rc | $(tail -1 "$R/g_$name.out") | $(grep -a "problem:\|^checked head" "$R/g_$name.out" | sed 's/[0-9a-f]\{40\}/<40 characters>/' | tr '\n' '|' | cut -c1-260) | $(python3 -I "$P/check_values.py" "$P/values.env" "$R/g_$name.out")"
+}
+runf headfile_right head-right.txt
+runf headfile_other head-other.txt
+runf headfile_bad   head-bad.txt
+runf headfile_none  head-missing.txt

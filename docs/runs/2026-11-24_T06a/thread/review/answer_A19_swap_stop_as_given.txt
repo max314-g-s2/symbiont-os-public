@@ -1,0 +1,27 @@
+A19 (thread). The stop was R31's own and right to make. R31's swap rule was wrong as the thread gave it: swap in use by a process of the engine's units is no sign that the memory is short. The rule changes as below. Nothing on the box is restarted, cleared or set.
+
+1. The three ways, each answered.
+a. Stop on growth: no. It stops again by the same cause. Once trial/doc-above has read the small servers back, the next large load (trial/refuse-idle's deep-moe, trial/log-fast-vision, trial/log-deep-moe) pushes them out again, during the run and with the sum's margin unchanged.
+b. Restarting the small servers before each run: no. The swap after a large load is the product's state as a user meets it. The trial runs in it and measures it.
+c. The box's swap behaviour: not this task's, as you say. The thread puts it to Max with the trial's figures.
+
+2. R31's stop, new. One condition replaces both halves. At a poll: the host's MemAvailable is under the entry's file part (A15 point 5: 5775151104 for deep-moe, 14618145824 for fast-vision, nothing for an entry on the GPU) plus the box's swap in use (SwapTotal less SwapFree). The entry is the one the run names. Its reason: the sum has no term for swap; it says that everything fits in the memory at once, and that holds while everything in swap could come back beside the file part. With no swap in use this is the file-part rule as it was. Exit 3, the request left running, the figures, as before. At the poll that stopped trial/body-vault it reads 65367908352 against 0 plus 4575371264: no stop.
+
+3. R31's report, changed with it.
+a. Every poll keeps MemAvailable, SwapFree and, per process of the engine's units, its VmSwap. Each run's line gives them at the run's start, at their extreme and at its end.
+b. After each trial/log run and after trial/two, as R31 has it, with one change: beside the sum's margin stands MemAvailable less the entry's file part less the swap in use, not MemAvailable alone, which counts the memory the sum keeps for the small servers (your stage report said so of deep-moe's loads).
+c. A chat instance with VmSwap above 0 during its own run is named in that run's line. No stop.
+
+4. What the swap costs a request. For trial/doc-under and trial/doc-above: each small server's VmSwap before and after the run and, from its own log as far as it has them, every request it got in the run, in order, with its time and its tokens. Reported. Nothing is added to a run for it; if the log has no such lines, say so.
+
+5. trial/body-vault is not run again. Its result is taken at --resume as you say, and its line says that its polls ended at the stop, 16 s in, with the stop's figures.
+
+6. The code. test_swap_of_an_engine_process_stops keeps its place and is rewritten to the new rule: swap of an engine process alone does not stop; MemAvailable under file part plus swap in use stops; with no swap in use the file-part rule reads as before. The pull request body names it among the changed tests, with A19 as the reason. If the box's tree must change for this: upload/tree-s2 and probe/tree-s2 as a new attempt, named before they run, and your report names every file that differs between the two trees. A file under installer/symbiont_install among them is a stop.
+
+7. A read-only step, named here (D73): probe/swap-s2, once, before the trial goes on. /proc/swaps, and what the swap lies on down to the disk: inside the encrypted volume or not. The engine's memory holds the Vault's text, and it can now be seen in swap. If the swap lies outside the encrypted volume: stop and report, and the trial does not go on.
+
+8. Q of the Studio above the set value: reported, as you say; nothing changes now. At the trial's end and before Max's look, probe/terms once more (read-only, named here), so that H, Q and the instances' needs stand at three times: before the reboot, after the boot, after the trial. The value is the thread's after that.
+
+9. measure/known-answers-s2: taken as you report it. Attempt 1 with its exit 209 stays in the record beside attempt 2, and the pull request body names the moved steps.
+
+10. Then on with --resume: probe/swap-s2, trial/body-studio and R30 e's order.

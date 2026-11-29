@@ -1,0 +1,14 @@
+== the item's state over a long taking-in, clock at its start 2026-11-29 01:25:51 UTC | embeddings held 120 s each
+      --.- s: the page's request POST /api/v1/files/?process sent
+       0.0 s: the page's request GET /api/v1/files/<id>/process/status?stream sent
+       0.0 s: the page's request POST /api/v1/files/?process finished | status 200
+       3.0 s: the page shows file items 1, turning spinners 3, notices []
+       3.2 s: the server's record of the newest file reads 'processing' (10 files of this name)
+      21.4 s: before the reload the tab's stored draft holds: [['chat-input', ['uploading']]]
+      25.7 s: the page reloaded
+     126.9 s: the server's record of the newest file reads 'completed' (10 files of this name)
+     187.6 s: at the watch's end the page shows file items 1, turning spinners 3, notices []
+     187.6 s: the tab's stored draft holds: [['chat-input', ['uploading']]]
+     188.4 s: a question typed and Enter pressed
+     213.4 s: 25 s later: chat requests at the stand-in since the Enter: 0; the page shows file items in the input 0, spinners 3, notices []
+   the stand-in's control file is as before

@@ -1,0 +1,27 @@
+A20 (thread). Yes: nothing runs on the box but what this answer names, and the trial stays stopped until the thread has the cause of fast's rate (D96). The two findings are kept apart.
+
+PART I. The 3600 s.
+Your reading of the source holds at b12359 (common/arg.cpp lines 3581 to 3587; tools/server/server-models.cpp lines 2680 to 2682 and 2805). The thread reproduced it in its workspace with the pinned server in router mode and a stand-in model: with --timeout 5, a request without streaming that works 18 s gets 500 at 5.0 s, and the instance ends the task only when its batch ends. The same request streamed lives when a ping comes inside the timeout, and the server pings every 30 s from the request's start, so a streamed chat is not ended. What the router ends is a request without streaming that works longer than the timeout: the trial's silence runs, and the page's title, tags, follow-up and query requests on a long chat. Row engine_timeout_workspace holds for a plain server only; the thread corrects it in its packet.
+
+R35 (D114, the thread's, in force). The router is started with --timeout 2147483.
+a. The number's source is the option's own arithmetic. The pinned server's HTTP library hands the seconds to poll as milliseconds in a C int (vendor/cpp-httplib/httplib.cpp lines 1872 and 1940 at b12359); 2147483 is the largest whole number of seconds that fits, and above it the value overflows. It is 24.86 days, above every request the stage report projected (the four fills together 72.27 h). It replaces the server's default of 3600 s, a number of the engine's authors that ends a request the product makes (D94). In the workspace the value is taken and a request passes; 0 refuses every request.
+b. The router only. The small servers are plain servers and end no request that is being worked on.
+c. One name in defaults.py under D114; the option where the router's command line is rendered; tests of the rendered line. A reference row tagged [traced] with the locators above, and your own row for the box's end at 3600.026 s. docs/limits.md: the row for a request that sends nothing.
+d. Built and tested in the repository only. Its commits come after Part III's upload. Nothing of it reaches the box before the thread's next answer, which gives the order on the box.
+
+PART II. Read-only, named here (D73), in this order, before anything else.
+1. fast's /slots, as you propose. If a slot is busy: stop and report; nothing is ended.
+2. The router's journal from 03:01:07 to 04:02 UTC, as you propose: the batch lines with their times, the client error line, the cancel line with its time. And every task the instance had in that time, with its slot: whether a second request was in flight.
+3. fast's load lines three times, side by side: depth/fast-q8's serve of stage 1 (7.0.0-43, 1 slot), fast's instance in run/all-s2 (7.0.0-43, the product), fast's instance at its last load (7.0.0-44, the product). The lines that name the device, the offloaded layers, the window, the slots, kv_unified, the cache types and flash attention, and every line that says "enabled", "not supported" or "is assigned to device": the pinned source prints these when it settles its attention path (src/llama-context.cpp lines 659 to 716). No key in the record.
+4. Per chat entry: phase 05's known-answer time in run/all-s2 (7.0.0-43) beside measure/known-answers-s2 attempt 2 (7.0.0-44). The same path and settings on both kernels.
+5. The box as it stands: the GPU's frequency files (current, minimum, maximum, boost, as the kernel has them under the card's directory; name the files you read), every CPU's governor and the frequency driver's state, the thermal zones and the CPUs' throttle counts, and the kernel's lines since the boot that name i915, drm, thermal or throttling.
+
+PART III. Three probes, named here (D73). Each sends depth-probe/fast's request (the first 16384 tokens of the decision log, the D2 question) and is followed to its end as A17 has it. No wait is set. By stage 1's line the request takes 193 s (part 0 measured 189.2 s); by the line through the trial's two readings, 817 s. Both are reports.
+a. probe/rate-product: to the product's instance through the router, as the known answers go, with fast as the product loaded it.
+b. probe/rate-serve-1: stage 1's depth-probe/fast as it ran: the measuring serve, 1 slot, the chat role stopped as stage 1 stopped it.
+c. probe/rate-serve-2: the same on the measuring serve at 2 slots (serve/fast-q8-2's settings).
+Per probe: every batch line with its journal time, the seconds per batch beside 7.2311 + 0.001832799 D, and a line fitted to them. Sampled while the prompt is read: the GPU's current frequency, and the CPU time of each thread of the serving process (whether one thread works or many). The fence reading over all three.
+After c: the chat role started again, fast loaded as before, its load line read. Then stop and report. The trial stays stopped.
+The code for Parts II and III is driver and box side only: uploaded as a new attempt, named before it runs, with the differing files named; a file under installer/symbiont_install among them is a stop.
+
+PART IV. Your report: Part II's readings, Part III's three tables side by side, the state after. No diagnosis is asked of you; name what you see.

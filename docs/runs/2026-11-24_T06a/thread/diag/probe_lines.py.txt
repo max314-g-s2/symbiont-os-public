@@ -1,0 +1,35 @@
+#!/usr/bin/env python3
+"""Thread's arithmetic (T06a, A13) on the lines the session reported for the depth probes and for fast's
+uncut q8 run: seconds per 2048 prompt tokens = a + b*D at depth D. Inputs are the session's figures as Max
+pasted them (/mnt/user-data/uploads/a6bb17af-attachment.txt lines 71, 134 to 136, 148); none is read in the
+run folder yet. Output: what each line gives for a prompt of N tokens, the depth at which a batch of 512
+takes 20 s, and the tool's memory per chunk by the bytes measured in ppl_mem.py.
+"""
+LINES = {  # model: (a, b, tokens of the decision log with the question as the session gives them, own window)
+    "fast q8": (4.591, 0.00196096, 106542, 262144),
+    "deep q8": (27.5991, 0.004774519, 106542, 262144),
+    "fast-vision q8": (35.6360, 0.004205497, 110572, 262144),
+    "deep-moe q8": (27.0256, 0.015798828, 96824, 131072),
+}
+
+
+def seconds(a, b, n):
+    return (a * n + b * n * n / 2) / 2048
+
+
+for name, (a, b, n, window) in LINES.items():
+    cross = (20 * 4 - a) / b
+    print(f"{name}: decision log {n} tokens {seconds(a, b, n):.0f} s = {seconds(a, b, n) / 3600:.2f} h; "
+          f"16384 tokens {seconds(a, b, 16384):.0f} s; window {window}: {seconds(a, b, window) / 3600:.1f} h "
+          f"(far outside what the line was fitted on, except fast to 106542); "
+          f"a batch of 512 takes 20 s at depth {cross:.0f}" + ("" if cross > 0 else " (from the start)"))
+
+print()
+V_FAST = 248320  # handoff, item 7
+for c in (52736, 50688, 68096):
+    print(f"fast, chunk {c}: base run 4*C*V = {4 * c * V_FAST} B, comparing run 3*C*V = {3 * c * V_FAST} B, "
+          f"difference {c * V_FAST} B; base file on disk about {2 * (c - 1 - c // 2) * (V_FAST + 4) * 2} B for 2 chunks")
+print(f"fast, one batch of 2048 outputs: 4*B*V = {4 * 2048 * V_FAST} B")
+a, b, n, _ = LINES["fast q8"]
+for c in (52736, 50688):
+    print(f"fast q8, two chunks of {c} by its line: {2 * seconds(a, b, c):.0f} s")

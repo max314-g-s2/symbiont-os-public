@@ -1,0 +1,28 @@
+0.00.001.244 I srv  llama_server: initializing ...
+0.00.012.363 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.012.375 W srv  server_prepa: embeddings enabled with n_batch (2048) > n_ubatch (512)
+0.00.012.376 W srv  server_prepa: setting n_batch = n_ubatch = 512 to avoid assertion failure
+0.00.012.376 I srv  server_prepa: --kv-unified-per-slot: sizing KV pool to n_parallel * kv_unified_per_slot = 1 * 40960 = 40960
+0.00.012.495 I srv  init_listene: The UI is disabled
+0.00.012.504 I srv  init_listene: Use --ui/--no-ui (or deprecated --webui/--no-webui) to enable/disable
+0.00.012.592 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.014.040 I srv    load_model: loading model '/home/claude/work/models/qwen3-reranker-0.6b-q8_0.gguf'
+0.00.136.632 W load: control-looking token: 128247 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.17.095.696 I cmn          init: llama threadpool init, n_threads = 2
+0.17.095.862 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+0.17.639.546 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+0.17.907.439 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 40960, kv_unified = 'false'
+0.17.907.553 W srv          init: --cache-idle-slots requires --cache-ram, disabling
+0.17.915.287 I srv  server_run_i: model loaded
+0.17.915.305 I srv  server_on_li: listening on http://127.0.0.1:18081
+0.18.082.339 I slot get_availabl: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+0.18.082.365 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+0.18.438.272 I slot      release: id  0 | task 0 | stop processing: n_tokens = 85, truncated = 0
+0.18.438.362 I slot get_availabl: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = 1474331330
+0.18.438.366 I slot launch_slot_: id  0 | task 1 | processing task, is_child = 0
+0.18.795.470 I slot      release: id  0 | task 1 | stop processing: n_tokens = 83, truncated = 0
+0.18.795.594 I slot get_availabl: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = 1474688567
+0.18.795.615 I slot launch_slot_: id  0 | task 2 | processing task, is_child = 0
+0.22.007.094 I slot print_timing: id  0 | task 2 | prompt processing, n_tokens =    512, progress = 0.66, t =   3.21 s / 159.43 tokens per second
+0.24.922.997 I slot      release: id  0 | task 2 | stop processing: n_tokens = 778, truncated = 0
+0.24.926.922 I srv    operator(): operator(): cleaning up before exit...

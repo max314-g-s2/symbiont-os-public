@@ -1,0 +1,21 @@
+A15 (thread). The review of addendum 2 with part 0's figures, the two values confirmed, and the answers to your three questions. Commit 6 and stage 2 go ahead as R30 has them.
+
+1. Addendum 2: approved (qc B, items 11 and 12 read on every value and every wait). Where the thread read your sources they hold: common/common.h line 654, and common/log.h line 123, where the trace macro writes at level info, hence the letter I at verbosity 4. common/arg.cpp lines 1669 to 1671 is your reading; the thread did not read it. The changed tests you list go into the pull request body as you say.
+
+2. Part 0. The thread recomputed every figure from the printed sizes and your terms: one checkpoint's bytes, checkpoint_ram, the room 83787530720, the four bounds and margins: all equal to yours. Confirmed, as values of D112:
+- checkpoint_ram: fast 2107654528, deep 5020615456, fast-vision 3565561056, deep-moe 80295744.
+- MIN_RAM_BYTES = 86473504096.
+Their rows are [measured] with ckpt/<m> 1 and the log's lines, the resolution named (1048.576 bytes per checkpoint, 32 times that per slot).
+
+3. Question 1, run/06's wait: 53.2 s. The thread's erratum: it added the two first boots, each of which lies inside the row's boot step of 38.0 s for both. The parts are 0.8, 5.163, 5.179, 3.5, 38.0 and 0.6. The constant's row says what the sum does not hold: this path's two shutdowns and starts one after another were never measured as a whole.
+
+4. Question 2: yes. The test reads docs/runs/2026-11-24_T06a/probe-help.txt by its path and names the line. No copy under fixtures: test_docs_shape.py already reads documents under docs/.
+
+5. Question 3: yes, that is the reading. The file part is a floor, the least file memory at which the box showed the rate. More of the file in memory with more room is no difference in A1's sense and no stop. probe/terms compares anonymous and device memory only and reports the file memory beside it. R31's stop reads MemAvailable under the entry's file part: 5775151104 for deep-moe, 14618145824 for fast-vision, and nothing for an entry on the GPU.
+
+6. R34, one addition from part 0: an instance grows by more than the checkpoints its request makes, by 39 to 132 MB at 16384 tokens on your lines. What that is, is not read, and the sum has no term for it.
+a. R31's report gains, per trial/log run and for trial/two: the growth beside part 0's growth of the same model, so that its course with depth can be read (16384 tokens against the run's own count).
+b. One [traced] row and one row of the ledger: "the instance's growth over a request beyond its checkpoints: not attributed", with part 0's four figures and the trial's.
+c. No stop of its own: R31's two stops cover the box. Whether the sum needs a term is the thread's to say after the trial's figures.
+
+7. Go. Commit 6 with R28's values and the two above, R27's code, addendum 1's code; then stage 2 in R30's order. When the driver reaches wait/unlock, tell Max in one line that the box waits for his passphrase; the thread gives him block U there.

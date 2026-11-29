@@ -1,0 +1,12 @@
+python3 -I -c '
+import http.client
+try:
+    c = http.client.HTTPConnection("10.10.10.1", 3000, timeout=5); c.request("GET", "/"); r = c.getresponse()
+    basic = (r.getheader("WWW-Authenticate") or "").startswith("Basic ")
+    print(f"Vault, LAN 3000: {r.status}", "with" if basic else "without", "the Basic challenge")
+except ConnectionRefusedError:
+    print("Vault, LAN 3000: refused")
+except OSError as exc:
+    print(f"Vault, LAN 3000: no answer ({type(exc).__name__})")
+print("check done")
+'

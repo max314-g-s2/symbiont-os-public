@@ -1,0 +1,6 @@
+the box 93.86 GiB; host 1.52; two VMs 8.80; embedding and reranker 5.50
+fast: model 20.05, 2 windows 5.49, checkpoints (estimate) 4.50, free 47.99; one more slot costs 2.75 + 2.25 (estimate) GiB
+deep: model 19.16, 2 windows 17.41, checkpoints (estimate) 9.17, free 32.29; one more slot costs 8.70 + 4.58 (estimate) GiB
+fast-vision: model 26.58, 2 windows 5.65, checkpoints (estimate) 7.05, free 38.75; one more slot costs 2.83 + 3.53 (estimate) GiB
+deep-moe: model 62.23, 2 windows 4.82, checkpoints (estimate) 2.51, free 8.47; one more slot costs 2.41 + 1.26 (estimate) GiB
+today, as T06 installed it: two VMs at 12 GiB hold 24.80 GiB

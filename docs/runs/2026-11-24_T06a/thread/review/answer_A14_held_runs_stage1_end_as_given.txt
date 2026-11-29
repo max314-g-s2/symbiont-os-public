@@ -1,0 +1,18 @@
+A14 (thread, with Max's word, item 10). The held runs, D5, and stage 1's end. Nothing of stage 2 runs before the thread's revision. Nothing is pushed.
+
+1. Max's word on the held runs: none of them runs. Not the depth pairs of deep, fast-vision and deep-moe, and not their largest-chunk pairs. The record's line for ask/projection carries this word with the hours you gave (25.44 h and 8.68 h by the lines).
+What stands in their place, for the stage report and for the pull request body, in these words: the tool's figure at depth stands for fast (chunk 48128); for deep, fast-vision and deep-moe the deviation of the 8-bit cache stands at 512 tokens by the tool and at 16384 tokens by the two probes' answers, and the decision log is read on every chat model in stage 2's trial, through the product, with the cache the revision names. The thread writes the decision line.
+
+2. D5: no third fix. No perplexity run is left, so no fix could be shown on the box, and a fix that only a mock exercises is what failed. Your reading of systemd holds at v255.4 upstream (src/core/service.c lines 1262 to 1265; src/core/cgroup.c line 3134 and lines 4046 to 4100); the thread read it there, not in Ubuntu's package. The perplexity side goes back to what is true: for a perplexity run the four counters are listed as absent with that cause, and no code, comment or test says that they are read after the tool's end. The test of 72f142c that mocked the reading holds this instead. The way is yours. The defect is named in the stage report and in the pull request body with the six runs it touched.
+The rule's 4 bytes (A13, point 3e) therefore have no reading on the box. They stand on the tool's source and on the thread's workspace measurement, and the report says so in these words. Your three chunk bounds of 6f follow from that rule; the thread recomputed them (47104, 52736 and 11776 against MemAvailable 72792453120).
+
+3. Stage 1's closing steps now, in the plan's order, engine/start-chat to local/record. Before serve/clean, name in one line anything in the working folders that the record does not yet hold.
+
+4. Then the stage report as 6.3 has it, complete in one message, so that it stands alone: where an earlier report already gave a figure, it is given again, in bytes or seconds, with its record line. Beyond 6.3, nothing proposed:
+a. the terms of the memory sum in bytes, each with its record line: the box's total, the two VMs' need on the host at 12 GiB and what part 4 measured of their use, both small servers per slot count and cache type, the host's own part, and MemAvailable as read before fast's base run with what was running then;
+b. per chat model and cache type the base and the per-slot figure as measured, and for every slot count of 1, 2 and 4 the sum's margin in bytes, with its sign;
+c. deep-moe at its bound in figures: the bound, the file's size, how much of the file was resident and the group's memory.events at each of its loads and at both probes, with the rates beside them;
+d. per chat model the rates with 1, 2 and 4 slots as measured, each beside its load;
+e. the D95 table of your last report, with fast's largest chunk in it, and the two flash-attention figures of the CPU entries;
+f. fast-vision's two perplexities of the base (621.1777 by the base run, 578.566382 as read back) with your source reading of the 16-bit floor, and by it what an identical run would read as ratio;
+g. every defect of the measuring side that touched a figure, with the runs it touched: the journal summary, the count's glob, D1 to D5.

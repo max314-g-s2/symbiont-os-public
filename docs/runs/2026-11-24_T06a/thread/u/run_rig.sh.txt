@@ -1,0 +1,17 @@
+#!/bin/bash
+# T06a companion thread, workspace only: block U (the unlock after stage 2's reboot), each command fed to an interactive bash on a
+# pseudo-terminal as a bracketed paste and line by line, with a stand-in for ssh in three states. Not the qube, not the box.
+R=/home/claude/work/t06a-thread/u
+export PTY_PATH_PREFIX=$R/bin
+date -u +"clock at the run's start: %Y-%m-%d %H:%M:%S UTC"
+for state in initramfs up down; do
+  for mode in yes no; do
+    echo "== the state line, box $state, bracketed paste: $mode"
+    FAKE_SSH=$state PTY_MARK="state:" python3 -I /home/claude/work/t06a-thread/s1/pty_paste.py $R/u_state.sh $R/home $mode "state: .*" 2>&1 | sed 's/^/   /'
+  done
+done
+for mode in yes no; do
+  echo "== the unlock line, box in the initramfs, bracketed paste: $mode"
+  FAKE_SSH=initramfs PTY_MARK="Please unlock" python3 -I /home/claude/work/t06a-thread/s1/pty_paste.py $R/u_unlock.sh $R/home $mode "closed" 2>&1 | sed 's/^/   /'
+done
+bash -n $R/u_state.sh && echo "bash -n: the state block parses"

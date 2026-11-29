@@ -1,0 +1,18 @@
+== case open: clock at its start 2026-11-24 02:11:18 UTC; the stand-in starts a stream after 270 s
+   signed in; the stored token has 115 s left
+   question sent 7 s after the page's start, with a token that ends 115 s later
+   notice on the page at 55 s: "You're now logged in."
+   notice on the page at 55 s: 'Session expired. Please sign in again.'
+   at 60 s after the send: the stored token has 114 s left; answer on the page False; chat input present True; password fields 0
+   at 120 s after the send: the stored token has 115 s left; answer on the page False; chat input present True; password fields 0
+   at 180 s after the send: the stored token has 115 s left; answer on the page False; chat input present True; password fields 0
+   at 241 s after the send: the stored token has 115 s left; answer on the page False; chat input present True; password fields 0
+   notice on the page at 271 s: 'Stand-in title\n\nStand-in answer fifty-one.'
+   the answer is on the page at 271 s after the send
+   answered on the page: True; the stored token changed: True; sign-ins and responses of 400 and above (seconds after the page's start, status, method, path): [(2, 200, 'POST', '/api/v1/auths/signin'), (62, 200, 'POST', '/api/v1/auths/signin'), (123, 200, 'POST', '/api/v1/auths/signin'), (183, 200, 'POST', '/api/v1/auths/signin'), (243, 200, 'POST', '/api/v1/auths/signin')]
+   the page's WebSocket (seconds, event): [(2, 'opened')]
+   the chat port in this case (seconds from its first request):
+        0.0 to    3.0 s | title | stream False | status 200
+        0.0 to  270.2 s | chat | stream True | status 200
+      270.2 to  273.2 s | follow_ups | stream False | status 200
+      273.2 to  276.2 s | tags | stream False | status 200

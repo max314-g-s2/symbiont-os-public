@@ -1,0 +1,105 @@
+clock at the run's start: 2026-11-24 03:34:15 UTC
+== step 1, both front doors up, bracketed paste: yes
+   LAN 3000: 401 with the Basic challenge
+   LAN 3001: 401 with the Basic challenge
+   check done
+   PROMPT$ exit
+   exit
+== step 1, both front doors up, bracketed paste: no
+   LAN 3000: 401 with the Basic challenge
+   
+   LAN 3001: 401 with the Basic challenge
+   check done
+   PROMPT$ 
+   PROMPT$ exit
+   exit
+== step 2, the box answers, bracketed paste: yes
+   the password is in this qube's clipboard; step 4 clears it
+   PROMPT$ exit
+   exit
+== step 2, the box answers, bracketed paste: no
+   the password is in this qube's clipboard; step 4 clears it
+   PROMPT$ 
+   PROMPT$ exit
+   exit
+   clipboard stand-in holds the rig value and no line end: yes
+== step 2, the box does not answer, bracketed paste: yes
+   problem: the password was not read; there is nothing to paste
+   PROMPT$ exit
+   exit
+== step 2, the box does not answer, bracketed paste: no
+   problem: the password was not read; there is nothing to paste
+   PROMPT$ 
+   PROMPT$ exit
+   exit
+== step 4, bracketed paste: yes
+   the clipboard is cleared
+   PROMPT$ exit
+   exit
+== step 4, bracketed paste: no
+   the clipboard is cleared
+   PROMPT$ 
+   PROMPT$ exit
+   exit
+== step 8 before step 6 (no file), bracketed paste: yes
+   problem: the file does not hold exactly the one line of step 6; nothing was written
+   PROMPT$ exit
+   exit
+== step 8 before step 6 (no file), bracketed paste: no
+   problem: the file does not hold exactly the one line of step 6; nothing was written
+   PROMPT$ 
+   PROMPT$ exit
+   exit
+== step 6, the box does not answer, bracketed paste: yes
+   problem: the box's clock was not read. Do not press Enter; tell the thread.
+   PROMPT$ exit
+   exit
+== step 6, the box does not answer, bracketed paste: no
+   problem: the box's clock was not read. Do not press Enter; tell the thread.
+   PROMPT$ 
+   PROMPT$ exit
+   exit
+   file after the failed step 6: absent
+== step 6, the box answers, bracketed paste: yes
+   the box's clock: Tue Nov 24 03:34:59 UTC 2026. Now press Enter in the Vault's window, then at once in the Studio's.
+   PROMPT$ exit
+   exit
+== step 6, the box answers, bracketed paste: no
+   the box's clock: Tue Nov 24 03:35:02 UTC 2026. Now press Enter in the Vault's window, then at once in the Studio's.
+   PROMPT$ 
+   PROMPT$ exit
+   exit
+   file after step 6: 1 line; C-locale date form: 1
+== step 8 after step 6, bracketed paste: yes
+   the report:
+   Tue Nov 24 03:35:02 UTC 2026
+   Vault: the question was answered; after it was sent the page showed no error and no notice.
+   Studio: the question was answered; after it was sent the page showed no error and no notice.
+   written: 3 lines in ~/symbiont-archive/t06a-max-step-1.txt
+   PROMPT$ exit
+   exit
+== step 8 a second time, bracketed paste: no
+   problem: the file does not hold exactly the one line of step 6; nothing was written
+   PROMPT$ 
+   PROMPT$ exit
+   exit
+   the file as it stands:
+   | Tue Nov 24 03:35:02 UTC 2026
+   | Vault: the question was answered; after it was sent the page showed no error and no notice.
+   | Studio: the question was answered; after it was sent the page showed no error and no notice.
+== step 1, the Studio's front door down, no display, no folder (bracketed paste: yes)
+   problem: ~/symbiont-archive is not there
+   problem: this terminal has no display (the clipboard needs one)
+   LAN 3000: 401 with the Basic challenge
+   LAN 3001: refused
+   check done
+   PROMPT$ exit
+   exit
+== step 1, no address of the LAN reachable (bracketed paste: no)
+   LAN 3000: refused
+   
+   LAN 3001: refused
+   check done
+   PROMPT$ 
+   PROMPT$ exit
+   exit

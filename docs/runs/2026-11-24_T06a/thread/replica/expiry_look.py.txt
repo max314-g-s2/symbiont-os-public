@@ -1,0 +1,128 @@
+#!/usr/bin/env python3
+"""T06a companion thread, workspace only (D97): a chat request that is still being worked on when the
+token it was sent with ends. The replica's tokens last two minutes; the stand-in on the engine's port
+starts its answer only after a multiple of that. Case open: the page stays open the whole time.
+Case away: the browser is closed a few seconds after the send and a new one opens the chat after the
+stand-in has answered. A measurement of the replica, not of the box. No token is printed.
+usage: python3 -I expiry_look.py <base url> <user> <password file> <run dir> <case> <seconds before the answer starts>"""
+import base64
+import json
+import os
+import sys
+import time
+
+from playwright.sync_api import sync_playwright
+
+BASE, USER, PWFILE, RUN, CASE, FIRST = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5], int(sys.argv[6])
+PASSWORD = open(PWFILE).read().strip()
+RECORD, CONTROL = os.path.join(RUN, "record.jsonl"), os.path.join(RUN, "control.json")
+QUESTION = "What is 19 times 4?"
+ANSWER = "Stand-in answer fifty-one."
+
+
+def records():
+    return [json.loads(x) for x in open(RECORD) if x.strip()]
+
+
+def left(token):
+    try:
+        p = token.split(".")[1]
+        return json.loads(base64.urlsafe_b64decode(p + "=" * (-len(p) % 4))).get("exp", 0) - int(time.time())
+    except Exception:
+        return None
+
+
+ctl = json.load(open(CONTROL))
+ctl.update(first_s=FIRST, markers={})
+json.dump(ctl, open(CONTROL, "w"))
+before = len(records())
+print(time.strftime(f"== case {CASE}: clock at its start %Y-%m-%d %H:%M:%S UTC", time.gmtime()) + f"; the stand-in starts a stream after {FIRST} s")
+
+
+def open_page(p):
+    browser = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox", "--no-proxy-server"])
+    ctx = browser.new_context(http_credentials={"username": USER, "password": PASSWORD}, viewport={"width": 1280, "height": 900})
+    page = ctx.new_page()
+    return browser, page
+
+
+with sync_playwright() as p:
+    browser, page = open_page(p)
+    events, sockets = [], []
+    t0 = time.monotonic()
+
+    def on_response(r):
+        path = r.url.replace(BASE, "").split("?")[0]
+        if "/auths/signin" in path or (r.status >= 400 and "/static/" not in path and "/api/version" not in path):
+            events.append((round(time.monotonic() - t0), r.status, r.request.method, path[:44]))
+
+    def on_ws(ws):
+        sockets.append((round(time.monotonic() - t0), "opened"))
+        ws.on("close", lambda *_: sockets.append((round(time.monotonic() - t0), "closed")))
+
+    page.on("response", on_response)
+    page.on("websocket", on_ws)
+    page.goto(BASE + "/", wait_until="domcontentloaded", timeout=120000)
+    page.wait_for_selector("#chat-input", timeout=120000)
+    page.wait_for_timeout(4000)
+    for name in ("Okay, Let's Go!",):
+        b = page.get_by_role("button", name=name)
+        if b.count() and b.first.is_visible():
+            b.first.click()
+    tok1 = page.evaluate("() => localStorage.token || ''")
+    print(f"   signed in; the stored token has {left(tok1)} s left")
+    page.locator("#chat-input").click()
+    page.keyboard.type(QUESTION)
+    page.keyboard.press("Enter")
+    t_send = time.monotonic()
+    print(f"   question sent {t_send - t0:.0f} s after the page's start, with a token that ends {left(tok1)} s later")
+    if CASE == "open":
+        seen, answered_at, last_print = [], None, 0
+        while time.monotonic() - t_send < FIRST + 90:
+            page.wait_for_timeout(5000)
+            now = time.monotonic() - t_send
+            state = page.evaluate("""(a) => ({answer: document.body.innerText.includes(a), toasts: Array.from(document.querySelectorAll('[data-sonner-toast]')).map(e => e.innerText.slice(0, 120)),
+                left: (() => { try { const p = (localStorage.token || '').split('.')[1]; return JSON.parse(atob(p.replace(/-/g, '+').replace(/_/g, '/'))).exp - Math.floor(Date.now() / 1000); } catch (e) { return null; } })(),
+                password_inputs: document.querySelectorAll('input[type=password]').length, chat_input: !!document.querySelector('#chat-input')})""", ANSWER)
+            for t in state["toasts"]:
+                if t not in seen:
+                    seen.append(t)
+                    print(f"   notice on the page at {now:.0f} s: {t!r}")
+            if now - last_print >= 60:
+                last_print = now
+                print(f"   at {now:.0f} s after the send: the stored token has {state['left']} s left; answer on the page {state['answer']}; chat input present {state['chat_input']}; password fields {state['password_inputs']}")
+            if state["answer"] and answered_at is None:
+                answered_at = now
+                print(f"   the answer is on the page at {now:.0f} s after the send")
+                page.wait_for_timeout(15000)
+                break
+        tok2 = page.evaluate("() => localStorage.token || ''")
+        print(f"   answered on the page: {answered_at is not None}; the stored token changed: {tok1 != tok2}; sign-ins and responses of 400 and above (seconds after the page's start, status, method, path): {events}")
+        print(f"   the page's WebSocket (seconds, event): {sockets}")
+        page.screenshot(path=os.path.join(RUN, f"expiry_{CASE}.png"))
+        browser.close()
+    else:
+        page.wait_for_timeout(5000)
+        url = page.evaluate("location.pathname")
+        browser.close()
+        print(f"   the browser was closed 5 s after the send; the chat's path has {len(url)} characters and begins {url[:3]!r}")
+        wait = FIRST + 45
+        print(f"   waiting {wait} s with no browser")
+        time.sleep(wait)
+        browser, page = open_page(p)
+        page.on("response", on_response)
+        page.goto(BASE + url, wait_until="domcontentloaded", timeout=120000)
+        page.wait_for_selector("#chat-input", timeout=120000)
+        page.wait_for_timeout(8000)
+        state = page.evaluate("(a) => ({answer: document.body.innerText.includes(a), question: document.body.innerText.includes('19 times 4'), title: document.title, toasts: Array.from(document.querySelectorAll('[data-sonner-toast]')).map(e => e.innerText.slice(0, 120))})", ANSWER)
+        print(f"   a new browser opens the chat {time.monotonic() - t_send:.0f} s after the send: the question is on the page {state['question']}; the answer is on the page {state['answer']}; page title {state['title']!r}; notices {state['toasts']}")
+        page.screenshot(path=os.path.join(RUN, f"expiry_{CASE}.png"))
+        browser.close()
+
+new = [r for r in records()[before:] if r["port"] == "chat" and r["method"] == "POST"]
+t_first = min((r["start_s"] for r in new), default=0)
+print("   the chat port in this case (seconds from its first request):")
+for r in new:
+    print(f"     {r['start_s'] - t_first:6.1f} to {r['end_s'] - t_first:6.1f} s | {r.get('kind')} | stream {r.get('stream')} | status {r['status']}")
+ctl.update(first_s=0)
+json.dump(ctl, open(CONTROL, "w"))

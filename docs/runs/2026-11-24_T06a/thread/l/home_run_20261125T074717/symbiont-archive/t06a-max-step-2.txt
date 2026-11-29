@@ -1,0 +1,8 @@
+Wed Nov 25 07:47:55 UTC 2026
+Vault, chat 1, the decision log pasted with its question. The answer as the page shows it:
+(1) 2026-01-28
+(2) 63 minutes
+Vault, chat 2, the decision log attached as a file with the same question, sent at about Wed Nov 25 07:48:23 UTC 2026 by the box's clock.
+The second answer as the page shows it:
+The document does not say.
+After each question was sent the page showed no error and no notice.

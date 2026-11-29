@@ -1,0 +1,50 @@
+clock at the run's start: 2026-11-24 01:43:16 UTC
+== D: router mode: llama-server --models-preset <file> --models-max 1, the preset:
+     version = 1
+     
+     [*]
+     cache-ram = 0
+     
+     [stand-in]
+     model = <models>/Qwen3-Embedding-0.6B-Q8_0.gguf
+     device = none
+     threads = 2
+     parallel = 2
+     kv-unified-per-slot = 8192
+     cache-type-k = q8_0
+     cache-type-v = q8_0
+     flash-attn = on
+     fit = off
+     load-on-startup = true
+     
+     [other]
+     model = <models>/qwen3-reranker-0.6b-q8_0.gguf
+     device = none
+     threads = 2
+     parallel = 1
+     kv-unified-per-slot = 8192
+     cache-type-k = q8_0
+     cache-type-v = q8_0
+     flash-attn = on
+     fit = off
+   the router's /health over time (seconds, status): [(0.0, None), (0.16, 200)]
+   first 200 at 0.16 s; the instance's 'model loaded' line seen at 2.003803105999964 s
+   /v1/models: status 200 | [('other', 'unloaded'), ('stand-in', 'loaded')]
+   the instance's load line in the router's log: ('2', '8192', 'false')
+   lines of the router's log that carry the instance's arguments: 2; 'fit' in them: [False, False]
+     0.00.107.253 I srv          load:   --kv-unified-per-slot
+   GET /props?model=stand-in: status 200 | total_slots 2 | n_ctx of a slot 8192 | keys ['bos_token', 'build_info', 'chat_template', 'chat_template_caps', 'cors_proxy_enabled', 'default_generation_settings']
+   GET /slots?model=stand-in: status 200 | 2 slots, n_ctx [8192, 8192]
+   GET /props: status 200 | total_slots None | n_ctx of a slot 0 | keys ['build_info', 'cors_proxy_enabled', 'default_generation_settings', 'max_instances', 'model_alias', 'model_path']
+   GET /slots: status 400 | total_slots None | n_ctx of a slot None | keys ['error']
+   POST /tokenize for the model stand-in: status 200 after 0.0 s, 880 tokens; then /v1/models: [('other', 'unloaded'), ('stand-in', 'loaded')]
+   POST /tokenize for the model other: status 200 after 1.5 s, 880 tokens; then /v1/models: [('other', 'loaded'), ('stand-in', 'unloaded')]
+   POST /tokenize for the model stand-in: status 200 after 1.4 s, 880 tokens; then /v1/models: [('other', 'unloaded'), ('stand-in', 'loaded')]
+   POST /tokenize with no model named: status 400 | b'{"error":{"code":400,"message":"model name is missing from the request","type":"invalid_request_error"}}'
+== E: llama-tokenize -m <the stand-in's file> -f decision_log.md --show-count --ids --log-disable
+   exit 0 after 0.4 s; ['Total number of tokens: 105971']; the file has 348719 bytes, 348504 characters; highest resident size of the tool 2175744 kB
+   [the thread's erratum (b): the size on the line above is not the tool's. The script read the highest resident size of all
+    children of its process, and part D's server had run in the same process before part E. Part E run alone, 2026-11-24 01:44 UTC:]
+   exit 0 after 0.4 s; ['Total number of tokens: 105971']; the file has 348719 bytes, 348504 characters; highest resident size of the tool 75788 kB
+   [the check of 'fit' in the argument lines above was wrong by construction: the router logs one argument per line. The log has
+    the two lines 'load:   --fit' and 'load:   off' (logs/partD.log lines 36 and 37): the preset's key reaches the instance.]

@@ -1,0 +1,28 @@
+#!/usr/bin/env python3
+"""Thread's arithmetic for the picture Max asked for (T06a, 2026-11-24): how the box's memory is divided
+under the proposal as it stands after his answers: VMs of 4 GiB, two slots per chat model, the 8-bit cache
+for all (D95), the small servers with one slot each, the file parts counted (proposal B), the checkpoints at
+32 per slot (proposal C; their size is an estimate from one request each, not a measurement).
+Figures: the session's stage report (/mnt/user-data/uploads/fed78a47-attachment.txt). GiB = 2**30 bytes.
+"""
+GIB = 2**30
+T = 100777140224
+H = 1634566144
+VMS = 2 * 4 * GIB + 433004544 + 422633472
+SMALL = 2066030592 + 2565136384 + 639150592 + 639153184
+SLOTS = 2
+MODELS = {  # base (anonymous and device), file part, per slot, checkpoint estimate per slot
+    "fast": (21524766720, 0, 2949898240, (179916800 + 46489600) / 3 * 32),
+    "deep": (20575965184, 0, 9346609152, (365154304 + 96194560) / 3 * 32),
+    "fast-vision": (13919825920, 14618145824, 3034353664, 354897920 / 3 * 32),
+    "deep-moe": (61038682112, 5775151104, 2589765632, 126554112 / 3 * 32),
+}
+print(f"the box {T / GIB:.2f} GiB; host {H / GIB:.2f}; two VMs {VMS / GIB:.2f}; embedding and reranker {SMALL / GIB:.2f}")
+for name, (base, filepart, per, ck) in MODELS.items():
+    weights = base + filepart
+    windows = SLOTS * per
+    cks = SLOTS * ck
+    free = T - H - VMS - SMALL - weights - windows - cks
+    print(f"{name}: model {weights / GIB:.2f}, {SLOTS} windows {windows / GIB:.2f}, checkpoints (estimate) {cks / GIB:.2f}, "
+          f"free {free / GIB:.2f}; one more slot costs {per / GIB:.2f} + {ck / GIB:.2f} (estimate) GiB")
+print(f"today, as T06 installed it: two VMs at 12 GiB hold {(2 * 12 * GIB + 433004544 + 422633472) / GIB:.2f} GiB")

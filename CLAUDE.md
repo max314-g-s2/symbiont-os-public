@@ -16,7 +16,7 @@ manages the box over SSH. Target user: a non-programmer researcher. Target buyer
 - The engine (`symbiont-llm`) listens with `--api-key`; the key is per install. Nothing talks to it without the key.
 - Every installer phase is idempotent (`check()` before `run()`), resumable, and emits JSON-lines progress.
 - Bash is allowed only for small wrappers; never `set -e` with pipelines; prefer Python subprocess calls with
-  explicit return-code handling. The 38 gotchas in docs/troubleshooting.md are law until proven otherwise on hardware.
+  explicit return-code handling. The 40 gotchas in docs/troubleshooting.md are law until proven otherwise on hardware.
 - Vault VM never gets a NAT or forward element, not even temporarily. Anything it needs arrives via
   `docker save` + scp over the isolated bridge, or via the base image.
 - Library: sources (TeX, EPUB) go through pandoc, never through OCR; PDFs go through the two-stage PaddleOCR-VL
@@ -71,6 +71,7 @@ Suricata, Prometheus/Grafana, BorgBackup automation, Windows/macOS builds, Tails
   `ruff format --check .` from the root; tools pinned in `requirements-dev.txt`. No test is deleted, skipped or marked
   as expected to fail; fixtures are replaced only by captured real outputs named in the handoff.
 - On the box: read-only unless the task row says otherwise; `sudo -n` and `BatchMode=yes`; nothing runs on the box
-  before the plan is approved; every on-box command and its expected output stand in the pull request body.
+  before the plan is approved; every on-box command and its expected output stand in the pull request body, or, where the body cannot hold them, in a
+  committed file of the run folder that the body names by path and sha256 (D121).
 - Documents: no em-dashes; no pipe inside a table cell; terminology as above, never paraphrased.
 - Commits carry `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>` (D36).

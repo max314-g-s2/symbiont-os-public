@@ -1,0 +1,156 @@
+#!/usr/bin/env python3
+"""T06a companion thread, workspace only: what does the page show of an attached file when the page is reloaded while the
+file is still being taken in? Replica of the Vault's stack; the stand-in holds every embeddings request for the given seconds.
+Watches the page's own requests for the file (upload, status stream), the item's spinner, the server's record of the
+file through a second tab, and at the end sends a question and looks for the chat request at the stand-in.
+Prints states, counts and times; no id, no made value.
+usage: python3 -I hold_look.py <base url> <user> <password file> <run dir> <text file> <embed hold s> <watch after s> <reload at s>"""
+import json
+import os
+import re
+import sys
+import time
+
+from playwright.sync_api import sync_playwright
+
+BASE, USER, PWFILE, RUN, TEXTFILE = sys.argv[1:6]
+HOLD, AFTER = float(sys.argv[6]), float(sys.argv[7])
+RELOAD_AT = float(sys.argv[8])
+PASSWORD = open(PWFILE).read().strip()
+CONTROL, RECORD = os.path.join(RUN, "control.json"), os.path.join(RUN, "record.jsonl")
+NAME = os.path.basename(TEXTFILE)
+URL = f"{BASE}/api/v1/files/search?filename={NAME}&content=false"
+QUESTION = "Answer in one short line: which decision number names the archive date of IPEX-LLM?"
+T0 = [None]
+
+
+def rel():
+    return "   --.- s" if T0[0] is None else f"{time.monotonic() - T0[0]:7.1f} s"
+
+
+def kind(url):
+    path = re.sub(r"^https?://[^/]+", "", url).split("?")[0]
+    path = re.sub(r"/[0-9a-f]{8}-[0-9a-f-]{27,}", "/<id>", path)
+    return path + ("?stream" if "stream=true" in url else "") + ("?process" if "process=true" in url else "")
+
+
+def server_status(ctx):
+    tab = ctx.new_page()
+    try:
+        tab.goto(URL, wait_until="domcontentloaded", timeout=30000)
+        j = json.loads(tab.evaluate("() => document.body.innerText"))
+    except Exception as exc:
+        return f"no reading ({type(exc).__name__})", None
+    finally:
+        tab.close()
+    if not isinstance(j, list) or not j:
+        return "no list", None
+    newest = max(j, key=lambda x: x.get("created_at", 0))
+    return (newest.get("data") or {}).get("status"), len(j)
+
+
+def page_state(page):
+    return page.evaluate("""() => [document.querySelectorAll('[aria-label="Remove File"]').length,
+        document.querySelectorAll('.spinner_ajPY').length,
+        Array.from(document.querySelectorAll('[data-sonner-toast]')).map(e => e.innerText.slice(0, 90))]""")
+
+
+def chat_requests_since(wall):
+    n = 0
+    for line in open(RECORD, encoding="utf-8"):
+        try:
+            r = json.loads(line)
+        except ValueError:
+            continue
+        if r.get("path") == "/v1/chat/completions" and r.get("t", r.get("time", 0)) >= wall:
+            n += 1
+    return n
+
+
+ctl_old = json.load(open(CONTROL))
+json.dump(dict(ctl_old, embed_hold_s=HOLD), open(CONTROL, "w"))
+print(time.strftime("== the item's state over a long taking-in, clock at its start %Y-%m-%d %H:%M:%S UTC", time.gmtime()), f"| embeddings held {HOLD:.0f} s each")
+try:
+    with sync_playwright() as p:
+        browser = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox", "--no-proxy-server"])
+        ctx = browser.new_context(http_credentials={"username": USER, "password": PASSWORD}, viewport={"width": 1280, "height": 900})
+        page = ctx.new_page()
+
+        def watch(tag):
+            def f(req):
+                u = req.url
+                if "/api/v1/files" in u and "/search" not in u:
+                    extra = ""
+                    if tag == "failed":
+                        extra = f" | failure: {req.failure}"
+                    if tag == "finished":
+                        try:
+                            resp = req.response()
+                            extra = f" | status {resp.status if resp else None}"
+                        except Exception:
+                            extra = " | status not read"
+                    print(f"   {rel()}: the page's request {req.method} {kind(u)} {tag}{extra}", flush=True)
+            return f
+        for ev, tag in (("request", "sent"), ("requestfinished", "finished"), ("requestfailed", "failed")):
+            page.on(ev, watch(tag))
+
+        page.goto(BASE + "/", wait_until="domcontentloaded", timeout=120000)
+        page.wait_for_selector("#chat-input", timeout=120000)
+        page.wait_for_timeout(4000)
+        for name in ("Okay, Let's Go!", "Okay, Let’s Go!", "Close"):
+            try:
+                b = page.get_by_role("button", name=name)
+                if b.count() and b.first.is_visible():
+                    b.first.click(); page.wait_for_timeout(500); break
+            except Exception:
+                pass
+        page.locator("input[type=file]").first.set_input_files(TEXTFILE)
+        T0[0] = time.monotonic()
+        last, last_srv, t_srv, done_at = None, None, -30.0, None
+        reloaded = False
+        while True:
+            page.wait_for_timeout(3000)
+            t = time.monotonic() - T0[0]
+            if not reloaded and t >= RELOAD_AT:
+                stored = page.evaluate("() => Object.keys(sessionStorage).filter(k => k.startsWith('chat-input')).map(k => { try { const v = JSON.parse(sessionStorage.getItem(k)); return [k.length > 10 ? 'chat-input-<id>' : k, (v.files || []).map(f => f.status)]; } catch (e) { return [k, 'unreadable']; } })")
+                print(f"   {rel()}: before the reload the tab's stored draft holds: {stored}", flush=True)
+                page.reload(wait_until="domcontentloaded", timeout=120000)
+                page.wait_for_selector("#chat-input", timeout=120000)
+                reloaded = True
+                print(f"   {rel()}: the page reloaded", flush=True)
+                page.wait_for_timeout(4000)
+            st = page_state(page)
+            if st != last:
+                print(f"   {rel()}: the page shows file items {st[0]}, turning spinners {st[1]}, notices {st[2]}", flush=True)
+                last = st
+            if t - t_srv >= 15:
+                srv, n = server_status(ctx)
+                t_srv = t
+                if srv != last_srv:
+                    print(f"   {rel()}: the server's record of the newest file reads {srv!r} ({n} files of this name)", flush=True)
+                    last_srv = srv
+                if srv in ("completed", "failed") and done_at is None:
+                    done_at = t
+            if done_at is not None and t - done_at >= AFTER:
+                break
+            if t > HOLD + AFTER + 240:
+                print(f"   {rel()}: the watch ends without the server's 'completed'", flush=True)
+                break
+        st = page_state(page)
+        print(f"   {rel()}: at the watch's end the page shows file items {st[0]}, turning spinners {st[1]}, notices {st[2]}", flush=True)
+        stored = page.evaluate("() => Object.keys(sessionStorage).filter(k => k.startsWith('chat-input')).map(k => { try { const v = JSON.parse(sessionStorage.getItem(k)); return [k.length > 10 ? 'chat-input-<id>' : k, (v.files || []).map(f => f.status)]; } catch (e) { return [k, 'unreadable']; } })")
+        print(f"   {rel()}: the tab's stored draft holds: {stored}", flush=True)
+        count = lambda: sum(1 for line in open(RECORD, encoding="utf-8") if '"/v1/chat/completions"' in line)
+        before = count()
+        page.locator("#chat-input").click()
+        page.keyboard.type(QUESTION)
+        page.keyboard.press("Enter")
+        print(f"   {rel()}: a question typed and Enter pressed", flush=True)
+        page.wait_for_timeout(25000)
+        st = page_state(page)
+        n = count() - before
+        print(f"   {rel()}: 25 s later: chat requests at the stand-in since the Enter: {n}; the page shows file items in the input {st[0]}, spinners {st[1]}, notices {st[2]}", flush=True)
+        browser.close()
+finally:
+    json.dump(ctl_old, open(CONTROL, "w"))
+    print("   the stand-in's control file is as before")

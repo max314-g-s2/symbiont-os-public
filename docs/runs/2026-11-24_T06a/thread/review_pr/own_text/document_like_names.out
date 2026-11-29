@@ -1,0 +1,23 @@
+Every mention of a file with a document's ending in the lines that the branch adds to 9ed13fb (2026-11-29 UTC, 23:46,
+on the tree that was then committed, this file not counted): git diff --cached 9ed13fb --unified=0, the added lines,
+searched with [A-Za-z0-9_ ()'.,-]{0,80}\.(pdf|epub|docx|djvu|pptx|odt|mobi|azw3|tex|bib|ps|doc|rtf) without regard to case;
+count, then text.
+      9 0f8fad5b-d9cb-469f-a165-70867728950e_Made Up Lecture-Notes 07.pdf
+      8 file Made Up Lecture-Notes 07.pdf
+      8 Thermodynamik.pdf
+      2 ptum.pdf
+      2 ing-much.tex
+      1 see invented-paper-on-nothing.tex
+      1 see Made_Up Lecture Notes 07 and zweites-erfundenes-skript.pdf
+      1 physiknotizen.epub
+      1 itel 12.pdf
+      1 invented-paper-on-nothing.tex
+      1 Quantenfeldtheorie.epub
+      1 7c9e6679-7425-40de-944b-e07fc1f90ae7_Zweites erfundenes Skript.pdf
+      1 .tex
+Read by the thread: the names with "Made Up", "Zweites erfundenes", "Quantenfeldtheorie" and "invented-paper" are the
+made-up names of T06's rig and of the control of T06's block, which main holds (docs/runs/2026-11-22_T06/thread/prepush/
+standin.py.txt and docs/prompts/T06_prepush_check.md; here in the copies under p/from_t06/, in the templates and in the
+blocks, which carry T06's control word for word); "Thermodynamik.pdf" is a sample of the same control; the pieces ending
+in "ptum.pdf", "itel 12.pdf", "physiknotizen.epub" and "ing-much.tex" are the last parts of this thread's made-up names
+in p/standin_t06a.py; ".tex" alone stands in a sentence on endings. No other name.

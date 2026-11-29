@@ -1,0 +1,22 @@
+== case file-whole: clock at its start 2026-11-24 02:08:36 UTC
+   the text: decision_log.md, 348719 bytes, 348504 characters, 105971 tokens by the stand-in's vocabulary (the 0.6B embedding model's, not a chat model's)
+   file handed to the page's file input; waiting for its processing (the record of the embeddings port falls silent)
+   while the file was taken in: 118 requests on the embeddings port, 118 inputs in all, at most 1 per request, the longest input 4231 characters; at most 118 in flight at once; from 9.8 to 12.0 s of the stand-in's clock
+   the page after it names the file: True
+   the answer was on the page: True, 3.5 s after the send; page title 'Stand-in title / Vault (Open WebUI)'; notices on the page at the end: []; every notice seen while waiting: []
+   responses of 400 and above seen by the browser: [(401, 'GET', '/api/version'), (401, 'GET', '/static/favicon.png')]
+   what the page posted to Open WebUI (seconds after the page's start, path, bytes, keys, selected values):
+        6.9 s /api/v1/files/ 192 bytes | keys None | {}
+       36.1 s /api/chat/completions 2816 bytes | keys ['background_tasks', 'chat_variables', 'features', 'files', 'id', 'message_ids', 'model', 'params', 'parent_id', 'session_id', 'stream', 'terminal_id', 'tool_ids', 'user_message', 'variables'] | {"background_tasks": {"title_generation": true, "tags_generation": true, "follow_up_generation": true}, "features": {"voice": false, "image_generation": false, "video_generation": false, "code_interpreter": false, "web_search": false}, "stream": true, "model": "fast", "files": [{"type": "file", "status": "uploaded", "size": 348719, "name": "decision_log.md"}]}
+       36.2 s /api/v1/chats/<chat id of the replica> 309 bytes | keys ['state'] | {}
+       36.6 s /api/v1/chats/<chat id of the replica> 765 bytes | keys ['chat'] | {}
+   requests that reached the engine's ports in this case: 124 (chat 6, embed 118, rerank 0)
+   the chat port, in order of arrival (seconds from the case's first request):
+        33.9 to    36.9 s | title | model fast | stream False | max_tokens 1000 | body 1831 bytes | messages [['system', 495], ['user', 1170]] | 364 tokens by the stand-in's vocabulary | tools 0 | in flight with it at its start 1 | holds the text's head False and its tail False | status 200
+        34.0 to    37.0 s | queries | model fast | stream False | max_tokens not set | body 2161 bytes | messages [['system', 495], ['user', 1524]] | 427 tokens by the stand-in's vocabulary | tools 0 | in flight with it at its start 2 | holds the text's head False and its tail False | status 200
+        37.0 to    37.2 s | chat | model fast | stream True | max_tokens not set | body 352615 bytes | messages [['system', 495], ['user', 350544]] | 106542 tokens by the stand-in's vocabulary | tools 0 | in flight with it at its start 1 | holds the text's head True and its tail True | status 200
+        37.3 to    40.3 s | follow_ups | model fast | stream False | max_tokens not set | body 2216 bytes | messages [['system', 495], ['user', 1587]] | 430 tokens by the stand-in's vocabulary | tools 0 | in flight with it at its start 1 | holds the text's head False and its tail False | status 200
+        40.3 to    43.3 s | tags | model fast | stream False | max_tokens not set | body 1516 bytes | messages [['system', 495], ['user', 888]] | 304 tokens by the stand-in's vocabulary | tools 0 | in flight with it at its start 1 | holds the text's head False and its tail False | status 200
+   GET requests on the chat port: 1 (['/v1/models'])
+   the embed port: 118 requests; in flight at once at most 118; inputs 118, the longest 4231 characters
+   most requests in flight at once on the chat port: 2 (the stand-in holds a request without streaming for 3 s and starts a stream after 0 s; the box's own durations decide the box's count)

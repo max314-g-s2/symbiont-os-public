@@ -1,0 +1,12 @@
+== status address, clock at its start 2026-11-28 21:17:36 UTC | embeddings held 12.0 s each | the address: /api/v1/files/search?filename=decision_log.md&content=false
+   before the attach: new tab, status 200, 2532 characters; a list of 5
+      keys ['created_at', 'data', 'filename', 'hash', 'id', 'meta', 'updated_at', 'user_id'] | filename decision_log.md | data keys ['error', 'status'] | data.status 'completed' | error 'None' | meta keys ['collection_name', 'content_type', 'data', 'file_hash', 'name', 'size'] | size 348719 | created 58 s ago | updated 44 s ago
+      2.0 s after the attach: file chips 1, spinners in the input 0, notices []
+      8.0 s after the attach: new tab, status 200, 2915 characters; a list of 6
+      keys ['created_at', 'data', 'filename', 'hash', 'id', 'meta', 'updated_at', 'user_id'] | filename decision_log.md | data keys ['status'] | data.status 'processing' | error 'None' | meta keys ['content_type', 'data', 'file_hash', 'name', 'size'] | size 348719 | created 9 s ago | updated 8 s ago
+     28.2 s after the attach: new tab, status 200, 3051 characters; a list of 6
+      keys ['created_at', 'data', 'filename', 'hash', 'id', 'meta', 'updated_at', 'user_id'] | filename decision_log.md | data keys ['error', 'status'] | data.status 'completed' | error 'None' | meta keys ['collection_name', 'content_type', 'data', 'file_hash', 'name', 'size'] | size 348719 | created 29 s ago | updated 16 s ago
+   3 s later the page shows: file chips 1, spinners 0
+     31.4 s after the attach, at the watch's end: new tab, status 200, 3051 characters; a list of 6
+      keys ['created_at', 'data', 'filename', 'hash', 'id', 'meta', 'updated_at', 'user_id'] | filename decision_log.md | data keys ['error', 'status'] | data.status 'completed' | error 'None' | meta keys ['collection_name', 'content_type', 'data', 'file_hash', 'name', 'size'] | size 348719 | created 32 s ago | updated 19 s ago
+   the stand-in's control file is as before

@@ -1,0 +1,36 @@
+#!/usr/bin/env python3
+"""Thread's arithmetic (T06a, D104 proposals): the trial's runs in hours, from the stage report's section 11
+(/mnt/user-data/uploads/fed78a47-attachment.txt lines 357 to 389). Reading only: no writing, no thinking,
+no load, no side request of the page except where named. Seconds are the session's.
+"""
+LOG = {"fast": (5731.2, 3904.5), "deep": (14667, 11057), "fast-vision": (14477, 5996), "deep-moe": (37438, 7970)}
+REVIEW = {"fast": (10427, 6969), "deep": (26552, 19820)}
+FILL = {"fast": (33481, 21826), "deep": (83621, 61615), "fast-vision": (75105, 28105), "deep-moe": (67971, 13400)}
+TWO = (6953, 4808)
+DOC_UNDER = (1280, 941)           # docs/reference.md whole on fast
+DOC_WHOLE = LOG["fast"]           # the decision log set to whole on fast
+DOC_ABOVE = 424.1                 # the decision log taken in through retrieval (processing only)
+LOOK_ON = {"fast": (34039, 23199)}  # six whole readings, title and tags on
+LOOK_OFF = tuple(2 * x for x in (5673, 3867))  # two whole readings by fast's lines
+
+
+def h(s):
+    return s / 3600
+
+
+for label, idx in (("8-bit for every model", {m: 0 for m in LOG}),
+                   ("16-bit for fast-vision and deep-moe", {"fast": 0, "deep": 0, "fast-vision": 1, "deep-moe": 1})):
+    log = sum(LOG[m][idx[m]] for m in LOG)
+    fill = sum(FILL[m][idx[m]] for m in FILL)
+    review = sum(REVIEW[m][idx[m]] for m in REVIEW)
+    base = log + TWO[0] + DOC_UNDER[0] + DOC_ABOVE + 2 * DOC_UNDER[0]
+    print(f"== {label} ==")
+    print(f"  the decision log on each of the four models: {h(log):.2f} h ("
+          + ", ".join(f"{m} {h(LOG[m][idx[m]]):.2f}" for m in LOG) + ")")
+    print(f"  two at once on fast {h(TWO[0]):.2f} h; a document under the number {h(DOC_UNDER[0]):.2f} h; above it {h(DOC_ABOVE):.2f} h;"
+          f" silence in each instance 2 x {h(DOC_UNDER[0]):.2f} h")
+    for look_label, look in (("title and tags on", LOOK_ON["fast"][0]), ("title, tags and follow-ups off", LOOK_OFF[0])):
+        p1 = base + look
+        print(f"  package 1 with Max's look, {look_label} ({h(look):.2f} h): {h(p1):.1f} h")
+        print(f"    package 2 = + the review's material on fast and deep ({h(review):.2f} h) + the decision log set to whole ({h(DOC_WHOLE[0]):.2f} h): {h(p1 + review + DOC_WHOLE[0]):.1f} h")
+        print(f"    package 3 = + the four fills ({h(fill):.2f} h): {h(p1 + review + DOC_WHOLE[0] + fill):.1f} h")

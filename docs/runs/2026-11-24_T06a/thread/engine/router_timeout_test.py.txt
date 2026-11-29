@@ -1,0 +1,146 @@
+#!/usr/bin/env python3
+"""T06a companion thread, workspace only: the router's --timeout and a request that sends nothing while it works.
+The pinned server (build 12359, CPU archive) in router mode, the manifest's 0.6B embedding model in a chat model's
+place on 2 CPU threads. Nothing runs on the box. Predictions, written before the run:
+  P1 (0.9) --timeout 5, a request without streaming that works longer than 5 s: status 500 at about 5 s with
+     "proxy error: Failed to read connection" (tools/server/server-models.cpp lines 2682 and 2805 at b12359).
+  P2 (0.7) after that 500 the instance stops the task: its slot is idle within a few seconds.
+  P3 (0.8) the same request streamed, pings every 2 s (--sse-ping-interval 2): status 200 and the answer, since the
+     pings pass through the router's proxy.
+  P4 (0.6) --timeout -1 is taken and waits without limit (vendor/cpp-httplib/httplib.cpp line 1872).
+  P5 (0.8) --timeout 2147483, the largest whole number of seconds whose milliseconds fit a C int (line 1872): 200.
+usage: python3 -I router_timeout_test.py <log dir>"""
+import http.client
+import json
+import os
+import sys
+import time
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import eng  # noqa: E402
+
+logdir = sys.argv[1]
+print(time.strftime("clock at the run's start: %Y-%m-%d %H:%M:%S UTC", time.gmtime()))
+TEXT = eng.sentences(75, "q")  # about 1300 tokens: some 25 s of reading on 2 threads
+
+
+def router(name, timeout_args, ping=None):
+    preset = os.path.join(logdir, f"{name}_preset.ini")
+    star = "cache-ram = 0\n" + (f"sse-ping-interval = {ping}\n" if ping is not None else "")
+    open(preset, "w").write(f"""version = 1
+
+[*]
+{star}
+[stand-in]
+model = {eng.EMBED}
+device = none
+threads = 2
+parallel = 2
+kv-unified-per-slot = 8192
+cache-type-k = q8_0
+cache-type-v = q8_0
+flash-attn = on
+fit = off
+load-on-startup = true
+""")
+    s = eng.Server(["--models-preset", preset, "--models-max", "1"] + timeout_args, os.path.join(logdir, f"{name}.log"), port=18090)
+    t = time.monotonic()
+    while time.monotonic() - t < 120:
+        if s.proc.poll() is not None:
+            return s, f"exit {s.proc.returncode}"
+        if "model loaded" in s.log():
+            return s, "loaded"
+        time.sleep(0.1)
+    return s, "not loaded after 120 s"
+
+
+def slots(s):
+    st, raw = eng.http("GET", s.url("/slots?model=stand-in"), timeout=30)
+    p = eng.js(raw)
+    return [x.get("is_processing") for x in p] if isinstance(p, list) else (st, raw[:80])
+
+
+def plain(s):
+    t = time.monotonic()
+    st, body, took = eng.chat(s, TEXT, n_predict=8, model="stand-in", timeout=900)
+    if st == 200:
+        u = (body or {}).get("usage") or {}
+        return f"status 200 at {took:.1f} s; prompt {u.get('prompt_tokens')} tokens, written {u.get('completion_tokens')}", t
+    text = body if isinstance(body, bytes) else json.dumps(body).encode()
+    return f"status {st} at {took:.1f} s; body {text[:120]!r}", t
+
+
+def streamed(s):
+    body = json.dumps({"model": "stand-in", "messages": [{"role": "user", "content": TEXT}], "max_tokens": 8, "stream": True, "temperature": 0})
+    conn = http.client.HTTPConnection("127.0.0.1", s.port, timeout=900)
+    t0 = time.monotonic()
+    conn.request("POST", "/v1/chat/completions", body, {"Content-Type": "application/json"})
+    r = conn.getresponse()
+    head = time.monotonic() - t0
+    pings = content = 0
+    last, gap, tail = t0, 0.0, b""
+    while True:
+        line = r.readline()
+        if not line:
+            break
+        if not line.strip():
+            continue
+        now = time.monotonic(); gap = max(gap, now - last); last = now
+        text = line.strip()
+        tail = text
+        if text.startswith(b":"):
+            pings += 1
+        elif b'"content":"' in text:
+            content += 1
+        if text == b"data: [DONE]":
+            break
+    return (f"status {r.status}, headers at {head:.1f} s, {pings} pings, {content} content lines, longest silence {gap:.1f} s, "
+            f"end at {time.monotonic() - t0:.1f} s, last line {tail[:60]!r}")
+
+
+def errors(s):
+    return [x[-110:] for x in s.log().splitlines() if "http client error" in x or "proxy error" in x or "cancel" in x.lower()][:4]
+
+
+print("== 1. --timeout 5, a request without streaming")
+s, state = router("t5", ["--timeout", "5"])
+print(f"   router and instance: {state}")
+res, t = plain(s)
+print(f"   {res}")
+seen = []
+for _ in range(60):
+    now = time.monotonic() - t
+    sl = slots(s)
+    if not seen or seen[-1][1] != sl:
+        seen.append((round(now, 1), sl))
+    if isinstance(sl, list) and not any(sl):
+        break
+    time.sleep(1)
+print(f"   the instance's slots after the answer (seconds since the request, is_processing): {seen}")
+print(f"   the router's lines: {errors(s)}")
+s.stop()
+
+print("== 2. --timeout 5, the same request streamed, pings every 2 s")
+s, state = router("t5s", ["--timeout", "5"], ping=2)
+print(f"   router and instance: {state}")
+print(f"   {streamed(s)}")
+s.stop()
+
+print("== 3. --timeout 5, the same request streamed, pings as shipped (30 s)")
+s, state = router("t5d", ["--timeout", "5"])
+print(f"   router and instance: {state}")
+print(f"   {streamed(s)}")
+print(f"   the router's lines: {errors(s)}")
+s.stop()
+
+for value in ("-1", "2147483", "2147484", "0"):
+    print(f"== 4. --timeout {value}, a request without streaming")
+    s, state = router("t" + value.replace("-", "m"), ["--timeout", value])
+    print(f"   router and instance: {state}")
+    if state == "loaded":
+        res, _ = plain(s)
+        print(f"   {res}")
+        print(f"   the router's lines: {errors(s)}")
+    else:
+        print("   last lines of the log: " + " | ".join(x[-100:] for x in s.log().splitlines()[-3:]))
+    s.stop()

@@ -1,0 +1,53 @@
+#!/usr/bin/env python3
+"""Thread's check (T06a, A13), second part: what the pinned llama-perplexity holds per token of the batch
+and per vocabulary entry (the context's own output buffer), at one chunk size and three batch sizes.
+
+Workspace run on the manifest's 0.6B reranker model on the CPU; no validation of the box.
+Usage: ppl_mem_batch.py <outdir>
+"""
+import os
+import subprocess
+import sys
+import time
+
+BIN = "/home/claude/work/engine/llama-b12359"
+MODEL = "/home/claude/work/models/qwen3-reranker-0.6b-q8_0.gguf"
+TEXT = "/home/claude/symbiont-os/docs/decision_log.md"
+V = 151669
+CHUNK = 4096
+
+
+def peak_of(pid, peak):
+    try:
+        with open(f"/proc/{pid}/status") as fh:
+            for line in fh:
+                key, _, rest = line.partition(":")
+                if key in ("VmHWM", "RssAnon", "VmPeak"):
+                    peak[key] = max(peak.get(key, 0), int(rest.split()[0]) * 1024)
+    except OSError:
+        pass
+
+
+def main():
+    outdir = sys.argv[1]
+    os.makedirs(outdir, exist_ok=True)
+    env = dict(os.environ, LD_LIBRARY_PATH=BIN)
+    for batch in (512, 1024, 2048):
+        cmd = [os.path.join(BIN, "llama-perplexity"), "-m", MODEL, "-f", TEXT, "-c", str(CHUNK), "-b", str(batch),
+               "--chunks", "2", "-t", "2", "-fa", "on"]
+        t0 = time.monotonic()
+        with open(os.path.join(outdir, f"out-batch-{batch}.txt"), "wb") as so, \
+             open(os.path.join(outdir, f"err-batch-{batch}.txt"), "wb") as se:
+            proc = subprocess.Popen(cmd, stdout=so, stderr=se, env=env)
+            peak = {}
+            while proc.poll() is None:
+                peak_of(proc.pid, peak)
+                time.sleep(0.25)
+        print(f"plain chunk={CHUNK} batch={batch} exit={proc.returncode} seconds={time.monotonic() - t0:.1f} "
+              f"VmHWM={peak.get('VmHWM')} RssAnon_peak={peak.get('RssAnon')} VmPeak={peak.get('VmPeak')} "
+              f"BV4={batch * V * 4}", flush=True)
+    print("done", flush=True)
+
+
+if __name__ == "__main__":
+    main()

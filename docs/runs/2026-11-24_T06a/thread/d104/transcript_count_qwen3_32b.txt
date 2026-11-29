@@ -1,0 +1,7 @@
+the clone's head 06fa265895559255605213173e83f4dedbc76eab; texts: 78; the model head 19762149152 bytes long
+   1.9767 | docs/benchmarks/2026-11-k9.md | 82370 characters, 41670 tokens | number 80966
+   2.7239 | pr18_diff_whole.txt | 945115 characters, 346970 tokens | number 111571
+   2.7932 | docs/reference.md | 136963 characters, 49035 tokens | number 114408
+   2.8445 | docs/sync_addenda/2026-11-20_T02_quick_add.md | 3678 characters, 1293 tokens | number 116512
+   3.0493 | docs/sync_addenda/2026-11-22_T06_max_inputs_2.md | 4394 characters, 1441 tokens | number 124898
+the pair for qwen3-32b: (82370, 41670); its number at its own window of 40960: 80966

@@ -1,0 +1,19 @@
+== the item's state over a long taking-in, clock at its start 2026-11-29 00:58:52 UTC | embeddings held 150 s each
+      --.- s: the page's request POST /api/v1/files/?process sent
+       0.1 s: the page's request GET /api/v1/files/<id>/process/status?stream sent
+       0.1 s: the page's request POST /api/v1/files/?process finished | status 200
+       3.0 s: the page shows file items 1, turning spinners 3, notices []
+       3.2 s: the server's record of the newest file reads 'processing' (7 files of this name)
+      54.7 s: the page shows file items 0, turning spinners 1, notices ['Session expired. Please sign in again.']
+      57.7 s: the page shows file items 0, turning spinners 2, notices ["You're now logged in.", 'Session expired. Please sign in again.']
+      60.7 s: the page shows file items 0, turning spinners 2, notices []
+     115.3 s: the page shows file items 0, turning spinners 2, notices ["You're now logged in.", 'Session expired. Please sign in again.']
+     121.3 s: the page shows file items 0, turning spinners 2, notices []
+     152.8 s: the page's request GET /api/v1/files/<id>/process/status?stream finished | status 200
+     154.8 s: the server's record of the newest file reads 'completed' (7 files of this name)
+     176.0 s: the page shows file items 0, turning spinners 2, notices ["You're now logged in.", 'Session expired. Please sign in again.']
+     182.0 s: the page shows file items 0, turning spinners 2, notices []
+     200.3 s: at the watch's end the page shows file items 0, turning spinners 2, notices []
+     201.2 s: a question typed and Enter pressed
+     226.2 s: 25 s later: chat requests at the stand-in since the Enter: 4; the page shows file items in the input 0, spinners 2, notices []
+   the stand-in's control file is as before

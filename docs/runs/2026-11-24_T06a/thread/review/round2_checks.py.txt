@@ -1,0 +1,65 @@
+#!/usr/bin/env python3
+"""T06a companion thread, workspace only: the checks behind round 2 of the plan review (S1 to S5).
+Reads the pinned build's help (CPU archive, build 12359), the thread's router log of part D, the
+repository's unit template at the base commit, and nginx's sources at release-1.30.7. Not the box.
+usage: python3 -I round2_checks.py <help file> <router log> <unit template> <nginx source dir>"""
+import ctypes
+import re
+import sys
+import time
+
+help_file, router_log, unit_tmpl, nginx = sys.argv[1:5]
+print(time.strftime("clock at the run's start: %Y-%m-%d %H:%M:%S UTC", time.gmtime()))
+t = open(help_file).read().split("\n")
+
+
+def joined(start):
+    i = next(k for k, line in enumerate(t) if line.startswith(start))
+    out = [t[i][40:].strip()]
+    j = i + 1
+    while j < len(t) and t[j].startswith(" " * 20):
+        out.append(t[j].strip())
+        j += 1
+    return " ".join(x for x in out if x)
+
+
+QUOTES = {
+    "--kv-unified-per-slot": "context limit per parallel slot (default: unset, behavior unchanged). when set without -c/--ctx-size, the shared KV pool is sized to n_parallel*N",
+    "-np,": "number of server slots (default: -1, -1 = auto)",
+    "-c, ": "size of the prompt context (default: 0, 0 = loaded from model)",
+    "-kvu,": "use single unified KV buffer shared across all sequences (default: enabled if number of slots is auto)",
+    "-fit,": "whether to adjust unset arguments to fit in device memory ('on' or 'off', default: 'on')",
+}
+print("== S2: the plan's five quotes of 4.1 against the help, lines joined by single spaces")
+for k, q in QUOTES.items():
+    j = joined(k)
+    print(f"   {k.strip(', ')}: equal {j == q}, contained {q in j}; the text ends with {j[-40:]!r}")
+print("== S3: the checkpoint spacing option as the help lists it")
+for line in t:
+    if "checkpoint-min" in line or "CHECKPOINT_MIN" in line:
+        print("   " + line.strip())
+print("== R1's option")
+print("   " + next(line for line in t if line.startswith("--sse-ping-interval")).strip())
+print("== S1: the order of the lines in the router's log (part D) and the unit's type")
+for n, line in enumerate(open(router_log), 1):
+    if re.search(r"load_startup|loading model '|initializing, n_slots", line):
+        print(f"   line {n}: {line.rstrip()[:150]}")
+        if "initializing" in line:
+            break
+for line in open(unit_tmpl):
+    if line.startswith(("Type=", "ExecStartPost=")):
+        print("   template: " + line.rstrip()[:110])
+print("== S5: the margin of the parser's largest, and what epoll_wait gets for 2^62 ms in whole seconds")
+P = 9223372036854775 * 1000
+print(f"   2^63 - {P} = {2**63 - P}; {P} + 807 below 2^63: {P + 807 < 2**63}; {P} + 808 below 2^63: {P + 808 < 2**63}")
+T = 4611686018427387 * 1000
+i32 = lambda x: ctypes.c_int32(x & 0xFFFFFFFF).value  # noqa: E731
+print(f"   T = {T} ms = 2^62 - {2**62 - T}; as an int at the moment it is set: {i32(T)}")
+e = (T & 0xFFFFFFFF) - 0x7FFFFFFF
+print(f"   the int is negative for the first {e} ms ({e / 86400000:.2f} days), then positive and falling to 0 at {T & 0xFFFFFFFF} ms ({(T & 0xFFFFFFFF) / 86400000:.2f} days), then negative again")
+src = open(f"{nginx}/ngx_epoll_module.c").read().split("\n")
+print("   ngx_epoll_module.c line 784: " + src[783].strip())
+print("   ngx_epoll_module.c line 800: " + src[799].strip())
+ft = open(f"{nginx}/src/event/ngx_event_timer.c").read().split("\n")
+for n in (33, 47, 49, 73):
+    print(f"   ngx_event_timer.c line {n}: " + ft[n - 1].strip())

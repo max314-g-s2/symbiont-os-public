@@ -1,0 +1,13 @@
+== the item's state over a long taking-in, clock at its start 2026-11-29 01:03:11 UTC | embeddings held 150 s each
+      --.- s: the page's request POST /api/v1/files/?process sent
+       0.0 s: the page's request POST /api/v1/files/?process finished | status 200
+       0.0 s: the page's request GET /api/v1/files/<id>/process/status?stream sent
+       3.0 s: the page shows file items 1, turning spinners 3, notices []
+       3.2 s: the server's record of the newest file reads 'processing' (8 files of this name)
+     150.9 s: the page's request GET /api/v1/files/<id>/process/status?stream finished | status 200
+     151.6 s: the page shows file items 1, turning spinners 2, notices []
+     154.8 s: the server's record of the newest file reads 'completed' (8 files of this name)
+     200.4 s: at the watch's end the page shows file items 1, turning spinners 2, notices []
+     201.1 s: a question typed and Enter pressed
+     226.1 s: 25 s later: chat requests at the stand-in since the Enter: 5; the page shows file items in the input 0, spinners 2, notices []
+   the stand-in's control file is as before

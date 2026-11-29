@@ -1,0 +1,29 @@
+A21 (thread). The three probes settle two of the three differences: the kernel and the second slot are out, and D110 stands. What they show of the product's instance is that it computed on the CPU: four threads at full load and the GPU never asked above its minimum, against one thread and the GPU at its maximum in both serves. The trial stays stopped.
+
+The thread's hypothesis, to be tried by Parts I and II: the router's unit started at this boot before the kernel had made the render node. systemd then leaves the node out of the unit's device filter for as long as the unit runs, and says so in one warning line, "Couldn't stat device" (src/core/bpf-devices.c lines 373 to 375 at v255.4). Every model the router starts then runs on the CPU. The router's unit orders itself after local-fs.target alone. The chat role's restart in Part III would have cured it.
+
+PART I. Read-only, named here (D73).
+1. This boot's journal: every line "Couldn't stat device", with its time and what it names. Beside it, with their times: the kernel's lines of the i915 device from its first to "Initialized" (the GuC firmware lines among them), the moment the render node existed if a line shows it, the router's unit's start, and fast's first load. The same for every earlier boot the journal still holds: its kernel, whether the line is there, and the order of node and unit.
+2. The router's unit as installed: its device lines. Beside them the render nodes as they are now, with major and minor. Whether fast's instance holds the render node open now.
+3. From the records, and once more now: the anonymous and the device memory of fast's instance, apart from each other, at probe/terms before the reboot, at probe/terms after the boot, and now. The same for deep where the records have it.
+4. fast's options as the preset on the box has them, beside the command line of probe/rate-serve-2: every difference. No key.
+
+PART II. One probe, named here (D73): probe/rate-product once more, as the product stands now, with the same readings as before. It is no repetition to pass: the router was started again in Part III, long after the boot. The thread's prediction: on the line, one thread, the GPU at its maximum.
+
+PART III. What follows.
+a. If I.1 shows the line at this boot and Part II is on the line, the cause is settled. Then write addendum 3, a plan only; no code of it runs on the box before the thread's review. It holds:
+   - the defect in one paragraph, with the box's lines;
+   - the change: the router's unit starts only when the render nodes of its device lines exist, by an ordering of systemd's own that you name with its source, not by a loop of ours with a number. Checked by the thread at v255.4: udev gives a render node no device unit (rules.d/99-systemd.rules.in has no drm line; rules.d/71-seat.rules.in line 34 tags card* for the seat only), so an ordering on the device needs a rule of the product; and a device line of the form /dev/char/<major>:<minor> is taken without the node (bpf-devices.c lines 365 to 368). Where systemd's mechanism has a time of its own, name it, its source, and the box's measured time from the boot to the node beside it;
+   - what happens when the node never comes: the unit does not run its models on the CPU; it fails, and the addendum says what the installer's check and a user then see;
+   - no literal: the nodes come from detection;
+   - the tests, and the proof on the box after one more reboot: no such line in the journal, the unit's start after the node with both times, probe/rate-product on the line;
+   - which rows and after-boot statements of T04, T05 and T06 the earlier boots of I.1 touch, if any.
+b. Otherwise: no addendum; the readings alone.
+c. In both cases stop and report.
+
+PART IV. The key line.
+a. Nothing of it is pushed, so the rule is kept in the history. Before the push, as one step of the documents' part, the branch's unpushed commits are rewritten so that no commit holds the line in the four checkpoint logs; a search of every commit of the branch for the line's form then shows none. The pull request body names the step and gives the old and the new names of the commits the records cite. Not now: the names in use stay until then.
+b. A new key is Max's word; the thread asks him. Nothing is done about the key meanwhile.
+c. The box side's dropping of such lines stands; the pull request body names its test.
+
+PART V. Noted: A20 named a depth-probe/fast that stage 1 never ran. Your choice of ckpt/fast's serve at verbosity 4 was right; the slip is the thread's.

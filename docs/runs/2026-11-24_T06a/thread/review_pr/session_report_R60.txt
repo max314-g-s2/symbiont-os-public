@@ -1,0 +1,66 @@
+I'm working on R60: the four digests appear only in commands.jsonl, across 61 commits in 26 versions, never in a commit message or body. Next I'll check the decision-log sentence, then rewrite the history.
+
+The cited commits go beyond the 13 in the table, since 16 stage 1 commits are also cited by commands.jsonl, stage1-report.md and a verdict file. Next I'll apply the filter.
+
+The rewrite gave head `7d39a39`: 28 commits kept their names and 61 were renamed. Next I check that each renamed commit's tree differs from its original only as R60 says:
+
+Each of the 61 changes touches only four record lines, plus the onbox-commands.md header and four note lines in the head commit. I'm regenerating that file at the new head now to compare.
+
+The regenerated file is byte-identical to the rewritten one. Now the proof script for 1 d. It prints counts only, and it reads the old digests from the local backup ref:
+
+The proof gives 0 four times, 339 of 339, and 0. To check that the search really finds the digests, I run it once against the backup of the old head:
+
+The control finds 335 of 339 old digests across 61 commits, so the search works. Next I'm checking where the old file name stands and where the decision-log margins are.
+
+Now points 2 and 3: the rename, record 92's two mentions of the name, and the test comment:
+
+Next, the decision log's two sentences:
+
+The CI's shellcheck line exits 0 over the 2 tracked `*.sh` files, and ruff is clean. While the suite runs, I look at what in the body must follow:
+
+The suite passes: 1203 tests, 912 subtests. Now the body's table. I compose the two rewrites' maps for every commit the records, the list's texts and the comments cite:
+
+I've confirmed 29 commits, 16 kept from stage 1 and part 0 and 13 new in stage 2; I'm now fetching the new names and the file's figures before editing the body.
+
+The body is 61815 characters. I check that no stale name or old digest is left in it, and run the proof at the final head:
+
+The final proof checks out again, and the body is clean apart from the old name `ed0dba8`, which I'm keeping on purpose. Next I'll confirm the regenerated file matches the commit and write the head file.
+
+Everything for R60 is done. I update the memory note, then report.
+
+R60 is done and every check passes. I opened no pull request and pushed nothing.
+
+- **Head:** `1eb72be195bcaa23c66e6d22a95c9719ed4dbc3c`, 91 commits ahead of `06fa265`. It is written as one line in `~/symbiont-archive/t06a-head.txt`: 40 characters and the line's end, so 41 bytes.
+- **Tests:** 1203 passed (912 subtests). ruff check and ruff format --check are clean.
+- **Point 5:** `git ls-files -z '*.sh' | xargs -0 -r .venv/bin/shellcheck` exits 0. `.venv/bin/shellcheck` was already installed (0.11.0), so I installed nothing. After the rename, 2 files are tracked as `*.sh`.
+- **Body:** `~/symbiont-archive/t06a-pr-body.md`, 61815 characters, under 65536.
+- **`onbox-commands.md`:** 231883 bytes, sha256 `5144c50574d7f2aa9e47eaec1477d522243652a380c601612436d94a99decfaa`, 414 records. Its header now names the ledger as `3bdf2e01…`.
+
+**The proof of 1 d (counts only; the old digests are read from the local backup ref and never printed or written)**
+- **(i)** Each of the four old digests, searched in the files of all 91 commits plus `06fa265` and in every commit message: 0, 0, 0 and 0. `docs/handoffs/expectations_*` was left out and not opened. As a control, the same search against the head before R60 finds each digest in 61 commits.
+- **(ii)** At the head, 339 of 339 digests in the ledger equal the sha256 of the committed file. Before R60 it was 335 of 339.
+- **(iii)** The body and `docs/` outside the run folder: 0.
+
+**What was done**
+- **The rewrite:** the same means as A21 Part IV a, over `06fa265..task/T06a`. 28 commits kept their names and 61 were renamed.
+  - Each of the 61 differs from its original only in the four record lines: the digest and the note's end from R60 1 b.
+  - The last of them also changes five lines of `onbox-commands.md`: its header and the four note lines. Regenerating the file at that commit gives the same bytes.
+  - Messages, authors and dates are unchanged. The head before R60 stays at `refs/original-r60/refs/heads/task/T06a` locally, beside A21's backup.
+- **`cab7751`:** `git mv` to `probe-i915-boot.sh.txt`, with its bytes unchanged.
+  - Record 92's command text changes as R60 names.
+  - Its key in "outputs" changes too, so that (ii) holds.
+  - `onbox-commands.md` is regenerated.
+- **`1eb72be`:** the comment in `test_memory.py` now names `stage1-report.md`, probe/memory 1. The decision log gets two sentences:
+  - the box's MemTotal from stage 2 on, 4096 bytes below the test's;
+  - R60, beside A21 Part IV a.
+- **The body:**
+  - **The R60 paragraph:** what stood in the four records, what was done, the proof, the rename and the comment.
+  - **The table:** 29 rows, one per commit that a record, a text of the list or a comment cites. The 16 from stage 1 and part 0 keep their names in both rewrites; the 13 from stage 2 have new names.
+  - **The notes:** the docstring commit `ec510b7` is now `8f77a96`.
+  - **The on-box section:** the new figures of `onbox-commands.md`.
+
+**For your check**
+- **GitHub still holds the old commits.** `ed0dba8` and its ancestors were pushed. Your new push replaces the branch, but GitHub may keep those commits reachable by their names for a while. Removing them is up to GitHub's support, not the branch.
+- **Five scratchpad files still hold the old digests:** the four `ckptlog_res_*.json` and a copy of `commands.jsonl`. I wrote them before R60, and none is in the repo or the body. I can delete them if you want.
+
+When you tell me, I open the pull request with the drafted body and stop.

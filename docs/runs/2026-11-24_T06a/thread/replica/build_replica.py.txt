@@ -1,0 +1,51 @@
+#!/usr/bin/env python3
+"""T06a companion thread, workspace only: the Vault's stack as the repository's own functions render it
+at the thread's clone (installer/symbiont_install/stacks.py), written to the paths phase 07 uses inside
+a VM, so that the pinned images run in the workspace's Docker with a stand-in on the engine's ports
+("the replica"). The addresses of the Vault's bridge are put on the workspace's loopback beforehand.
+The replica's user, password, key and session value are made here, kept outside the records and are
+no value of the box. Nothing here runs on the box.
+usage: python3 -I build_replica.py <installer dir> <secrets dir> [write]"""
+import hashlib
+import os
+import secrets
+import subprocess
+import sys
+
+sys.path.insert(0, sys.argv[1])
+from symbiont_install import manifest, stacks  # noqa: E402
+
+sdir = sys.argv[2]
+write = len(sys.argv) > 3 and sys.argv[3] == "write"
+USER = "researcher"
+
+
+def kept(name, make):
+    path = os.path.join(sdir, name)
+    if not os.path.exists(path):
+        with open(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w") as f:
+            f.write(make())
+    return open(path).read().strip()
+
+
+password = kept("password", lambda: secrets.token_urlsafe(18))
+engine_key = kept("engine-value", lambda: secrets.token_urlsafe(36))
+session = kept("session-value", lambda: secrets.token_urlsafe(36))
+salt = kept("salt", lambda: secrets.token_hex(8))
+crypt = subprocess.run(["openssl", "passwd", "-6", "-salt", salt, "-stdin"], input=password + "\n", capture_output=True, text=True, check=True).stdout.strip()
+inst = stacks.instances()["vault"]
+entries = manifest.select(manifest.load(), [])
+sec = stacks.Secrets(engine_key=engine_key, sessions={"vault": session, "studio": session}, search=session, users_line=f"{USER}:{crypt}")
+files = stacks.stack_files(inst, sec, stacks.default_model(entries))
+print(f"instance {inst.key}: published {inst.vm.address}:{inst.port}, gateway {inst.vm.gateway}; selection {[e.name for e in entries]}")
+for f in files:
+    digest = hashlib.sha256(f.text.encode()).hexdigest()[:16]
+    shown = "holds made values, digest not shown" if os.path.basename(f.path) in ("users", "webui.env") else f"sha256 {digest}"
+    print(f"  {f.path} mode {oct(f.mode)} uid {f.uid} gid {f.gid}, {len(f.text)} characters, {shown}")
+    if write:
+        os.makedirs(os.path.dirname(f.path), mode=0o700, exist_ok=True)
+        with open(f.path, "w") as out:
+            out.write(f.text)
+        os.chmod(f.path, f.mode)
+        os.chown(f.path, f.uid, f.gid)
+print("written" if write else "not written (no 'write' argument)")

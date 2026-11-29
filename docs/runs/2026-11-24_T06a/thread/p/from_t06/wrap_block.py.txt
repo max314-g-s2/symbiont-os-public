@@ -1,0 +1,28 @@
+#!/usr/bin/env python3
+"""T06 companion thread, workspace only: fill @KEY@ fields of a Python body and wrap it as a block
+whose first line checks the body's digest before it runs it in ~/symbiont-os.
+Usage: wrap_block.py <template> <out block> key=value ..."""
+import hashlib
+import pathlib
+import re
+import sys
+
+tmpl, out = sys.argv[1:3]
+s = pathlib.Path(tmpl).read_text()
+for a in sys.argv[3:]:
+    k, v = a.split("=", 1)
+    assert s.count("@%s@" % k) == 1, k
+    s = s.replace("@%s@" % k, v)
+left = re.findall(r"@[A-Z0-9]+@", s)
+assert not left, left
+digest = hashlib.sha256(s.encode()).hexdigest()[:16]
+first = (
+    "cd ~/symbiont-os && python3 -I -c 'import hashlib, sys; s = sys.stdin.read(); ok = hashlib.sha256(s.encode()).hexdigest()[:16] == \"%s\"; "
+    'print("the block arrived unchanged:", "yes" if ok else "NO"); '
+    'exec(compile(s, "listing", "exec"), {"__name__": "__main__"}) if ok else sys.exit("RESULT: STOP (the block arrived changed: copy it again)")\' <<\'PY\'\n'
+) % digest
+block = first + s + "PY\n"
+assert all(ord(c) < 128 for c in block) and "\t" not in block and not re.search(r" \n", block) and "`" not in block
+assert "\nPY\n" not in s
+pathlib.Path(out).write_text(block)
+print("body", digest, "| block", len(block.encode()), "bytes,", block.count("\n"), "lines")

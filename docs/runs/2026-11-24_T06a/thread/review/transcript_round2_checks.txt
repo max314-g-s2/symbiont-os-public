@@ -1,0 +1,28 @@
+clock at the run's start: 2026-11-24 03:25:01 UTC
+== S2: the plan's five quotes of 4.1 against the help, lines joined by single spaces
+   --kv-unified-per-slot: equal False, contained True; the text ends with 'l*N (env: LLAMA_ARG_KV_UNIFIED_PER_SLOT)'
+   -np: equal False, contained True; the text ends with ', -1 = auto) (env: LLAMA_ARG_N_PARALLEL)'
+   -c: equal False, contained True; the text ends with 'ed from model) (env: LLAMA_ARG_CTX_SIZE)'
+   -kvu: equal False, contained True; the text ends with 'ots is auto) (env: LLAMA_ARG_KV_UNIFIED)'
+   -fit: equal False, contained True; the text ends with "ff', default: 'on') (env: LLAMA_ARG_FIT)"
+== S3: the checkpoint spacing option as the help lists it
+   -cms,  --checkpoint-min-step N          minimum spacing between context checkpoints in tokens (default: 8192,
+   (env: LLAMA_ARG_CHECKPOINT_MIN_SPACING_NT)
+== R1's option
+   --sse-ping-interval N                   server SSE ping interval in seconds (-1 = disabled, default: 30)
+== S1: the order of the lines in the router's log (part D) and the unit's type
+   line 11: 0.00.107.130 I srv  load_startup: (startup) loading model stand-in
+   line 51: [37091] 0.00.022.400 I srv    load_model: loading model '/home/claude/work/models/Qwen3-Embedding-0.6B-Q8_0.gguf'
+   line 54: [37091] 0.01.833.208 I srv    load_model: initializing, n_slots = 2, n_ctx_slot = 8192, kv_unified = 'false'
+   template: Type=exec
+   template: ExecStartPost={{ python }} -I {{ helper }} --wait http://127.0.0.1:{{ port }}/health {{ start_timeout }}
+== S5: the margin of the parser's largest, and what epoll_wait gets for 2^62 ms in whole seconds
+   2^63 - 9223372036854775000 = 808; 9223372036854775000 + 807 below 2^63: True; 9223372036854775000 + 808 below 2^63: False
+   T = 4611686018427387000 ms = 2^62 - 904; as an int at the moment it is set: -904
+   the int is negative for the first 2147482745 ms (24.86 days), then positive and falling to 0 at 4294966392 ms (49.71 days), then negative again
+   ngx_epoll_module.c line 784: ngx_epoll_process_events(ngx_cycle_t *cycle, ngx_msec_t timer, ngx_uint_t flags)
+   ngx_epoll_module.c line 800: events = epoll_wait(ep, event_list, (int) nevents, timer);
+   ngx_event_timer.c line 33: ngx_event_find_timer(void)
+   ngx_event_timer.c line 47: timer = (ngx_msec_int_t) (node->key - ngx_current_msec);
+   ngx_event_timer.c line 49: return (ngx_msec_t) (timer > 0 ? timer : 0);
+   ngx_event_timer.c line 73: return;

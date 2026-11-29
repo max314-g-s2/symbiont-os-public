@@ -1,0 +1,13 @@
+clock at the run's start: 2026-11-24 08:43:44 UTC
+== f16: seconds to depth D = a*D + b*D^2/2 through the 11 lines up to 57344 tokens: a = 4.085 ms, b = 0.6038 ms per 1000 tokens of depth; largest misfit 20.3 percent
+   a batch of 512 tokens takes 20 s where a token costs 39.1 ms (25.6 tok/s): by the fit at depth 57926
+   rates of the stretches on the plateau as reported: 24.4 to 24.8 tok/s, which is 512 tokens per 20.7 to 21.0 s
+   at depth 106542: a token costs 68.4 ms by the fit (14.6 tok/s); a batch of 512 takes 35.0 s, of 256 17.5 s, of 128 8.8 s, of 64 4.4 s; the largest batch under 20 s: 292 tokens
+   at depth 262144: a token costs 162.4 ms by the fit (6.2 tok/s); a batch of 512 takes 83.1 s, of 256 41.6 s, of 128 20.8 s, of 64 10.4 s; the largest batch under 20 s: 123 tokens
+   the whole reading of 106542 tokens uncut, by the fit: 3862 s = 64.4 min (as run, cut: 3229 s)
+== q8_0: seconds to depth D = a*D + b*D^2/2 through the 7 lines up to 38912 tokens: a = 3.475 ms, b = 0.8997 ms per 1000 tokens of depth; largest misfit 4.0 percent
+   a batch of 512 tokens takes 20 s where a token costs 39.1 ms (25.6 tok/s): by the fit at depth 39555
+   rates of the stretches on the plateau as reported: 24.3 to 25.0 tok/s, which is 512 tokens per 20.5 to 21.0 s
+   at depth 106542: a token costs 99.3 ms by the fit (10.1 tok/s); a batch of 512 takes 50.9 s, of 256 25.4 s, of 128 12.7 s, of 64 6.4 s; the largest batch under 20 s: 201 tokens
+   at depth 262144: a token costs 239.3 ms by the fit (4.2 tok/s); a batch of 512 takes 122.5 s, of 256 61.3 s, of 128 30.6 s, of 64 15.3 s; the largest batch under 20 s: 83 tokens
+   the whole reading of 106542 tokens uncut, by the fit: 5477 s = 91.3 min (as run, cut: 3571 s)

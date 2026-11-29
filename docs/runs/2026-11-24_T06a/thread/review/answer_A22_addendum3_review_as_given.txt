@@ -1,0 +1,42 @@
+A22 (thread). Addendum 3 is approved with R36 to R45 built in. No further round unless a point cannot be built as it stands; then ask.
+
+The diagnosis stands as you wrote it. Every locator of the addendum holds at v255.4 where the thread read it: bpf-devices.c lines 365 to 368 and 374; systemd.device.xml lines 42 to 44 and 55 to 60; unit-dependency-atom.c lines 44 to 48 and 60 to 66; job.c lines 631 and 1020 to 1025; device.c lines 127 to 132, 1297 and 1298; manager.c line 4956; manager.h lines 525 to 527; meson_options.txt line 196; systemd-system.conf.xml lines 401 to 412; udevadm.xml lines 565 to 573; udevadm-trigger.c lines 222, 327, 562 and 563.
+
+Three decisions enter with the thread's packet and are in force. D115: sections 2.1 and 2.2 as written, with the rule's file /etc/udev/rules.d/72-symbiont-render.rules. D116: the guard (R39). D117: Max's ruling on the wait (R38).
+
+R36 (2.1, the udev step). The reload and the trigger go through the installer's wait reports like every step of phase 04. The trigger has no measured duration yet: its first run on the box gives it, and until then its report says "not measured". It ends by itself; nothing ends it (D96).
+
+R37 (2.2). Requires= and After= as written. BindsTo= is not taken: no record shows a render node that goes away under a running router, and a running unit's filter already holds the node. Phase 04's verify reads back, from systemctl show, that the router's Requires= and After= name each node's device unit.
+
+R38 (2.3 and 3, the wait for the node; D117). Max, asked with the nine boots' 0.66 to 0.84 s and both ways: "No limit". systemd's 90 s is a number of systemd's and is not kept (D94). For each detected node, phase 04 writes a drop-in for that node's device unit:
+[Unit]
+JobRunningTimeoutSec=infinity
+This is systemd's own way to set one device's wait: src/shared/generator.c lines 398 to 402 writes the same key for x-systemd.device-timeout; man/systemd.unit.xml lines 1114 to 1127 has infinity as "job timeouts disabled"; a device unit loads its drop-ins (src/core/device.c lines 150 to 153). The drop-in's directory comes from the escaped unit name; its file name is a defaults.py value under D117. check(), verify (the device unit's JobRunningTimeoutUSec reads infinity) and the tests cover it like the rule. Section 3 changes with it: when the node never comes, nothing times out. The router's start job waits, phase 04's start step reports the wait and names the device unit it waits for, and no model runs on the CPU. The pull request body says that this case ran on the fake runner alone. docs/limits.md gets its row: the wait has no limit, and what a chat shows meanwhile is not tried.
+
+R39 (3, the guard; D116: taken). After a GPU entry's known answer, phase 05 fails at that entry where its instance has no drm client, or where the device memory of its drm keys reads 0. It names the entry and both readings, anonymous and device. Where the instance has a client and the driver gives no memory key, the event says "no reading" and the step does not fail. Tests for the three cases. The CPU entries are not read for it.
+
+R40 (the driver's terms). probe/terms keeps the anonymous and the device memory apart for every loaded instance, in the record and in the comparison. A GPU entry's instance with no device memory is a stop. R30 c asked for the sum; that is the thread's erratum, and it let boot 0's state pass.
+
+R41 (7, the rows). Your section 7 stands as the finding of your decision-log section, with the two boots' lines. You add your own rows: the order at the boots, and the rates of the four probes. You do not edit the rows of T05 and T06; the thread's packet adds their notes.
+
+R42 (the order on the box; the writing steps named here, D73). After the build, R35 included:
+a. The upload and its probe as a new attempt. From here the box's tree carries installer files; name the files that differ.
+b. dry/all, then run/all. A16's and A18's rules for phase 01's upgrades hold. Expected besides: phase 04 writes the rule and the drop-in, reloads and triggers udev, reads the device unit active, renders the router's unit with the two lines and with --timeout 2147483, and restarts the router; phase 05 names 2 slots and passes the guard for fast and deep, with their readings; phase 07 and the rest are in place, or what changed them is named.
+c. Read-only: the router's unit read back (Requires=, After=, its command line, which holds no key), the device unit's state and its JobRunningTimeoutUSec, and probe/terms with R40's split.
+d. run/all-again with its marks: nothing changes (acceptance 12).
+e. box/reboot, wait/unlock (Max, block U), wait/lan, wait/stacks.
+f. After the boot, every output naming the kernel:
+   1. section 6's readings 1 and 2, the second also reading the device unit's own value;
+   2. probe/i915-limit;
+   3. probe/terms with the split and R40's stop;
+   4. measure/known-answers as A18 point 4d has it, all four entries;
+   5. the after-boot logins and chats of acceptance 13;
+   6. probe/rate-product: its rate beside the line is a report. Where the instance works with four threads, or gt0 is not asked above its minimum: stop.
+g. Then the trial from trial/silence-vault in R30 e's order. trial/body-vault and trial/body-studio stand. Boot 0's readings of your section 7 are void and are named so in the record; f and g replace them.
+A "Couldn't stat device" line at the boot stops. So does a running kernel other than the newest one installed.
+
+R43 (D114's try). No run of the trial is silent for more than 3600 s at fast's rate. Max's look has such requests: the title's and the tags' on the pasted decision log. probe/look-journal reads each side request's end, its status and its seconds, and the report names them beside D114.
+
+R44 (tests and the pull request body). Every existing test that changes is named with its reason. Every on-box command of this addendum stands there with its expected output. The first run of each new step is a first measurement, not a wait.
+
+R45 (the key). Max's word: no new key. The history's rewrite of A21 Part IV a stands; the pull request body records both.

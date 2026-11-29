@@ -1,0 +1,11 @@
+== case away: clock at its start 2026-11-24 02:30:36 UTC; the stand-in starts a stream after 200 s
+   signed in; the stored token has 115 s left
+   question sent 10 s after the page's start, with a token that ends 114 s later
+   the browser was closed 5 s after the send; the chat's path has 39 characters and begins '/c/'
+   waiting 245 s with no browser
+   a new browser opens the chat 262 s after the send: the question is on the page True; the answer is on the page True; page title 'Stand-in title / Vault (Open WebUI)'; notices []
+   the chat port in this case (seconds from its first request):
+        0.0 to    3.0 s | title | stream False | status 200
+        0.0 to  200.2 s | chat | stream True | status 200
+      200.2 to  203.2 s | follow_ups | stream False | status 200
+      203.2 to  206.2 s | tags | stream False | status 200

@@ -1,0 +1,124 @@
+small servers' files: {'embed': 639150592, 'rerank': 639153184} sum 1278303776
+
+== the file part of the CPU entries and of the small servers counted: False ==
+VM  4 GiB: V 9445572608 S 4631166976 room 85065834496
+  fast q8: holds 21, gets 4, margin +51.74 GB
+  fast f16: holds 11, gets 4, margin +41.49 GB
+  deep q8: holds 6, gets 4, margin +27.10 GB
+  deep f16: holds 3, gets 3, margin +12.17 GB
+  fast-vision q8: holds 23, gets 4, margin +59.01 GB
+  fast-vision f16: holds 12, gets 4, margin +48.40 GB
+  deep-moe q8: holds 9, gets 4, margin +13.67 GB
+  deep-moe f16: holds 4, gets 4, margin +4.55 GB
+VM  5 GiB: V 11593056256 S 4631166976 room 82918350848
+  fast q8: holds 20, gets 4, margin +49.59 GB
+  fast f16: holds 11, gets 4, margin +39.34 GB
+  deep q8: holds 6, gets 4, margin +24.96 GB
+  deep f16: holds 3, gets 3, margin +10.02 GB
+  fast-vision q8: holds 22, gets 4, margin +56.86 GB
+  fast-vision f16: holds 12, gets 4, margin +46.25 GB
+  deep-moe q8: holds 8, gets 4, margin +11.52 GB
+  deep-moe f16: holds 4, gets 4, margin +2.41 GB
+VM  6 GiB: V 13740539904 S 4631166976 room 80770867200
+  fast q8: holds 20, gets 4, margin +47.45 GB
+  fast f16: holds 10, gets 4, margin +37.19 GB
+  deep q8: holds 6, gets 4, margin +22.81 GB
+  deep f16: holds 3, gets 3, margin +7.87 GB
+  fast-vision q8: holds 22, gets 4, margin +54.71 GB
+  fast-vision f16: holds 11, gets 4, margin +44.11 GB
+  deep-moe q8: holds 7, gets 4, margin +9.37 GB
+  deep-moe f16: holds 4, gets 4, margin +0.26 GB
+VM  8 GiB: V 18035507200 S 4631166976 room 76475899904
+  fast q8: holds 18, gets 4, margin +43.15 GB
+  fast f16: holds 9, gets 4, margin +32.90 GB
+  deep q8: holds 5, gets 4, margin +18.51 GB
+  deep f16: holds 3, gets 3, margin +3.58 GB
+  fast-vision q8: holds 20, gets 4, margin +50.42 GB
+  fast-vision f16: holds 11, gets 4, margin +39.81 GB
+  deep-moe q8: holds 5, gets 4, margin +5.08 GB
+  deep-moe f16: holds 3, gets 3, margin +0.83 GB
+VM 10 GiB: V 22330474496 S 4631166976 room 72180932608
+  fast q8: holds 17, gets 4, margin +38.86 GB
+  fast f16: holds 9, gets 4, margin +28.60 GB
+  deep q8: holds 5, gets 4, margin +14.22 GB
+  deep f16: holds 2, gets 2, margin +16.72 GB
+  fast-vision q8: holds 19, gets 4, margin +46.12 GB
+  fast-vision f16: holds 10, gets 4, margin +35.52 GB
+  deep-moe q8: holds 4, gets 4, margin +0.78 GB
+  deep-moe f16: holds 2, gets 2, margin +1.41 GB
+VM 12 GiB: V 26625441792 S 4631166976 room 67885965312
+  fast q8: holds 15, gets 4, margin +34.56 GB
+  fast f16: holds 8, gets 4, margin +24.31 GB
+  deep q8: holds 5, gets 4, margin +9.92 GB
+  deep f16: holds 2, gets 2, margin +12.43 GB
+  fast-vision q8: holds 17, gets 4, margin +41.83 GB
+  fast-vision f16: holds 9, gets 4, margin +31.22 GB
+  deep-moe q8: holds 2, gets 2, margin +1.67 GB
+  deep-moe f16: holds 1, gets 1, margin +1.98 GB
+
+== the file part of the CPU entries and of the small servers counted: True ==
+VM  4 GiB: V 9445572608 S 5909470752 room 83787530720
+  fast q8: holds 21, gets 4, margin +50.46 GB
+  fast f16: holds 11, gets 4, margin +40.21 GB
+  deep q8: holds 6, gets 4, margin +25.83 GB
+  deep f16: holds 3, gets 3, margin +10.89 GB
+  fast-vision q8: holds 18, gets 4, margin +43.11 GB
+  fast-vision f16: holds 9, gets 4, margin +32.50 GB
+  deep-moe q8: holds 6, gets 4, margin +6.61 GB
+  deep-moe f16: holds 3, gets 3, margin +2.37 GB
+VM  5 GiB: V 11593056256 S 5909470752 room 81640047072
+  fast q8: holds 20, gets 4, margin +48.32 GB
+  fast f16: holds 10, gets 4, margin +38.06 GB
+  deep q8: holds 6, gets 4, margin +23.68 GB
+  deep f16: holds 3, gets 3, margin +8.74 GB
+  fast-vision q8: holds 17, gets 4, margin +40.96 GB
+  fast-vision f16: holds 9, gets 4, margin +30.36 GB
+  deep-moe q8: holds 5, gets 4, margin +4.47 GB
+  deep-moe f16: holds 3, gets 3, margin +0.22 GB
+VM  6 GiB: V 13740539904 S 5909470752 room 79492563424
+  fast q8: holds 19, gets 4, margin +46.17 GB
+  fast f16: holds 10, gets 4, margin +35.92 GB
+  deep q8: holds 6, gets 4, margin +21.53 GB
+  deep f16: holds 3, gets 3, margin +6.59 GB
+  fast-vision q8: holds 16, gets 4, margin +38.82 GB
+  fast-vision f16: holds 8, gets 4, margin +28.21 GB
+  deep-moe q8: holds 4, gets 4, margin +2.32 GB
+  deep-moe f16: holds 2, gets 2, margin +2.94 GB
+VM  8 GiB: V 18035507200 S 5909470752 room 75197596128
+  fast q8: holds 18, gets 4, margin +41.87 GB
+  fast f16: holds 9, gets 4, margin +31.62 GB
+  deep q8: holds 5, gets 4, margin +17.24 GB
+  deep f16: holds 3, gets 3, margin +2.30 GB
+  fast-vision q8: holds 15, gets 4, margin +34.52 GB
+  fast-vision f16: holds 8, gets 4, margin +23.91 GB
+  deep-moe q8: holds 3, gets 3, margin +0.61 GB
+  deep-moe f16: holds 1, gets 1, margin +3.52 GB
+VM 10 GiB: V 22330474496 S 5909470752 room 70902628832
+  fast q8: holds 16, gets 4, margin +37.58 GB
+  fast f16: holds 8, gets 4, margin +27.33 GB
+  deep q8: holds 5, gets 4, margin +12.94 GB
+  deep f16: holds 2, gets 2, margin +15.45 GB
+  fast-vision q8: holds 13, gets 4, margin +30.23 GB
+  fast-vision f16: holds 7, gets 4, margin +19.62 GB
+  deep-moe q8: holds 1, gets 1, margin +1.50 GB
+  deep-moe f16: holds 0, gets 0, margin -0.78 GB
+VM 12 GiB: V 26625441792 S 5909470752 room 66607661536
+  fast q8: holds 15, gets 4, margin +33.28 GB
+  fast f16: holds 8, gets 4, margin +23.03 GB
+  deep q8: holds 4, gets 4, margin +8.65 GB
+  deep f16: holds 2, gets 2, margin +11.15 GB
+  fast-vision q8: holds 12, gets 4, margin +25.93 GB
+  fast-vision f16: holds 6, gets 4, margin +15.32 GB
+  deep-moe q8: holds 0, gets 0, margin -2.80 GB
+  deep-moe f16: holds 0, gets 0, margin -5.07 GB
+
+== MIN_RAM_BYTES by 4.4's formula, VM 4 GiB, small servers q8 at 1 slot ==
+files counted False: V 9445572608 + S 4631166976 + H 1634566144 + deep-moe one window 63628447744 = 79339753472 (73.89 GiB)
+files counted True: V 9445572608 + S 5909470752 + H 1634566144 + deep-moe one window 69403598848 = 86393208352 (80.46 GiB)
+
+== VM need by 4.4's rule ==
+largest need in a guest 3709300736 + outside MemTotal 342704128 = 4052004864 = 3.774 GiB; 4 GiB = 4294967296; spare 242962432
+
+== small servers: what the 16-bit cache costs in memory at 1 slot ==
+embed 1758998528 R f16 derived 3757453312
+rerank 2199863296 R f16 derived 4698324992

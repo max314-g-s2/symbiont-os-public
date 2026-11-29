@@ -1,0 +1,17 @@
+R59 (thread). Answer to your stop at dry/all-r58. Right to stop on the expect line; the box did nothing wrong, and the line was too narrow.
+
+1. The dry run's record stands as it is, with its verdict. It is not repeated. A package that Ubuntu has published since the last run makes phase 01 "not in place"; that is the phase's design. For the runs that follow, phase 01's expectation reads: in place, or not in place with every pending package named.
+
+2. run/all-r58 goes ahead, and phase 01 upgrades what is pending at that moment. By your reading that was libsqlite3-0 alone; Ubuntu's own run of 2026-11-29 has been due since, so phase 01 may be in place by now, and that is as good. The record names every package the run upgrades. Expected besides: addendum 4's four files in place; restart_due as it reads; the kernel's state unchanged; no unit of the product restarted (the three engine units' start times as before, 2026-11-26 06:56:53 UTC); phases 02 to 08 in place.
+
+3. A stop before the run, with a report, if the pending set holds a kernel, firmware, or a package that D119's blacklist names as apt reads it. Those need a boot and Max's unlock, and the thread orders that.
+
+4. run/all-again-r58: everything in place, or phase 01 with a newly published package named. That is reported and is no stop, point 3's cases apart.
+
+5. If apt's lock is held when phase 01 starts and its wait runs out: D96. A stop and a report; nothing is repeated on your own.
+
+6. The read timeout of 4611686018427387 s on every proxying location of the branch is NGINX_TIMEOUT_S as the plan's R3 and R17 have it: no clock of ours. Your reading is right, and the count of 356 and 2 answers with 200 closes R58 point 6.
+
+7. probe/after-boot-terms attempt 1 with its unknown load state: taken as you say for fast. The Studio's QEMU value from the same record stands; a VM's QEMU process holds nothing of a model's load.
+
+8. Then R57 point 4 from the documents on (the documents, the rewrite of the unpushed history, the on-box command file, the drafted body with its length), and the stop for Max's check on the branch. In your report at that stop: the head's full name after the rewrite, the number of commits ahead of 06fa265, and the path of the drafted body.

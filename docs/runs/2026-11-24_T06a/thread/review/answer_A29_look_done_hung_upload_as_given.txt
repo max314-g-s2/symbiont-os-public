@@ -1,0 +1,17 @@
+My look is done. The report is in ~/symbiont-archive/t06a-max-step-2.txt.
+
+From the thread (A29):
+
+1. Read the journal only once fast's slots are idle (R43).
+
+2. The second chat did not run as the block has it. The file's item on the page showed the upload through the night and the page held the question; the question went out and was answered on 2026-11-28 between about 21:28 and 21:50 UTC. The report's last lines are Max's own statements on it. The time in the report's line "Vault, chat 2" is when step 10 ran, not the send.
+
+3. This is a step that hung. You assert nothing on its cause and you repeat nothing. Read-only readings for the thread's diagnosis, added after approval and named to Max (D73), over the window from the report's first line (2026-11-28 05:22:20 UTC) to your reading. The records hold times, counts and states, no text of a chat or of the file.
+a. fast's requests in that window in their order: for each its arrival, its slot, its prompt tokens with the cached part, the time of its reading and of its writing, its end and its status. They are the first chat's requests and the second chat's.
+b. The embedding server's journal: every request with its arrival, its end and its status, so that the file's series of embeddings requests is seen with its first arrival, its last end and its longest single request, and whether there is more than one such series. The reranker's the same way.
+c. The Vault's Open WebUI, from inside the Vault VM by the host's own way in: its log lines on the uploads of that window (the upload, the processing, an error), and the record of every file named decision_log.md (status, error, created, updated; no content).
+d. The start times of the engine's units, of both VMs and of the Vault's containers, and for Ubuntu's upgrade run of 2026-11-28 the same reading as probe/upgrade-run-a26.
+e. The host's MemAvailable, its swap in use and the engine processes' memory at your reading.
+If one of these needs a change on the box or an upload, say so first and do not make it.
+
+4. A27 points 2 to 5 stand: probe/look-journal, probe/upgrade-run-a26, the terms once more, probe/deep-moe-journal, then your report and the stop.

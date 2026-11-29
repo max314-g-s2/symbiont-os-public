@@ -1,0 +1,87 @@
+#!/usr/bin/env python3
+"""T06a companion thread, workspace only. What the pinned server does when a named window does not fit
+a memory bound set from outside (stage 1, item 5 of the T06a handoff: a transient unit with a memory
+bound). Here the bound is a memory control group of the workspace's kernel (cgroup v1,
+memory.limit_in_bytes), the same kernel mechanism a unit's MemoryMax= uses on the box (cgroup v2);
+the workspace has no systemd and no swap. Stand-in: the manifest's 0.6B embedding model, its own
+window of 32768 tokens named per slot, the 8-bit cache, flash attention on, one slot, the CPU.
+
+Predictions, written before the run (the transcript's first line is the clock at the run's start, 2026-11-24
+01:41:52 UTC; this line first said "01:58 UTC by the clock", a time from the head and not from the clock,
+corrected at 01:44 UTC, the thread's erratum (a)):
+ P1 (0.7) bound 2048 MiB, below the need of about 3080 MiB (the T06 thread's g3: 3150820 kB resident):
+    the process is ended by the kernel with SIGKILL during the load, before a load line with n_ctx_slot
+    is printed and before /health answers 200; the server prints no error line of its own.
+ P2 (0.7) the end comes within 10 s of the start.
+ P3 (0.9) bound 4096 MiB, above the need: the server loads, and its load line names 32768.
+ P4 (0.6) the fit of unset arguments prints no warning in the bounded case: it reads the machine's
+    free memory, not the group's bound.
+usage: python3 -I bound_test.py <log dir>"""
+import os
+import sys
+import time
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import eng  # noqa: E402
+
+logdir = sys.argv[1]
+CG = "/sys/fs/cgroup/memory/t06a_bound"
+ARGS = ["-m", eng.EMBED, "--device", "none", "--threads", "2", "--cache-ram", "0", "--parallel", "1",
+        "--kv-unified-per-slot", "32768", "-ctk", "q8_0", "-ctv", "q8_0", "-fa", "on"]
+
+
+def read(name):
+    try:
+        return open(os.path.join(CG, name)).read().strip()
+    except OSError as e:
+        return f"unreadable ({e.strerror})"
+
+
+def run(label, limit_mib, extra=()):
+    os.makedirs(CG, exist_ok=True)
+    open(os.path.join(CG, "memory.limit_in_bytes"), "w").write(str(limit_mib * 1024 * 1024))
+    fail0 = read("memory.failcnt")
+
+    def enter():
+        open(os.path.join(CG, "cgroup.procs"), "w").write(str(os.getpid()))
+
+    print(f"== {label}: bound {limit_mib} MiB; llama-server " + " ".join(a for a in ARGS[2:] + list(extra)))
+    print(f"   MemAvailable before the start: {eng.mem_available_kb()} kB")
+    s = eng.Server(ARGS + list(extra), os.path.join(logdir, f"bound_{label}.log"), preexec=enter)
+    peak = 0
+    t, state = None, None
+    while True:
+        code = s.proc.poll()
+        peak = max(peak, s.rss_kb() or 0)
+        if code is not None:
+            t, state = time.monotonic() - s.t0, f"ended, wait status {code} ({'SIGKILL' if code == -9 else 'no signal 9'})"
+            break
+        status, _ = eng.http("GET", s.url("/health"), timeout=2)
+        if status == 200:
+            t, state = time.monotonic() - s.t0, "healthy (/health 200)"
+            break
+        if time.monotonic() - s.t0 > 300:
+            t, state = time.monotonic() - s.t0, f"neither ended nor healthy (last status {status})"
+            break
+        time.sleep(0.05)
+    log = s.log()
+    lines = [x for x in log.splitlines() if x.strip()]
+    print(f"   after {t:.1f} s: {state}; highest resident size sampled {peak} kB")
+    print(f"   the log's load line: {s.load_line()}")
+    print(f"   lines with 'fit': {[x[14:] for x in lines if 'fit' in x.lower()][:3]}")
+    print(f"   lines with 'error', 'failed' or 'abort': {[x[14:140] for x in lines if any(w in x.lower() for w in ('error', 'failed', 'abort'))][:4]}")
+    print(f"   the group's counters: failcnt {fail0} -> {read('memory.failcnt')}; max_usage_in_bytes {read('memory.max_usage_in_bytes')}; oom_control: {read('memory.oom_control').replace(chr(10), ', ')}")
+    print("   the log's last three lines:")
+    for x in lines[-3:]:
+        print("     " + x[:200])
+    if s.proc.poll() is None:
+        st, raw = eng.http("GET", s.url("/props"), timeout=30)
+        p = eng.js(raw) or {}
+        print(f"   props: total_slots {p.get('total_slots')} | n_ctx of a slot {(p.get('default_generation_settings') or {}).get('n_ctx')}; resident {s.rss_kb()} kB")
+    s.stop()
+    open(os.path.join(CG, "memory.max_usage_in_bytes"), "w").write("0")
+
+
+run("below", 2048)
+run("above", 4096)
+run("below_fit_off", 2048, ["--fit", "off"])

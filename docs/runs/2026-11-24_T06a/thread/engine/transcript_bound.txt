@@ -1,0 +1,35 @@
+clock at the run's start: 2026-11-24 01:41:52 UTC
+== below: bound 2048 MiB; llama-server --device none --threads 2 --cache-ram 0 --parallel 1 --kv-unified-per-slot 32768 -ctk q8_0 -ctv q8_0 -fa on
+   MemAvailable before the start: 7336348 kB
+   after 3.6 s: ended, wait status -9 (SIGKILL); highest resident size sampled 2103596 kB
+   the log's load line: None
+   lines with 'fit': []
+   lines with 'error', 'failed' or 'abort': []
+   the group's counters: failcnt 0 -> 159249; max_usage_in_bytes 2147483648; oom_control: oom_kill_disable 0, under_oom 0, oom_kill 1
+   the log's last three lines:
+     0.00.046.463 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+     0.00.049.425 I srv    load_model: loading model '/home/claude/work/models/Qwen3-Embedding-0.6B-Q8_0.gguf'
+     0.00.435.319 W load: control-looking token: 128247 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+== above: bound 4096 MiB; llama-server --device none --threads 2 --cache-ram 0 --parallel 1 --kv-unified-per-slot 32768 -ctk q8_0 -ctv q8_0 -fa on
+   MemAvailable before the start: 7363232 kB
+   after 4.4 s: healthy (/health 200); highest resident size sampled 3150644 kB
+   the log's load line: ('1', '32768', 'false')
+   lines with 'fit': []
+   lines with 'error', 'failed' or 'abort': []
+   the group's counters: failcnt 159249 -> 159249; max_usage_in_bytes 3237146624; oom_control: oom_kill_disable 0, under_oom 0, oom_kill 1
+   the log's last three lines:
+     0.04.148.350 W srv          init: --cache-idle-slots requires --cache-ram, disabling
+     0.04.175.638 I srv  server_run_i: model loaded
+     0.04.175.665 I srv  server_on_li: listening on http://127.0.0.1:18081
+   props: total_slots 1 | n_ctx of a slot 32768; resident 3150824 kB
+== below_fit_off: bound 2048 MiB; llama-server --device none --threads 2 --cache-ram 0 --parallel 1 --kv-unified-per-slot 32768 -ctk q8_0 -ctv q8_0 -fa on --fit off
+   MemAvailable before the start: 7497420 kB
+   after 2.7 s: ended, wait status -9 (SIGKILL); highest resident size sampled 2098936 kB
+   the log's load line: None
+   lines with 'fit': []
+   lines with 'error', 'failed' or 'abort': []
+   the group's counters: failcnt 159249 -> 321290; max_usage_in_bytes 2147483648; oom_control: oom_kill_disable 0, under_oom 0, oom_kill 2
+   the log's last three lines:
+     0.00.018.814 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+     0.00.020.404 I srv    load_model: loading model '/home/claude/work/models/Qwen3-Embedding-0.6B-Q8_0.gguf'
+     0.00.205.195 W load: control-looking token: 128247 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden

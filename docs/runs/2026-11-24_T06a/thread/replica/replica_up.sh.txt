@@ -1,0 +1,19 @@
+#!/bin/bash
+# T06a companion thread, workspace only: bring the replica back after the workspace's processes were stopped
+# (the bridge's two addresses on loopback, the workspace's Docker on its kept data directory, the stand-in on the
+# engine's three ports, the stack from the rendered compose file). Prints states, no made value.
+# usage: replica_up.sh
+ip addr add 192.168.100.1/32 dev lo 2>/dev/null; ip addr add 192.168.100.2/32 dev lo 2>/dev/null
+if ! docker info >/dev/null 2>&1; then
+  (nohup env SSL_CERT_FILE=/root/.ccr/ca-bundle.crt dockerd --data-root /home/claude/work/docker/data --exec-root /home/claude/work/docker/exec -H unix:///var/run/docker.sock >> /home/claude/work/docker/dockerd.log 2>&1 &)
+  for i in $(seq 1 60); do docker info >/dev/null 2>&1 && break; sleep 1; done
+fi
+if ! pgrep -f standin_engine.py >/dev/null; then
+  cd /home/claude/work/replica-run && (nohup python3 -I /home/claude/work/t06a-thread/replica/standin_engine.py 192.168.100.1 /home/claude/work/replica-secrets/engine-value record.jsonl bodies control.json >> standin.log 2>&1 &)
+  sleep 1
+fi
+docker compose -p symbiont -f /opt/symbiont/stack/compose.yml up -d --pull never --wait --wait-timeout 900 >/dev/null 2>&1
+echo "compose up: exit $?"
+docker ps --format '{{.Names}} | {{.Status}}'
+ip -br addr show dev lo
+pgrep -f standin_engine.py >/dev/null && echo "the stand-in runs" || echo "problem: the stand-in does not run"

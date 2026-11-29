@@ -1,0 +1,97 @@
+#!/usr/bin/env python3
+"""T06a companion thread, workspace only: what a second browser tab shows at the pinned Open WebUI's file
+search address while an attached file is being taken in and after it, in the replica of the Vault's stack.
+The stand-in holds every embeddings request for the given seconds, so the taking-in lasts.
+Prints states, counts and field names; no id, no made value.
+usage: python3 -I status_url_look.py <base url> <user> <password file> <run dir> <text file> <embed hold s> <watch s>"""
+import json
+import os
+import sys
+import time
+
+from playwright.sync_api import sync_playwright
+
+BASE, USER, PWFILE, RUN, TEXTFILE = sys.argv[1:6]
+HOLD, WATCH = float(sys.argv[6]), float(sys.argv[7])
+PASSWORD = open(PWFILE).read().strip()
+CONTROL = os.path.join(RUN, "control.json")
+NAME = os.path.basename(TEXTFILE)
+URL = f"{BASE}/api/v1/files/search?filename={NAME}&content=false"
+
+
+def look(ctx, label):
+    tab = ctx.new_page()
+    try:
+        r = tab.goto(URL, wait_until="domcontentloaded", timeout=30000)
+        status = r.status if r else None
+        body = tab.evaluate("() => document.body.innerText")
+    except Exception as exc:  # the tab's own failure is a result
+        print(f"   {label}: the new tab failed: {type(exc).__name__}")
+        return
+    finally:
+        tab.close()
+    head = f"   {label}: new tab, status {status}, {len(body)} characters"
+    try:
+        j = json.loads(body)
+    except ValueError:
+        print(head + "; no JSON; it starts: " + body[:80].replace("\n", " "))
+        return
+    if isinstance(j, dict):
+        print(head + f"; an object with keys {sorted(j)}; detail: {str(j.get('detail'))[:90]}")
+        return
+    now = time.time()
+    print(head + f"; a list of {len(j)}")
+    for it in sorted(j, key=lambda x: x.get("created_at", 0))[-1:]:
+        d, m = it.get("data") or {}, it.get("meta") or {}
+        print(f"      keys {sorted(it)} | filename {it.get('filename')} | data keys {sorted(d)} | data.status {d.get('status')!r} | "
+              f"error {str(d.get('error'))[:50]!r} | meta keys {sorted(m)} | size {m.get('size')} | "
+              f"created {now - it.get('created_at', 0):.0f} s ago | updated {now - (it.get('updated_at') or 0):.0f} s ago")
+    newest = max(j, key=lambda x: x.get("created_at", 0)) if j else {}
+    return ((newest.get("data") or {}).get("status") in ("completed", "failed"))
+
+
+ctl_old = json.load(open(CONTROL))
+json.dump(dict(ctl_old, embed_hold_s=HOLD), open(CONTROL, "w"))
+print(time.strftime("== status address, clock at its start %Y-%m-%d %H:%M:%S UTC", time.gmtime()), f"| embeddings held {HOLD} s each | the address: /api/v1/files/search?filename={NAME}&content=false")
+try:
+    with sync_playwright() as p:
+        browser = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox", "--no-proxy-server"])
+        ctx = browser.new_context(http_credentials={"username": USER, "password": PASSWORD}, viewport={"width": 1280, "height": 900})
+        page = ctx.new_page()
+        page.goto(BASE + "/", wait_until="domcontentloaded", timeout=120000)
+        page.wait_for_selector("#chat-input", timeout=120000)
+        page.wait_for_timeout(4000)
+        for name in ("Okay, Let's Go!", "Okay, Let’s Go!", "Close"):
+            try:
+                b = page.get_by_role("button", name=name)
+                if b.count() and b.first.is_visible():
+                    b.first.click(); page.wait_for_timeout(500); break
+            except Exception:
+                pass
+        look(ctx, "before the attach")
+        page.locator("input[type=file]").first.set_input_files(TEXTFILE)
+        t0 = time.monotonic()
+        last, last_look = None, -12.0
+        while time.monotonic() - t0 < WATCH:
+            page.wait_for_timeout(2000)
+            state = page.evaluate("""() => { const chips = document.querySelectorAll('[aria-label="Remove File"]').length;
+                const spins = document.querySelectorAll('.animate-spin').length;
+                const toasts = Array.from(document.querySelectorAll('[data-sonner-toast]')).map(e => e.innerText.slice(0, 80));
+                return [chips, spins, toasts]; }""")
+            t = time.monotonic() - t0
+            if state != last:
+                print(f"   {t:6.1f} s after the attach: file chips {state[0]}, spinners in the input {state[1]}, notices {state[2]}")
+                last = state
+            if t - last_look >= 20:
+                done = look(ctx, f"{t:6.1f} s after the attach")
+                last_look = t
+                if done:
+                    page.wait_for_timeout(3000)
+                    state = page.evaluate("() => [document.querySelectorAll('[aria-label=\"Remove File\"]').length, document.querySelectorAll('.animate-spin').length]")
+                    print(f"   3 s later the page shows: file chips {state[0]}, spinners {state[1]}")
+                    break
+        look(ctx, f"{time.monotonic() - t0:6.1f} s after the attach, at the watch's end")
+        browser.close()
+finally:
+    json.dump(ctl_old, open(CONTROL, "w"))
+    print("   the stand-in's control file is as before")

@@ -1,0 +1,36 @@
+A26 (thread). Addendum 4 is approved with R48 to R56 built in, and with Max's choice: way (i). No further round unless a point cannot be built as it stands; then ask.
+
+Two decisions enter with the thread's packet and are in force. D118: section 2, needrestart restarts nothing on its own. D119: Max's ruling, Ubuntu's automatic upgrades as the reference build had them, as R50 has it.
+
+What the thread read for it, in the packages themselves at the box's versions (needrestart 3.6-7ubuntu4.6 and unattended-upgrades 2.9.1+nmu4ubuntu1, from Ubuntu's archive). Your section 2.1 holds: /usr/sbin/needrestart lines 216 to 218 clear the mode under -m u, lines 243 to 251 evaluate the configuration after that, lines 262 to 275 turn Ubuntu's mode off where a mode is configured, and lines 278 and 279 take the environment first. The point you left to the proof is read: needrestart.conf lines 229 to 235 evaluate /etc/needrestart/conf.d/*.conf in sorted order. The proof still reads the box's own files.
+
+R48 (2.2; D118). As written. The file is /etc/needrestart/conf.d/symbiont.conf.
+
+R49 (2.3). The field restart_due as proposed: the units of needrestart's NEEDRESTART-SVC lines and its kernel state; "not read" where needrestart is absent. The step goes through the wait reports and is first measured on the box. Between two installs nothing of v0.1 shows the list: docs/limits.md says so in the row of the timers' window, and the thread's packet adds the backlog line. No task changes.
+
+R50 (3.2; D119). Way (i), with these entries and no others. Their form is settled: Python regular expressions, matched from the start of the package's name (the shipped 50unattended-upgrades lines 20 to 40; /usr/bin/unattended-upgrade lines 1005 to 1009).
+a. "linux-": Ubuntu's own example (lines 22 and 23). It takes the kernel's images, modules, headers, tools and metapackages, and linux-firmware.
+b. "libvirt".
+c. "nftables$".
+d. The GPU's user space: every installed binary package of the source package mesa, and libvulkan1, each as its escaped name with "$", the form unattended-upgrade builds itself (lines 2238 and 2260). Read from dpkg at the run; check() compares the file with that reading.
+Not in the list: systemd and openssl, which A24 named with probe/stack's whole list. That was the thread's slip: the reference build left neither alone, and no measurement asks for it. Not the microcode packages either: the reference build's list has linux-firmware alone.
+The file is /etc/apt/apt.conf.d/52symbiont-unattended-upgrades, with no dot in its name. apt-config dump shows that apt reads it and what the list then holds.
+The timers: a drop-in symbiont.conf for apt-daily.timer and one for apt-daily-upgrade.timer with Persistent=false, then a daemon-reload.
+
+R51 (3.2, the removal of unused kernels). Read by the thread: unattended-upgrade keeps a set of auto-removable packages that includes a blacklisted one (lines 1800 to 1816, "Keeping the following auto-removable package(s) ..."). With "linux-" in the list Ubuntu no longer removes unused kernels, and phase 01 removes none, so kernels gather in /boot (2G on the box, row k9_fresh_disk_layout). Nothing is set for it here. Read-only, in the proof: the size and the free space of /boot and the bytes each installed kernel holds there, so that the count that fits stands in a row of yours. The thread puts it to Max and records it.
+
+R52 (4, the VMs). No change, as written. Your reading in the VMs gets its row. For the record: needrestart's shipped list never restarts docker or libvirt by itself (needrestart.conf lines 116 and 119), which fits what you read in the Studio. What remains there is an upgrade of the Docker packages themselves; the thread records it as a concern.
+
+R53 (6, point 5, the driver's guard). Approved as proposed: driver only, with its tests, in place before trial/log-deep-moe runs again.
+
+R54 (8, the order on the box; the writing steps named here, D73).
+a. The upload and its probe as a new attempt, the differing files named; installer files are expected.
+b. dry/all, then run/all, not phase 01 alone. A16's and A18's rules for phase 01's upgrades hold. Expected besides: phase 01 writes the needrestart file before its first apt call, then the apt file and the two drop-ins, and reports restart_due; every other phase is in place.
+c. Read-only: section 8's readings; the box's versions of both packages; the installed packages that each entry matches, by name, so that an entry that takes more than it should shows; R51's reading.
+d. Ubuntu's own dry run, a writing step as you say (unattended-upgrade --dry-run --debug). Expected: its line "Initial blacklist:" with the entries, no package changed, no unit restarted.
+e. run/all-again with its marks: nothing changes (acceptance 12).
+f. No reboot. Then trial/log-deep-moe as attempt 2, with R46's line; then measure/vm-trial, probe/fence-trial and probe/terms-after-trial; then the stop for Max's look.
+
+R55 (the proof by Ubuntu's own run). The timer's next run is 2026-11-27 06:23:59 UTC. Whatever is in flight then goes on; no step is timed around it. Afterwards, read-only, at your next step: that run's log, needrestart's own words in it, and the start times of the engine's units, unchanged. A unit of the product restarted by that run is a stop.
+
+R56 (tests, documents, the pull request body). Every existing test that changes is named with its reason. Every on-box command of this addendum stands there with its expected output. Section 9's document changes as listed; C10's entry is the thread's. A25's points 2 and 3, where not yet reported, come with your next report.

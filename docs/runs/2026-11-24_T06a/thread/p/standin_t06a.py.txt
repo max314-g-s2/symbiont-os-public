@@ -1,0 +1,272 @@
+#!/usr/bin/env python3
+"""T06a companion thread: stand-in homes for the test of the check before the push. After the T06
+thread's standin.py (docs/runs/2026-11-22_T06/thread/prepush/standin.py.txt).
+
+Builds <out>/home with what the check reads in the dev qube: ~/symbiont-os (a copy of the
+thread's clone at the base, with a branch task/T06a of a few commits), the archive of unredacted
+originals, the capture archive's documents/ folder with made-up names, a drafted body of the
+pull request, and an SSH configuration with three known host keys made on the spot.
+
+Modes:
+  clean      files of the kinds T06a adds: a run folder with records and a checkpoint log that
+             holds the neighbours of the engine's key line and not the line, a ledger, a test with
+             values of the documentation ranges
+  planted    the clean branch plus one commit, one uncommitted file and a body that carry every
+             value of the values file in every notation the check knows, a made-up document
+             name, shapes outside the kept ranges, and the engine's line with the end of a made-up
+             key in a record, in the uncommitted file and in the body
+  kept       the clean branch, then a commit that adds a checkpoint log with the engine's line and
+             a later commit that takes the line out again: the line stays in an object of the
+             branch
+  rewritten  as kept, but the commit with the line is rewritten before the later commits, as the
+             session rewrites its unpushed history: no object that the branch reaches holds it
+  madeup     the clean branch plus a test file with three lines of the engine's form that carry
+             made-up characters, as a test of the drop of that line holds them
+  final      the clean branch plus what Max's listing of 2026-11-29 showed on the real branch: a test
+             file installer/tests/test_dev_install_t06a.py with made-up lines that end in AbC1, and
+             the base's installer/tests/test_bench_engine.py (which holds two made-up lines that end
+             in Zq7x) changed by the branch, so that its blob is new
+  names      the clean branch plus what the block's first run on the real branch stopped on
+             (2026-11-29): a counts file and a folder listing in the run folder, and their
+             fetched originals in the archive, that hold the names of Markdown files of the base
+             written with two underscores for the slash, as the box side keeps the texts in one
+             folder; and one such name with two hyphens
+  names_off  as names, plus a name with one character changed (no file of the base) and a
+             made-up key in the counts file and in its original
+  finalnames final and names together: the nearest stand-in to the real branch
+  ledger_off the clean branch plus a commit whose ledger gives, for a file the folder holds, the
+             digest of another text: the fingerprint of a file that is not published (what the
+             review of the pushed branch found in four records, 2026-11-29)
+  ledger_hist the clean branch plus two commits: a file with its record, then the file written
+             anew with a second record; the first record's digest is that of the earlier commit's
+             file, which the branch holds
+The clean branch's ledger gives the true digests of its two outputs (until 2026-11-29 two made-up
+ones, which the check now stops on).
+The values file is read at run time; this script holds none of its values. The out folder must
+not exist yet: the script removes nothing.
+
+Usage: standin_t06a.py <clone> <base> <values file> <out> clean|planted|kept|rewritten|madeup|final|names|names_off|finalnames|ledger_off|ledger_hist
+"""
+
+import hashlib
+import ipaddress
+import os
+import pathlib
+import subprocess
+import sys
+
+clone, base, values_file, out, mode = sys.argv[1:6]
+out = pathlib.Path(out)
+assert not out.exists(), "the out folder exists already; give a new one"
+home = out / "home"
+repo = home / "symbiont-os"
+home.mkdir(parents=True)
+vals = dict(
+    line.split("=", 1) for line in pathlib.Path(values_file).read_text().splitlines() if line.strip() and not line.startswith("#")
+)
+env = dict(os.environ, HOME=str(home), GIT_AUTHOR_NAME="standin", GIT_AUTHOR_EMAIL="standin@example.invalid",
+           GIT_COMMITTER_NAME="standin", GIT_COMMITTER_EMAIL="standin@example.invalid",
+           GIT_AUTHOR_DATE="2026-11-28T12:00:00Z", GIT_COMMITTER_DATE="2026-11-28T12:00:00Z")
+
+
+def git(*a):
+    return subprocess.run(["git", "-C", str(repo), *a], check=True, capture_output=True, text=True, env=env).stdout.strip()
+
+
+subprocess.run(["git", "clone", "-q", "--no-hardlinks", clone, str(repo)], check=True, env=env)
+git("checkout", "-q", "-B", "main", base)
+git("checkout", "-q", "-b", "task/T06a")
+
+RUN = "docs/runs/2026-11-24_T06a/"
+STARS = "*" * 4
+LOG_CLEAN = f"""srv    load_model: loading model
+srv  init_listene: api_keys: 2 keys loaded
+main: server is listening on http://127.0.0.1:8081
+settings: features.api_keys: true
+note: the line with the form api_keys: {STARS} and the key's end is dropped on the box
+note: `init_listene: api_keys: {STARS}`. is its start
+slot update_slots: id  0 | task 0 | prompt processing progress, n_tokens = 2048, progress = 0.02
+"""
+files = {
+    RUN + "ckpt-fast.serve.log": LOG_CLEAN,
+    RUN + "probe-terms-after-trial.txt": "host own 1898258432 qemu vault 600952832 qemu studio 547041280\nMemAvailable 59723493376\n",
+    RUN + "probe-vault-nginx-lines.txt": "2026-11-28T08:55:38.8Z POST upload 200 412\n2026-11-28T08:58:43.1Z GET status 200 6031\nembeddings 200: 356\nrerank 200: 2\n",
+    RUN + "commands.jsonl": '{"label": "probe/terms-after-trial", "outputs": {"probe-terms-after-trial.txt": "'
+    + "ab" * 32
+    + '"}, "exit": 0}\n{"label": "probe/vault-nginx-lines", "outputs": {"probe-vault-nginx-lines.txt": "'
+    + "cd" * 32
+    + '"}, "exit": 0}\n',
+    RUN + "onbox-commands.md": "# On-box commands of T06a\n\n1. probe/terms-after-trial, read-only, exit 0\n\n    ssh {BOX} 'sudo -n python3 -I /opt/symbiont/installer/box.py measure terms'\n\n   expected: every model keeps two slots\n",
+    "docs/limits.md": "| NGINX_TIMEOUT_S | 4611686018427387 | nginx's own largest timer | [traced] | defaults.py | D104 |\n",
+    "installer/tests/test_memory_standin.py": '''"""Made-up values from the documentation ranges (qc H, D84)."""
+VM = "198.51.100.12"
+GATEWAY = "192.168.100.1"
+MAC = "00:00:5e:00:53:07"
+HOST_RAM_BYTES = 1898258432
+API_KEY_PLACEHOLDER = "example-not-a-secret"
+''',
+}
+files[RUN + "commands.jsonl"] = "".join(
+    '{"label": "%s", "outputs": {"%s": "%s"}, "exit": 0}\n' % (label, name, hashlib.sha256(files[RUN + name].encode()).hexdigest())
+    for label, name in (("probe/terms-after-trial", "probe-terms-after-trial.txt"), ("probe/vault-nginx-lines", "probe-vault-nginx-lines.txt"))
+)
+for path, text in files.items():
+    p = repo / path
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(text)
+git("add", "-A")
+git("commit", "-q", "-m", "T06a stand-in: a run folder, a ledger, a test\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>")
+(repo / "CHANGELOG.md").write_text((repo / "CHANGELOG.md").read_text() + "- T06a stand-in line.\n")
+git("commit", "-q", "-am", "T06a stand-in: the documents")
+
+ENGINE_LINE = "srv  init_listene: api_keys: " + STARS + "Zq7_\n"
+if mode == "ledger_off":
+    kept_text = "a log as committed\nits second line\n"
+    (repo / RUN / "probe-log-standin.txt").write_text(kept_text)
+    ledger = repo / RUN / "commands.jsonl"
+    ledger.write_text(ledger.read_text() + '{"label": "probe/log-standin", "outputs": {"probe-log-standin.txt": "%s"}, "exit": 0}\n'
+                      % hashlib.sha256((kept_text + "a line that the committed copy lacks\n").encode()).hexdigest())
+    git("add", "-A")
+    git("commit", "-q", "-m", "T06a stand-in: a record with the digest of a file that is not published")
+if mode == "ledger_hist":
+    first = "reading 1\n"
+    second = first + "reading 2\n"
+    ledger = repo / RUN / "commands.jsonl"
+    for n, text in enumerate((first, second), 1):
+        (repo / RUN / "measurements.txt").write_text(text)
+        ledger.write_text(ledger.read_text() + '{"label": "measure/standin-%d", "outputs": {"measurements.txt": "%s"}, "exit": 0}\n'
+                          % (n, hashlib.sha256(text.encode()).hexdigest()))
+        git("add", "-A")
+        git("commit", "-q", "-m", "T06a stand-in: measurements, part %d" % n)
+if mode in ("kept", "rewritten"):
+    log = repo / RUN / "ckpt-deep.serve.log"
+    log.write_text(LOG_CLEAN + ENGINE_LINE)
+    git("add", "-A")
+    git("commit", "-q", "-m", "T06a stand-in: a checkpoint log as fetched")
+    if mode == "rewritten":
+        log.write_text(LOG_CLEAN)
+        git("add", "-A")
+        git("commit", "-q", "--amend", "-m", "T06a stand-in: a checkpoint log, the key's line dropped (history rewritten)")
+        (repo / "docs" / "limits.md").write_text((repo / "docs" / "limits.md").read_text() + "| later row | 1 | a later commit | [traced] | x | D120 |\n")
+        git("commit", "-q", "-am", "T06a stand-in: a later commit")
+    else:
+        log.write_text(LOG_CLEAN)
+        git("commit", "-q", "-am", "T06a stand-in: the key's line taken out in a later commit")
+
+if mode == "madeup":
+    t = repo / "installer" / "tests" / "test_key_line_drop_standin.py"
+    t.write_text(
+        '"""Made-up lines of the engine\'s form for the test of their drop."""\n'
+        'LINES = (\n'
+        '    "srv  init_listene: api_keys: ' + STARS + 'abcd\\n",\n'
+        '    "srv  init_listene: api_keys: ' + STARS + 'Wx_9\\n",\n'
+        '    b"api_keys: ' + STARS + '0Zz-",\n'
+        ')\n'
+    )
+    git("add", "-A")
+    git("commit", "-q", "-m", "T06a stand-in: a test with made-up lines of the engine's form")
+
+if mode in ("final", "finalnames"):
+    t = repo / "installer" / "tests" / "test_dev_install_t06a.py"
+    t.write_text(
+        '"""Made-up lines of the engine\'s form for the test of their drop."""\n'
+        'JOURNAL = (\n'
+        '    "Nov 26 06:56:54 box llama-server[1]: srv  init_listene: api_keys: ' + STARS + 'AbC1\\n"\n'
+        '    "Nov 26 06:56:54 box llama-server[1]: srv    load_model: loading\\n"\n'
+        ')\n'
+        'ASSERTED = "api_keys: ' + STARS + 'AbC1" not in "dropped"\n'
+    )
+    b = repo / "installer" / "tests" / "test_bench_engine.py"
+    b.write_text(b.read_text() + "\n# touched by the stand-in, so that the blob is new on the branch\n")
+    git("add", "-A")
+    git("commit", "-q", "-m", "T06a stand-in: the made-up lines as the real branch holds them")
+
+arch = home / "symbiont-archive"
+(arch / vals.get("ARCHIVE", "t06a-fetched")).mkdir(parents=True)
+if mode in ("names", "names_off", "finalnames"):
+    listing = git("ls-tree", "-r", "--name-only", base).split("\n")
+    picked = [q for q in listing if q.startswith("docs/sync_addenda/") and q.endswith("_max_inputs.md")][:3]
+    picked += [q for q in listing if q.startswith("docs/runs/") and q.endswith("/thread/README.md")][:2]
+    assert len(picked) == 5, picked
+    flat = [q.replace("/", "__") for q in picked[:4]] + [picked[4].replace("/", "--")]
+    assert all(len(f.rsplit(".", 1)[0]) >= 40 for f in flat), flat
+    extra = []
+    if mode == "names_off":
+        extra = [flat[0].replace("2026", "2027", 1), "Q7" + "abcdefghijklmnopqrstuvwxyz" + "ABCDEFGHIJKLMN0123" + ".md"]
+        assert extra[0] != flat[0]
+    counts = "{\n" + ",\n".join('  "%s": {"characters": %d, "deep-moe": %d}' % (f, 1000 + n, 400 + n) for n, f in enumerate(flat + extra)) + "\n}\n"
+    folders = "".join("-rw------- 1 root root %d Nov 24 04:0%d texts/%s\n" % (5000 + n, n, f) for n, f in enumerate(flat))
+    (repo / RUN / "measure-counts.json").write_text(counts)
+    (repo / RUN / "probe-serve-folders.txt").write_text(folders)
+    git("add", "-A")
+    git("commit", "-q", "-m", "T06a stand-in: the counts and the folder listing with the texts' names")
+    for name, text in (("measure-counts", counts), ("probe-serve-folders", folders)):
+        (arch / vals.get("ARCHIVE", "t06a-fetched") / name / "1").mkdir(parents=True)
+        (arch / vals.get("ARCHIVE", "t06a-fetched") / name / "1" / "stdout").write_text(text)
+(arch / vals.get("ARCHIVE", "t06a-fetched") / "ckpt-fast.serve.log").write_text(
+    "vault login %s host %s at %s\n%s" % (vals["LOGIN"], vals["HOST"], vals["ADDR"], ENGINE_LINE)
+)
+docs = arch / "reference-build-2026-11-18-run2" / "documents"
+# The made-up names stand in parts, each word broken, so that the check passes over this file in a
+# stand-in home that this file made (erratum (ad) of review/README.txt). The names are the same.
+DOC_NAMES = {
+    "vm-isolated": [
+        "1b4e28ba-2fa1-" "41d2-883f-0016d3cca427_Erd" "achte Vorl" "esung-Kap" "itel 12.pdf",
+        "6fa459ea-ee8a-" "4ca4-894e-db77e160355e_Dri" "ttes ausged" "achtes Skri" "ptum.pdf",
+        "README.md",
+        "Festkoerper" "physiknotizen.epub",
+    ],
+    "vm-nat": ["a.md", "imagined-pap" "er-about-noth" "ing-much.tex"],
+}
+for group, names in DOC_NAMES.items():
+    (docs / group).mkdir(parents=True)
+    for n in names:
+        (docs / group / n).write_text("made up\n")
+body = "## T06a: the limits on the way of a request\n\nAcceptance 1 to 14, each with its result. The engine's line `init_listene: api_keys:` stands in no record.\n"
+ssh = home / ".ssh"
+ssh.mkdir(mode=0o700)
+known = []
+for n, kind in enumerate(("ed25519", "ecdsa", "rsa"), 1):
+    subprocess.run(["ssh-keygen", "-q", "-t", kind, "-N", "", "-C", "standin", "-f", str(ssh / f"standin_host{n}")], check=True)
+    pub = (ssh / f"standin_host{n}.pub").read_text().split()
+    known.append("symbiont-box-alias %s %s\n" % (pub[0], pub[1]))
+(ssh / "known_hosts_box").write_text("".join(known))
+(ssh / "known_hosts_one").write_text(known[0])
+(ssh / "config").write_text(
+    "Host symbiont-box-lan\n  HostName 192.0.2.1\n  HostKeyAlias symbiont-box-alias\n  UserKnownHostsFile ~/.ssh/known_hosts_box\n"
+)
+os.chmod(ssh / "config", 0o600)
+
+if mode == "planted":
+    a = ipaddress.IPv4Address(vals["ADDR"])
+    o = [int(x) for x in vals["ADDR"].split(".")]
+    fp = subprocess.run(["ssh-keygen", "-l", "-f", str(ssh / "standin_host1.pub")], capture_output=True, text=True).stdout.split()[1]
+    planted = "\n".join(
+        [
+            "login: ssh %s@box" % vals["LOGIN"],
+            "host: %s.lan" % vals["HOST"].upper(),
+            "dotted: %s:22" % vals["ADDR"],
+            "route: eth0\t%02X%02X%02X%02X\t00000000" % (o[3], o[2], o[1], o[0]),
+            "hex: 0x%02x%02x%02x%02x" % tuple(o),
+            "decimal: %d" % int(a),
+            "dashed: ip-%s.example" % vals["ADDR"].replace(".", "-"),
+            "mapped: ::ffff:%x:%x" % (o[0] << 8 | o[1], o[2] << 8 | o[3]),
+            "neighbour: via %d.%d.%d.1 dev wan" % tuple(o[:3]),
+            "keyfile: IdentityFile ~/.ssh/%s" % vals["KEYFILE"],
+            'wifi: ssid="%s"' % vals["SSID"],
+            "fingerprint: %s" % fp,
+            "document: see Erd" "achte_Vorl" "esung Kap" "itel 12 and dri" "ttes-ausged" "achtes-skri" "ptum.pdf and Festkoerper" "physiknotizen",
+            "generic names that the base holds or that are too short: README.md a.md",
+            "mac: 52:54:00:12:34:56 and v4 203.0.114.9 and uuid 0f8fad5b-d9cb-469f-a165-70867728950f",
+            "key = \"" + "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08" + "\"",
+            "",
+        ]
+    )
+    (repo / "docs" / "planted.md").write_text(planted)
+    (repo / RUN / "ckpt-deep.serve.log").write_text(LOG_CLEAN + ENGINE_LINE)
+    git("add", "-A")
+    git("commit", "-q", "-m", "planted: the login %s in a message" % vals["LOGIN"])
+    (repo / "uncommitted-note.txt").write_text("host %s\n%s" % (vals["HOST"], ENGINE_LINE))
+    body += "\nRun on %s as %s; see imagined-pap" "er-about-noth" "ing-much.tex. The log said: %s" % (vals["HOST"], vals["LOGIN"], ENGINE_LINE)
+(arch / "t06a-pr-body.md").write_text(body)
+print("head", git("rev-parse", "HEAD"), "commits", git("rev-list", "--count", base + "..HEAD"), "home", home)

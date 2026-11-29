@@ -1,0 +1,69 @@
+#!/usr/bin/env python3
+"""Thread's arithmetic for the D104 proposals (T06a, 2026-11-24): the memory sum of the plan's 4.4 with the
+figures of the session's stage report (/mnt/user-data/uploads/fed78a47-attachment.txt, sections 1, 3, 6, 9,
+13; the report is committed on the session's branch as docs/runs/2026-11-24_T06a/stage1-report.md, not pushed,
+so the thread reads Max's paste). Nothing here is measured by the thread. Bytes throughout.
+"""
+GIB = 2**30
+T = 100777140224                      # section 1, probe/memory 1
+H = 1634566144                        # the larger settled reading
+Q = {"vault": 433004544, "studio": 422633472}          # largest readings, at 12 GiB domains
+SMALL = {  # need at 1 slot: (q8, f16); file size
+    "embed": (2066030592, 3825029120, None),
+    "rerank": (2565136384, 4764999680, None),
+}
+SMALL_B = {"embed": 67575808, "rerank": 66674688}
+SMALL_FILE = {"embed": 706726400 - 67575808, "rerank": 705827872 - 66674688}  # section 14: B plus the file, minus B
+CHAT = {  # B (q8's), R q8 measured, R f16 derived, file part seen working (RssFile), file size
+    "fast":        dict(B=21524766720, Rq=2949898240, Rf=5513146368, F=0),
+    "deep":        dict(B=20575965184, Rq=9346609152, Rf=17440677888, F=0),
+    "fast-vision": dict(B=13919825920, Rq=3034353664, Rf=5686501376, F=14618145824),   # its whole file: no smaller state measured
+    "deep-moe":    dict(B=61038682112, Rq=2589765632, Rf=4868542464, F=5775151104),    # RssFile at the 2-slot load, 11.62 tok/s
+}
+K = 4
+
+
+def room(vm_gib, small_cache="q8", count_files=False):
+    v = 2 * vm_gib * GIB + sum(Q.values())
+    s = sum(SMALL[n][0 if small_cache == "q8" else 1] for n in SMALL)
+    if count_files:
+        s += sum(SMALL_FILE.values())
+    return T - v - s - H, v, s
+
+
+def slots(model, cache, r, count_files):
+    m = CHAT[model]
+    base = m["B"] + (m["F"] if count_files else 0)
+    per = m["Rq"] if cache == "q8" else m["Rf"]
+    n = int((r - base) // per) if r >= base + per else 0
+    return n, base, per
+
+
+print("small servers' files:", SMALL_FILE, "sum", sum(SMALL_FILE.values()))
+for count_files in (False, True):
+    print(f"\n== the file part of the CPU entries and of the small servers counted: {count_files} ==")
+    for vm in (4, 5, 6, 8, 10, 12):
+        r, v, s = room(vm, "q8", count_files)
+        line = [f"VM {vm:2d} GiB: V {v} S {s} room {r}"]
+        for model in CHAT:
+            for cache in ("q8", "f16"):
+                n, base, per = slots(model, cache, r, count_files)
+                nk = min(n, K)
+                margin = r - base - nk * per if nk else r - base - per
+                line.append(f"{model} {cache}: holds {n}, gets {nk}, margin {margin / 1e9:+.2f} GB")
+        print("\n  ".join(line))
+
+print("\n== MIN_RAM_BYTES by 4.4's formula, VM 4 GiB, small servers q8 at 1 slot ==")
+for count_files in (False, True):
+    r, v, s = room(4, "q8", count_files)
+    m = CHAT["deep-moe"]
+    one = m["B"] + (m["F"] if count_files else 0) + m["Rq"]
+    print(f"files counted {count_files}: V {v} + S {s} + H {H} + deep-moe one window {one} = {v + s + H + one} ({(v + s + H + one) / GIB:.2f} GiB)")
+
+print("\n== VM need by 4.4's rule ==")
+need = 3709300736 + 342704128
+print(f"largest need in a guest 3709300736 + outside MemTotal 342704128 = {need} = {need / GIB:.3f} GiB; 4 GiB = {4 * GIB}; spare {4 * GIB - need}")
+
+print("\n== small servers: what the 16-bit cache costs in memory at 1 slot ==")
+for n, (q8, f16, _) in SMALL.items():
+    print(n, f16 - q8, "R f16 derived", f16 - SMALL_B[n])

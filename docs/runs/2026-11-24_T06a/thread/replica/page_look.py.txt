@@ -1,0 +1,183 @@
+#!/usr/bin/env python3
+"""T06a companion thread, workspace only: what the page of the pinned Open WebUI itself sends for one
+chat, in the replica of the Vault's stack (the repository's own compose file, nginx file and settings,
+a stand-in on the engine's three ports that records every request). A headless Chrome opens the page
+through nginx with the Basic pair, as a browser on the LAN does (an insecure context, http).
+Cases: short (a question of a few words), paste (a text pasted into the prompt, then a question),
+file (the same text attached as a file in a new chat, then a question).
+Prints sizes, counts and verdicts; no body, no made value. The request bodies stay outside the records.
+usage: python3 -I page_look.py <base url> <user> <password file> <run dir> <tool dir> <vocabulary file> <case> [<text file>]"""
+import json
+import os
+import subprocess
+import sys
+import time
+
+from playwright.sync_api import sync_playwright
+
+BASE, USER, PWFILE, RUN, TOOL, VOCAB, CASE = sys.argv[1:8]
+TEXTFILE = sys.argv[8] if len(sys.argv) > 8 else None
+PASSWORD = open(PWFILE).read().strip()
+RECORD, CONTROL, BODIES = (os.path.join(RUN, n) for n in ("record.jsonl", "control.json", "bodies"))
+QUESTION_SHORT = "What is 17 times 3?"
+QUESTION_LONG = "Which decision names the window of a model as the model's own, and which decision is the last one in this text? Answer with the two numbers."
+ANSWER = "Stand-in answer fifty-one."
+
+
+def records():
+    try:
+        return [json.loads(x) for x in open(RECORD) if x.strip()]
+    except OSError:
+        return []
+
+
+def tokens(text):
+    path = os.path.join(RUN, "count.tmp")
+    open(path, "w").write(text)
+    out = subprocess.run([os.path.join(TOOL, "llama-tokenize"), "-m", VOCAB, "-f", path, "--show-count", "--ids", "--log-disable"],
+                         env=dict(os.environ, LD_LIBRARY_PATH=TOOL), capture_output=True, text=True, check=False)
+    for line in out.stdout.splitlines():
+        if "Total number of tokens" in line:
+            return int(line.split(":")[1])
+    return None
+
+
+def body_text(seq):
+    try:
+        req = json.load(open(os.path.join(BODIES, f"{seq:04d}.json")))
+    except (OSError, ValueError):
+        return ""
+    parts = []
+    for m in req.get("messages") or []:
+        c = m.get("content")
+        parts.append(c if isinstance(c, str) else "".join(p.get("text", "") for p in c if isinstance(p, dict)) if isinstance(c, list) else "")
+    return "\n".join(parts)
+
+
+SEEN = []
+
+
+def quiet(seconds, limit, page=None):
+    """Wait until the stand-in's record has not grown for `seconds`; report, never end anything.
+    With a page, note every notice (toast) the page shows meanwhile."""
+    start, last, n = time.monotonic(), time.monotonic(), len(records())
+    while time.monotonic() - last < seconds:
+        if page is not None:
+            page.wait_for_timeout(1000)
+            for t in page.evaluate("Array.from(document.querySelectorAll('[data-sonner-toast]')).map(e => e.innerText.slice(0, 200))"):
+                if t not in SEEN:
+                    SEEN.append(t)
+        else:
+            time.sleep(1)
+        m = len(records())
+        if m != n:
+            n, last = m, time.monotonic()
+        if time.monotonic() - start > limit:
+            print(f"   [the record was still growing after {limit} s; the summary below is of what was there]")
+            break
+
+
+text = open(TEXTFILE, encoding="utf-8").read() if TEXTFILE else ""
+markers = {}
+if text:
+    lines = [x for x in text.splitlines() if len(x) > 80]
+    markers = {"head": lines[0][:70], "tail": lines[-1][-70:]}
+ctl = json.load(open(CONTROL))
+ctl["markers"] = markers
+json.dump(ctl, open(CONTROL, "w"))
+before = len(records())
+print(time.strftime(f"== case {CASE}: clock at its start %Y-%m-%d %H:%M:%S UTC", time.gmtime()))
+if text:
+    print(f"   the text: {os.path.basename(TEXTFILE)}, {len(text.encode())} bytes, {len(text)} characters, {tokens(text)} tokens by the stand-in's vocabulary (the 0.6B embedding model's, not a chat model's)")
+
+with sync_playwright() as p:
+    browser = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox", "--no-proxy-server"])
+    ctx = browser.new_context(http_credentials={"username": USER, "password": PASSWORD}, viewport={"width": 1280, "height": 900})
+    page = ctx.new_page()
+    bad, sent = [], []
+    page.on("response", lambda r: bad.append((r.status, r.request.method, r.url.replace(BASE, "").split("?")[0][:60])) if r.status >= 400 else None)
+
+    def on_request(r):
+        path = r.url.replace(BASE, "").split("?")[0]
+        if r.method == "POST" and (path.startswith("/api/chat") or path.startswith("/api/v1/files") or path.startswith("/api/v1/chats") or path.startswith("/api/v1/tasks")):
+            data = r.post_data_buffer or b""
+            keys = None
+            try:
+                j = json.loads(data)
+                keys = sorted(j) if isinstance(j, dict) else None
+                extra = {k: j[k] for k in ("background_tasks", "features", "stream", "model") if isinstance(j, dict) and k in j}
+                if isinstance(j, dict) and isinstance(j.get("files"), list):
+                    extra["files"] = [{k: f.get(k) for k in ("type", "context", "status", "size", "name") if k in f} for f in j["files"]]
+            except (ValueError, UnicodeDecodeError):
+                extra = {}
+            sent.append((round(time.monotonic() - t_page, 1), path[:50], len(data), keys, extra))
+
+    t_page = time.monotonic()
+    page.on("request", on_request)
+    page.goto(BASE + "/", wait_until="domcontentloaded", timeout=120000)
+    page.wait_for_selector("#chat-input", timeout=120000)
+    page.wait_for_timeout(4000)
+    for name in ("Okay, Let's Go!", "Okay, Let’s Go!", "Close"):
+        try:
+            b = page.get_by_role("button", name=name)
+            if b.count() and b.first.is_visible():
+                b.first.click(); page.wait_for_timeout(500); print("   closed a dialog by its button:", name); break
+        except Exception:
+            pass
+    box = page.locator("#chat-input")
+    box.click()
+    t_act = time.monotonic()
+    if CASE == "short":
+        page.keyboard.type(QUESTION_SHORT)
+    elif CASE == "paste":
+        ok = page.evaluate("""(t) => { const el = document.querySelector('#chat-input'); el.focus(); const dt = new DataTransfer(); dt.setData('text/plain', t);
+            return el.dispatchEvent(new ClipboardEvent('paste', {clipboardData: dt, bubbles: true, cancelable: true})); }""", text + "\n\n" + QUESTION_LONG)
+        page.wait_for_timeout(3000)
+        state = page.evaluate("(() => { const el = document.querySelector('#chat-input'); return [el.innerText.length, document.querySelectorAll('[aria-label*=\"emove\"], .file-item, [data-file]').length]; })()")
+        print(f"   pasted by a paste event with the text as plain text (the page is no secure context, so the browser's clipboard interface is absent); the event was {'not ' if ok else ''}taken by a handler; the prompt field then holds {state[0]} characters; file chips on the page: {state[1]}; {time.monotonic() - t_act:.1f} s")
+    elif CASE in ("file", "file-whole"):
+        page.locator("input[type=file]").first.set_input_files(TEXTFILE)
+        n0 = len(records())
+        print("   file handed to the page's file input; waiting for its processing (the record of the embeddings port falls silent)")
+        quiet(25, 3600, page)
+        new = records()[n0:]
+        emb = [r for r in new if r["port"] == "embed"]
+        print(f"   while the file was taken in: {len(emb)} requests on the embeddings port, {sum(r.get('inputs', 0) for r in emb)} inputs in all, at most {max((r.get('inputs', 0) for r in emb), default=0)} per request, the longest input {max((r.get('input_chars_max', 0) for r in emb), default=0)} characters; at most {max((r['in_flight_at_start'] for r in emb), default=0)} in flight at once; from {min((r['start_s'] for r in emb), default=0):.1f} to {max((r['end_s'] for r in emb), default=0):.1f} s of the stand-in's clock")
+        chips = page.evaluate("document.body.innerText.replace(/\\s+/g, ' ').slice(0, 2000)")
+        print(f"   the page after it names the file: {os.path.basename(TEXTFILE) in chips}")
+        box.click()
+        page.keyboard.type(QUESTION_LONG)
+    t_send = time.monotonic()
+    page.keyboard.press("Enter")
+    answered = False
+    try:
+        page.wait_for_function("(t) => document.body.innerText.includes(t)", arg=ANSWER, timeout=900000)
+        answered = True
+    except Exception as e:
+        print("   waiting for the answer:", type(e).__name__)
+    t_answer = time.monotonic()
+    quiet(20, 1800, page)
+    info = page.evaluate("() => ({path: location.pathname.slice(0, 3), title: document.title, toasts: Array.from(document.querySelectorAll('[data-sonner-toast]')).map(e => e.innerText.slice(0, 160))})")
+    page.screenshot(path=os.path.join(RUN, f"look_{CASE}.png"))
+    print(f"   the answer was on the page: {answered}, {t_answer - t_send:.1f} s after the send; page title {info['title']!r}; notices on the page at the end: {info['toasts']}; every notice seen while waiting: {SEEN}")
+    print(f"   responses of 400 and above seen by the browser: {sorted(set(bad))}")
+    print("   what the page posted to Open WebUI (seconds after the page's start, path, bytes, keys, selected values):")
+    for s in sent:
+        print(f"     {s[0]:>6} s {s[1]} {s[2]} bytes | keys {s[3]} | {json.dumps(s[4])[:420]}")
+    browser.close()
+
+new = records()[before:]
+print(f"   requests that reached the engine's ports in this case: {len(new)} ({', '.join(f'{p} {sum(1 for r in new if r['port'] == p)}' for p in ('chat', 'embed', 'rerank'))})")
+t_first = min((r["start_s"] for r in new), default=0)
+print("   the chat port, in order of arrival (seconds from the case's first request):")
+for r in [x for x in new if x["port"] == "chat" and x["method"] == "POST"]:
+    tok = tokens(body_text(r["seq"]))
+    print(f"     {r['start_s'] - t_first:7.1f} to {r['end_s'] - t_first:7.1f} s | {r.get('kind')} | model {r.get('model')} | stream {r.get('stream')} | max_tokens {r.get('max_tokens', r.get('max_completion_tokens', 'not set'))} | body {r['body_bytes']} bytes | messages {r.get('messages') if r.get('content_chars', 0) < 5000 else [[m[0], m[1]] for m in r.get('messages')]} | {tok} tokens by the stand-in's vocabulary | tools {r.get('tools')} | in flight with it at its start {r['in_flight_at_start']} | holds the text's head {r.get('markers', {}).get('head')} and its tail {r.get('markers', {}).get('tail')} | status {r['status']}")
+gets = [x for x in new if x["port"] == "chat" and x["method"] == "GET"]
+print(f"   GET requests on the chat port: {len(gets)} ({sorted(set(x['path'] for x in gets))})")
+for port in ("embed", "rerank"):
+    rs = [x for x in new if x["port"] == port]
+    if rs:
+        print(f"   the {port} port: {len(rs)} requests; in flight at once at most {max(r['in_flight_at_start'] for r in rs)}; " + (f"inputs {sum(r.get('inputs', 0) for r in rs)}, the longest {max(r.get('input_chars_max', 0) for r in rs)} characters" if port == "embed" else f"documents per request {[r.get('documents') for r in rs]}, the longest document {max(r.get('document_chars_max', 0) for r in rs)} characters, query {[r.get('query_chars') for r in rs]} characters"))
+peak = max((r["in_flight_at_start"] for r in new if r["port"] == "chat" and r["method"] == "POST"), default=0)
+print(f"   most requests in flight at once on the chat port: {peak} (the stand-in holds a request without streaming for {ctl.get('hold_s')} s and starts a stream after {ctl.get('first_s')} s; the box's own durations decide the box's count)")

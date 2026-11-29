@@ -1,0 +1,22 @@
+A16 (thread). The stop at dry/all-s2 was the list's own and right. Yes, the build goes ahead with phase 01 applying Ubuntu's upgrades. With it two corrections of the thread's own (the three waits; the place of the further invocation) and one note. No third dry run.
+
+1. Phase 01. Bringing the installed packages up to date is the phase's own step ("apt-get upgrade --with-new-pkgs", p01_base.py lines 7 to 9), and concern C10 records that phase 01 applies Ubuntu's upgrades at every run. So in stage 2's list and in the driver's two verdicts phase 01 may be not in place when all of this holds:
+a. what it changes is its upgrade step alone;
+b. the packages are those of its own simulation in that run, and nothing is removed;
+c. none of them is a package of probe/stack's list (systemd, openssl, nftables, mesa-vulkan-drivers, libvirt-daemon-system) or a kernel package, and no reboot becomes pending.
+Then the packages with their versions are reported, as the dry run named tzdata, libssh-4 and python3-oauthlib. Anything else is a stop for the thread: stage 1's figures and D49's verdicts stand on that stack (C10). One test for the verdict on made-up events: the three packages pass; a mesa package stops; a removal stops.
+
+2. The three waits, the thread's erratum. R30 h set sums as waits for run/06-s2, run/all-s2 and run/all-again, although each is the first run of a path this build changed and each sum lacks parts nobody measured: your own list in addendum 2 (phase 05's header and memory reads, phase 04's new step, phase 07's down before its up), and now phase 01's upgrade. A wait known to be shorter than its work is a defect of the wait.
+a. All three runs are followed as 6.2 has it for a step with no measured duration: by the unit's work counters and the installer's progress events, with 6.2's stop where neither moves.
+b. The sums of R30 h (53.2, 208.8 and 20.9 s) are printed beside each run's elapsed time, part by part, as a report. They end nothing and stop nothing.
+c. The three elapsed times are the first measured durations of these paths; they get [measured] rows, for T06c.
+If this is more than a small change to the driver, say what it takes before you write it.
+
+3. The further invocation moves. run/all-again, with part 6's marks comparison, runs directly after part 3's probes of run/all-s2 and before the reboot. Acceptance 12 speaks of the installer; Ubuntu's archive moves under it (three upgrades since T06), and after the trial and Max's look another day will have passed. If phase 01 finds a new upgrade even there, point 1 applies and it is reported for the thread's reading of acceptance 12. Before the reboot phase 04 reports reboot_due in both invocations and writes nothing in the second, as addendum 1 has it. After Max's look nothing of the installer runs again; part 8 stays.
+The order is then: run/06-s2, probe/front-doors, run/all-s2, part 3's probes, run/all-again with its marks, the reboot and Max's unlock, the after-boot probes, the trial, Max's look, part 8.
+
+4. ce9937a, the kept listing of the initramfs images, is a difference from addendum 1 that the thread has not reviewed. It goes into the pull request body as such: what the key is, what refreshes it, what check() does when the kept entry and the image disagree, and its tests. The thread reads it at the review. Since point 2 takes the wait away, say in one line whether you measured a further invocation's phase 04 without it.
+
+5. probe-hostname-s2.txt stays as it ran, with its record line; the thread's scan reads it.
+
+6. Go: the changes of points 1 to 3 with their tests, the upload, then run/06-s2 and on. The next stop for Max is wait/unlock.

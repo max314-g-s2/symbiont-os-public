@@ -1,0 +1,46 @@
+#!/usr/bin/env python3
+"""Workspace only: paste a block into an interactive bash on a pty and answer its prompts from a list.
+usage: pty_answers.py <block> <home> <bracketed: yes or no> <answer> [<answer> ...]"""
+import os, pty, re, select, sys, time
+block, home, bracketed = sys.argv[1:4]
+answers = sys.argv[4:]
+data = open(block, "rb").read()
+env = {"HOME": home, "PATH": "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin", "LC_ALL": "C.UTF-8", "TERM": "xterm-256color", "PS1": "PROMPT$ ", "HISTFILE": "/dev/null"}
+pid, fd = pty.fork()
+if pid == 0:
+    os.execvpe("bash", ["bash", "--norc", "--noprofile", "-i"], env)
+out = b""
+def clean(raw): return re.sub(rb"\x1b\[[0-9;?]*[A-Za-z]", b"", raw).replace(b"\r", b"")
+def pump(seconds):
+    global out
+    end = time.time() + seconds
+    while time.time() < end:
+        r, _, _ = select.select([fd], [], [], 0.1)
+        if r:
+            try: chunk = os.read(fd, 65536)
+            except OSError: return
+            if not chunk: return
+            out += chunk
+pump(1.0)
+start = len(out)
+payload = (b"\x1b[200~" + data + b"\x1b[201~") if bracketed == "yes" else data
+os.write(fd, payload)
+if bracketed == "yes": os.write(fd, b"\r")
+given = 0
+deadline = time.time() + 40
+seen_at = start
+while time.time() < deadline:
+    pump(0.4)
+    text = clean(out[start:])
+    tail = text[-400:]
+    if re.search(rb"\n(written: \d+ lines in |problem: )[^\n]*\n", text): break
+    if given < len(answers) and re.search(rb"(\] |: )$", tail) and len(out) > seen_at:
+        seen_at = len(out)
+        os.write(fd, answers[given].encode() + b"\r"); given += 1
+pump(0.5)
+text = clean(out[start:]).decode("utf-8", "replace")
+at = text.find("\n", text.find("fi")) if False else 0
+# drop the echo of the block itself: show from the first prompt or result line on
+m = re.search(r"\n(1\. First chat|problem: |the report:)", text)
+print(text[m.start() + 1:] if m else text[-1500:])
+print(f"[answers given: {given} of {len(answers)}]")

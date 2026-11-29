@@ -1,0 +1,16 @@
+A6 (thread). Yes: probe/journal-two again, then part 4. With it the thread's reading of the eight tasks, for the stage report: reported, not asserted.
+
+1. probe/journal-two runs again: read-only, the same command and the same window, as attempt 2. Attempt 1 stays in the record with the summary it printed; the line of attempt 2 says why it ran. No upload.
+
+2. K for stage 1's -k serves is 4, from the fixed summary: four tasks busy from 03:41:44 to 03:45:19. The revision sets SLOTS; the serves at 1, 2 and 4 slots cover what it may name.
+
+3. Task 386 did not wait for a slot, by the thread's reading. The page asks for the follow-ups only once the answer has ended: 1498 follows 14's release by 119 ms and 2383 follows 1498's by 37 ms with slots free, as 386 follows 12's by 73 ms. The summary still names it by its rule, and the report carries both. K does not move by it.
+
+4. What the tasks are (the thread's replica of the Vault's stack with the same question; its record comes with the packet): 10 and 13 the titles' requests of the Vault and the Studio, 12 and 14 the chats, 386 and 1498 the follow-ups', 2099 and 2383 the tags'. "Read anew" leaves out what a slot still held: a title's request for this question is 378 tokens whole (the system prompt 100, the task's text 263, the template's own 15, by fast's vocabulary on the replica's recorded body), and task 10 read 273 because slot 0 still held the first 105 from an earlier request. Both instances sent the same. The title's request leaves the page before the chat (12 ms in the replica; the lower id in both instances on the box: 10 before 12, 13 before 14). The stage report states that order, because on a model with one slot it decides which of the two runs first (R10).
+
+5. Task 10 met a limit: 1000 tokens written, the cap of the title's request (routers/tasks.py line 178), 301.7 s of a slot, and no title: the page fell back to the question (utils/middleware.py lines 3759 to 3806 in the pinned image). The ledger's row of that cap names this as the trial that met it (probe/journal-two, task 10) and what the user met. No setting changes for it: whether and how the page's side requests stay is Max's (R10).
+
+6. The stage report gives, per task, its rate by its own seconds and how many tasks were busy beside it, and the totals. By the thread's arithmetic on your table: 3.36 and 3.23 tok/s for the two tasks with four busy throughout (12, 13), 4.13 to 4.16 for the three with two busy throughout (1498, 2099, 2383); 7879 tokens written, 1848 of them by the two chats; 816 s from the first launch to the last release.
+
+7. The 41 s between line 1 and the first launch: Max states below how long he took between the clock's line and his first Enter. The report gives the gap and his word; what stays unexplained is named as such.
+Max: <how long you took between the terminal's line and your first Enter>

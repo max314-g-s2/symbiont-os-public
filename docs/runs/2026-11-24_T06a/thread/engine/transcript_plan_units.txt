@@ -1,0 +1,14 @@
+clock at the run's start: 2026-11-24 02:50:45 UTC
+== embed: llama-server ... --embedding --device none --parallel 2 --kv-unified-per-slot 32768 --cache-type-k q8_0 --cache-type-v q8_0 --flash-attn on --fit off --cache-ram 0 --no-webui
+   /health 200 after 21.7 s; the log's load line (n_slots, n_ctx_slot, kv_unified): ('2', '32768', 'false'); resident 5100452 kB
+   props: status 200, total_slots 2, n_ctx of a slot 32768
+   one embedding request: status 200, a vector of 1024 values, usage {'prompt_tokens': 1061, 'total_tokens': 1061}
+   lines with 'error', 'failed', 'abort' or 'warn': []
+   exit at the stop: 0
+== rerank: llama-server ... --rerank --device none --parallel 1 --kv-unified-per-slot 40960 --cache-type-k q8_0 --cache-type-v q8_0 --flash-attn on --fit off --cache-ram 0 --no-webui
+   /health 200 after 18.1 s; the log's load line (n_slots, n_ctx_slot, kv_unified): ('1', '40960', 'false'); resident 3638064 kB
+   props: status 200, total_slots 1, n_ctx of a slot 40960
+   one rerank request of three documents: status 200, scores [0.9975, 0.0001, 0.0]
+   lines of the log that start a task in a slot for it: 3
+   lines with 'error', 'failed', 'abort' or 'warn': []
+   exit at the stop: 0

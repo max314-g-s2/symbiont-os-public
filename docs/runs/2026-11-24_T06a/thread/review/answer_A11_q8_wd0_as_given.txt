@@ -1,0 +1,9 @@
+A11 (thread, D73). depth/fast-q8-wd0 may run now, while the addendum is with the thread. Nothing else runs.
+
+1. The step: depth/fast-q8 as it ran (q8_0 for both caches, no --ubatch-size, the same request), in the form of depth/fast-f16-wd0: the device's limit read (20000); 0 written and read back before the serve starts; the kernel's lines for the serve's pid, bounded to the run's own window; the serve stopped; 20000 written back and read back at every ending, a stop included. The mark is writing:kernel as before. Followed as 6.2 has it.
+
+2. The thread's predictions, written before the run: no fence line for the pid (0.9); no line of a hang or a reset (0.85); a coherent answer, the mean log-probability of the chosen tokens above -0.5 (0.8); both facts right (0.7); the prompt takes 85 to 100 minutes (the thread's fit: 5477 s) and reads at about 10 tok/s at the end; the writing runs at about 3 tok/s, slower than f16's 4.37.
+
+3. With it, for D95 and item 7's depth part: both runs' answers side by side, and the first written position at which this run's top token differs from depth/fast-f16-wd0's, with both tokens and their probabilities; "none" where the answers agree at every position.
+
+4. The serve's log is fetched as the last run's was, with its record line.

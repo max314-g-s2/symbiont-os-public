@@ -1,0 +1,26 @@
+#!/usr/bin/env python3
+"""T06a companion thread: a block of the check as it was given to Max, from its copy in the repository.
+
+Usage: python3 -I as_given.py <copy of a block with the values out, or docs/prompts/T06a_prepush_check.md> ...
+
+In the repository the control's five made-up paths stand in two literals each (the fourth form), because
+in one piece each has the shape of a key and the check stops on it. This script joins the five pairs again
+and prints the size and the sha256 of the result, which is the text as given with the values taken out.
+From the Markdown file it takes the fenced block that begins with the check's first line.
+"""
+import hashlib
+import pathlib
+import re
+import sys
+
+PAIR = re.compile(r'(thread(?:__|--|_))" b"(Made_Up_Record_0[78])')
+for name in sys.argv[1:]:
+    text = pathlib.Path(name).read_text()
+    if name.endswith(".md"):
+        blocks = [b for b in re.findall(r"^```\n(.*?)^```\n", text, flags=re.S | re.M) if b.startswith("cd ~/symbiont-os && python3 -I -c ")]
+        assert len(blocks) == 1, len(blocks)
+        text = blocks[0]
+    joined, n = PAIR.subn(r"\1\2", text)
+    assert n == 5, (name, n)
+    print(f"{name}: as it stands {len(text.encode())} bytes, sha256 {hashlib.sha256(text.encode()).hexdigest()}")
+    print(f"{name}: five pairs joined, as given with the values out: {len(joined.encode())} bytes, sha256 {hashlib.sha256(joined.encode()).hexdigest()}")

@@ -1,0 +1,18 @@
+== 8-bit for every model ==
+  the decision log on each of the four models: 20.09 h (fast 1.59, deep 4.07, fast-vision 4.02, deep-moe 10.40)
+  two at once on fast 1.93 h; a document under the number 0.36 h; above it 0.12 h; silence in each instance 2 x 0.36 h
+  package 1 with Max's look, title and tags on (9.46 h): 32.7 h
+    package 2 = + the review's material on fast and deep (10.27 h) + the decision log set to whole (1.59 h): 44.5 h
+    package 3 = + the four fills (72.27 h): 116.8 h
+  package 1 with Max's look, title, tags and follow-ups off (3.15 h): 26.4 h
+    package 2 = + the review's material on fast and deep (10.27 h) + the decision log set to whole (1.59 h): 38.2 h
+    package 3 = + the four fills (72.27 h): 110.5 h
+== 16-bit for fast-vision and deep-moe ==
+  the decision log on each of the four models: 9.55 h (fast 1.59, deep 4.07, fast-vision 1.67, deep-moe 2.21)
+  two at once on fast 1.93 h; a document under the number 0.36 h; above it 0.12 h; silence in each instance 2 x 0.36 h
+  package 1 with Max's look, title and tags on (9.46 h): 22.1 h
+    package 2 = + the review's material on fast and deep (10.27 h) + the decision log set to whole (1.59 h): 34.0 h
+    package 3 = + the four fills (44.06 h): 78.0 h
+  package 1 with Max's look, title, tags and follow-ups off (3.15 h): 15.8 h
+    package 2 = + the review's material on fast and deep (10.27 h) + the decision log set to whole (1.59 h): 27.7 h
+    package 3 = + the four fills (44.06 h): 71.7 h

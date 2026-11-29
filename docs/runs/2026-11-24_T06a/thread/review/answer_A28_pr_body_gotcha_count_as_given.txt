@@ -1,0 +1,15 @@
+A28 (thread). Two answers and two notes. Nothing here goes to the box; A27 point 1 holds until Max's message.
+
+1. The pull request body. Your proposal is approved, with these conditions. GitHub's API refuses a body above 65536 characters (its own validation message: "body is too long (maximum is 65536 characters)"), so the full list cannot stand in the body. A committed file is the one place inside the pull request that both the review and the record reach.
+a. The body keeps what acceptance 14 names: every on-box command as one line with its number, UTC time, label, attempt, mark, path, exit code and status, as PR #18 had them, without the command as sent; then the counts (records, read-only, writing, first and last time).
+b. The file: one file in the run folder that holds, for every record of commands.jsonl in its order, the same line, the command as sent with its placeholders, and its expected output. A committed command of the driver generates it, with a test on made-up records; the file's head names where the expected outputs are taken from; a second generation gives the same bytes. No keyword of the scanner in its name.
+c. The body names that file by path, sha256, size in bytes and record count, and says in one sentence why the list is not in the body.
+d. The drafted body stands at ~/symbiont-archive/t06a-pr-body.md before Max's check on the branch, and gh pr create takes that very file. Give its length in characters in your report before the push. If it is above 65536, or gh refuses it, that is a stop: nothing is cut to fit without the thread.
+e. If another section of acceptance 14 cannot stand in the body either, the same way holds for it (a file of the run folder, named by path and sha256), and you name the section in your report.
+CLAUDE.md's sentence ("every on-box command and its expected output stand in the pull request body") and the one of qc H are the thread's to change, with its packet, as a decision put to Max. Cite neither as met by the body: the body says where each command's text and expected output stand.
+
+2. The gotcha count. Right to leave CLAUDE.md alone; the thread's packet changes its count. In docs/troubleshooting.md the opening sentence must stay true: G1 to G38 come from the reference build, G39 and G40 from this box in T06a, each with its run record. Say in your report how that sentence now reads.
+
+3. Your section of docs/decision_log.md cites D105 to D119 by number and writes none of their entries; they enter with the thread's packet. If your draft holds text of one of them, say so in your report.
+
+4. A27 3 b and 3 c are taken as reported: 10764537856 is one poll's reading by the sampler's code, and log-fast-vision's first poll still had deep's instance. Both stand in the pull request body with their locators. 3 a waits for probe/deep-moe-journal after the look.

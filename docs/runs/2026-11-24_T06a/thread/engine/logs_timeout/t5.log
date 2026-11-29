@@ -1,0 +1,69 @@
+0.00.007.074 I srv  llama_server: initializing ...
+0.00.822.192 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.822.213 I srv  server_run_r: starting server in router mode. models will be automatically loaded on-demand
+0.00.825.455 I srv  init_listene: The UI is disabled
+0.00.825.475 I srv  init_listene: Use --ui/--no-ui (or deprecated --webui/--no-webui) to enable/disable
+0.01.130.338 I srv    operator(): Available models (1):
+0.01.130.360 I srv    operator():   [    preset] stand-in
+0.01.130.904 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.01.130.937 W srv  server_setup: security: router mode enabled - do not expose to untrusted environments
+0.01.132.822 I srv  load_startup: (startup) loading model stand-in
+0.01.133.101 I srv          load: spawning server instance with name=stand-in on port 46713
+0.01.133.267 I srv          load: spawning server instance with args:
+0.01.133.277 I srv          load:   /home/claude/work/engine/llama-b12359/llama-server
+0.01.133.278 I srv          load:   --host
+0.01.133.278 I srv          load:   127.0.0.1
+0.01.133.278 I srv          load:   --kv-unified-per-slot
+0.01.133.278 I srv          load:   8192
+0.01.133.279 I srv          load:   --log-colors
+0.01.133.279 I srv          load:   off
+0.01.133.279 I srv          load:   --port
+0.01.133.279 I srv          load:   46713
+0.01.133.279 I srv          load:   --no-webui
+0.01.133.279 I srv          load:   --alias
+0.01.133.280 I srv          load:   stand-in
+0.01.133.280 I srv          load:   --cache-ram
+0.01.133.280 I srv          load:   0
+0.01.133.280 I srv          load:   --cache-type-k
+0.01.133.280 I srv          load:   q8_0
+0.01.133.280 I srv          load:   --cache-type-v
+0.01.133.280 I srv          load:   q8_0
+0.01.133.281 I srv          load:   --device
+0.01.133.281 I srv          load:   none
+0.01.133.281 I srv          load:   --flash-attn
+0.01.133.281 I srv          load:   on
+0.01.133.281 I srv          load:   --fit
+0.01.133.281 I srv          load:   off
+0.01.133.282 I srv          load:   --model
+0.01.133.282 I srv          load:   /home/claude/work/models/Qwen3-Embedding-0.6B-Q8_0.gguf
+0.01.133.282 I srv          load:   --parallel
+0.01.133.282 I srv          load:   2
+0.01.133.282 I srv          load:   --threads
+0.01.133.282 I srv          load:   2
+0.01.133.282 I srv          load:   --timeout
+0.01.133.283 I srv          load:   5
+0.01.133.803 I srv  server_on_li: listening on http://127.0.0.1:18090
+[46713] 0.00.001.325 I srv  llama_server: initializing ...
+[46713] 0.00.012.856 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+[46713] 0.00.012.886 I srv  server_prepa: --kv-unified-per-slot: sizing KV pool to n_parallel * kv_unified_per_slot = 2 * 8192 = 16384
+[46713] 0.00.013.049 I srv  init_listene: The UI is disabled
+[46713] 0.00.013.064 I srv  init_listene: Use --ui/--no-ui (or deprecated --webui/--no-webui) to enable/disable
+[46713] 0.00.013.156 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+[46713] 0.00.015.573 I srv    load_model: loading model '/home/claude/work/models/Qwen3-Embedding-0.6B-Q8_0.gguf'
+[46713] 0.00.161.417 W load: control-looking token: 128247 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+[46713] 0.17.519.694 I cmn          init: llama threadpool init, n_threads = 2
+[46713] 0.17.938.666 I srv    load_model: initializing, n_slots = 2, n_ctx_slot = 8192, kv_unified = 'false'
+[46713] 0.17.938.792 W srv          init: --cache-idle-slots requires --cache-ram, disabling
+[46713] 0.17.956.984 I srv  server_run_i: model loaded
+[46713] 0.17.957.004 I srv  server_on_li: listening on http://127.0.0.1:46713
+[46713] 0.17.957.106 I srv    operator(): child server monitoring thread started, waiting for EOF on stdin...
+[46713] 0.17.981.122 I slot get_availabl: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+[46713] 0.17.981.238 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+0.24.117.853 E srv    operator(): http client error: Failed to read connection
+[46713] 0.22.981.735 W srv          stop: cancel task, id_task = 0
+[46713] 0.34.966.410 I slot      release: id  0 | task 0 | stop processing: n_tokens = 1339, truncated = 0
+0.36.205.325 I srv    operator(): operator(): cleaning up before exit...
+0.36.205.390 I srv    unload_all: stopping model instance name=stand-in
+[46713] 0.35.065.774 I srv    operator(): exit command received, exiting...
+[46713] 0.35.065.905 I srv    operator(): operator(): cleaning up before exit...
+0.36.290.867 I srv           run: instance name=stand-in exited with status 0

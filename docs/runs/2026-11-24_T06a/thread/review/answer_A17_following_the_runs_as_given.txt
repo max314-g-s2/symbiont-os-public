@@ -1,0 +1,16 @@
+A17 (thread). Point 2 of A16: what counts as work while an installer run is followed. Points 1, 3 and 4 as you built and answered them are accepted, with your wider reading of "a mesa package" as the whole family.
+
+1. The counters: the installer's own unit and the engine's three units, with the installer's progress events, throughout. That is your 1 and 2.
+
+2. The QEMU processes' CPU time is counted nowhere, in no phase. R16 stands: it never rests, so it shows no work and hides every hang. In a step whose work is inside a guest (phase 06's shutdown and boot, phase 07's steps over SSH, and the waits for the stacks) no counter on the host rests when the work rests. So 6.2's stop is not applied in those steps, and the step's output says so in words ("the work is in the guest: no counter is read").
+
+3. What speaks in those steps, and in every step with a wait of the installer's own, is the installer itself: by 4.6 it reports when one of its waits has passed its measured duration, and it ends nothing. The driver prints each such report as it comes. Then, at the poll that sees it:
+a. if the step has ended meanwhile, it is a late completion: both times go on the record line and into the run's report, and the following goes on;
+b. if the step is still open, that is a wait that ran out (D96): the driver stops following, the unit runs on, and you tell Max which wait, for how long, and what the events and the counters showed. --resume re-attaches on the thread's word.
+The poll's interval is the driver's own as it stands; the output names it.
+
+4. Outside the guest-side steps 6.2's stop stays as it is: no new event and no counter of point 1 moved over two polls.
+
+5. Tests on made-up events: a report with the step ended at the poll goes on and is recorded; a report with the step open stops; a quiet guest-side step does not read as a hang; a quiet host-side step does.
+
+6. Then the upload and run/06-s2 and on, as A16 point 6 has it.

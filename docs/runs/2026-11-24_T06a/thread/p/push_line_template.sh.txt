@@ -1,0 +1,1 @@
+cd ~/symbiont-os && if [ "$(git branch --show-current)" = "task/T06a" ] && [ "$(git rev-parse HEAD)" = "<the checked head, 40 digits>" ]; then git push -u origin task/T06a; echo "push: exit code $?"; else echo "not pushed: the branch is not task/T06a or its head is not the checked one"; fi

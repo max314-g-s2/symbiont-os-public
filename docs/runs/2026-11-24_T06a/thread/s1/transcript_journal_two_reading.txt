@@ -1,0 +1,14 @@
+clock at the run's start: 2026-11-24 05:05:36 UTC
+seconds with n tasks busy: {1: 3.0, 2: 509.1, 3: 89.5, 4: 214.7}
+task 10: 3.31 tok/s over 301.7 s of writing; busy beside it (n: seconds) {1: 2, 3: 89, 4: 215}; from launch to release 306.2 s
+task 12: 3.36 tok/s over 109.9 s of writing; busy beside it (n: seconds) {4: 118}; from launch to release 117.5 s
+task 13: 3.23 tok/s over 207.2 s of writing; busy beside it (n: seconds) {3: 0, 4: 215}; from launch to release 214.8 s
+task 14: 3.62 tok/s over 408.0 s of writing; busy beside it (n: seconds) {2: 111, 3: 89, 4: 215}; from launch to release 415.6 s
+task 386: 3.88 tok/s over 440.4 s of writing; busy beside it (n: seconds) {1: 0, 2: 257, 3: 89, 4: 97}; from launch to release 443.8 s
+task 1498: 4.14 tok/s over 212.9 s of writing; busy beside it (n: seconds) {1: 0, 2: 216}; from launch to release 216.4 s
+task 2099: 4.13 tok/s over 249.6 s of writing; busy beside it (n: seconds) {1: 1, 2: 252}; from launch to release 252.7 s
+task 2383: 4.16 tok/s over 178.3 s of writing; busy beside it (n: seconds) {2: 181}; from launch to release 181.3 s
+written in all: 7879; the two chats: 1848; the six other requests: 6031 (76.5 percent)
+first launch to last release: 816.2 s; line 1 of Max's file to the first launch: 41.3 s
+gaps release to next launch in the same chain: 12 to 386: 73 ms; 14 to 1498: 119 ms; 386 to 2099: 118 ms; 1498 to 2383: 37 ms
+the title's request for this question by the replica's body and fast's vocabulary: system 100 + task text 263 + the template's own 15 (124 - 109 for the chat) = 378; 378 - 273 = 105

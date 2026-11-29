@@ -1,0 +1,3 @@
+#!/bin/sh
+# stand-in for xclip in the thread's rig (workspace only): keeps what it was given, so the rig can compare
+cat > "$HOME/clip.txt"

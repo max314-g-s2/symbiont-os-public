@@ -1,0 +1,1 @@
+Answer two questions from the document above alone, each in one short line. (1) According to decision D2, on which date did Intel archive IPEX-LLM? (2) According to part 2 of the T06 companion thread's closing packet, how many minutes passed from the creation of the docs pull request of part 1 to Max's merge?

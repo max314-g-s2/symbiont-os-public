@@ -1,0 +1,23 @@
+Sat Nov 28 05:22:20 UTC 2026
+Vault, chat 1, the decision log pasted with its question. The answer as the page shows it:
+(1) 2026-01-28
+(2) 63 minutes
+Vault, chat 2, the decision log attached as a file with the same question, sent at about Sat Nov 28 09:01:02 UTC 2026 by the box's clock.
+The second answer as the page shows it:
+1. According to D2, Intel archived IPEX-LLM on 2026-01-28 [1].
+2. The provided document does not state the number of minutes.
+Correction and Max's statements, answered in step 12b on Sat Nov 28 21:59:53 UTC 2026 by the qube's clock:
+The time in the line "Vault, chat 2" above is when step 10 ran. The question was not sent then; the box's journal has the send.
+An error or a notice in words on the page in the first chat: no.
+Enter pressed on the question last night while the file's chip still showed the upload: yes.
+The chip showed the upload through the night and the question did not go out: not known.
+The file's switch moved today to "Using Entire Document" and back to "Using Focused Retrieval": yes.
+The question went out by itself after the switch was moved, without a new Enter or a click on send: no.
+The switch stood at "Using Focused Retrieval" when the question went out: yes.
+The file attached more than once: no.
+The page reloaded between the attach and the answer: no.
+The computer or the qube slept during the night: yes.
+An error or a notice in words on the page in the second chat: yes.
+The words of such a notice, as remembered: Oops! $HOME `id` "quoted" it's 100%s \n back\slash
+The first chat's title in the side bar: Title with $(date) and "quotes"
+The second chat's title in the side bar: Zweiter Titel: Größe & Maß

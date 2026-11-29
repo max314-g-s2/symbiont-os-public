@@ -1,0 +1,23 @@
+0.00.001.737 I srv  llama_server: initializing ...
+0.00.011.895 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.011.927 W srv  server_prepa: embeddings enabled with n_batch (2048) > n_ubatch (512)
+0.00.011.927 W srv  server_prepa: setting n_batch = n_ubatch = 512 to avoid assertion failure
+0.00.011.935 I srv  server_prepa: --kv-unified-per-slot: sizing KV pool to n_parallel * kv_unified_per_slot = 2 * 32768 = 65536
+0.00.013.747 I srv  init_listene: The UI is disabled
+0.00.013.757 I srv  init_listene: Use --ui/--no-ui (or deprecated --webui/--no-webui) to enable/disable
+0.00.013.979 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.015.934 I srv    load_model: loading model '/home/claude/work/models/Qwen3-Embedding-0.6B-Q8_0.gguf'
+0.00.462.125 W load: control-looking token: 128247 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.19.704.169 I cmn          init: llama threadpool init, n_threads = 2
+0.19.704.461 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+0.20.499.452 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+0.20.902.367 I srv    load_model: initializing, n_slots = 2, n_ctx_slot = 32768, kv_unified = 'false'
+0.20.902.486 W srv          init: --cache-idle-slots requires --cache-ram, disabling
+0.20.918.209 I srv  server_run_i: model loaded
+0.20.918.230 I srv  server_on_li: listening on http://127.0.0.1:18081
+0.21.068.378 I slot get_availabl: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+0.21.068.404 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+0.24.590.390 I slot print_timing: id  0 | task 0 | prompt processing, n_tokens =    512, progress = 0.48, t =   3.52 s / 145.37 tokens per second
+0.31.669.745 I slot print_timing: id  0 | task 0 | prompt processing, n_tokens =   1024, progress = 0.97, t =  10.60 s / 96.59 tokens per second
+0.32.357.074 I slot      release: id  0 | task 0 | stop processing: n_tokens = 1061, truncated = 0
+0.32.362.077 I srv    operator(): operator(): cleaning up before exit...

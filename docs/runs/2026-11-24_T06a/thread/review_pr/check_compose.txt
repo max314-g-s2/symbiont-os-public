@@ -1,0 +1,3 @@
+ok   installer/symbiont_install/templates/stack/compose-studio.yml.tmpl
+ok   installer/symbiont_install/templates/stack/compose-vault.yml.tmpl
+ok   installer/tests/fixtures/compose/selftest.yml.tmpl

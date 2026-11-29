@@ -1,0 +1,169 @@
+0.00.001.264 I srv  llama_server: initializing ...
+0.00.021.359 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.021.381 I srv  server_run_r: starting server in router mode. models will be automatically loaded on-demand
+0.00.022.038 I srv  init_listene: The UI is disabled
+0.00.022.049 I srv  init_listene: Use --ui/--no-ui (or deprecated --webui/--no-webui) to enable/disable
+0.00.105.329 I srv    operator(): Available models (2):
+0.00.105.345 I srv    operator():   [    preset] other
+0.00.105.346 I srv    operator():   [    preset] stand-in
+0.00.105.583 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.105.679 W srv  server_setup: security: router mode enabled - do not expose to untrusted environments
+0.00.107.130 I srv  load_startup: (startup) loading model stand-in
+0.00.107.207 I srv          load: spawning server instance with name=stand-in on port 37091
+0.00.107.243 I srv          load: spawning server instance with args:
+0.00.107.252 I srv          load:   /home/claude/work/engine/llama-b12359/llama-server
+0.00.107.253 I srv          load:   --host
+0.00.107.253 I srv          load:   127.0.0.1
+0.00.107.253 I srv          load:   --kv-unified-per-slot
+0.00.107.253 I srv          load:   8192
+0.00.107.254 I srv          load:   --log-colors
+0.00.107.254 I srv          load:   off
+0.00.107.254 I srv          load:   --port
+0.00.107.254 I srv          load:   37091
+0.00.107.254 I srv          load:   --no-webui
+0.00.107.254 I srv          load:   --alias
+0.00.107.255 I srv          load:   stand-in
+0.00.107.255 I srv          load:   --cache-ram
+0.00.107.255 I srv          load:   0
+0.00.107.255 I srv          load:   --cache-type-k
+0.00.107.256 I srv          load:   q8_0
+0.00.107.256 I srv          load:   --cache-type-v
+0.00.107.256 I srv          load:   q8_0
+0.00.107.256 I srv          load:   --device
+0.00.107.257 I srv          load:   none
+0.00.107.257 I srv          load:   --flash-attn
+0.00.107.257 I srv          load:   on
+0.00.107.257 I srv          load:   --fit
+0.00.107.257 I srv          load:   off
+0.00.107.257 I srv          load:   --model
+0.00.107.257 I srv          load:   /home/claude/work/models/Qwen3-Embedding-0.6B-Q8_0.gguf
+0.00.107.258 I srv          load:   --parallel
+0.00.107.258 I srv          load:   2
+0.00.107.258 I srv          load:   --threads
+0.00.107.258 I srv          load:   2
+0.00.107.691 I srv  server_on_li: listening on http://127.0.0.1:18081
+[37091] 0.00.001.820 I srv  llama_server: initializing ...
+[37091] 0.00.020.009 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+[37091] 0.00.020.033 I srv  server_prepa: --kv-unified-per-slot: sizing KV pool to n_parallel * kv_unified_per_slot = 2 * 8192 = 16384
+[37091] 0.00.020.172 I srv  init_listene: The UI is disabled
+[37091] 0.00.020.173 I srv  init_listene: Use --ui/--no-ui (or deprecated --webui/--no-webui) to enable/disable
+[37091] 0.00.020.297 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+[37091] 0.00.022.400 I srv    load_model: loading model '/home/claude/work/models/Qwen3-Embedding-0.6B-Q8_0.gguf'
+[37091] 0.00.212.744 W load: control-looking token: 128247 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+[37091] 0.01.435.202 I cmn          init: llama threadpool init, n_threads = 2
+[37091] 0.01.833.208 I srv    load_model: initializing, n_slots = 2, n_ctx_slot = 8192, kv_unified = 'false'
+[37091] 0.01.833.333 W srv          init: --cache-idle-slots requires --cache-ram, disabling
+[37091] 0.01.846.649 I srv  server_run_i: model loaded
+[37091] 0.01.846.668 I srv  server_on_li: listening on http://127.0.0.1:37091
+[37091] 0.01.846.768 I srv    operator(): child server monitoring thread started, waiting for EOF on stdin...
+0.02.005.707 I srv          join: request for name=other queued at position 1
+0.02.005.720 I srv          tick: evicting idle LRU name=stand-in for a queued request
+0.02.005.921 I srv  ensure_model: waiting until model name=other is fully loaded...
+[37091] 0.01.891.252 I srv    operator(): exit command received, exiting...
+[37091] 0.01.891.430 I srv    operator(): operator(): cleaning up before exit...
+0.02.107.369 I srv           run: instance name=stand-in exited with status 0
+0.02.107.444 I srv  ensure_model: slot available, loading queued model name=other
+0.02.107.539 I srv          load: spawning server instance with name=other on port 50069
+0.02.107.610 I srv          load: spawning server instance with args:
+0.02.107.619 I srv          load:   /home/claude/work/engine/llama-b12359/llama-server
+0.02.107.619 I srv          load:   --host
+0.02.107.619 I srv          load:   127.0.0.1
+0.02.107.620 I srv          load:   --kv-unified-per-slot
+0.02.107.620 I srv          load:   8192
+0.02.107.620 I srv          load:   --log-colors
+0.02.107.620 I srv          load:   off
+0.02.107.621 I srv          load:   --port
+0.02.107.621 I srv          load:   50069
+0.02.107.621 I srv          load:   --no-webui
+0.02.107.621 I srv          load:   --alias
+0.02.107.621 I srv          load:   other
+0.02.107.634 I srv          load:   --cache-ram
+0.02.107.643 I srv          load:   0
+0.02.107.643 I srv          load:   --cache-type-k
+0.02.107.643 I srv          load:   q8_0
+0.02.107.644 I srv          load:   --cache-type-v
+0.02.107.644 I srv          load:   q8_0
+0.02.107.644 I srv          load:   --device
+0.02.107.644 I srv          load:   none
+0.02.107.644 I srv          load:   --flash-attn
+0.02.107.645 I srv          load:   on
+0.02.107.645 I srv          load:   --fit
+0.02.107.646 I srv          load:   off
+0.02.107.647 I srv          load:   --model
+0.02.107.647 I srv          load:   /home/claude/work/models/qwen3-reranker-0.6b-q8_0.gguf
+0.02.107.647 I srv          load:   --parallel
+0.02.107.648 I srv          load:   1
+0.02.107.648 I srv          load:   --threads
+0.02.107.648 I srv          load:   2
+[50069] 0.00.001.146 I srv  llama_server: initializing ...
+[50069] 0.00.011.634 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+[50069] 0.00.011.647 I srv  server_prepa: --kv-unified-per-slot: sizing KV pool to n_parallel * kv_unified_per_slot = 1 * 8192 = 8192
+[50069] 0.00.011.760 I srv  init_listene: The UI is disabled
+[50069] 0.00.011.771 I srv  init_listene: Use --ui/--no-ui (or deprecated --webui/--no-webui) to enable/disable
+[50069] 0.00.011.866 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+[50069] 0.00.013.338 I srv    load_model: loading model '/home/claude/work/models/qwen3-reranker-0.6b-q8_0.gguf'
+[50069] 0.00.137.315 W load: control-looking token: 128247 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+[50069] 0.01.096.490 I cmn          init: llama threadpool init, n_threads = 2
+[50069] 0.01.331.254 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 8192, kv_unified = 'false'
+[50069] 0.01.331.352 W srv          init: --cache-idle-slots requires --cache-ram, disabling
+[50069] 0.01.339.768 I srv  server_run_i: model loaded
+[50069] 0.01.339.787 I srv  server_on_li: listening on http://127.0.0.1:50069
+[50069] 0.01.339.906 I srv    operator(): child server monitoring thread started, waiting for EOF on stdin...
+0.03.457.630 I srv          join: request for name=stand-in queued at position 1
+0.03.457.641 I srv          tick: evicting idle LRU name=other for a queued request
+0.03.457.645 I srv  ensure_model: waiting until model name=stand-in is fully loaded...
+[50069] 0.01.344.866 I srv    operator(): exit command received, exiting...
+[50069] 0.01.344.998 I srv    operator(): operator(): cleaning up before exit...
+0.03.544.519 I srv           run: instance name=other exited with status 0
+0.03.544.550 I srv  ensure_model: slot available, loading queued model name=stand-in
+0.03.544.647 I srv          load: spawning server instance with name=stand-in on port 33089
+0.03.544.727 I srv          load: spawning server instance with args:
+0.03.544.739 I srv          load:   /home/claude/work/engine/llama-b12359/llama-server
+0.03.544.740 I srv          load:   --host
+0.03.544.740 I srv          load:   127.0.0.1
+0.03.544.741 I srv          load:   --kv-unified-per-slot
+0.03.544.741 I srv          load:   8192
+0.03.544.741 I srv          load:   --log-colors
+0.03.544.742 I srv          load:   off
+0.03.544.743 I srv          load:   --port
+0.03.544.743 I srv          load:   33089
+0.03.544.743 I srv          load:   --no-webui
+0.03.544.743 I srv          load:   --alias
+0.03.544.744 I srv          load:   stand-in
+0.03.544.744 I srv          load:   --cache-ram
+0.03.544.744 I srv          load:   0
+0.03.544.745 I srv          load:   --cache-type-k
+0.03.544.745 I srv          load:   q8_0
+0.03.544.745 I srv          load:   --cache-type-v
+0.03.544.746 I srv          load:   q8_0
+0.03.544.746 I srv          load:   --device
+0.03.544.747 I srv          load:   none
+0.03.544.747 I srv          load:   --flash-attn
+0.03.544.748 I srv          load:   on
+0.03.544.748 I srv          load:   --fit
+0.03.544.748 I srv          load:   off
+0.03.544.749 I srv          load:   --model
+0.03.544.749 I srv          load:   /home/claude/work/models/Qwen3-Embedding-0.6B-Q8_0.gguf
+0.03.544.749 I srv          load:   --parallel
+0.03.544.749 I srv          load:   2
+0.03.544.750 I srv          load:   --threads
+0.03.544.750 I srv          load:   2
+[33089] 0.00.001.165 I srv  llama_server: initializing ...
+[33089] 0.00.012.050 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+[33089] 0.00.012.062 I srv  server_prepa: --kv-unified-per-slot: sizing KV pool to n_parallel * kv_unified_per_slot = 2 * 8192 = 16384
+[33089] 0.00.012.175 I srv  init_listene: The UI is disabled
+[33089] 0.00.012.185 I srv  init_listene: Use --ui/--no-ui (or deprecated --webui/--no-webui) to enable/disable
+[33089] 0.00.012.286 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+[33089] 0.00.013.763 I srv    load_model: loading model '/home/claude/work/models/Qwen3-Embedding-0.6B-Q8_0.gguf'
+[33089] 0.00.139.586 W load: control-looking token: 128247 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+[33089] 0.00.920.396 I cmn          init: llama threadpool init, n_threads = 2
+[33089] 0.01.329.073 I srv    load_model: initializing, n_slots = 2, n_ctx_slot = 8192, kv_unified = 'false'
+[33089] 0.01.329.183 W srv          init: --cache-idle-slots requires --cache-ram, disabling
+[33089] 0.01.337.581 I srv  server_run_i: model loaded
+[33089] 0.01.337.603 I srv  server_on_li: listening on http://127.0.0.1:33089
+[33089] 0.01.337.828 I srv    operator(): child server monitoring thread started, waiting for EOF on stdin...
+0.04.892.363 I srv    operator(): operator(): cleaning up before exit...
+0.04.892.504 I srv    unload_all: stopping model instance name=stand-in
+[33089] 0.01.342.470 I srv    operator(): exit command received, exiting...
+[33089] 0.01.342.527 I srv    operator(): operator(): cleaning up before exit...
+0.04.987.535 I srv           run: instance name=stand-in exited with status 0

@@ -1,0 +1,19 @@
+A18 (thread). The stop was A16's own and right. The reboot starts what the installer installed: 7.0.0-44. GRUB is not touched and nothing is removed.
+
+1. Why. Phase 01 keeps the HWE kernel current by its own design, so every installed box runs the newest one after its next boot, and C10 records what that means for D49's verdicts. A trial on 7.0.0-43, started by a hand-written entry of the boot loader, would try a state no install has. So the after-boot probes, the trial and Max's look run on 7.0.0-44, and the record says so wherever a figure stands: stage 1, the build and the installer's known answers on 7.0.0-43; everything after the reboot on 7.0.0-44. No figure of stage 1 is restated for the new kernel. Where a rate of the trial is set beside a line of stage 1, both kernels are named in that row.
+
+2. Before the reboot, as A16 has it and on 7.0.0-43: part 3's probes, then run/all-again with its marks. For its verdict: phase 01 is in place when it upgrades nothing; that it reports the reboot pending from run/all-s2 is no change (acceptance 12). If it upgrades again there, A16's point 1 holds, with one change: a kernel package is now reported and no stop, since the reboot follows; a package of probe/stack's list or of the mesa family still stops.
+
+3. From run/all-s2's record, in your next report: for each of the three initramfs images whether it lists i915.ko and whether it lists D108's file, as phase 04's final event has it, and whether phase 04 rebuilt an image (R18). The image of 7.0.0-44 was built by the kernel's install before phase 04 wrote the file. If that image lists i915.ko and not D108's file, stop before the reboot and report it.
+
+4. After the boot and before the trial, in this order; every output names the running kernel:
+a. wait/unlock, wait/lan and wait/stacks as planned. If the running kernel is not 7.0.0-44-generic, stop and report it; no entry of the boot loader is chosen by hand.
+b. probe/i915-limit as addendum 1 e has it, now on 7.0.0-44. If the parameter does not read 0, stop: no run of the trial starts on the GPU.
+c. probe/terms once more (read-only): H, Q and each loaded instance's need beside the reading from before the reboot. A1's condition 5 applies.
+d. A new step, named by the thread (D73): measure/known-answers-s2, with the mark the driver gives T05's and T06's step of that name. Each chat entry's known answer through the product's router with its load line (2 slots, the own window, q8_0), ending with fast. On the new kernel nothing has yet answered on the GPU; this is C10's check, made before the hours of the trial and not inside them. A wrong or empty answer, a load line other than named, or a fence line stops.
+
+5. If the box does not come to its unlock prompt after the reboot: stop and tell Max what wait/unlock saw (D96). Nothing is tried again and nothing else is written.
+
+6. For your section of the decision log and for the reference rows: your finding that a dry run of phase 01 simulates against the package lists of the last real apt-get update, which is why it named three upgrades and no kernel; the nine packages upgraded and the eight installed, with versions; the three first measured durations (28.1 s, 290.2 s with its parts, and run/all-again's); and the kernel the box runs at the end of this task.
+
+7. Then on: the trial in R30 e's order, Max's look, part 8.

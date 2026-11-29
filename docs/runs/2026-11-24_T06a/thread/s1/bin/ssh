@@ -1,0 +1,10 @@
+#!/bin/sh
+# stand-in for ssh in the thread's rig (workspace only): answers the two commands the blocks send to symbiont-box-lan
+[ "$FAKE_SSH" = fail ] && { echo "ssh: connect to host 10.10.10.1 port 22: No route to host" >&2; exit 255; }
+host=no; last=""; for a in "$@"; do [ "$a" = symbiont-box-lan ] && host=yes; last="$a"; done
+[ "$host" = yes ] || { echo "stand-in ssh: not the alias symbiont-box-lan" >&2; exit 2; }
+case "$last" in
+  *admin_password*) printf '%s' 'stand-in-value-of-the-rig' ;;
+  *"date -u"*) LC_ALL=C date -u ;;
+  *) echo "stand-in ssh: unexpected command" >&2; exit 2 ;;
+esac

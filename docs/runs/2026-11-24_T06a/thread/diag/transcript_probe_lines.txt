@@ -1,0 +1,11 @@
+fast q8: decision log 106542 tokens 5673 s = 1.58 h; 16384 tokens 165 s; window 262144: 9.3 h (far outside what the line was fitted on, except fast to 106542); a batch of 512 takes 20 s at depth 38455
+deep q8: decision log 106542 tokens 14667 s = 4.07 h; 16384 tokens 534 s; window 262144: 23.2 h (far outside what the line was fitted on, except fast to 106542); a batch of 512 takes 20 s at depth 10975
+fast-vision q8: decision log 110572 tokens 14477 s = 4.02 h; 16384 tokens 561 s; window 262144: 20.9 h (far outside what the line was fitted on, except fast to 106542); a batch of 512 takes 20 s at depth 10549
+deep-moe q8: decision log 96824 tokens 37438 s = 10.40 h; 16384 tokens 1252 s; window 131072: 18.9 h (far outside what the line was fitted on, except fast to 106542); a batch of 512 takes 20 s at depth 3353
+
+fast, chunk 52736: base run 4*C*V = 52381614080 B, comparing run 3*C*V = 39286210560 B, difference 13095403520 B; base file on disk about 26190235632 B for 2 chunks
+fast, chunk 50688: base run 4*C*V = 50347376640 B, comparing run 3*C*V = 37760532480 B, difference 12586844160 B; base file on disk about 25173100528 B for 2 chunks
+fast, chunk 68096: base run 4*C*V = 67638394880 B, comparing run 3*C*V = 50728796160 B, difference 16909598720 B; base file on disk about 33818748912 B for 2 chunks
+fast, one batch of 2048 outputs: 4*B*V = 2034237440 B
+fast q8, two chunks of 52736 by its line: 2899 s
+fast q8, two chunks of 50688 by its line: 2687 s

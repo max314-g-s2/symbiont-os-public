@@ -1,0 +1,5 @@
+== case file-whole: clock at its start 2026-11-24 01:58:01 UTC
+   the text: decision_log.md, 348719 bytes, 348504 characters, 105971 tokens by the stand-in's vocabulary (the 0.6B embedding model's, not a chat model's)
+   file handed to the page's file input; waiting for its processing (the record of the embeddings port falls silent)
+   while the file was taken in: 118 requests on the embeddings port, 118 inputs in all, at most 1 per request, the longest input 4231 characters; at most 118 in flight at once; from 120.1 to 122.2 s of the stand-in's clock
+   the page after it names the file: True

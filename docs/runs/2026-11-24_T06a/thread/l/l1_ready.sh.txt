@@ -1,0 +1,12 @@
+for t in python3 ssh xclip git; do command -v "$t" >/dev/null || echo "problem: $t is not installed in this qube"; done; [ -d ~/symbiont-archive ] || echo "problem: ~/symbiont-archive is not there"; [ -n "$DISPLAY" ] || echo "problem: this terminal has no display (the clipboard needs one)"; [ "$(git -C ~/symbiont-os show 06fa265:docs/decision_log.md 2>/dev/null | wc -c)" = 348719 ] || echo "problem: the decision log of the base commit cannot be read in ~/symbiont-os"; [ -e ~/symbiont-archive/t06a-max-step-2.txt ] && echo "problem: ~/symbiont-archive/t06a-max-step-2.txt is already there"; python3 -I -c '
+import http.client
+try:
+    c = http.client.HTTPConnection("10.10.10.1", 3000, timeout=5); c.request("GET", "/"); r = c.getresponse()
+    basic = (r.getheader("WWW-Authenticate") or "").startswith("Basic ")
+    print(f"Vault, LAN 3000: {r.status}", "with" if basic else "without", "the Basic challenge")
+except ConnectionRefusedError:
+    print("Vault, LAN 3000: refused")
+except OSError as exc:
+    print(f"Vault, LAN 3000: no answer ({type(exc).__name__})")
+print("check done")
+'

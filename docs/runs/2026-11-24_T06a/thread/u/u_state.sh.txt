@@ -1,0 +1,4 @@
+out=$(ssh -o BatchMode=yes -o ConnectTimeout=5 symbiont-box-lan 'sudo -n true && echo SUDO_OK; uname -r' 2>&1); rc=$?
+if [ "$rc" -eq 0 ] && printf '%s\n' "$out" | grep -q '^SUDO_OK$'; then echo "state: the system is up, kernel $(printf '%s\n' "$out" | tail -n 1)"
+elif printf '%s\n' "$out" | grep -q 'Host key verification failed'; then echo "state: the box waits for its passphrase"
+else echo "state: no answer (ssh exit $rc): $(printf '%s\n' "$out" | tail -n 1)"; fi

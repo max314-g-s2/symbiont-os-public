@@ -1,0 +1,5 @@
+A7 (thread). Go on with part 5 as the approved plan has it, starting with engine/stop-chat. Two notes for the stage report; nothing changes in the list.
+
+1. Row t06_convert already calls the 189.9 s an upper bound, taken when the driver first asked, and names this task as the one that reads the duration from Docling's own log. So there is no fault in the row to report. The report gives 22.57 s and 21.92 s as the measured durations with their locator and their condition (the engine idle), beside the row's upper bound; a [traced] row carries them. The row itself is not changed.
+
+2. The VMs' need: per instance and per state as in your table, with the part outside the guest's MemTotal as measured at 12 GiB (342704128 bytes). The report says that this part belongs to a domain of 12 GiB and is not measured at another size, and that the conversion's need is that of the 40-page test document.

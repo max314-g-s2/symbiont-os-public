@@ -1,0 +1,14 @@
+0.00.002.136 I srv  llama_server: initializing ...
+0.00.030.136 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.030.186 I srv  server_prepa: --kv-unified-per-slot: sizing KV pool to n_parallel * kv_unified_per_slot = 1 * 32768 = 32768
+0.00.031.244 I srv  init_listene: The UI is disabled
+0.00.031.265 I srv  init_listene: Use --ui/--no-ui (or deprecated --webui/--no-webui) to enable/disable
+0.00.031.588 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.033.685 I srv    load_model: loading model '/home/claude/work/models/Qwen3-Embedding-0.6B-Q8_0.gguf'
+0.00.413.670 W load: control-looking token: 128247 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.02.894.353 I cmn          init: llama threadpool init, n_threads = 2
+0.04.148.248 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 32768, kv_unified = 'false'
+0.04.148.350 W srv          init: --cache-idle-slots requires --cache-ram, disabling
+0.04.175.638 I srv  server_run_i: model loaded
+0.04.175.665 I srv  server_on_li: listening on http://127.0.0.1:18081
+0.04.192.937 I srv    operator(): operator(): cleaning up before exit...

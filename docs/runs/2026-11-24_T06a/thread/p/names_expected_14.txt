@@ -1,0 +1,14 @@
+docs/runs/2026-11-20_T03/thread/README.md
+docs/runs/2026-11-20_T04/thread/README.md
+docs/runs/2026-11-21_T05/thread/README.md
+docs/runs/2026-11-22_T06/thread/README.md
+docs/runs/2026-11-22_T06/thread/review_pr18/review_record.md
+docs/sync_addenda/2026-11-18_T01_max_inputs.md
+docs/sync_addenda/2026-11-18_T01b_max_inputs.md
+docs/sync_addenda/2026-11-18_T01b_quick_add.md
+docs/sync_addenda/2026-11-18_T02_block9.md
+docs/sync_addenda/2026-11-20_T03_max_inputs.md
+docs/sync_addenda/2026-11-20_T04_max_inputs.md
+docs/sync_addenda/2026-11-21_T05_max_inputs.md
+docs/sync_addenda/2026-11-22_T06_max_inputs.md
+docs/sync_addenda/2026-11-22_T06_max_inputs_2.md

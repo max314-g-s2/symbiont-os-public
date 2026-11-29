@@ -1,0 +1,113 @@
+#!/usr/bin/env python3
+"""T06a companion thread, workspace only: helpers for runs of the pinned server (llama.cpp build 12359,
+the CPU archive of row llama_cpp_pin) with the manifest's 0.6B embedding model in a chat model's place.
+Nothing here runs on the box. usage: imported by the test scripts beside it."""
+import json
+import os
+import re
+import signal
+import subprocess
+import time
+import urllib.error
+import urllib.request
+
+TOOL = os.environ.get("T06A_TOOL", "/home/claude/work/engine/llama-b12359")
+EMBED = os.environ.get("T06A_EMBED", "/home/claude/work/models/Qwen3-Embedding-0.6B-Q8_0.gguf")
+RERANK = os.environ.get("T06A_RERANK", "/home/claude/work/models/qwen3-reranker-0.6b-q8_0.gguf")
+ENV = dict(os.environ, LD_LIBRARY_PATH=TOOL, LC_ALL="C")
+OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+LOAD_RE = re.compile(r"n_slots = (\d+), n_ctx_slot = (\d+), kv_unified = '(\w+)'")
+
+
+def http(method, url, body=None, timeout=3600, headers=None):
+    data = None if body is None else json.dumps(body).encode()
+    req = urllib.request.Request(url, data=data, method=method)
+    req.add_header("Content-Type", "application/json")
+    for k, v in (headers or {}).items():
+        req.add_header(k, v)
+    try:
+        with OPENER.open(req, timeout=timeout) as r:
+            return r.status, r.read()
+    except urllib.error.HTTPError as e:
+        return e.code, e.read()
+    except (urllib.error.URLError, OSError) as e:
+        return None, str(e).encode()
+
+
+def js(raw):
+    try:
+        return json.loads(raw)
+    except (ValueError, TypeError):
+        return None
+
+
+class Server:
+    def __init__(self, args, log, port=18081, preexec=None, env=None):
+        self.port, self.log_path = port, log
+        self.argv = [os.path.join(TOOL, "llama-server"), "--host", "127.0.0.1", "--port", str(port), "--no-webui"] + args
+        self.logf = open(log, "wb")
+        self.t0 = time.monotonic()
+        self.proc = subprocess.Popen(self.argv, stdout=self.logf, stderr=subprocess.STDOUT, env=env or ENV, preexec_fn=preexec)
+
+    def url(self, route):
+        return f"http://127.0.0.1:{self.port}{route}"
+
+    def wait_health(self, limit=900, every=0.25):
+        """(seconds, status) once /health answers 200; (seconds, 'exit <code>') when the process ended."""
+        while True:
+            code = self.proc.poll()
+            if code is not None:
+                return time.monotonic() - self.t0, f"exit {code}"
+            status, _ = http("GET", self.url("/health"), timeout=5)
+            if status == 200:
+                return time.monotonic() - self.t0, 200
+            if time.monotonic() - self.t0 > limit:
+                return time.monotonic() - self.t0, f"still not healthy (last status {status})"
+            time.sleep(every)
+
+    def log(self):
+        self.logf.flush()
+        return open(self.log_path, "r", errors="replace").read()
+
+    def load_line(self):
+        m = LOAD_RE.findall(self.log())
+        return m[-1] if m else None
+
+    def rss_kb(self, pid=None):
+        try:
+            for line in open(f"/proc/{pid or self.proc.pid}/status"):
+                if line.startswith("VmRSS:"):
+                    return int(line.split()[1])
+        except OSError:
+            return None
+
+    def stop(self):
+        if self.proc.poll() is None:
+            self.proc.send_signal(signal.SIGINT)
+            try:
+                self.proc.wait(30)
+            except subprocess.TimeoutExpired:
+                self.proc.kill()
+                self.proc.wait()
+        self.logf.close()
+        return self.proc.returncode
+
+
+def mem_available_kb():
+    for line in open("/proc/meminfo"):
+        if line.startswith("MemAvailable:"):
+            return int(line.split()[1])
+
+
+def sentences(n, tag="s"):
+    """A made-up text of n numbered sentences; about 17 tokens each in the stand-in's vocabulary."""
+    return " ".join(f"{tag}{i}: the quick brown fox number {i} jumps over the lazy dog." for i in range(n))
+
+
+def chat(server, text, n_predict=8, stream=False, model=None, timeout=7200):
+    body = {"messages": [{"role": "user", "content": text}], "max_tokens": n_predict, "stream": stream, "temperature": 0}
+    if model:
+        body["model"] = model
+    t = time.monotonic()
+    status, raw = http("POST", server.url("/v1/chat/completions"), body, timeout=timeout)
+    return status, js(raw) if status else raw, time.monotonic() - t

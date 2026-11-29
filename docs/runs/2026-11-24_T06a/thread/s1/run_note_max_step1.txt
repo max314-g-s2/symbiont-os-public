@@ -1,0 +1,32 @@
+T06a companion thread: Max's run of block S1, as he reported it in the chat. Written 2026-11-24 03:55:22 UTC by the clock.
+Not a record of the box: his terminal output, his account, and two photos of the page (the photos stay outside every record).
+
+Terminal: steps 1, 2, 4, 6 and 8 gave their expected outputs. Step 6: "Tue Nov 24 03:41:01 UTC 2026" (the box's clock).
+The report file holds that line and the two fixed sentences (3 lines). The two Enters were about 2 s apart (his account).
+He ran the block about ten minutes after the plan's approval, before the session's stop at max/two-questions and before its
+first step on the box. Deviation from the block's own first sentence; named in the hand-over text for the session.
+
+From the photos of the page's usage popups (Open WebUI's display of the engine's timings; the journal holds them first-hand):
+  Vault:  prompt_n 124, prompt_ms 7130.301; predicted_n 369,  predicted_ms 109942.107, predicted_per_second 3.3472; "Thought for 2 minutes"; answer "17 x 3 = 51"
+  Studio: prompt_n 124, prompt_ms 7206.618; predicted_n 1479, predicted_ms 407963.595, predicted_per_second 3.6229; "Thought for 7 minutes"; answer "51."
+  The Vault's chat was still titled "New Chat" in its photo with the answer complete; the Studio's was titled "17 Times 3" in its photo.
+Lead, not a count: T02's single-request rate of this model on Vulkan with flash attention off is 13.52 tok/s (row t02_tps_vulkan_fast,
+tg128, depth 0); a quarter is 3.38. Consistent with four requests sharing the GPU; probe/journal-two counts.
+The Studio's thinking (86 lines, Max's paste) circles on the system prompt's LaTeX rule for a bare number. Same input in both windows:
+one system prompt for both instances (stacks.profiles, templates/stack/system-prompt.txt.tmpl), prompt_n 124 in both.
+Engine defaults at build 12359 (the thread's copy of the help): temperature 0.80 (line 267), seed random (261), reasoning auto
+from the template (680), reasoning budget unrestricted (688). The profiles set none of these. No decision in docs/decision_log.md
+or docs/spec.md names reasoning or thinking for the product's chats (grep at 06fa265).
+For the packet: a concern or open question on thinking and sampling in the product's chats (Max's design); the title's cap of
+1000 tokens against a model that thinks first (R10), to be read from the journal.
+
+Added 2026-11-24 04:00:57 UTC by the clock. Max's answer: the Vault's chat is now titled "What is 17 times 3?", his question word for word.
+In the pinned Open WebUI (utils/middleware.py lines 3759 to 3806 in the image's copy): after the title's request the page takes the
+response's content, or else its reasoning_content, keeps what stands between the first "{" and the last "}", reads "title" from it as
+JSON, and where that gives nothing sets the title to the content of the chat's first message. So the Vault's title is the fallback:
+the title's request gave no title object. The Studio's "17 Times 3" is a generated title.
+Lead, not shown: the title's request is capped at 1000 tokens (routers/tasks.py line 178) and the model thinks first; a cap reached
+inside the thinking leaves no title object. probe/journal-two shows that task's tokens. If it ended at 1000, this is a limit a real
+use met (the project's rule: reported at once, never a backlog line); told to Max in the chat as a lead.
+Max's two questions answered from the plan's stage 1 list: before max/two-questions the session's only writing step on the box is
+upload/tree (/opt/symbiont/tree, the installer's own tree); no phase runs in stage 1.

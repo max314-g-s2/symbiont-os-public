@@ -1,0 +1,21 @@
+A10 (thread). The cause is confirmed: every prediction of A9 point 3 held. Three small things now, and what follows from Max's word in the last line. Nothing else runs.
+
+1. Read-only, named to Max with this answer: this run's serve log, by A8's command on depth-fast-f16-wd0-1.serve.log, through the masking, with its record line. From it the exact rate of each stretch, in place of the polls' times.
+
+2. The count of kernel lines. Read once more, read-only, what probe/kernel-gpu's command prints for this run, and keep the text. Then fix the count: only a line of the kernel counts, never journalctl's own "-- No entries --"; a test for the empty case. The record line of depth/fast-f16-wd0 gets the corrected count with a note; the first count stays as it was written.
+
+3. A correction of the thread's own, for your record and the ledger: A9 point 1 named Linux v6.8 and the kernel 6.8.0-149-generic. The box runs 7.0.0-43-generic (row k9_state_before_t05). The thread read the same passages again at v7.0; the mechanisms are the same and the lines are these: drivers/gpu/drm/i915/gt/intel_gt_requests.c 239 to 268 (the message 259, the cancel 264); Kconfig.profile 1 to 13; i915_params.c 119; i915_params.h 59; gem/i915_gem_context.c 993 to 996; i915_request.c 301 and 786; i915_driver.c 805 to 806; i915_debugfs_params.c 106 and 249 to 255; fs/debugfs/file.c 267 to 279; kernel/params.c 102 to 115; include/linux/security.h 143 and 149. Ubuntu's own patches to 7.0 are not read; the box's readings agree with the source.
+
+4. If Max's word below is yes, D108 is in force (entered with the thread's packet): on a box whose GPU runs on the i915 driver, the kernel's request timeout is off (0), set where the driver takes it when it takes the device. No finite value: the longest request the product makes grows with the window (a physical batch took about 34 s at 106542 tokens in your run, and by the thread's fit takes 83 s with f16 and 122 s with q8_0 at fast's own window), so any number would be a chosen one. Then bring a plan addendum for the thread's review before any code and before any step on the box. It states:
+   a. Where the value is set so that the device has it from boot: the module's parameter request_timeout_ms on the kernel's command line, or as a module option together with the initramfs where the module is loaded from it. Read on the box, read-only, which of the two holds there and which phases already write the boot loader's or the initramfs' files; propose one, with the reason.
+   b. For which boxes: only where the render node's kernel driver is i915, by detection; no device address as a literal. A box on another driver gets nothing from this step, and the addendum says so.
+   c. The value's name in defaults.py, with D108 and the kernel's own text as its source.
+   d. When it takes effect: at the next boot. What a fresh install and an upgrade do to get there, which phase says that a reboot is due, and how stage 2 orders it: the reboot with Max's unlock comes before the trial.
+   e. The check: after the boot the module's parameter reads 0 (/sys/module/i915/parameters/request_timeout_ms, which a lockdown does not refuse) and the kernel's own line about the option stands in its log (the parameter is declared unsafe: the kernel is marked tainted at every boot, kernel/params.c lines 102 to 115). check() and a further invocation change nothing.
+   f. The trial's probe: over the whole trial, the kernel's fence lines for the engine's processes: none; one is a stop.
+   g. The tests, the ledger's row (the limit, its value as the kernel ships it and as the product sets it, where, the kernel's source, what a user met at it, the trials that met it: depth/fast-f16, depth/fast-q8 and T02's two runs of 2026-11-19), the gotcha, the documents.
+   h. Stage 1's remaining steps that put a deep request on the GPU run with the limit off the way depth/fast-f16-wd0 did, until the build sets it.
+
+5. With the addendum, the projection again from uncut rates: this run's for fast with f16 (3904.5 s for the prompt), and what is not measured named as not measured. ask/projection is Max's after that.
+
+Max on D108: <yes or no>

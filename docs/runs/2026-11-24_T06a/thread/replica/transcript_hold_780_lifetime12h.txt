@@ -1,0 +1,15 @@
+== the item's state over a long taking-in, clock at its start 2026-11-29 01:08:48 UTC | embeddings held 780 s each
+      --.- s: the page's request POST /api/v1/files/?process sent
+       0.1 s: the page's request GET /api/v1/files/<id>/process/status?stream sent
+       0.1 s: the page's request POST /api/v1/files/?process finished | status 200
+       3.0 s: the page shows file items 1, turning spinners 3, notices []
+       3.2 s: the server's record of the newest file reads 'processing' (9 files of this name)
+     600.6 s: the page's request GET /api/v1/files/<id>/process/status?stream finished | status 200
+     600.8 s: the page shows file items 1, turning spinners 2, notices ["504, message='Gateway Time-out', url='http://nginx:8082/v1/embeddings'"]
+     606.9 s: the page shows file items 1, turning spinners 2, notices []
+     610.0 s: the server's record of the newest file reads 'failed' (9 files of this name)
+     670.7 s: at the watch's end the page shows file items 1, turning spinners 2, notices []
+     671.5 s: a question typed and Enter pressed
+     696.5 s: 25 s later: chat requests at the stand-in since the Enter: 5; the page shows file items in the input 0, spinners 2, notices []
+   the stand-in's control file is as before
+exit 0

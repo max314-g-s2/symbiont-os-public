@@ -1,0 +1,63 @@
+#!/usr/bin/env python3
+"""T06a companion thread: fill the check's template and wrap it with its digest line. It is the
+T06 thread's filler (docs/runs/2026-11-22_T06/thread/prepush/fill_t06.py.txt) with its docstring
+changed and one line added: ENGKS, the made-up lines of the engine's form that the thread allows by
+name, comma-separated, each as path:ending (the characters after the four stars, at most four).
+HEADFILE (added 2026-11-29): the file outside the clone in which the session writes the head's full
+name; it is read where HEAD is left empty, and one of the two must be given.
+
+Usage: fill_t06a.py <template> <out block> <values file or -> key=value ...
+keys: BRANCH BASE HEAD HEADFILE PUSHED PRBODY ARCHIVE CAPTURE MACS V4S ALPHAS ENGKS HOSTKEYS IGNORE, and LOGIN HOST ADDR KEYFILE
+SSID, which come from the values file (KEY=value lines; it lies outside the clone and outside the
+thread's records) unless given. MACS and V4S are the hardware addresses and the dotted addresses the
+thread allows by name, comma-separated; ALPHAS the alphabets it allows, each by the first 16 digits
+of its sha256. IGNORE is the blob of .gitleaksignore the thread expects on the branch; left out, the
+base's. HOSTKEYS is the number of host keys the check must read from the known hosts (a whole
+number; another count is a stop). The digest of the patterns is computed from the template's own
+definitions and must equal the one the T05 thread tested, because no pattern of a shape changed."""
+
+import hashlib
+import pathlib
+import re
+import sys
+
+T05_TESTED = "caee9da62184a010"
+tmpl, out, values = sys.argv[1:4]
+kv = {}
+if values != "-":
+    for line in pathlib.Path(values).read_text().splitlines():
+        if line.strip() and not line.startswith("#"):
+            k, _, v = line.partition("=")
+            kv[k.strip()] = v.strip()
+kv.update(a.split("=", 1) for a in sys.argv[4:])
+s = pathlib.Path(tmpl).read_text()
+assert kv.get("HEAD") or kv.get("HEADFILE"), "HEAD or HEADFILE"
+for k in ("BRANCH", "BASE", "HEAD", "HEADFILE", "PUSHED", "PRBODY", "ARCHIVE", "CAPTURE", "LOGIN", "HOST", "ADDR", "KEYFILE", "SSID", "IGNORE"):
+    assert s.count("@%s@" % k) == 1, k
+    s = s.replace("@%s@" % k, kv.get(k, ""))
+assert s.count("@HOSTKEYS@") == 1 and kv.get("HOSTKEYS", "").isdigit(), "HOSTKEYS"
+s = s.replace("@HOSTKEYS@", str(int(kv["HOSTKEYS"])))
+s = s.replace("(@MACS@)", "(" + "".join('b"%s", ' % m.lower() for m in kv.get("MACS", "").split(",") if m) + ")")
+s = s.replace("(@V4S@)", "(" + "".join('b"%s", ' % v for v in kv.get("V4S", "").split(",") if v) + ")")
+s = s.replace("(@ALPHAS@)", "(" + "".join('"%s", ' % d for d in kv.get("ALPHAS", "").split(",") if d) + ")")
+s = s.replace("(@ENGKS@)", "(" + "".join('("%s", b"%s"), ' % tuple(x.split(":", 1)) for x in kv.get("ENGKS", "").split(",") if x) + ")")
+head = s.split('TESTED = "@TESTED@"')[0]
+head = re.sub(r"^SYSTEM_FPS = host_fingerprints\(\)$", "SYSTEM_FPS = []", head, flags=re.M)
+ns = {}
+exec(compile(head, "patterns", "exec"), ns)
+names = re.search(r"for x in \(([^)]*)\)\)\)\.hexdigest\(\)\[:16\] == TESTED", s).group(1)
+tested = hashlib.sha256(b"\n".join(x.pattern for x in eval("(" + names + ")", ns))).hexdigest()[:16]
+assert tested == T05_TESTED, (tested, "a pattern of a shape differs from the ones the T05 thread tested")
+s = s.replace("@TESTED@", tested)
+left = re.findall(r"@[A-Z0-9]+@", s)
+assert not left, left
+digest = hashlib.sha256(s.encode()).hexdigest()[:16]
+first = (
+    "cd ~/symbiont-os && python3 -I -c 'import hashlib, sys; s = sys.stdin.read(); ok = hashlib.sha256(s.encode()).hexdigest()[:16] == \"%s\"; "
+    'print("the block arrived unchanged:", "yes" if ok else "NO"); '
+    'exec(compile(s, "check", "exec"), {"__name__": "__main__"}) if ok else sys.exit("RESULT: STOP (the block arrived changed: copy it again)")\' <<\'PY\'\n'
+) % digest
+block = first + s + "PY\n"
+assert all(ord(c) < 128 for c in block) and "\t" not in block and not re.search(r" \n", block)
+pathlib.Path(out).write_text(block)
+print("patterns", tested, "| body", digest, "| block", len(block.encode()), "bytes,", block.count("\n"), "lines")

@@ -1,0 +1,24 @@
+R58 (thread). Answer to your stop at R57 point 1, and the revision that follows from your points 2 and 3. Right to stop. D120's rule, as it now reads: every term of the sum is set to the largest reading in T06a's records that was taken while no model was loading, with the process's swap counted. Cite D120 by number; its entry comes with the thread's packet.
+
+1. H stays at R57's 1898258432 (probe/terms-after-trial). The 2125340672 of probe/terms-end attempt 1 is no reading of H: taken 2 s after engine/start-chat, while fast's startup load ran, it holds memory of the load, which stands in the model's term once the load has ended. D112 left it out for that reason and D120 keeps that. Name the left-out reading with its record and this reason beside H in docs/limits.md and in defaults.py's comment.
+
+2. The two QEMU values as R57 has them.
+
+3. Swap counts. A process's pages in swap are its memory. Every comparison of an instance's reading with its term is made with RssAnon plus the process's own swap, plus its device memory where the plan's formula has it. Redo your point 2 that way for the four chat models and the two small servers, over every record that holds the fields. A record that lacks the process's swap is named as such and gives no largest value.
+
+4. Terms that a reading exceeds are set by D120's rule; you set them and report each with its record, you do not stop for them:
+a. Each small server's term becomes its largest reading with swap counted. By your report that is probe/instance-memory attempt 2, the embedding server 84144128 and the reranker 49176576 above their terms, unless point 3 finds a larger one.
+b. deep-moe: its base is set so that its term at two slots equals its largest reading plus the file part. By your report that is 31539584 more, unless point 3 finds more. One reading at two slots cannot say which part is short, so it goes to the base. Show with the installer's code that the largest slot count that holds for deep-moe is the same with the excess in the base and with it spread over the two slots; if it differs, stop.
+c. Any other term that point 3 finds exceeded: the same rule.
+You stop only if a slot count changes, if a margin at two slots is negative, or if you cannot tell whether a reading was taken during a load.
+
+5. The probe's expected value for a loaded model leaves out the checkpoints (66218213376 where the term gives 66378804864). Name that as a defect of the probe beside the figure. Correct it only if that is a change on the qube's side with its test and without an upload.
+
+6. R57 point 3, the Vault nginx's lines: make it as you describe it (one command, the host's usual way into the Vault, the two placeholders on the qube's side), in two parts:
+a. The front door's lines for the files' upload and a file's process status in the window: time, method, kind of path, status and bytes sent.
+b. The lines of the engine's embeddings and rerank routes inside the Vault in the same window, counted by status code only: how many 200 and how many of each other code.
+Say also, from the branch's nginx template with its lines, which read timeout each location of the Vault's nginx has. The reason for b: on main the template sets proxy_read_timeout 600s, and in the thread's replica of main an embeddings request that waited longer came back as 504 after 600 s; the box's first series of the file's embeddings lasted 767 s. If the branch's template still sets a read timeout on the embeddings or the rerank route, or the count shows a code other than 200, stop and report it: that would be a clock of ours on the way of a document. If the image writes no access lines to the container's output, report that and leave the reading.
+
+7. Then R57 point 4 in its order, and R57 point 5. In your report before Max's check: every term with its set value before, its value now and its record; the margins at two slots and MIN_RAM_BYTES by the installer's code.
+
+8. For R57 point 5, the cause of the file's item that kept turning, as the thread has it from its replica of the Vault's stack (Open WebUI v0.13.4, the product's settings on main): a reload of the page while an attached file is still being taken in. The reloaded page shows the item from the tab's stored draft with the state it had, asks the server nothing more about it, and a question sent with it does not go out. Max's report says that he reloaded the page. In the body: that sentence as the thread's finding in its replica, not as a reading of the box.

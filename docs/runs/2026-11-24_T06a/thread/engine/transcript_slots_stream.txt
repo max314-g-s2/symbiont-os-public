@@ -1,0 +1,29 @@
+clock at the run's start: 2026-11-24 01:44:31 UTC
+== B: two slots of 4096 tokens each: llama-server --device none --threads 2 --cache-ram 0 --parallel 2 --kv-unified-per-slot 4096
+   start: (1.51214582099999, 200) | load line ('2', '4096', 'false')
+   at 5 s the slots' is_processing: [True, False]
+   first: sent at 0.0 s, status 200 at 143.6 s; prompt 3789 tokens, written 300
+   second: sent at 1.0 s, status 200 at 143.9 s; prompt 3309 tokens, written 300
+   above: sent at 5.0 s, status 400 at 143.6 s; request (5189 tokens) exceeds the available context size (4096 tokens), try increasing it
+  the same request above the window with one slot busy and one free:
+   busy: sent at 0.0 s, status 200 at 77.5 s; prompt 3789 tokens, written 300
+   above-free: sent at 4.0 s, status 400 at 13.3 s; request (5459 tokens) exceeds the available context size (4096 tokens), try increasing it
+== C: one slot of 16384 tokens, a streamed chat request of about 7800 tokens: llama-server --device none --threads 2 --cache-ram 0 --parallel 1 --kv-unified-per-slot 16384
+   start: (2.275189114999989, 200) | load line ('1', '16384', 'false')
+   response headers at 0.0 s: status 200, content-type text/event-stream
+   line 1 at 30.0 s (ping or comment): :
+   line 2 at 60.1 s (ping or comment): :
+   line 3 at 90.1 s (ping or comment): :
+   line 4 at 120.2 s (ping or comment): :
+   line 5 at 150.2 s (ping or comment): :
+   line 6 at 170.7 s (other): data: {"choices":[{"finish_reason":null,"index":0,"delta":{"role":"assistant","content":null}}],"created":1795
+   line 7 at 170.7 s (content): data: {"choices":[{"finish_reason":null,"index":0,"delta":{"content":"数"}}],"created":1795485067,"id":"chatcmp
+   line 8 at 171.1 s (content): data: {"choices":[{"finish_reason":null,"index":0,"delta":{"content":"乘"}}],"created":1795485067,"id":"chatcmp
+   line 9 at 171.4 s (content): data: {"choices":[{"finish_reason":null,"index":0,"delta":{"content":"数"}}],"created":1795485068,"id":"chatcmp
+   line 10 at 171.7 s (content): data: {"choices":[{"finish_reason":null,"index":0,"delta":{"content":":"}}],"created":1795485068,"id":"chatcmp
+   line 11 at 172.1 s (content): data: {"choices":[{"finish_reason":null,"index":0,"delta":{"content":"数"}}],"created":1795485068,"id":"chatcmp
+   line 12 at 172.5 s (content): data: {"choices":[{"finish_reason":null,"index":0,"delta":{"content":"乘"}}],"created":1795485069,"id":"chatcmp
+   line 19 at 174.4 s (other): data: {"choices":[{"finish_reason":"length","index":0,"delta":{}}],"created":1795485071,"id":"chatcmpl-Xg20uAq
+   line 20 at 174.4 s (other): data: [DONE]
+   lines 20; the longest silence between two lines, the first included: 30.1 s
+   the server's own count: [' slot print_timing: id  0 | task 0 | prompt eval time =  170733.89 ms /  8989 tokens (   18.99 ms per token,    52.65 tokens per second)']

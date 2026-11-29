@@ -1,0 +1,27 @@
+#!/usr/bin/env python3
+"""Thread's check (T06a, A15) of part 0's figures as the session reported them
+(/mnt/user-data/uploads/e2e640ef-attachment.txt, lines 246 to 307): one checkpoint's bytes from the printed
+MiB, checkpoint_ram, the sum of R27 at 4 GiB VMs, MIN_RAM_BYTES, the growth beyond the request's checkpoints,
+and the two candidates for run/06's wait. Nothing here is measured by the thread."""
+MIB = 2**20
+T, V, S, H = 100777140224, 2 * 4 * 2**30 + 433004544 + 422633472, 706726400 + 1998454784 + 705827872 + 2498461696, 1634566144
+room = T - V - S - H
+print("V", V, "S", S, "room", room)
+M = {  # B, R, the lines' sizes in MiB, the growth (RssAnon), the session's checkpoint_ram
+    "fast": (21524766720, 2949898240, [62.813, 62.813], 170622976, 2107654528),
+    "deep": (20575965184, 9346609152, [149.626, 149.626], 365166592, 5020615456),
+    "fast-vision": (28537971744, 3034353664, [0.104, 106.262, 106.262], 354893824, 3565561056),
+    "deep-moe": (66813833216, 2589765632, [1.140, 2.393, 2.393], 126562304, 80295744),
+}
+floor = 0
+for name, (b, r, sizes, growth, said) in M.items():
+    one = round(max(sizes) * MIB)
+    c = 32 * one
+    made = round(sum(sizes) * MIB)
+    bound = (room - b) // (r + c)
+    n = min(2, bound)
+    print(f"{name}: one {one}, checkpoint_ram {c} (the session's {said}: {'equal' if c == said else 'DIFFERENT'}), bound {bound}, n {n}, "
+          f"margin {room - b - n * (r + c):+d}; the request's checkpoints {made}, growth beyond them {growth - made}")
+    floor = max(floor, b + r + c)
+print("MIN_RAM_BYTES", V + S + H + floor)
+print("run/06:", round(0.8 + 5.163 + 5.179 + 3.5 + 12.1 + 39.3 + 0.6, 1), "with the two first boots;", round(0.8 + 5.163 + 5.179 + 3.5 + 38.0 + 0.6, 1), "with the boot step")

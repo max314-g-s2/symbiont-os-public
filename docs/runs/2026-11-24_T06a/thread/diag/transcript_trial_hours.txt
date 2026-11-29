@@ -1,0 +1,4 @@
+one chat of the decision log per chat model: fast 1.58 h, deep 4.07 h, fast-vision 4.02 h, deep-moe 10.40 h; sum 20.1 h
+the review's material on fast and deep: fast 5.40 h, deep 13.59 h; sum 19.0 h
+one request that fills the window per chat model: fast 9.30 h, deep 23.23 h, fast-vision 20.87 h, deep-moe 18.89 h; sum 72.3 h
+these three groups: 111.3 h = 4.6 days of the box

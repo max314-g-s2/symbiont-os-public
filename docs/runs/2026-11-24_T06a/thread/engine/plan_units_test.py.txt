@@ -1,0 +1,43 @@
+#!/usr/bin/env python3
+"""T06a companion thread, workspace only: the command lines of the plan's two small-server units (its
+section 4.3), run as written on the pinned CPU archive with the manifest's own two files, the window and
+the slot count filled in where the unit reads its environment file. Not the box; no sandbox, no key.
+usage: python3 -I plan_units_test.py <log dir>"""
+import os
+import sys
+import time
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import eng  # noqa: E402
+
+logdir = sys.argv[1]
+print(time.strftime("clock at the run's start: %Y-%m-%d %H:%M:%S UTC", time.gmtime()))
+CASES = (
+    ("embed", eng.EMBED, "--embedding", 32768, 2),
+    ("rerank", eng.RERANK, "--rerank", 40960, 1),
+)
+for name, model, flag, window, slots in CASES:
+    args = ["-m", model, flag, "--device", "none", "--parallel", str(slots), "--kv-unified-per-slot", str(window),
+            "--cache-type-k", "q8_0", "--cache-type-v", "q8_0", "--flash-attn", "on", "--fit", "off", "--cache-ram", "0"]
+    print(f"== {name}: llama-server ... {flag} --device none --parallel {slots} --kv-unified-per-slot {window} --cache-type-k q8_0 --cache-type-v q8_0 --flash-attn on --fit off --cache-ram 0 --no-webui")
+    s = eng.Server(args, os.path.join(logdir, f"plan_unit_{name}.log"))
+    took, state = s.wait_health()
+    print(f"   /health {state} after {took:.1f} s; the log's load line (n_slots, n_ctx_slot, kv_unified): {s.load_line()}; resident {s.rss_kb()} kB")
+    st, raw = eng.http("GET", s.url("/props"), timeout=30)
+    p = eng.js(raw) or {}
+    print(f"   props: status {st}, total_slots {p.get('total_slots')}, n_ctx of a slot {(p.get('default_generation_settings') or {}).get('n_ctx')}")
+    if name == "embed":
+        st, raw = eng.http("POST", s.url("/v1/embeddings"), {"model": "embed", "input": [eng.sentences(60, "e")]}, timeout=600)
+        j = eng.js(raw) or {}
+        v = ((j.get("data") or [{}])[0]).get("embedding") or []
+        print(f"   one embedding request: status {st}, a vector of {len(v)} values, usage {j.get('usage')}")
+    else:
+        st, raw = eng.http("POST", s.url("/v1/rerank"), {"model": "rerank", "query": "What is the capital of France?",
+                           "documents": ["Paris is the capital of France.", "Berlin is in Germany.", eng.sentences(40, "r")]}, timeout=600)
+        j = eng.js(raw) or {}
+        print(f"   one rerank request of three documents: status {st}, scores {[round(r.get('relevance_score', 0), 4) for r in sorted(j.get('results') or [], key=lambda r: r.get('index', 0))]}")
+        busy = [x for x in s.log().splitlines() if "launch_slot_" in x or "processing task" in x]
+        print(f"   lines of the log that start a task in a slot for it: {len(busy)}")
+    lines = [x[14:150] for x in s.log().splitlines() if any(w in x.lower() for w in ("error", "failed", "abort", "warn"))]
+    print(f"   lines with 'error', 'failed', 'abort' or 'warn': {lines[:4]}")
+    print(f"   exit at the stop: {s.stop()}")

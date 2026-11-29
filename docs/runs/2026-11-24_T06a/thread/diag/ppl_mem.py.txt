@@ -1,0 +1,69 @@
+#!/usr/bin/env python3
+"""Thread's check (T06a, A13): what the pinned llama-perplexity (b12359) holds in memory per token of a
+chunk and per vocabulary entry, for the run that writes the base and for the run that compares against it.
+
+Workspace run on the manifest's 0.6B reranker model on the CPU (the embedding model adds an end token, which the tool refuses: perplexity.cpp line 456); no validation of the box.
+Reads: the pinned binary, the model file, docs/decision_log.md of the thread's clone at main.
+Writes: one line per run to stdout; the tool's output files to the folder given.
+Usage: ppl_mem.py <outdir>
+"""
+import os
+import subprocess
+import sys
+import time
+
+BIN = "/home/claude/work/engine/llama-b12359"
+MODEL = "/home/claude/work/models/qwen3-reranker-0.6b-q8_0.gguf"
+TEXT = "/home/claude/symbiont-os/docs/decision_log.md"
+V = 151669  # the model's vocabulary, row llama_perplexity_chunk_memory
+
+
+def status(pid):
+    out = {}
+    try:
+        with open(f"/proc/{pid}/status") as fh:
+            for line in fh:
+                key, _, rest = line.partition(":")
+                if key in ("VmHWM", "VmRSS", "RssAnon", "RssFile", "VmPeak"):
+                    out[key] = int(rest.split()[0]) * 1024
+    except OSError:
+        pass
+    return out
+
+
+def run(kind, chunk, outdir):
+    base = os.path.join(outdir, f"base-{chunk}.bin")
+    cmd = [os.path.join(BIN, "llama-perplexity"), "-m", MODEL, "-f", TEXT, "-c", str(chunk), "-b", "512",
+           "--chunks", "2", "-t", "2", "-fa", "on"]
+    if kind in ("base", "cmp"):
+        cmd += ["--kl-divergence-base", base]
+    if kind == "cmp":
+        cmd += ["--kl-divergence"]
+    env = dict(os.environ, LD_LIBRARY_PATH=BIN)
+    t0 = time.monotonic()
+    with open(os.path.join(outdir, f"out-{kind}-{chunk}.txt"), "wb") as so, \
+         open(os.path.join(outdir, f"err-{kind}-{chunk}.txt"), "wb") as se:
+        proc = subprocess.Popen(cmd, stdout=so, stderr=se, env=env)
+        peak = {}
+        while proc.poll() is None:
+            for key, val in status(proc.pid).items():
+                peak[key] = max(peak.get(key, 0), val)
+            time.sleep(0.25)
+    size = os.path.getsize(base) if os.path.exists(base) else None
+    print(f"{kind} chunk={chunk} exit={proc.returncode} seconds={time.monotonic() - t0:.1f} "
+          f"VmHWM={peak.get('VmHWM')} RssAnon_peak={peak.get('RssAnon')} RssFile_peak={peak.get('RssFile')} "
+          f"VmPeak={peak.get('VmPeak')} base_bytes={size} CV={chunk * V}", flush=True)
+    return peak
+
+
+def main():
+    outdir = sys.argv[1]
+    os.makedirs(outdir, exist_ok=True)
+    for chunk in (2048, 4096):
+        for kind in ("plain", "base", "cmp"):
+            run(kind, chunk, outdir)
+    print("done", flush=True)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,27 @@
+room of the sum: 83787530720
+
+1. The poll that stopped trial/body-vault (report 5520f143, lines 49 to 53), entry fast, file part 0:
+   swap in use 4575371264; of it the engine's three processes 4563800064; the rest 11571200
+   MemAvailable 65367908352 against file part 0 plus swap in use 4575371264: no stop, by 60792537088
+   the sum's margin for fast at 2 slots: 52147658464
+
+2. Each chat entry at 2 slots with windows and checkpoints full, as the sum has it; two states of the small servers:
+   fast         small servers in memory  MemAvailable  52147658464  file part           0  swap          0  shown margin +52147658464  no stop
+   fast         small servers in swap    MemAvailable  58057129216  file part           0  swap 5909470752  shown margin +52147658464  no stop
+   fast         the sum's margin +52147658464; equal to the shown margin in both states
+   deep         small servers in memory  MemAvailable  34477116320  file part           0  swap          0  shown margin +34477116320  no stop
+   deep         small servers in swap    MemAvailable  40386587072  file part           0  swap 5909470752  shown margin +34477116320  no stop
+   deep         the sum's margin +34477116320; equal to the shown margin in both states
+   fast-vision  small servers in memory  MemAvailable  56667875360  file part 14618145824  swap          0  shown margin +42049729536  no stop
+   fast-vision  small servers in swap    MemAvailable  62577346112  file part 14618145824  swap 5909470752  shown margin +42049729536  no stop
+   fast-vision  the sum's margin +42049729536; equal to the shown margin in both states
+   deep-moe     small servers in memory  MemAvailable  17408725856  file part  5775151104  swap          0  shown margin +11633574752  no stop
+   deep-moe     small servers in swap    MemAvailable  23318196608  file part  5775151104  swap 5909470752  shown margin +11633574752  no stop
+   deep-moe     the sum's margin +11633574752; equal to the shown margin in both states
+
+3. The rule the session proposed (stop on growth of the engine's swap during a run), same states:
+   after trial/doc-above has read the small servers back (swap near 0), a large load pushes them out again
+   during the run: growth up to 5909470752 bytes with the sum's margin unchanged; that rule stops, this one does not.
+
+4. The Studio's qemu part read after the boot: 547041280 against the set 422633472
+   difference 124407808; smallest margin of the sum less that: +11509166944

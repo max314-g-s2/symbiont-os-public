@@ -1,0 +1,1 @@
+cd ~/symbiont-os; h=@HEAD@; echo "in Python files, with their lines:"; git grep -n -I -E 'api_keys: \*{4}[0-9A-Za-z_-]' $h -- '*.py' | sed "s/^$h://"; echo "in other files, places only:"; git grep -n -I -E 'api_keys: \*{4}[0-9A-Za-z_-]' $h -- ':!*.py' | cut -d: -f2-3; echo "listing done"

@@ -1,0 +1,4 @@
+plain chunk=4096 batch=512 exit=0 seconds=89.2 VmHWM=3581845504 RssAnon_peak=2938241024 VmPeak=5117984768 BV4=310618112
+plain chunk=4096 batch=1024 exit=0 seconds=92.0 VmHWM=3892543488 RssAnon_peak=3248988160 VmPeak=5495853056 BV4=621236224
+plain chunk=4096 batch=2048 exit=0 seconds=86.5 VmHWM=4513783808 RssAnon_peak=3870093312 VmPeak=6116958208 BV4=1242472448
+done

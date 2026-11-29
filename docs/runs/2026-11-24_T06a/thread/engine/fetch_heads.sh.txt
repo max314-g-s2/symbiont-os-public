@@ -1,0 +1,19 @@
+#!/bin/bash
+# T06a companion thread, workspace only: the first 33554432 bytes of each chat model file at the manifest's fixed
+# revision, by a range request, extended with a hole to the file's size, so that the pinned llama-tokenize loads the
+# model's own vocabulary (the T06 thread's way, docs/runs/2026-11-22_T06/thread/look/tokens/fetch_head.sh.txt).
+# usage: fetch_heads.sh <models.json> <outdir>
+python3 -I - "$1" <<'PY' > "$2/list.txt"
+import json, sys
+for m in json.load(open(sys.argv[1]))["models"]:
+    if m["use"] in ("fast", "fast-vision", "deep", "deep-moe"):
+        print(m["name"], m["url"], m["size"])
+PY
+while read -r name url size; do
+  mkdir -p "$2/$name"
+  code=$(curl -sS -L -o "$2/$name/model.gguf" -w '%{http_code}' -r 0-33554431 "$url")
+  got=$(stat -c %s "$2/$name/model.gguf")
+  head1=$(head -c 1048576 "$2/$name/model.gguf" | sha256sum | cut -c1-16)
+  truncate -s "$size" "$2/$name/model.gguf"
+  echo "$name: status $code, $got bytes fetched, sha256 of the first 1048576 bytes $head1, extended to $size bytes"
+done < "$2/list.txt"

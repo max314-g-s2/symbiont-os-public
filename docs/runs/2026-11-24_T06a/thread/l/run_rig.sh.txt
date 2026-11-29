@@ -1,0 +1,56 @@
+#!/bin/bash
+# T06a companion thread, workspace only: Max's block L (his look in the Vault), each terminal step fed to an interactive
+# bash on a pseudo-terminal as a bracketed paste and line by line, with stand-ins for ssh, xclip and the Vault's front
+# door; ~/symbiont-os is the thread's clone at 06fa265. Not the qube, not the box, no browser. Each run makes a new
+# stand-in home and removes nothing. usage: bash run_rig.sh
+R=/home/claude/work/t06a-thread/l
+export PTY_PATH_PREFIX=$R/bin DISPLAY=:99
+H=$R/home_run_$(date -u +%Y%m%dT%H%M%S); mkdir -p $H/symbiont-archive; ln -s /home/claude/symbiont-os $H/symbiont-os
+E=$R/home_empty_$(date -u +%Y%m%dT%H%M%S); mkdir -p $E
+F=$H/symbiont-archive/t06a-max-step-2.txt
+date -u +"clock at the run's start: %Y-%m-%d %H:%M:%S UTC"
+ip addr add 10.10.10.1/32 dev lo 2>/dev/null
+python3 -I $R/front_doors.py 10.10.10.1 3000 & FD=$!
+sleep 1
+one() { # <label> <block> <home> <mark> <done regex> <mode> [FAKE_SSH]
+  echo "== $1, bracketed paste: $6"
+  FAKE_SSH=$7 PTY_MARK="$4" python3 -I $R/pty_paste.py $R/$2 $3 $6 "$5" 2>&1 | sed 's/^/   /'
+}
+both() { one "$1" "$2" "$3" "$4" "$5" yes "$6"; one "$1" "$2" "$3" "$4" "$5" no "$6"; }
+both "step 1, the Vault's front door up" l1_ready.sh $H "Vault, LAN 3000" "check done"
+both "step 2, the box answers" l2_password.sh $H "the password is" "replaces it"
+one "step 2, the box does not answer" l2_password.sh $H "problem: the password" "nothing to paste" yes fail
+one "step 8 before step 6" l8_answer1.sh $H "problem: the file" "nothing was written" yes
+both "step 4" l4_text.sh $H "the decision log with" "decision_log.md"
+Q="Answer two questions from the document above alone, each in one short line. (1) According to decision D2, on which date did Intel archive IPEX-LLM? (2) According to part 2 of the T06 companion thread's closing packet, how many minutes passed from the creation of the docs pull request of part 1 to Max's merge?"
+echo "   clipboard stand-in: $(wc -c < $H/clip.txt) bytes; expected 348719 + 2 + ${#Q} = $((348719 + 2 + ${#Q})); ends with the question and no line end: $([ "$(tail -c ${#Q} $H/clip.txt)" = "$Q" ] && echo yes || echo NO); starts with the file: $(cmp -s <(head -c 348719 $H/clip.txt) $H/symbiont-archive/t06a-look/decision_log.md && echo yes || echo NO)"
+echo "   the file for the second chat: $(wc -c < $H/symbiont-archive/t06a-look/decision_log.md) bytes, $(python3 -I -c "import sys; print(len(open(sys.argv[1], encoding='utf-8').read()))" $H/symbiont-archive/t06a-look/decision_log.md) characters; question.txt: $(wc -l < $H/symbiont-archive/t06a-look/question.txt) line"
+one "step 4, no clone of the repository" l4_text.sh $E "problem: the text" "tell the thread" yes
+one "step 6, the box does not answer" l6_moment.sh $H "problem: the box" "tell the thread" yes fail
+echo "   file after the failed step 6: $([ -e $F ] && echo present || echo absent)"
+one "step 6" l6_moment.sh $H "the box's clock" "Vault's window" yes
+one "step 6 a second time" l6_moment.sh $H "problem: " "tell the thread" no
+echo "   file after step 6 twice: $(wc -l < $F) line; C-locale date form: $(grep -c -E '^[A-Z][a-z]{2} [A-Z][a-z]{2} [ 0-9][0-9] [0-9]{2}:[0-9]{2}:[0-9]{2} UTC [0-9]{4}$' $F)"
+one "step 10 before step 8" l10_second.sh $H "problem: the first" "tell the thread" yes
+one "step 8, the clipboard still holds the pasted text" l8_answer1.sh $H "problem: the clipboard" "again" yes
+printf '(1) 2026-01-28\n(2) 63 minutes' > $H/clip.txt
+one "step 8, the answer copied" l8_answer1.sh $H "written: the first" "lines" yes
+one "step 8 a second time" l8_answer1.sh $H "problem: the file" "nothing was written" no
+one "step 11 before step 10" l11_answer2.sh $H "problem: step 10" "nothing was written" yes
+one "step 10, the box does not answer" l10_second.sh $H "problem: the first" "tell the thread" yes fail
+one "step 10" l10_second.sh $H "the question is" "press Enter" yes
+one "step 10 a second time" l10_second.sh $H "problem: the first" "tell the thread" no
+echo "   clipboard stand-in holds the question alone, no line end: $([ "$(cat $H/clip.txt)" = "$Q" ] && [ "$(wc -l < $H/clip.txt)" = 0 ] && echo yes || echo NO)"
+one "step 12 before step 11" l12_report.sh $H "problem: the second" "nothing was written" yes
+one "step 11, the clipboard still holds the question" l11_answer2.sh $H "problem: the clipboard" "again" yes
+printf 'The document does not say.' > $H/clip.txt
+one "step 11, the answer copied" l11_answer2.sh $H "written: the second" "lines" no
+one "step 11 a second time" l11_answer2.sh $H "problem: step 10" "nothing was written" yes
+one "step 12" l12_report.sh $H "the report:" "written: [0-9]+ lines" yes
+one "step 12 a second time" l12_report.sh $H "problem: the second" "nothing was written" no
+echo "   the file as it stands:"; sed 's/^/   | /' $F
+one "step 1 again, the report file there" l1_ready.sh $H "problem: ~/symbiont-archive/t06a" "check done" yes
+kill $FD; sleep 0.5
+echo "== step 1, no display, no folder, no clone, front door down (bracketed paste: yes)"
+DISPLAY= PTY_MARK="problem: ~/symbiont-archive" python3 -I $R/pty_paste.py $R/l1_ready.sh $E yes "check done" 2>&1 | sed 's/^/   /'
+ip addr del 10.10.10.1/32 dev lo 2>/dev/null

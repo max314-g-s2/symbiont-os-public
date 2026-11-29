@@ -1,0 +1,30 @@
+#!/usr/bin/env python3
+"""Thread's arithmetic (T06a, Max's question on progress, 2026-11-24): what the trial's long runs of the
+handoff (stage 2, point 3) take by each model's 8-bit line as the session reported it
+(/mnt/user-data/uploads/a6bb17af-attachment.txt lines 71 and 134 to 136; seconds per 2048 prompt tokens =
+a + b*D). Reading only; no writing time, no side requests of the page, no load. Every line but fast's is
+fitted on 0 to 16384 tokens, so everything beyond is a projection far outside the fit.
+"""
+LINES = {"fast": (4.591, 0.00196096), "deep": (27.5991, 0.004774519),
+         "fast-vision": (35.6360, 0.004205497), "deep-moe": (27.0256, 0.015798828)}
+DECISION_LOG = {"fast": 106542, "deep": 106542, "fast-vision": 110572, "deep-moe": 96824}  # the session's counts
+WINDOW = {"fast": 262144, "deep": 262144, "fast-vision": 262144, "deep-moe": 131072}
+REVIEW = {"fast": 199157, "deep": 199157}  # row d100_sizes_own_vocabularies; the handoff names these two
+
+
+def hours(model, n):
+    a, b = LINES[model]
+    return (a * n + b * n * n / 2) / 2048 / 3600
+
+
+groups = {
+    "one chat of the decision log per chat model": {m: hours(m, n) for m, n in DECISION_LOG.items()},
+    "the review's material on fast and deep": {m: hours(m, n) for m, n in REVIEW.items()},
+    "one request that fills the window per chat model": {m: hours(m, n) for m, n in WINDOW.items()},
+}
+total = 0.0
+for name, runs in groups.items():
+    s = sum(runs.values())
+    total += s
+    print(f"{name}: " + ", ".join(f"{m} {h:.2f} h" for m, h in runs.items()) + f"; sum {s:.1f} h")
+print(f"these three groups: {total:.1f} h = {total / 24:.1f} days of the box")

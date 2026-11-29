@@ -1,0 +1,13 @@
+for t in python3 ssh xclip; do command -v "$t" >/dev/null || echo "problem: $t is not installed in this qube"; done; [ -d ~/symbiont-archive ] || echo "problem: ~/symbiont-archive is not there"; [ -n "$DISPLAY" ] || echo "problem: this terminal has no display (the clipboard needs one)"; python3 -I -c '
+import http.client
+for port in (3000, 3001):
+    try:
+        c = http.client.HTTPConnection("10.10.10.1", port, timeout=5); c.request("GET", "/"); r = c.getresponse()
+        basic = (r.getheader("WWW-Authenticate") or "").startswith("Basic ")
+        print(f"LAN {port}: {r.status}", "with" if basic else "without", "the Basic challenge")
+    except ConnectionRefusedError:
+        print(f"LAN {port}: refused")
+    except OSError as exc:
+        print(f"LAN {port}: no answer ({type(exc).__name__})")
+print("check done")
+'

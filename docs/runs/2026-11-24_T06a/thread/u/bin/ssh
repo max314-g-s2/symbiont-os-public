@@ -1,0 +1,11 @@
+#!/bin/sh
+# stand-in for ssh in the thread's rig for block U (workspace only). FAKE_SSH: up, initramfs, down.
+alias=""; last=""; for a in "$@"; do case "$a" in symbiont-box-lan|symbiont-box-unlock) alias="$a";; esac; last="$a"; done
+case "$FAKE_SSH:$alias" in
+  down:*) echo "ssh: connect to host 10.10.10.1 port 22: No route to host" >&2; exit 255 ;;
+  up:symbiont-box-lan) echo SUDO_OK; echo 7.0.0-43-generic ;;
+  initramfs:symbiont-box-lan) printf '%s\n' "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@" "@    WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED!     @" "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@" "Host key verification failed." >&2; exit 255 ;;
+  initramfs:symbiont-box-unlock) [ "$last" = cryptroot-unlock ] || { echo "stand-in ssh: unexpected command" >&2; exit 2; }; echo "Please unlock disk dm_crypt-0: "; echo "cryptsetup: dm_crypt-0 set up successfully"; echo "Connection to 10.10.10.1 closed." ;;
+  up:symbiont-box-unlock) printf '%s\n' "@    WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED!     @" "Host key verification failed." >&2; exit 255 ;;
+  *) echo "stand-in ssh: unexpected call" >&2; exit 2 ;;
+esac

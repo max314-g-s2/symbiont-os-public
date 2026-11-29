@@ -1,0 +1,38 @@
+#!/usr/bin/env python3
+"""T06a companion thread, workspace only: arithmetic on the progress table of the two depth runs of fast as the session reported it
+in the chat (19 of 53 lines per cache; not the box's file). The cost of a token by its depth before the plateau, what a physical
+batch then takes against the kernel's 20 s, and what the same reading would take uncut. usage: python3 -I watchdog_fit.py"""
+import time
+F16 = [(2048, 8.01), (4096, 20.34), (8192, 52.67), (16384, 147.66), (24576, 282.92), (32768, 458.48), (38912, 616.54), (40960, 674.19),
+       (43008, 734.43), (49152, 930.05), (57344, 1226.52), (59392, 1306.78), (61440, 1389.08), (65536, 1554.30), (81920, 2218.02),
+       (98304, 2887.52), (104448, 3139.23), (106026, 3222.86), (106538, 3228.84)]
+Q8 = [(2048, 8.66), (4096, 22.26), (8192, 59.84), (16384, 178.20), (24576, 356.11), (32768, 596.00), (38912, 817.24), (40960, 898.57),
+      (43008, 980.50), (49152, 1226.57), (57344, 1555.68), (59392, 1638.38), (61440, 1721.19), (65536, 1886.89), (81920, 2553.29),
+      (98304, 3226.86), (104448, 3479.37), (106026, 3563.58), (106538, 3570.98)]
+print(time.strftime("clock at the run's start: %Y-%m-%d %H:%M:%S UTC", time.gmtime()))
+WATCHDOG_S = 20.0  # CONFIG_DRM_I915_REQUEST_TIMEOUT 20000 ms, drivers/gpu/drm/i915/Kconfig.profile lines 1 to 3 at v6.8
+
+
+def fit(rows, upto):
+    # t(D) = a*D + b*D^2/2 through the cumulative seconds of the lines up to the plateau: least squares on two terms
+    pts = [(d, t) for d, t in rows if d <= upto]
+    s11 = sum(d * d for d, _ in pts); s12 = sum(d * d * d / 2 for d, _ in pts); s22 = sum((d * d / 2) ** 2 for d, _ in pts)
+    y1 = sum(d * t for d, t in pts); y2 = sum(d * d / 2 * t for d, t in pts)
+    det = s11 * s22 - s12 * s12
+    a = (y1 * s22 - y2 * s12) / det; b = (s11 * y2 - s12 * y1) / det
+    worst = max(abs(a * d + b * d * d / 2 - t) / t for d, t in pts)
+    return a, b, worst, len(pts)
+
+
+for name, rows, upto in (("f16", F16, 57344), ("q8_0", Q8, 38912)):
+    a, b, worst, n = fit(rows, upto)
+    print(f"== {name}: seconds to depth D = a*D + b*D^2/2 through the {n} lines up to {upto} tokens: a = {a * 1000:.3f} ms, b = {b * 1e6:.4f} ms per 1000 tokens of depth; largest misfit {100 * worst:.1f} percent")
+    onset = (WATCHDOG_S / 512 - a) / b
+    print(f"   a batch of 512 tokens takes 20 s where a token costs {1000 * WATCHDOG_S / 512:.1f} ms ({512 / WATCHDOG_S:.1f} tok/s): by the fit at depth {onset:.0f}")
+    plateau = [(d2 - d1) / (t2 - t1) for (d1, t1), (d2, t2) in zip(rows, rows[1:]) if d1 >= (61440 if name == "f16" else 43008) and d2 <= 104448]
+    print(f"   rates of the stretches on the plateau as reported: {min(plateau):.1f} to {max(plateau):.1f} tok/s, which is 512 tokens per {512 / max(plateau):.1f} to {512 / min(plateau):.1f} s")
+    for D in (106542, 262144):
+        c = a + b * D
+        print(f"   at depth {D}: a token costs {c * 1000:.1f} ms by the fit ({1 / c:.1f} tok/s); a batch of 512 takes {512 * c:.1f} s, of 256 {256 * c:.1f} s, of 128 {128 * c:.1f} s, of 64 {64 * c:.1f} s; the largest batch under 20 s: {int(WATCHDOG_S / c)} tokens")
+    T = a * 106542 + b * 106542 ** 2 / 2
+    print(f"   the whole reading of 106542 tokens uncut, by the fit: {T:.0f} s = {T / 60:.1f} min (as run, cut: {rows[-1][1]:.0f} s)")

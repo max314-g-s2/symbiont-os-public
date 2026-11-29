@@ -1,0 +1,7 @@
+V 9445572608 S 5909470752 room 83787530720
+fast: one 65864204, checkpoint_ram 2107654528 (the session's 2107654528: equal), bound 12, n 2, margin +52147658464; the request's checkpoints 131728409, growth beyond them 38894567
+deep: one 156894233, checkpoint_ram 5020615456 (the session's 5020615456: equal), bound 4, n 2, margin +34477116320; the request's checkpoints 313788465, growth beyond them 51378127
+fast-vision: one 111423783, checkpoint_ram 3565561056 (the session's 3565561056: equal), bound 8, n 2, margin +42049729536; the request's checkpoints 222956618, growth beyond them 131937206
+deep-moe: one 2509242, checkpoint_ram 80295744 (the session's 80295744: equal), bound 6, n 2, margin +11633574752; the request's checkpoints 6213861, growth beyond them 120348443
+MIN_RAM_BYTES 86473504096
+run/06: 66.6 with the two first boots; 53.2 with the boot step

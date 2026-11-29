@@ -1,0 +1,45 @@
+#!/usr/bin/env python3
+"""T06a companion thread, workspace only: the two steps of phase 07 after "up", run in the replica with
+the repository's own in-container script (stack_webui) and its own payload (stacks.settings_payload):
+the first admin through the trusted header, then the settings. Prints verdicts, no made value.
+usage: python3 -I settle_replica.py <installer dir> <secrets dir> <action>..."""
+import json
+import os
+import subprocess
+import sys
+
+sys.path.insert(0, sys.argv[1])
+from symbiont_install import defaults, manifest, stack_webui, stacks  # noqa: E402
+
+sdir, actions = sys.argv[2], sys.argv[3:]
+USER = "researcher"
+inst = stacks.instances()["vault"]
+entries = manifest.select(manifest.load(), [])
+engine_value = open(os.path.join(sdir, "engine-value")).read().strip()
+BASE = {"webui": f"http://127.0.0.1:{stacks.WEBUI_PORT}", "email_header": defaults.TRUSTED_EMAIL_HEADER,
+        "name_header": defaults.TRUSTED_NAME_HEADER, "username": USER, "email": inst.address_of(USER)}
+ARGV = ["docker", "compose", "-p", defaults.STACK_PROJECT, "-f", stacks.stack_path(stacks.COMPOSE), "exec", "-T", "open-webui", "python3", "-I", "-c", stacks.BOOT]
+
+
+def run(action, **extra):
+    data = {"action": action, **BASE, **extra}
+    r = subprocess.run(ARGV, input=stacks.script_input(stack_webui, data), capture_output=True, text=True, check=False)
+    try:
+        return r.returncode, json.loads(r.stdout.strip().splitlines()[-1])
+    except (ValueError, IndexError):
+        return r.returncode, {"no_json": (r.stdout + r.stderr)[-400:]}
+
+
+for action in actions:
+    if action == "admin":
+        code, ans = run("admin")
+        s = ans.get("signin") or {}
+        print(f"admin: exit {code}; status {s.get('status')}, role {s.get('role')}, admin {s.get('admin')}, address as wanted {s.get('address')}")
+    elif action in ("settings", "read"):
+        payload = stacks.settings_payload(inst, username=USER, engine_key=engine_value, entries=entries)
+        code, ans = run(action, **payload)
+        verdicts = ans.get("settings") or {}
+        false = sorted(f"{g}: {n}" for g, v in verdicts.items() for n, ok in v.items() if not ok)
+        print(f"{action}: exit {code}; ok {ans.get('ok')}; template {ans.get('template')}; written {ans.get('written')}; errors {ans.get('errors')}; not as wanted {false}; groups {sorted(verdicts)}")
+        if "no_json" in ans:
+            print("   " + ans["no_json"].replace(engine_value, "<made value>"))

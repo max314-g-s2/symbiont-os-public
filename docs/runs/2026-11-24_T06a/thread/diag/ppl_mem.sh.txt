@@ -1,0 +1,25 @@
+#!/bin/bash
+# Thread's check (T06a, A13): what the pinned llama-perplexity holds in memory per token of a chunk and
+# per vocabulary entry, for the run that writes the base and for the run that compares against it.
+# Workspace run on the manifest's 0.6B embedding model (CPU); no validation of the box.
+# Usage: ppl_mem.sh <outdir>
+set -u
+OUT="$1"
+BIN=/home/claude/work/engine/llama-b12359
+MODEL=/home/claude/work/models/Qwen3-Embedding-0.6B-Q8_0.gguf
+TEXT=/home/claude/symbiont-os/docs/decision_log.md
+export LD_LIBRARY_PATH="$BIN"
+for C in 2048 4096; do
+  for KIND in plain base cmp; do
+    case "$KIND" in
+      plain) EXTRA="" ;;
+      base)  EXTRA="--kl-divergence-base $OUT/base-$C.bin" ;;
+      cmp)   EXTRA="--kl-divergence-base $OUT/base-$C.bin --kl-divergence" ;;
+    esac
+    /usr/bin/time -v -o "$OUT/time-$KIND-$C.txt" "$BIN/llama-perplexity" -m "$MODEL" -f "$TEXT" \
+      -c "$C" -b 512 --chunks 2 -t 2 -fa on $EXTRA > "$OUT/out-$KIND-$C.txt" 2> "$OUT/err-$KIND-$C.txt"
+    echo "$KIND $C exit $? maxrss_kb $(grep 'Maximum resident' "$OUT/time-$KIND-$C.txt" | awk '{print $NF}') base_bytes $(stat -c %s "$OUT/base-$C.bin" 2>/dev/null)"
+  done
+  rm -f "$OUT/base-$C.bin"
+done
+echo done

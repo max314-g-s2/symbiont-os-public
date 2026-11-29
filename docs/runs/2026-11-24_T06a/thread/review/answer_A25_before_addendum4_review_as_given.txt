@@ -1,0 +1,15 @@
+A25 (thread). The cause stands as you read it. Addendum 4 comes to the thread through Max, and its review follows. Until then: two readings, one list from the records, and Max's choice. trial/log-deep-moe waits for the fix.
+
+1. The VMs, as A24 Part I.5 has them. The upload of scripts/dev_install.py and its test file alone is named here, as a new attempt with its probe; a file under installer/symbiont_install among the differing files is a stop. Then the reading, read-only, in each VM: whether needrestart is installed and its mode; the two apt timers with their last and next run; the upgrade records of the last three days (apt's history and Ubuntu's own upgrade log); the start time of Docker's service and of each container; and whether a restart of Docker or of a container falls on an upgrade run.
+
+2. The router's journal from 14:06:22 to 14:07:36 UTC on 2026-11-25, read-only, named here: the split of trial/refuse-idle's 57.1 s into the load of deep-moe and the refusal after it.
+
+3. From the records, no run:
+a. R31 b's lines for trial/two and for the three log runs that ended: MemAvailable less the entry's file part less the swap in use, beside the sum's margin, at the run's start, at its lowest and at its end.
+b. Every engine process's VmSwap at its extreme in each run, the chat instance's among them, and SwapFree at its lowest. For trial/refuse-idle the poll at which the swap had 8192 bytes free, with MemAvailable at that poll.
+c. A19 point 4's readings for the two document runs: each small server's swap before and after, and its requests in order with their times.
+d. deep's instance in trial/log-deep: when the first sample of its device memory was taken relative to its load line, so that the growth of 19488415744 bytes can be read beside its two windows and its checkpoints.
+
+4. Max's choice for addendum 4, asked with what the records show the automatic upgrades did since T01b: way (i), as the reference build had it. It enters with the review; change nothing in the plan for it yet.
+
+5. Stop and report.

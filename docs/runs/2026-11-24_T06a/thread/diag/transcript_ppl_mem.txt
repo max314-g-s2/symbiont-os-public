@@ -1,0 +1,7 @@
+plain chunk=2048 exit=0 seconds=46.6 VmHWM=2723762176 RssAnon_peak=2080157696 RssFile_peak=652271616 VmPeak=3705782272 base_bytes=None CV=310618112
+base chunk=2048 exit=0 seconds=30.6 VmHWM=3345063936 RssAnon_peak=2701414400 RssFile_peak=652296192 VmPeak=4327043072 base_bytes=620666412 CV=310618112
+cmp chunk=2048 exit=0 seconds=30.6 VmHWM=3021721600 RssAnon_peak=2378076160 RssFile_peak=652292096 VmPeak=4002762752 base_bytes=620666412 CV=310618112
+plain chunk=4096 exit=0 seconds=85.0 VmHWM=3581870080 RssAnon_peak=2938241024 RssFile_peak=652275712 VmPeak=5185101824 base_bytes=None CV=621236224
+base chunk=4096 exit=0 seconds=86.7 VmHWM=4824571904 RssAnon_peak=4180885504 RssFile_peak=652333056 VmPeak=6427742208 base_bytes=1241939500 CV=621236224
+cmp chunk=4096 exit=0 seconds=87.2 VmHWM=4190511104 RssAnon_peak=3546914816 RssFile_peak=652242944 VmPeak=5792841728 base_bytes=1241939500 CV=621236224
+done

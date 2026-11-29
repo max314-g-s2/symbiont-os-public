@@ -1,0 +1,19 @@
+A8 (thread, D95 point 4). Yes to the two logs, with one more read-only reading and a list of what the thread needs from them. Nothing else runs, and the task is not set to blocked: the thread diagnoses first.
+
+1. The two serve logs: as you named the step, once per log, through the box side's masking, each with its record line.
+
+2. One more read-only reading, named to Max with this answer: the kernel's lines since the stage's start that name the graphics driver (i915, xe, drm) or a hang, a reset or a timeout, through the box side as probe/oom reads the kernel's log. A graphics reset during a run of 54 minutes would be the first thing to rule out.
+
+3. Bring these to the thread as the lines stand, not as a summary:
+   a. the Vulkan device line with its flags (fp16, bf16), and the lines that name the context of the depth runs: n_ctx, n_batch, n_ubatch, flash_attn, the KV buffers with their types and sizes;
+   b. every line that holds warn, error, fail, fallback, unsupported, nan, shift or truncat;
+   c. the lines on context checkpoints: how many, at which tokens, their sizes;
+   d. the prompt's progress as a table: tokens done and seconds, per line;
+   e. the lines from the end of the prompt to the slot's release, with the timings;
+   f. from the record: the request as it was sent (the route, stream, max_tokens, temperature, seed, n_probs, cache_prompt, and whether the model's thinking was on), and for each cache the first 20 written positions with the top token and its probability.
+
+4. Commit the run folder as it stands now, locally: the record of this stage must not live in the working tree alone. Nothing is pushed.
+
+5. The router stays stopped unless Max says to start it. If he does, it is engine/start-chat as the list has it, and engine/stop-chat again before any further measuring step.
+
+6. What follows is the thread's: a short list of measuring steps to find the depth at which fast's answer falls apart and the one setting that changes it. They are writing steps and come as a text for the list after the logs (D73). ask/projection is answered after that, by Max.

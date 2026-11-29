@@ -1,0 +1,335 @@
+#!/usr/bin/env python3
+"""T06a companion thread: derive the check before the push of task/T06a from the T06 thread's block
+as it is committed (the fenced block of docs/prompts/T06_prepush_check.md, 39410 bytes, sha256
+d211006b...c4c7), by replacements that each must match exactly once.
+
+Two steps in one file, so that the chain is read in one place:
+1. the block as given is turned back into a template: what the T06 thread filled in for its own
+   push (branch, base, head, body, archive folder, capture folder, the allowed alphabet, the
+   number of host keys, the digest of the patterns) becomes a placeholder again; the line of the
+   five values, which the committed block holds as <...>, becomes placeholders too;
+2. what T06a adds: the engine's trace line that prints the last characters of its key
+   (llama.cpp b12359, tools/server/server-http.cpp line 319: SRV_TRC("api_keys: ****%s\\n", ...)),
+   searched by its form in every new object of the branch, in the paths, in the uncommitted
+   files and in the drafted body of the pull request. Reason: part 0's four checkpoint logs
+   held that line in a commit of the unpushed branch (the thread's answer A21 Part IV a); the
+   history is rewritten before the push, and this is the search that the rewrite is checked by.
+   The archive of fetched originals is not searched for it: the originals hold it by design,
+   as they hold the login and the addresses. A line of that form with made-up characters, as a
+   test of the drop of that line needs it, is allowed by name: its path and the characters
+   after the stars (ALLOWED_ENGK), each after the thread's judgement; the check prints how many
+   it left out and never a character.
+3. what T06a adds after the block's first run on the real branch (2026-11-29, RESULT: STOP on
+   "the shape of a key x14" in three files of the run folder and in their fetched originals):
+   a token of a key's shape that is the name of a file the base commit holds, written with
+   another sign for the slash (__, --, _, - or nothing; the dot kept), is that file's name and
+   no key. The check derives these names from the base's own list of paths, leaves such a
+   token out, counts it and prints the base's path it stands for. The reason by the thread's
+   count in its clone at 06fa265: the plan's set of texts (section 4.8) is 76 Markdown files
+   of the base and two diffs, the box side keeps them under texts/ in one folder, and with the
+   slash written as two signs exactly 14 of the 76 names have the shape of a key; with one
+   sign or none it is 9. A token of that shape that the rule does not derive stops the check
+   as before, and the check now prints for each such token its length and the first 16 digits
+   of its sha256, never a character of it, so that the thread can try a guess against it.
+
+Fourth form (2026-11-29, late; no rule changed): the control of point 3 writes its five made-up
+paths in two literals each, which Python joins, so that the block passes over its own text:
+in one piece each has the shape of a key, and the check stopped on its own block when the
+thread ran it over its records (review/README.txt, erratum (ae)). The control tests the same
+bytes. The blocks given to Max had them in one piece.
+
+The patterns that search by shape, the scanner's rule and its data are the T06 block's, byte
+for byte: the script asserts it.
+
+Usage: make_t06a.py <docs/prompts/T06_prepush_check.md> <template out>
+"""
+
+import hashlib
+import pathlib
+import re
+import sys
+
+md = pathlib.Path(sys.argv[1]).read_text()
+blocks = [b for b in re.findall(r"^```\n(.*?)^```\n", md, flags=re.S | re.M) if b.startswith("cd ~/symbiont-os && python3 -I -c ")]
+assert len(blocks) == 1, len(blocks)
+block = blocks[0]
+assert hashlib.sha256(block.encode()).hexdigest() == "d211006b817282fcbce67e0c3c43ce1773e0eff0943a3f6f6924312a4f56c4c7"
+first, _, rest = block.partition("\n")
+assert first.startswith("cd ~/symbiont-os && python3 -I -c ") and rest.endswith("\nPY\n")
+src = rest[: -len("PY\n")]
+before = src
+
+
+def sub(old, new):
+    global src
+    assert src.count(old) == 1, (src.count(old), old[:70])
+    src = src.replace(old, new)
+
+
+# --- 1. back to a template --------------------------------------------------------------------
+sub(
+    'BRANCH, BASE, HEAD_EXPECTED = "task/T06", "e37d7bf3d4f6166b43377515ce06489134be4980", "34d1d46efa5e9b7d1a0740b78db02cb607050777"\n',
+    'BRANCH, BASE, HEAD_EXPECTED = "@BRANCH@", "@BASE@", "@HEAD@"\n',
+)
+sub('PUSHED = ""\n', 'PUSHED = "@PUSHED@"\n')
+sub('IGNORE_EXPECTED = ""\n', 'IGNORE_EXPECTED = "@IGNORE@"\n')
+sub(
+    'PR_BODY, PR_BODY_REQUIRED = pathlib.Path("~/symbiont-archive/t06-pr-body.md").expanduser(), True\n',
+    'PR_BODY, PR_BODY_REQUIRED = pathlib.Path("@PRBODY@").expanduser(), True\n',
+)
+sub('archive = home / "symbiont-archive" / "t06-fetched"\n', 'archive = home / "symbiont-archive" / "@ARCHIVE@"\n')
+sub(
+    'DOCS = home / "symbiont-archive" / "reference-build-2026-11-18-run2" / "documents"\n',
+    'DOCS = home / "symbiont-archive" / "@CAPTURE@" / "documents"\n',
+)
+sub(
+    'LOGIN, HOST, ADDR, KEYFILE, SSID = "<login>", "<host name>", "<router-side address>", "<name of the key file>", "<name of the Wi-Fi network>"\n',
+    'LOGIN, HOST, ADDR, KEYFILE, SSID = "@LOGIN@", "@HOST@", "@ADDR@", "@KEYFILE@", "@SSID@"\n',
+)
+sub("ALLOWED_MACS = ()\n", "ALLOWED_MACS = (@MACS@)\n")
+sub("ALLOWED_V4 = ()\n", "ALLOWED_V4 = (@V4S@)\n")
+sub('ALLOWED_ALPHABETS = ("a58bba2cc561bddb", )\n', "ALLOWED_ALPHABETS = (@ALPHAS@)\nALLOWED_ENGK = (@ENGKS@)\n")
+sub("HOST_KEYS_EXPECTED = 3\n", "HOST_KEYS_EXPECTED = @HOSTKEYS@\n")
+sub('TESTED = "caee9da62184a010"\n', 'TESTED = "@TESTED@"\n')
+template_of_t06 = src
+
+# --- 2. T06a: the engine's line with the end of its key ----------------------------------------
+sub(
+    'for n, fp in enumerate(SYSTEM_FPS, 1):\n'
+    '    value_pats["host key %d of the installed system" % n] = re.compile(re.escape(fp.encode()))\n',
+    'for n, fp in enumerate(SYSTEM_FPS, 1):\n'
+    '    value_pats["host key %d of the installed system" % n] = re.compile(re.escape(fp.encode()))\n'
+    'ENGK = "the engine\'s line with the end of its key"\n'
+    'value_pats[ENGK] = re.compile(rb"api_keys: \\*{4}([0-9A-Za-z_-]{1,4})")\n'
+    "engk_left = [0]\n"
+    "def engk_hits(data, path):\n"
+    "    found = [m for m in value_pats[ENGK].finditer(data) if (path, m.group(1)) not in ALLOWED_ENGK]\n"
+    "    return found\n",
+)
+sub(
+    "def scan(data, where, values=True, shape_names=None, handwritten=True, only=None):\n"
+    "    if values:\n"
+    "        for name, pat in value_pats.items():\n"
+    "            n = len(pat.findall(data)) if not only or name in only else 0\n",
+    "def scan(data, where, values=True, shape_names=None, handwritten=True, only=None, path=\"\"):\n"
+    "    if values:\n"
+    "        for name, pat in value_pats.items():\n"
+    "            n = len(pat.findall(data)) if not only or name in only else 0\n"
+    "            if n and name == ENGK:\n"
+    "                kept = len(engk_hits(data, path))\n"
+    "                engk_left[0] += n - kept\n"
+    "                n = kept\n",
+)
+sub(
+    '        scan(body, typ + " " + sha[:7] + ((" " + shown(path)) if path else ""), handwritten=not path.startswith(RUN_FOLDERS))\n',
+    '        scan(body, typ + " " + sha[:7] + ((" " + shown(path)) if path else ""), handwritten=not path.startswith(RUN_FOLDERS), path=path)\n',
+)
+sub(
+    '    scan(p.read_bytes(), "uncommitted file " + shown(str(p)), handwritten=not str(p).startswith(RUN_FOLDERS))\n',
+    '    scan(p.read_bytes(), "uncommitted file " + shown(str(p)), handwritten=not str(p).startswith(RUN_FOLDERS), path=str(p))\n',
+)
+sub(
+    """print(f"allowed by name, each after the thread's judgement: {len(ALLOWED_MACS)} hardware addresses, {len(ALLOWED_V4)} addresses, {len(ALLOWED_ALPHABETS)} alphabets (by digest)")\n""",
+    """print(f"allowed by name, each after the thread's judgement: {len(ALLOWED_MACS)} hardware addresses, {len(ALLOWED_V4)} addresses, {len(ALLOWED_ALPHABETS)} alphabets (by digest), {len(ALLOWED_ENGK)} made-up lines of the engine's form (by path and ending)")\n""",
+)
+sub(
+    """    "Wi-Fi name": b'ssid="' + SSID.encode() + b'"',\n}\n""",
+    """    "Wi-Fi name": b'ssid="' + SSID.encode() + b'"',\n"""
+    """    ENGK: b"srv  init_listene: api_keys: " + b"*" * 4 + b"a1B_\\n",\n}\n""",
+)
+sub(
+    """    and not value_pats["Wi-Fi name"].search(SSID.encode() + b"lity " + SSID.upper().encode() + b" " + SSID.lower().encode())\n""",
+    """    and not value_pats["Wi-Fi name"].search(SSID.encode() + b"lity " + SSID.upper().encode() + b" " + SSID.lower().encode())\n"""
+    """    and not value_pats[ENGK].search(b"api_keys: 2 keys loaded | features.api_keys: true | the line api_keys: " + b"*" * 4 + b" | api_keys: " + b"*" * 4 + b"`. | api_keys: " + b"*" * 3 + b"a1B_")\n"""
+    """    and len(engk_hits(b"x api_keys: " + b"*" * 4 + b"a1B_\\n", "no/such/path.py")) == 1\n"""
+    """    and all(engk_hits(b"api_keys: " + b"*" * 4 + e + b"\\\\n", p) == [] and len(engk_hits(b"api_keys: " + b"*" * 4 + e, p + "x")) == 1 and (len(engk_hits(b"api_keys: " + b"*" * 4 + (b"Z" if e[:1] != b"Z" else b"Y") + e[1:], p)) == 1 or (p, (b"Z" if e[:1] != b"Z" else b"Y") + e[1:]) in ALLOWED_ENGK) for p, e in ALLOWED_ENGK)\n""",
+)
+sub(
+    """print(f"host keys of the installed system read from the qube's known hosts, searched by value: {len(SYSTEM_FPS)}")\n""",
+    """print(f"host keys of the installed system read from the qube's known hosts, searched by value: {len(SYSTEM_FPS)}")\n"""
+    """print("the engine's line with the end of its key (api_keys: and four stars, then a character of a key), searched by its form: in every new object, path, uncommitted file and the body; not in the archive")\n""",
+)
+
+sub(
+    """print("the pull request's body:", not_found if pr_text is None else f"{len(pr_text)} bytes read")\n""",
+    """print("the pull request's body:", not_found if pr_text is None else f"{len(pr_text)} bytes read")\n"""
+    """print(f"lines of the engine's form left out by name (made up, in a test): {engk_left[0]}")\n""",
+)
+
+# --- 3. T06a: the names of the base's own files, written with another sign for the slash --------
+sub(
+    r'''doc_search = [rx for pat, rx in sorted(doc_pats.items()) if pat not in doc_held]
+''',
+    r'''doc_search = [rx for pat, rx in sorted(doc_pats.items()) if pat not in doc_held]
+NAME_SIGNS = (b"/", b"__", b"--", b"_", b"-", b"")
+def names_from(listing):
+    found = {}
+    for raw in listing.split(b"\0"):
+        for sign in NAME_SIGNS:
+            for m in TOKEN.finditer(raw.replace(b"/", sign)):
+                found.setdefault(m.group(0), raw)
+    return found
+base_names = names_from(main_paths)
+names_left, key_places = {}, {}
+''',
+)
+sub(
+    r'''            if (name, tok) not in main_holds and net24 not in main_nets and (shape_names is None or name in shape_names):
+                seen.setdefault(name, []).append(data.count(b"\n", 0, start) + 1)
+''',
+    r'''            if (name, tok) not in main_holds and net24 not in main_nets and (shape_names is None or name in shape_names):
+                if name == KEY and tok in base_names:
+                    names_left[tok] = names_left.get(tok, 0) + 1
+                    continue
+                seen.setdefault(name, []).append(data.count(b"\n", 0, start) + 1)
+                if name == KEY:
+                    key_places.setdefault(tok, []).append(where)
+''',
+)
+sub(
+    r'''print(f"lines of the engine's form left out by name (made up, in a test): {engk_left[0]}")
+''',
+    r'''print(f"lines of the engine's form left out by name (made up, in a test): {engk_left[0]}")
+print(f"names of files that {base_shown} holds, written with another sign for the slash (the shape of a key, and none), left out: {len(names_left)} different, {sum(names_left.values())} times")
+for tok in sorted(names_left, key=lambda t: base_names[t]):
+    print("    " + shown(os.fsdecode(base_names[tok])) + f": x{names_left[tok]}")
+''',
+)
+sub(
+    r'''    and names_of(b"Bearer " + sample_key + b"\n") == [KEY]
+''',
+    r'''    and names_of(b"Bearer " + sample_key + b"\n") == [KEY]
+    and (made := names_from(b"docs/runs/2026-01-02_T99/thread/Made_Up_Record_07.md\0docs/x.md")) is not None
+    and all(names_of(b"texts/" + t + b".md 4096") == [KEY] and made.get(t) == b"docs/runs/2026-01-02_T99/thread/Made_Up_Record_07.md"
+            for t in (b"docs__runs__2026-01-02_T99__thread__" b"Made_Up_Record_07", b"docs--runs--2026-01-02_T99--thread--" b"Made_Up_Record_07"))
+    and not any(t in made for t in (b"docs__runs__2026-01-02_T99__thread__" b"Made_Up_Record_08", b"docs__runs__2026-01-02_T99__thread_" b"Made_Up_Record_07", b"docs__runs__2026-01-02_T99__thread__" b"Made_Up_Record_07_md", sample_key))
+    and sample_key not in base_names
+''',
+)
+sub(
+    r'''for h in hits:
+    print(h)
+''',
+    r'''for h in hits:
+    print(h)
+for tok in sorted(key_places, key=lambda t: key_places[t][0]):
+    print(f"  of the shape of a key: {len(tok)} characters, sha256 begins {hashlib.sha256(tok).hexdigest()[:16]}, x{len(key_places[tok])}, first in {key_places[tok][0]}")
+''',
+)
+
+# --- 4. T06a after the review of the pushed branch (2026-11-29) ----------------------------------
+# (a) A record's digest that no committed file has. The ledger of a run folder (commands.jsonl)
+#     gives a sha256 for every output. Where that digest is the digest of a file that is not
+#     published, it is a fingerprint of that file: records 213 to 216 of T06a's ledger gave the
+#     digests of the four fetched checkpoint logs, which held the engine's line with the end of
+#     its key, beside committed copies that lack that one line, so that the line can be tried
+#     against the digest (about 1.8e9 candidates; the thread's measurement with a made-up line).
+#     The check now takes every version of a commands.jsonl under a run folder that is new on the
+#     branch and stops on a digest that neither a new blob of the branch nor a file of the base
+#     has. A file that a later record wrote anew stays allowed where an earlier commit holds it.
+# (b) The head's name from a file the session writes outside the clone, where no name is filled
+#     in: after a rewrite of the history the head's name is known to the session alone, and the
+#     check must still stop on any other head. The check prints the full name of the head it
+#     read, for the record.
+sub(
+    r'''BRANCH, BASE, HEAD_EXPECTED = "@BRANCH@", "@BASE@", "@HEAD@"
+''',
+    r'''BRANCH, BASE, HEAD_EXPECTED = "@BRANCH@", "@BASE@", "@HEAD@"
+HEAD_FILE = "@HEADFILE@"
+if HEAD_FILE and not HEAD_EXPECTED:
+    named = pathlib.Path(HEAD_FILE).expanduser()
+    named = named.read_text(errors="replace").strip() if named.is_file() else ""
+    HEAD_EXPECTED = named if re.fullmatch(r"[0-9a-f]{40}", named) else "?"
+''',
+)
+sub(
+    r'''for _, _, body in read_objects(main_blobs):
+    for name, tok, _, net24 in shapes(body, True):
+''',
+    r'''LEDGERN = "a record's digest that no committed file has (the fingerprint of a file that is not published)"
+file_digests, ledgers = set(), []
+def ledger_misses(body, known):
+    import json
+    found = []
+    for n, row in enumerate(body.split(b"\n"), 1):
+        try:
+            record = json.loads(row)
+        except ValueError:
+            continue
+        outputs = record.get("outputs") if isinstance(record, dict) else None
+        for value in (outputs.values() if isinstance(outputs, dict) else ()):
+            if isinstance(value, str) and re.fullmatch(r"[0-9a-f]{64}", value) and value not in known:
+                found.append(n)
+    return found
+for _, _, body in read_objects(main_blobs):
+    file_digests.add(hashlib.sha256(body).hexdigest())
+    for name, tok, _, net24 in shapes(body, True):
+''',
+)
+sub(
+    r'''for sha, typ, body in read_objects(list(paths)):
+    path = paths[sha]
+    kinds[typ] = kinds.get(typ, 0) + 1
+''',
+    r'''for sha, typ, body in read_objects(list(paths)):
+    path = paths[sha]
+    kinds[typ] = kinds.get(typ, 0) + 1
+    if typ == "blob":
+        file_digests.add(hashlib.sha256(body).hexdigest())
+        if path.startswith(RUN_FOLDERS) and path.endswith("/commands.jsonl"):
+            ledgers.append((sha, path, body))
+''',
+)
+sub(
+    r'''def entropy(t):
+    return -sum(''',
+    r'''for sha, path, body in ledgers:
+    misses = ledger_misses(body, file_digests)
+    if misses:
+        hits.append(f"  hit: {LEDGERN} x{len(misses)} in blob {sha[:7]} {shown(path)}, first at line {misses[0]}")
+def entropy(t):
+    return -sum(''',
+)
+sub(
+    r'''print(f"host keys of the installed system read from the qube's known hosts, searched by value: {len(SYSTEM_FPS)}")
+''',
+    r'''print(f"host keys of the installed system read from the qube's known hosts, searched by value: {len(SYSTEM_FPS)}")
+print(f"the ledgers of the run folders (commands.jsonl), every version new on the branch: {len(ledgers)}; each record's digest searched among those of the {len(file_digests)} different files of the branch and of {base_shown}")
+''',
+)
+sub(
+    r'''    and sample_key not in base_names
+''',
+    r'''    and sample_key not in base_names
+    and ledger_misses(b'{"outputs": {"a.txt": "' + sample_hex + b'"}}\n{"outputs": {"b.txt": "' + sample_hex[::-1] + b'", "c.txt": "' + sample_hex + b'"}}\nno record\n{"outputs": null}\n', {sample_hex.decode()}) == [2]
+''',
+)
+sub(
+    r'''if not head.startswith(HEAD_EXPECTED):
+    problems.append("the head is not " + HEAD_EXPECTED[:7] + ", the commit the session named")
+''',
+    r'''if HEAD_EXPECTED == "?":
+    problems.append("the session's file with the head's name is missing or does not hold 40 characters of a name: " + HEAD_FILE)
+elif not head.startswith(HEAD_EXPECTED):
+    problems.append("the head is not " + HEAD_EXPECTED[:7] + ", the commit the session named")
+''',
+)
+sub(
+    r'''print("RESULT: clean")
+''',
+    r'''print("checked head:", head)
+print("RESULT: clean")
+''',
+)
+
+# --- what must not have changed -----------------------------------------------------------------
+for start, end in (("GL = re.compile(", "DOC4 = [ipaddress.ip_network(n)"), ("def entropy(t):", "def read_ignore(rev):")):
+    assert src[src.index(start) : src.index(end)] == before[before.index(start) : before.index(end)], start
+for line in before.splitlines():
+    if re.match(r"^(TOKEN|CHAT_ID|HEXONLY|FPRINT|PUBKEY|PRIVKEY|MAC|V6|ROUTE|V4|UUID|SIGNATURE|HUNK) = ", line):
+        assert src.count(line + "\n") == 1, line[:40]
+assert "@TESTED@" in src and "@HEAD@" in src
+pathlib.Path(sys.argv[2]).write_text(src)
+if len(sys.argv) > 3:
+    pathlib.Path(sys.argv[3]).write_text(template_of_t06)
+print("written", sys.argv[2], len(src.encode()), "bytes,", src.count("\n"), "lines; the shapes, the scanner's rule and its data are the T06 block's")

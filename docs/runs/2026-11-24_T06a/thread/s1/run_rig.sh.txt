@@ -1,0 +1,39 @@
+#!/bin/bash
+# T06a companion thread, workspace only: Max's blocks for stage 1 (the two questions at the same moment), each fed to an
+# interactive bash on a pseudo-terminal as a bracketed paste and line by line, with stand-ins for ssh, xclip and the two
+# front doors. Not the qube, not the box, no browser. usage: bash run_rig.sh
+R=/home/claude/work/t06a-thread/s1
+export PTY_PATH_PREFIX=$R/bin DISPLAY=:99
+date -u +"clock at the run's start: %Y-%m-%d %H:%M:%S UTC"
+ip addr add 10.10.10.1/32 dev lo 2>/dev/null
+python3 -I $R/front_doors.py 10.10.10.1 3000 3001 & FD=$!
+sleep 1
+paste() { # <label> <block> <home> <mark> <done regex> [FAKE_SSH]
+  for mode in yes no; do
+    echo "== $1, bracketed paste: $mode"
+    FAKE_SSH=$6 PTY_MARK="$4" python3 -I $R/pty_paste.py $R/$2 $3 $mode "$5" 2>&1 | sed 's/^/   /'
+  done
+}
+H=$R/home; rm -f $H/clip.txt $H/symbiont-archive/t06a-max-step-1.txt
+paste "step 1, both front doors up" b1_ready.sh $H "LAN 3000" "check done"
+paste "step 2, the box answers" b2_password.sh $H "the password is" "clears it"
+printf '   clipboard stand-in holds the rig value and no line end: %s\n' "$([ "$(cat $H/clip.txt)" = stand-in-value-of-the-rig ] && [ "$(wc -l < $H/clip.txt)" = 0 ] && echo yes || echo NO)"
+paste "step 2, the box does not answer" b2_password.sh $H "problem: the password" "nothing to paste" fail
+paste "step 4" b4_clear.sh $H "the clipboard is" "cleared"
+paste "step 8 before step 6 (no file)" b8_report.sh $H "problem: the file" "nothing was written"
+paste "step 6, the box does not answer" b6_moment.sh $H "problem: the box" "tell the thread" fail
+echo "   file after the failed step 6: $([ -e $H/symbiont-archive/t06a-max-step-1.txt ] && echo present || echo absent)"
+paste "step 6, the box answers" b6_moment.sh $H "the box's clock" "Studio's"
+echo "   file after step 6: $(wc -l < $H/symbiont-archive/t06a-max-step-1.txt) line; C-locale date form: $(grep -c -E '^[A-Z][a-z]{2} [A-Z][a-z]{2} [ 0-9][0-9] [0-9]{2}:[0-9]{2}:[0-9]{2} UTC [0-9]{4}$' $H/symbiont-archive/t06a-max-step-1.txt)"
+echo "== step 8 after step 6, bracketed paste: yes"
+PTY_MARK="the report:" python3 -I $R/pty_paste.py $R/b8_report.sh $H yes "written: 3 lines" 2>&1 | sed 's/^/   /'
+echo "== step 8 a second time, bracketed paste: no"
+PTY_MARK="problem: the file" python3 -I $R/pty_paste.py $R/b8_report.sh $H no "nothing was written" 2>&1 | sed 's/^/   /'
+echo "   the file as it stands:"; sed 's/^/   | /' $H/symbiont-archive/t06a-max-step-1.txt
+kill $FD; sleep 0.5
+python3 -I $R/front_doors.py 10.10.10.1 3000 & FD=$!; sleep 1
+echo "== step 1, the Studio's front door down, no display, no folder (bracketed paste: yes)"
+mkdir -p $R/home2; DISPLAY= PTY_MARK="problem: ~/symbiont-archive" python3 -I $R/pty_paste.py $R/b1_ready.sh $R/home2 yes "check done" 2>&1 | sed 's/^/   /'
+kill $FD; ip addr del 10.10.10.1/32 dev lo 2>/dev/null
+echo "== step 1, no address of the LAN reachable (bracketed paste: no)"
+PTY_MARK="LAN 3000" python3 -I $R/pty_paste.py $R/b1_ready.sh $H no "check done" 2>&1 | sed 's/^/   /'

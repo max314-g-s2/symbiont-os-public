@@ -1,0 +1,17 @@
+the block arrived unchanged: yes
+branch task/T06a at a5ed657, 2 commits ahead of 06fa265; objects new on the branch: 17 {'blob': 8, 'commit': 2, 'tree': 7}
+read for the allowances: 1947 files of 06fa265, 3 default subnets, 83 tokens and 25 networks that 06fa265 already holds
+host keys of the installed system read from the qube's known hosts, searched by value: 0
+the engine's line with the end of its key (api_keys: and four stars, then a character of a key), searched by its form: in every new object, path, uncommitted file and the body; not in the archive
+names under documents/ of the capture archive, searched by value and never printed: 6 files, 8 patterns, 1 more left out because 06fa265 holds them
+allowed by name, each after the thread's judgement: 0 hardware addresses, 0 addresses, 0 alphabets (by digest), 0 made-up lines of the engine's form (by path and ending)
+the generic rule of the scanner (gitleaks 8.24.3) over the lines that 2 commits add, and over the range as one commit (16 hunks): 0 candidate(s), 0 ignored by .gitleaksignore
+the scanner's files on the branch: .gitleaksignore as expected (14 entries of the generic rule); no scanner config
+uncommitted files (changed, staged or untracked): 0
+archive files: 1 (the Wi-Fi name, keys and private key blocks only; the originals hold the login and the addresses by design)
+the pull request's body: 152 bytes read
+lines of the engine's form left out by name (made up, in a test): 0
+control (every pattern finds its own value, and none finds a neighbour): ok
+the patterns are the ones the thread tested: yes
+  problem: 0 host key(s) of the installed system read from the qube's known hosts, not the 3 that the check of T05 read there
+RESULT: STOP

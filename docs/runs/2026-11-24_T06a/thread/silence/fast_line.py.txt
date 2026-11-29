@@ -1,0 +1,48 @@
+"""fast's reading of a prompt: stage 1's line against the trial's two readings (thread, 2026-11-25 UTC).
+Line: seconds per batch of 2048 tokens = A + S * D, D the depth at the batch's end (part 0, 7.0.0-43, 1 slot, q8_0,
+flash attention on; report e2e640ef line 276: 7.2311 + 0.001832799 D, fitted on 0 to 16384 tokens).
+Trial (report e2866685 lines 67 to 70; 7.0.0-44, the router's instance, 2 slots): the second batch about 47 s, the batch
+at depth 34921 about 379 s, both timed at 15 s polls; 34921 tokens at about 3529 s.
+"""
+A, S = 7.2311, 0.001832799
+B = 2048
+
+
+def per_batch(d, a=A, s=S):
+    return a + s * d
+
+
+def cumulative(n_tokens, a=A, s=S):
+    n = n_tokens / B
+    full = int(n)
+    t = sum(per_batch(B * k, a, s) for k in range(1, full + 1))
+    return t + (n - full) * per_batch(n_tokens, a, s)
+
+
+print("1. stage 1's line")
+for d in (4096, 16384, 34816, 34921, 49326):
+    print(f"   batch ending at {d:6d}: {per_batch(d):6.1f} s; read from 0 to there: {cumulative(d):7.1f} s")
+print("   stage 1 measured: 34816 tokens at 665 s; 16427 tokens in 189.2 s; the plan's 1280 s for docs/reference.md")
+
+print("2. the trial's two batch readings against the line")
+for d, seen in ((4096, 47.0), (34921, 379.0)):
+    line = per_batch(d)
+    print(f"   depth {d:6d}: seen about {seen:5.0f} s, line {line:5.1f} s, ratio {seen / line:4.2f} (at +-15 s: {(seen - 15) / line:4.2f} to {(seen + 15) / line:4.2f}); "
+          f"more than the line by {seen - line:5.1f} s, {(seen - line) / d * 1000:5.2f} ms per token of depth")
+s2 = (379.0 - 47.0) / (34921 - 4096)
+a2 = 47.0 - s2 * 4096
+print(f"   a line through the two readings: {a2:.1f} + {s2:.6f} D; its slope is {s2 / S:.1f} times stage 1's; "
+      f"it reads 0 to 34921 in {cumulative(34921, a2, s2):.0f} s (seen: about 3529 s)")
+
+print("3. the prompt that takes 3600 s to read, by stage 1's line")
+lo, hi = 0, 262144
+while hi - lo > 1:
+    mid = (lo + hi) // 2
+    if cumulative(mid) < 3600:
+        lo = mid
+    else:
+        hi = mid
+print(f"   {lo} tokens of fast's 262144 ({lo / 262144:.1%}); the line was fitted to 16384 and held to 34816 (665 s seen, {cumulative(34816):.0f} s by the line)")
+
+print("4. depth-probe/fast's request (16384 tokens) by each line")
+print(f"   stage 1's line {cumulative(16384):.0f} s (measured 189.2 s for 16427 tokens); the trial's two-point line {cumulative(16384, a2, s2):.0f} s")
