@@ -64,7 +64,7 @@ The size of ordinary chat (D100): the work of this project is the representative
 | 6 | Symbiont Console | can every management action be done from a browser? | the §4.2 function list reachable; dangerous actions confirmed | T09 | yes |
 | 7 | Symbiont Companion | can a stranger install and manage the box without a terminal? | discovery, wizard, install run, unlock dialog; a Companion-driven install completes | T10, T11 | yes, Gate 3 |
 | 8 | documentation | can the stranger do it from the written word alone? | the §4.4 files exist; the first-time user finishes | T12 | yes |
-| 9 | release | is the repository public, scanned, tagged and signed? | gitleaks clean over the history; tag with signed checksums; artefacts on the release page | T15 | yes, Gate 4 |
+| 9 | release | is the release in the public repository (D131), scanned, tagged and signed? | gitleaks clean over the history; tag with signed checksums; artefacts on the release page | T15 | yes, Gate 4 |
 
 Feature lists that define the rows (Plan §4):
 
@@ -147,11 +147,13 @@ Browser -> http://<lan .1>:5000   Deep Research|   nginx login + Open WebUI + Do
 - Phases are numbered 00 to 12 with the names of §7.1 item 4.1 (D23).
 - `admin_username` matches `^[a-z0-9][a-z0-9._-]{0,63}$`; `admin_password` has at least 12 characters (D25). Internal addresses are `<username>@vault.invalid` and `<username>@studio.invalid` (D26).
 - Open WebUI's branding is never altered (D5); `WEBUI_NAME` is the only knob; the Janus icon appears only in the Console, the Companion and the release page (D27).
-- Default subnets, ports and paths live in `defaults.py` only; no machine-specific literal in code (`test_literals`). Documentation may show reference-build values only on lines marked "Reference build example".
+- Default subnets, ports and paths live in `defaults.py` only; no machine-specific literal in code (`test_literals`). Documentation may show reference-build values only on lines marked "Reference build example"; the publication-safe documents of the reference build are marked as a whole by their header instead (D133).
 - Exit codes of `symbiont-install`: 0 success, 1 phase failed, 2 usage or config error, 3 another run holds the lock.
 - Documents in `docs/` use no em-dashes; ranges are written "a to b"; tables never contain a pipe inside a cell.
 - Dates in the documents, in file names and in the gates are UTC dates; a gate is met if its condition holds before the end of its UTC day (D48).
 - Commits by Claude Code carry the `Co-Authored-By` trailer of D36; pull requests are squash-merged by Max (D14, D34).
+- Two repositories (D131): `symbiont-os` is the private repository in which all work happens; the public repository receives `main` alone, by Max's push after a merge that he releases, under a name of its own (O26).
+- The hand-built predecessor is called "the reference build" in every document; its earlier name is not written (D135).
 
 ## 12. Acceptance tests (additions)
 
@@ -163,7 +165,7 @@ Browser -> http://<lan .1>:5000   Deep Research|   nginx login + Open WebUI + Do
 
 ## 13. Milestones (D22, confirmed by Max on 2026-11-18)
 
-G1 2026-11-25 (phases 00 to 05 clean from `bootstrap.sh`; a model answers through the authenticated engine; reboot and unlock over SSH without a keyboard), G2 2026-12-02 (one full install from a wiped drive in one run; toggle 12 of 12; Vault and Studio log in with username; a two-column PDF comes out as Markdown with LaTeX), G3 2026-12-09 (second clean install driven entirely from the Companion; the first-time user follows `docs/install.md` and the wizard without help), G4 2026-12-13 (v0.1.0 public), hard stop 2026-12-17. The timeline map is `docs/STATUS.md` §6. Since 2026-11-30 the gates G2 to G4 keep their conditions and have no dates, and the scope is unchanged (D127; Max: "it takes as long as it takes"); whether the hard stop and a release date stand is O23's open part.
+G1 2026-11-25 (phases 00 to 05 clean from `bootstrap.sh`; a model answers through the authenticated engine; reboot and unlock over SSH without a keyboard), G2 2026-12-02 (one full install from a wiped drive in one run; toggle 12 of 12; Vault and Studio log in with username; a two-column PDF comes out as Markdown with LaTeX), G3 2026-12-09 (second clean install driven entirely from the Companion; the first-time user follows `docs/install.md` and the wizard without help), G4 2026-12-13 (v0.1.0 public), hard stop 2026-12-17. The timeline map is `docs/STATUS.md` §6. Since 2026-11-30 the gates G2 to G4 keep their conditions and have no dates, and the scope is unchanged (D127; Max: "it takes as long as it takes"); the hard stop is withdrawn and v0.1.0 has no release date (D130; Max: "the timeline is now completely free"). Before the release the repository is public as work in progress, in a second repository that receives `main` alone (D131, D132).
 
 ## 14. Risks
 

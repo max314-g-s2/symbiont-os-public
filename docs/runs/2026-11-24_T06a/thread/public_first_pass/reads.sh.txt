@@ -1,0 +1,38 @@
+#!/bin/bash
+# The reads of 2026-11-30 for Max's talk on the timeline: GitHub's REST interface and the thread's
+# clone, nothing changed. Usage: bash reads.sh <clone>
+R=repos/max314-g-s2/symbiont-os
+cd "$1" || exit 2
+date -u +%Y-%m-%dT%H:%M:%SZ
+echo "--- repository"
+gh api $R --jq '{private, visibility, fork, forks_count, has_issues, has_wiki, has_discussions, license: (.license.spdx_id // "none"), default_branch, created_at}'
+echo "pull requests: $(gh api "$R/pulls?state=all&per_page=100" --jq 'length')"
+echo "issues that are no pull request: $(gh api "$R/issues?state=all&per_page=100" --jq '[.[]|select(.pull_request|not)]|length')"
+echo "issue comments: $(gh api "$R/issues/comments?per_page=100" --jq 'length')"
+echo "review comments: $(gh api "$R/pulls/comments?per_page=100" --jq 'length')"
+echo "releases: $(gh api "$R/releases" --jq 'length'); tags: $(gh api "$R/tags" --jq 'length')"
+echo "branches: $(gh api "$R/branches" --jq '[.[].name]|join(",")')"
+echo "Actions runs: $(gh api "$R/actions/runs?per_page=1" --jq '.total_count'); artifacts: $(gh api "$R/actions/artifacts?per_page=1" --jq '.total_count')"
+echo "artifacts by name and size:"
+gh api "$R/actions/artifacts?per_page=100" --jq '.artifacts[] | "\(.name) \(.size_in_bytes)"' | sort | uniq -c
+echo "--- activity by kind"
+gh api "$R/activity?per_page=100" --paginate --jq '.[].activity_type' | sort | uniq -c
+echo "--- activity of task/T06a"
+gh api "$R/activity?ref=refs/heads/task/T06a&per_page=100" --jq '.[] | "\(.timestamp) \(.activity_type) \(.before[0:12]) \(.after[0:12])"'
+B=$(gh api "$R/activity?activity_type=force_push" --jq '.[0].before')
+echo "--- the head that the force push replaced: $B"
+echo "served by the API: $(gh api "$R/commits/$B" --jq '.sha[0:12] + " committed " + .commit.committer.date')"
+git fetch -q origin "$B" && echo "fetched by its name: $(git cat-file -t "$B")"
+git fetch -q origin '+refs/pull/*/head:refs/remotes/pull/*'
+echo "shallow: $(git rev-parse --is-shallow-repository)"
+echo "commits on main: $(git rev-list origin/main | wc -l); under main and the pull heads: $(git rev-list --remotes=origin --remotes=pull | sort -u | wc -l); only under the replaced head: $(git rev-list "$B" --not --remotes=origin --remotes=pull | wc -l)"
+echo "files that differ between the replaced head and 1eb72be: $(git diff --name-only "$B" 1eb72be195bc | wc -l)"
+echo "--- addresses of authors and committers under main and the pull heads, by domain"
+git log --remotes=origin --remotes=pull --format='%ae%n%ce' | sed -E 's/.*@(users\.noreply\.github\.com|anthropic\.com|github\.com)$/@\1/; t; s/.*/another domain/' | sort | uniq -c
+echo "commits with an address outside the no-reply domains: $(git log --remotes=origin --remotes=pull --format='%h %ae %ce' | grep -v -E '^[0-9a-f]+ [^ ]*@(users\.noreply\.github\.com|anthropic\.com|github\.com) [^ ]*@(users\.noreply\.github\.com|anthropic\.com|github\.com)$' | cut -d' ' -f1 | paste -sd' ')"
+echo "--- counted at 791768f"
+C=791768f74516831a5b5ab256448a119153423046
+echo "the earlier name: $(git grep -c -i -E 'g[a]ndalf' $C | awk -F: '{s+=$NF} END{print s}') lines (any case) in $(git grep -l -i -E 'g[a]ndalf' $C | wc -l) files; in its exact spelling $(git grep -c -E 'G[a]ndalfAI' $C | awk -F: '{s+=$NF} END{print s}') lines"
+echo "blobs of main's history: $(git rev-list --objects $C | cut -d' ' -f1 | git cat-file --batch-check='%(objecttype)' | grep -c blob); of them with the earlier name: $(git rev-list --objects $C | cut -d' ' -f1 | git cat-file --batch-check='%(objecttype) %(objectname)' | awk '$1=="blob"{print $2}' | while read -r b; do git cat-file -p "$b" | grep -q -i -E 'g[a]ndalf' && echo x; done | wc -l); commit messages with it: $(git log $C --format=%B | grep -c -i -E 'g[a]ndalf')"
+echo "'reference build': $(git grep -c -i 'reference build' $C | awk -F: '{s+=$NF} END{print s}') lines in $(git grep -l -i 'reference build' $C | wc -l) files"
+for d in installer verify console companion; do echo "$d: $(git ls-tree -r --name-only $C -- $d | wc -l) files"; done

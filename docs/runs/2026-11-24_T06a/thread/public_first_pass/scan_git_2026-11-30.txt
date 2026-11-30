@@ -1,0 +1,27 @@
+2026-11-30T02:06:12Z
+# python3 -I scan_by_value.py <clone> <the values file of the five values that stay in the chat>
+== main and the 23 pull heads: 297 commits, 3103 blobs, 1307 trees
+   LOGIN: 0 objects with a hit
+   HOST: 0 objects with a hit
+   ADDR: 0 objects with a hit
+   KEYFILE: 0 objects with a hit
+   SSID: 0 objects with a hit
+== only under the orphaned lineage: 61 commits, 27 blobs, 149 trees
+   LOGIN: 0 objects with a hit
+   HOST: 0 objects with a hit
+   ADDR: 0 objects with a hit
+   KEYFILE: 0 objects with a hit
+   SSID: 0 objects with a hit
+# python3 -I scan_by_value.py <clone> <control file: one string that stands nowhere, one that stands in the tree>
+== main and the 23 pull heads: 297 commits, 3103 blobs, 1307 trees
+   CONTROL_ABSENT: 0 objects with a hit
+   CONTROL_PRESENT: 501 objects with a hit
+      commit 9ed13fbc28 <path>
+      commit b3917bb794 <path>
+      commit 1e12e94023 <path>
+== only under the orphaned lineage: 61 commits, 27 blobs, 149 trees
+   CONTROL_ABSENT: 0 objects with a hit
+   CONTROL_PRESENT: 28 objects with a hit
+      commit 5aa1442830 <path>
+      blob b8c88055cf <path>
+      blob 2df316de33 <path>

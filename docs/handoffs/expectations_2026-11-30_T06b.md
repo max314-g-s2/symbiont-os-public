@@ -56,7 +56,7 @@ Each is put to him with the box's figures after stage 1, never before and never 
 3. A document in work beside a chat. If the two slow each other down by a factor that the report names, whether a book waits for the chat, the chat for the book, or both run: what a user will accept is his.
 4. A class that both engines fail. The row's stop names the path (a stated limitation, no third engine); whether v0.1 ships with it is his.
 5. The file attached to a chat (scope item 9): whether it goes through the Library's engines, with the time one paper takes that way.
-6. The hard stop and a release date (O23's open part), if his kick-off leaves them open. The gates have no dates (D127); the formula model ships (D128); his look is 160 equations and 20 paragraphs (D129).
+6. Nothing of O23 is left: the hard stop is withdrawn and v0.1.0 has no release date (D130). The gates have no dates (D127); the formula model ships (D128); his look is 160 equations and 20 paragraphs (D129).
 
 ## What the thread worked out and did not put into the handoff
 
@@ -72,7 +72,7 @@ Each is put to him with the box's figures after stage 1, never before and never 
 - The front matter carries the source's file name and sha256. That is right for the user's box and wrong for a record: a test that prints a front matter prints a made-up one.
 - A digest of one of the five documents, or of an output, in a ledger record is finding F3 again. The driver's ledger takes digests of what it fetches; for this task's outputs it must not, or the outputs must not be fetched through it. The plan says which, and the check before the push holds the line.
 - The five documents in the qube: the session can read them there, and it has eyes. It may report its own reading beside Max's marks. The gate is his (spec §4), and the thread decides the default per class from his marks, not from the session's.
-- New decision numbers start at D130; open questions at O26; concerns at C25.
+- New decision numbers, open questions and concerns start after the last numbers of the P1 thread's closing packet; P1 runs before this task (D132). On 2026-11-30, after the T06a thread's quick-add, the first free ones were D136, O28 and C26.
 
 ## For the T06c handoff, which the T06b thread writes
 

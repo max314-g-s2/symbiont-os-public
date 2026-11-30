@@ -1,0 +1,68 @@
+#!/usr/bin/env python3
+"""First pass by value over everything a visibility flip would expose in git: every blob,
+every path and every commit message reachable from main and the pull heads, and separately
+what only the orphaned lineage holds. Prints the key of a value, never the value."""
+import os, re, subprocess, sys
+
+REPO, VALUES = sys.argv[1], sys.argv[2]
+vals = {}
+for line in open(VALUES, encoding="utf-8"):
+    line = line.rstrip("\n")
+    if "=" in line and not line.startswith("#"):
+        k, v = line.split("=", 1)
+        vals[k] = v.strip().strip("'\"")
+pats = {}
+for k, v in vals.items():
+    forms = {v}
+    if "/" in v:
+        forms.add(os.path.basename(v))
+    for i, f in enumerate(sorted(forms, key=len, reverse=True)):
+        key = k if i == 0 else f"{k}(basename)"
+        pats[key] = re.compile(rb"(?<![A-Za-z0-9])" + re.escape(f.encode()) + rb"(?![A-Za-z0-9])")
+
+def git(*a, inp=None):
+    return subprocess.run(["git", "-C", REPO, *a], input=inp, capture_output=True, check=True).stdout
+
+def objects(refspec):
+    out = git("rev-list", "--objects", *refspec).decode("utf-8", "replace").splitlines()
+    objs = {}
+    for ln in out:
+        sha, _, path = ln.partition(" ")
+        objs.setdefault(sha, path)
+    return objs
+
+def scan(label, objs, skip=()):
+    shas = [s for s in objs if s not in skip]
+    types = git("cat-file", "--batch-check=%(objectname) %(objecttype) %(objectsize)", inp=("\n".join(shas) + "\n").encode()).decode().splitlines()
+    kinds = {}
+    for t in types:
+        s, ty, sz = t.split()
+        kinds[s] = ty
+    n = {"commit": 0, "tree": 0, "blob": 0, "tag": 0}
+    hits = {k: [] for k in pats}
+    proc = subprocess.Popen(["git", "-C", REPO, "cat-file", "--batch"], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+    for s in shas:
+        ty = kinds[s]; n[ty] += 1
+        if ty == "tree":
+            data = objs[s].encode()          # paths are scanned through the names of their entries below
+        else:
+            proc.stdin.write(s.encode() + b"\n"); proc.stdin.flush()
+            hdr = proc.stdout.readline().split()
+            size = int(hdr[2]); data = proc.stdout.read(size); proc.stdout.read(1)
+            if ty == "blob":
+                data = objs[s].encode() + b"\n" + data   # the path with the content
+        for k, p in pats.items():
+            if p.search(data):
+                hits[k].append((ty, s[:10], objs[s]))
+    proc.stdin.close(); proc.wait()
+    print(f"== {label}: {n['commit']} commits, {n['blob']} blobs, {n['tree']} trees")
+    for k in pats:
+        print(f"   {k}: {len(hits[k])} objects with a hit")
+        for ty, s, path in hits[k][:12]:
+            print(f"      {ty} {s} {path}")
+    return set(shas)
+
+exposed = objects(["--remotes=origin", "--remotes=pull"])
+seen = scan("main and the 23 pull heads", exposed)
+orphan = objects(["refs/orphans/t06a-before-forcepush"])
+scan("only under the orphaned lineage", orphan, skip=seen)

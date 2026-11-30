@@ -1258,3 +1258,48 @@ formula model's license says we can re-distribute for non-commercial purposes, c
 explicitly allowed, it does not ship". On the unit of V4's samples: "I follow your recommendation on this. Whatever you
 think is better." The thread read the licence's text at the licence list's repository (t06b_inputs/README.txt): sharing is
 allowed explicitly, for any purpose, with one condition. Folded into the same pull request as D127, D128 and D129.
+Part 2's second head, 8a7d100b70ef5398d8f01d3d779e1380c860a86f (two commits on 4d69bbe, 25 files, +1095 and -50 lines), with
+Max's answers as D127 to D129: the tests, the linters and the compose check as before (1203 passed, 912 subtests; 232
+files); the check of the branch bound to the pushed head cd7481a: RESULT: clean, the control ok, 58 new objects, the body
+2809 bytes; pushed as a fast-forward; the pull request's title and body replaced over REST; CI on 8a7d100: four of four
+success (jobs 141557794709, 141557802440, 141557794342, 141557802869); GitHub reports mergeable, state clean. The merge
+line given to Max is review/merge_line_pr23_as_given.sh.txt, the line of pull request #22 with the number and the head
+replaced. These lines and that file entered no commit of part 2; the quick-add of 2026-11-30 carries them.
+
+2026-11-30, after part 2: Max's talk on the timeline, and the quick-add
+- 01:18 UTC. Max's terminal with the merge of PR #23, and his message that opens the talk. The merge read over REST: main
+  at 791768f74516831a5b5ab256448a119153423046 on 4d69bbe; tree 1630328687c5043a4c8558ad76a8f1b90560c28d, the tree of the
+  checked head 8a7d100; check runs 141565833620 and 141565833449 on the merge commit, both success; the only branch on
+  GitHub is main.
+- The reads for the talk, nothing changed: public_first_pass/README.txt. The repository is private, under Apache-2.0,
+  with 23 pull requests, no issue, no comment, no release, no tag, 89 runs and 89 artifacts. One force push in its
+  activity: task/T06a, created 2026-11-29T21:30:54Z at ed0dba8, forced to 1eb72be at 22:50:39Z. ed0dba8 is served by the
+  API and by a fetch by its name; 61 commits stand only under it (O22's "ed0dba8 and the 60 before it"); the two heads
+  differ in 5 files. The thread's clone was shallow, 3 lines in .git/shallow, and "commits on main: 4" showed it; it was
+  completed with fetch --unshallow before any count was used.
+- A first pass by value with the five values: no hit under main and the 23 pull heads (297 commits, 3103 blobs, 1307
+  trees), none only under ed0dba8 (61 commits, 27 blobs, 149 trees), none in the pull requests' titles and bodies (382399
+  bytes); the control hit 501 and 28 objects and 5 bodies.
+- The root commit 36d84c2 (2026-04-07) carries a personal mail address in its author field; every other address is a
+  no-reply address of GitHub or of Anthropic (O27).
+- The thread's reply: yes to cutting the two clocks apart, and four changes (the switch of visibility is none, O22; the
+  guides stay out, D14; the README says what exists; a fresh thread reviews first). Max's four numbered answers, the
+  thread's second reply and his four answers in the dialog: docs/sync_addenda/2026-11-30_T06a_max_inputs_3.md. His second
+  repository is the better design, by the record of F3: pushed at 21:30:54Z, found by the review of the pushed objects,
+  not removed by the force push.
+- Erratum (ai): the thread's sentence that a redacted copy of a guide cannot be proven clean holds only while the check
+  lacks the old build's values; they can be collected (D134, point 2). Withdrawn in the talk; no file stood on it.
+- Counted at 791768f: the reference build's earlier name on 28 lines of 11 files, 30 lines when the case is ignored, in 95
+  of the 2663 blobs of main's history, in no commit message; "reference build" on 332 lines of 55 files.
+- The quick-add, begun at 01:18 UTC: guarded edits, each anchor matched once (the script is kept outside the clone): the
+  decision log (D130 to D135; O22 and O23 closed; O26 and O27; C1 closed; C25; its section), spec sections 9 (row 9), 11
+  and 13, TASKS (the row P1, T06b's status, three clauses of T15, the amendment log) and five lines of the T06b packet.
+  New: docs/handoffs/handoff_2026-11-30_P1.md and expectations_2026-11-30_P1.md, docs/prompts/P1_companion.md, the
+  addendum named above, STATUS rewritten, public_first_pass/ and review/merge_line_pr23_as_given.sh.txt. Left to P1's
+  closing packet: the Project block's new text and the last refresh of the T06b packet.
+- Erratum (aj): the first draft said that P1 needs no expectations file. The thread's run of the tests on that draft:
+  1 failed, 1202 passed (912 subtests); the failure was test_handoff_and_expectations_come_in_pairs. The file was written
+  and the draft's sentences removed before the commit; nothing was pushed.
+- GitHub's page "Setting repository visibility" read between 02:07 and 02:09 UTC through a fetch that answers about the page: made
+  public, a repository shows its Actions history and logs to everyone and publishes its changes as activity; nothing on
+  pull requests, issues or commits that no branch reaches (the expectations file of P1 carries it as read that way).

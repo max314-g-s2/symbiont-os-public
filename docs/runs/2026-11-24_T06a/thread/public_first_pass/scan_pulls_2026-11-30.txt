@@ -1,0 +1,12 @@
+2026-11-30T02:06:15Z
+# python3 -I scan_pulls_by_value.py <pulls.jsonl as read over REST> <the values file>
+pull requests read: 23 bytes of bodies: 382399
+   LOGIN: 0 pull requests with a hit
+   HOST: 0 pull requests with a hit
+   ADDR: 0 pull requests with a hit
+   KEYFILE: 0 pull requests with a hit
+   SSID: 0 pull requests with a hit
+# the same with the control file
+pull requests read: 23 bytes of bodies: 382399
+   CONTROL_ABSENT: 0 pull requests with a hit
+   CONTROL_PRESENT: 5 pull requests with a hit

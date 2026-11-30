@@ -1,0 +1,43 @@
+2026-11-30T02:07:40Z
+--- repository
+{"created_at":"2026-04-07T19:51:02Z","default_branch":"main","fork":false,"forks_count":0,"has_discussions":true,"has_issues":true,"has_wiki":true,"license":"Apache-2.0","private":true,"visibility":"private"}
+pull requests: 23
+issues that are no pull request: 0
+issue comments: 0
+review comments: 0
+releases: 0; tags: 0
+branches: main
+Actions runs: 89; artifacts: 89
+artifacts by name and size:
+     87 gitleaks-results.sarif 6776
+      2 gitleaks-results.sarif 7562
+--- activity by kind
+     24 branch_creation
+     23 branch_deletion
+      1 force_push
+     23 pr_merge
+     10 push
+--- activity of task/T06a
+2026-11-29T23:15:38Z branch_deletion 1eb72be195bc 000000000000
+2026-11-29T22:50:39Z force_push ed0dba8ce3c8 1eb72be195bc
+2026-11-29T21:30:54Z branch_creation 000000000000 ed0dba8ce3c8
+--- the head that the force push replaced: ed0dba8ce3c8a897042b6734c9470815b7beb14a
+served by the API: ed0dba8ce3c8 committed 2026-11-29T16:18:49Z
+fetched by its name: commit
+shallow: false
+commits on main: 24; under main and the pull heads: 297; only under the replaced head: 61
+files that differ between the replaced head and 1eb72be: 5
+--- addresses of authors and committers under main and the pull heads, by domain
+    152 @anthropic.com
+     24 @github.com
+    417 @users.noreply.github.com
+      1 another domain
+commits with an address outside the no-reply domains: 36d84c2
+--- counted at 791768f
+the earlier name: 30 lines (any case) in 11 files; in its exact spelling 28 lines
+blobs of main's history: 2663; of them with the earlier name: 95; commit messages with it: 0
+'reference build': 332 lines in 55 files
+installer: 201 files
+verify: 3 files
+console: 5 files
+companion: 1 files

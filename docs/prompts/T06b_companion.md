@@ -8,8 +8,8 @@ recogniser of the two-stage pipeline as a process of the engine (D124), the proj
 fast-vision (D123), the layout service and the formula model in both VMs (D82), the daemon with
 both PDF engines and the pandoc routes, the VMs sized to what the Library needs (D125), and my
 five documents through the gates of spec section 9, V4, on the K9, with a Claude Code session on
-branch task/T06b. main is at <hash> (the squash merge of part 2 of the T06a thread's closing
-packet, PR #<n>, which follows PR #22).
+branch task/T06b. main is at <hash> (the squash merge of the P1 thread's closing packet,
+PR #<n>; P1, the public repository as work in progress, ran before this task, D132).
 
 Read the documents from the repository, not from the Project search: add max314-g-s2/symbiont-os
 to your session and read the files in your own clone at that commit. If you cannot add the
@@ -29,9 +29,8 @@ leave the qube and the box: no text, page, title or file name of them reaches yo
 file or a message. Give me the block that puts them into one folder of the qube under their
 class names (prl, scan, born, tex, epub).
 
-My word on what the T06a thread left with me. O23 (D127: the scope unchanged and the gates
-without dates; open are the hard stop of 2026-12-17 and a release date): <what I settled with
-the T06a thread after its packet, or: still open>. D128 (the formula model ships, by the T06a
+My word on what the T06a thread left with me. O23 is closed (D127 and D130: the scope
+unchanged, the gates without dates, no hard stop and no release date). D128 (the formula model ships, by the T06a
 thread's reading of its licence): <stands, or what I want instead>. D129 (V4's samples per
 document and engine, 160 looks at equations and 20 at paragraphs for me): <stands, or what I
 want instead>. D122 to D126 (the specification's changed sentences, the projector's file, the
