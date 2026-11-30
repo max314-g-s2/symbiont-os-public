@@ -1,0 +1,7 @@
+D45 asks for the ggml-org conversion where one exists. Search of the model index by the T06a thread:
+author ggml-org, text PaddleOCR:
+author ggml-org, text paddleocr-vl:
+author PaddlePaddle, text PaddleOCR-VL-1.6:
+  PaddlePaddle/PaddleOCR-VL-1.6  downloads 109538
+  PaddlePaddle/PaddleOCR-VL-1.6-GGUF  downloads 103279
+read at 2026-11-30T00:16:45Z

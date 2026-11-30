@@ -1,0 +1,18 @@
+The engine's source at the pin (llama.cpp commit b1b770d90d94cad9e9ea5b993bdbc383a522fb28, release build b12359; row llama_cpp_pin),
+read by the T06a thread from raw.githubusercontent.com for the T06b handoff: does it know the recogniser's architecture and
+the projector types that the headers of the three files name (heads_2026-11-30.txt)?
+src/llama-arch.cpp: 108115 bytes, git blob 6dcf34e77501447c053428789074b765a56b06a5
+    162:    { LLM_ARCH_PADDLEOCR,        "paddleocr"        },
+tools/mtmd/models/models.h: 27913 bytes, git blob 4f68462ba9ee815df30dfa35d6a82c894766f012
+    21:struct mtmd_graph_gemma4v : mtmd_graph {
+    22:    mtmd_graph_gemma4v(mtmd_subcontext * ctx, const mtmd_image_f32 & img) : mtmd_graph(ctx, img) {}
+    159:struct mtmd_graph_paddleocr : mtmd_graph {
+    160:    mtmd_graph_paddleocr(mtmd_subcontext * ctx, const mtmd_image_f32 & img) : mtmd_graph(ctx, img) {}
+tools/mtmd/models/paddleocr.cpp: 1909 bytes, git blob 1ad18693516b7e332a90081332ec1cb8fa1d7f4d
+    3:ggml_cgraph * mtmd_graph_paddleocr::build() {
+    35:        // mlp_AR paddleocr projector
+tools/mtmd/mtmd.cpp: 197982 bytes, git blob 9b45d3de312a27f5890d4ebf2759559421db6612
+    1122:            case PROJECTOR_TYPE_PADDLEOCR:
+    1129:            case PROJECTOR_TYPE_GEMMA4V:
+    3323:        case PROJECTOR_TYPE_GEMMA4V:
+read at 2026-11-30T00:05:01Z

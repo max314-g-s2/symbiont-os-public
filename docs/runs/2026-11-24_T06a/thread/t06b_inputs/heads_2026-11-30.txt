@@ -1,0 +1,138 @@
+PaddlePaddle/PaddleOCR-VL-1.6-GGUF at 511b0964: PaddleOCR-VL-1.6-GGUF.gguf: 33554432 bytes read; Content-Range bytes 0-33554431/935769056; expected size 935769056
+  version 3, tensors 165, metadata entries 42, general.architecture 'paddleocr'
+  general.architecture: 'paddleocr'
+  general.base_model.0.name: 'PaddleOCR VL 1.5'
+  general.base_model.0.organization: 'PaddlePaddle'
+  general.base_model.0.repo_url: 'https://huggingface.co/PaddlePaddle/PaddleOCR-VL-1.5'
+  general.base_model.0.version: '1.5'
+  general.base_model.count: 1
+  general.basename: 'PaddleOCR-VL'
+  general.file_type: 32
+  general.languages: Array(element_type=8, length=3, values=('en', 'zh', 'multilingual'))
+  general.license: 'apache-2.0'
+  general.name: 'PaddleOCR VL 1.6'
+  general.quantization_version: 2
+  general.size_label: '467M'
+  general.tags: Array(element_type=8, length=13, values=('ERNIE4.5', 'PaddleOCR', 'PaddlePaddle', 'image-to-text', 'ocr', 'document-parse', 'layout', 'table', 'formula', 'chart
+  general.type: 'model'
+  general.version: '1.6'
+  paddleocr.attention.head_count: 16
+  paddleocr.attention.head_count_kv: 2
+  paddleocr.attention.key_length: 128
+  paddleocr.attention.layer_norm_rms_epsilon: 9.999999747378752e-06
+  paddleocr.attention.value_length: 128
+  paddleocr.block_count: 18
+  paddleocr.context_length: 131072
+  paddleocr.embedding_length: 1024
+  paddleocr.feed_forward_length: 3072
+  paddleocr.rope.dimension_sections: Array(element_type=5, length=4, values=(16, 24, 24, 0))
+  paddleocr.rope.freq_base: 500000.0
+  tokenizer.chat_template: (1831 characters)
+  tokenizer.ggml.add_bos_token: False
+  tokenizer.ggml.add_eos_token: False
+  tokenizer.ggml.add_space_prefix: False
+  tokenizer.ggml.bos_token_id: 1
+  tokenizer.ggml.eos_token_id: 2
+  tokenizer.ggml.mask_token_id: 100274
+  tokenizer.ggml.model: 'llama'
+  tokenizer.ggml.padding_token_id: 0
+  tokenizer.ggml.pre: 'default'
+  tokenizer.ggml.scores: array of 103424
+  tokenizer.ggml.seperator_token_id: 100272
+  tokenizer.ggml.token_type: array of 103424
+  tokenizer.ggml.tokens: array of 103424
+  tokenizer.ggml.unknown_token_id: 0
+PaddlePaddle/PaddleOCR-VL-1.6-GGUF at 511b0964: PaddleOCR-VL-1.6-GGUF-mmproj.gguf: 33554432 bytes read; Content-Range bytes 0-33554431/881770560; expected size 881770560
+  version 3, tensors 443, metadata entries 31, general.architecture 'clip'
+  clip.has_vision_encoder: True
+  clip.projector_type: 'paddleocr'
+  clip.use_gelu: True
+  clip.vision.attention.head_count: 16
+  clip.vision.attention.layer_norm_epsilon: 9.999999974752427e-07
+  clip.vision.block_count: 27
+  clip.vision.embedding_length: 1152
+  clip.vision.feed_forward_length: 4304
+  clip.vision.image_max_pixels: 1003520
+  clip.vision.image_mean: Array(element_type=6, length=3, values=(0.5, 0.5, 0.5))
+  clip.vision.image_min_pixels: 112896
+  clip.vision.image_size: 1001
+  clip.vision.image_std: Array(element_type=6, length=3, values=(0.5, 0.5, 0.5))
+  clip.vision.patch_size: 14
+  clip.vision.projection_dim: 1024
+  general.architecture: 'clip'
+  general.base_model.0.name: 'PaddleOCR VL 1.5'
+  general.base_model.0.organization: 'PaddlePaddle'
+  general.base_model.0.repo_url: 'https://huggingface.co/PaddlePaddle/PaddleOCR-VL-1.5'
+  general.base_model.0.version: '1.5'
+  general.base_model.count: 1
+  general.basename: 'PaddleOCR-VL'
+  general.file_type: 32
+  general.languages: Array(element_type=8, length=3, values=('en', 'zh', 'multilingual'))
+  general.license: 'apache-2.0'
+  general.name: 'PaddleOCR VL 1.6'
+  general.quantization_version: 2
+  general.size_label: '439M'
+  general.tags: Array(element_type=8, length=13, values=('ERNIE4.5', 'PaddleOCR', 'PaddlePaddle', 'image-to-text', 'ocr', 'document-parse', 'layout', 'table', 'formula', 'chart
+  general.type: 'mmproj'
+  general.version: '1.6'
+ggml-org/gemma-4-26B-A4B-it-GGUF at 1ca99aae: mmproj-gemma-4-26B-A4B-it-Q8_0.gguf: 33554432 bytes read; Content-Range bytes 0-33554431/806408320; expected size 806408320
+  version 3, tensors 356, metadata entries 28, general.architecture 'clip'
+  clip.has_vision_encoder: True
+  clip.vision.attention.head_count: 16
+  clip.vision.attention.layer_norm_epsilon: 9.999999974752427e-07
+  clip.vision.block_count: 27
+  clip.vision.embedding_length: 1152
+  clip.vision.feed_forward_length: 4304
+  clip.vision.image_mean: Array(element_type=6, length=3, values=(0.0, 0.0, 0.0))
+  clip.vision.image_size: 224
+  clip.vision.image_std: Array(element_type=6, length=3, values=(1.0, 1.0, 1.0))
+  clip.vision.patch_size: 16
+  clip.vision.projection_dim: 2816
+  clip.vision.projector_type: 'gemma4v'
+  general.architecture: 'clip'
+  general.base_model.0.name: 'Gemma 4 26B A4B'
+  general.base_model.0.organization: 'Google'
+  general.base_model.0.repo_url: 'https://huggingface.co/google/gemma-4-26B-A4B'
+  general.base_model.count: 1
+  general.file_type: 7
+  general.license: 'apache-2.0'
+  general.license.link: 'https://ai.google.dev/gemma/docs/gemma_4_license'
+  general.name: 'gemma-4-26B-A4B-it'
+  general.quantization_version: 2
+  general.sampling.temp: 1.0
+  general.sampling.top_k: 64
+  general.sampling.top_p: 0.949999988079071
+  general.size_label: '573M'
+  general.tags: Array(element_type=8, length=1, values=('image-text-to-text',))
+  general.type: 'mmproj'
+ggml-org/gemma-4-26B-A4B-it-GGUF at 1ca99aae: mmproj-gemma-4-26B-A4B-it-BF16.gguf: 33554432 bytes read; Content-Range bytes 0-33554431/1194828160; expected size 1194828160
+  version 3, tensors 356, metadata entries 28, general.architecture 'clip'
+  clip.has_vision_encoder: True
+  clip.vision.attention.head_count: 16
+  clip.vision.attention.layer_norm_epsilon: 9.999999974752427e-07
+  clip.vision.block_count: 27
+  clip.vision.embedding_length: 1152
+  clip.vision.feed_forward_length: 4304
+  clip.vision.image_mean: Array(element_type=6, length=3, values=(0.0, 0.0, 0.0))
+  clip.vision.image_size: 224
+  clip.vision.image_std: Array(element_type=6, length=3, values=(1.0, 1.0, 1.0))
+  clip.vision.patch_size: 16
+  clip.vision.projection_dim: 2816
+  clip.vision.projector_type: 'gemma4v'
+  general.architecture: 'clip'
+  general.base_model.0.name: 'Gemma 4 26B A4B'
+  general.base_model.0.organization: 'Google'
+  general.base_model.0.repo_url: 'https://huggingface.co/google/gemma-4-26B-A4B'
+  general.base_model.count: 1
+  general.file_type: 32
+  general.license: 'apache-2.0'
+  general.license.link: 'https://ai.google.dev/gemma/docs/gemma_4_license'
+  general.name: 'gemma-4-26B-A4B-it'
+  general.quantization_version: 2
+  general.sampling.temp: 1.0
+  general.sampling.top_k: 64
+  general.sampling.top_p: 0.949999988079071
+  general.size_label: '573M'
+  general.tags: Array(element_type=8, length=1, values=('image-text-to-text',))
+  general.type: 'mmproj'
+read at 2026-11-30T00:04:14Z

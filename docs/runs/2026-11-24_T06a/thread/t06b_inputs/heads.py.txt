@@ -1,0 +1,40 @@
+#!/usr/bin/env python3
+"""T06a companion thread, for the T06b handoff: the headers of the recogniser's two files and of the
+two projector files of fast-vision, read by range requests at their fixed revisions with the
+installer's own reader (installer/symbiont_install/gguf.py at the clone's head). Nothing of a file
+is executed. usage: heads.py <clone>"""
+import io, sys, urllib.request
+sys.path.insert(0, sys.argv[1] + "/installer")
+from symbiont_install import gguf
+
+FILES = [
+    ("PaddlePaddle/PaddleOCR-VL-1.6-GGUF", "511b09642bb324401f15f97cc23bc67e8f0a291d", "PaddleOCR-VL-1.6-GGUF.gguf", 935769056),
+    ("PaddlePaddle/PaddleOCR-VL-1.6-GGUF", "511b09642bb324401f15f97cc23bc67e8f0a291d", "PaddleOCR-VL-1.6-GGUF-mmproj.gguf", 881770560),
+    ("ggml-org/gemma-4-26B-A4B-it-GGUF", "1ca99aae748b4b01f609fa51eb23682ee5f00b85", "mmproj-gemma-4-26B-A4B-it-Q8_0.gguf", 806408320),
+    ("ggml-org/gemma-4-26B-A4B-it-GGUF", "1ca99aae748b4b01f609fa51eb23682ee5f00b85", "mmproj-gemma-4-26B-A4B-it-BF16.gguf", 1194828160),
+]
+HEAD = 32 * 1024 * 1024
+for repo, rev, name, size in FILES:
+    url = f"https://huggingface.co/{repo}/resolve/{rev}/{name}"
+    req = urllib.request.Request(url, headers={"Range": f"bytes=0-{HEAD - 1}", "User-Agent": "t06a-thread"})
+    with urllib.request.urlopen(req, timeout=300) as r:
+        data = r.read()
+        total = r.headers.get("Content-Range", "")
+    print(f"{repo} at {rev[:8]}: {name}: {len(data)} bytes read; Content-Range {total}; expected size {size}")
+    try:
+        h = gguf.parse(io.BytesIO(data), size)
+    except gguf.HeaderError as e:
+        print("  header:", e)
+        continue
+    md = h.metadata if hasattr(h, "metadata") else {}
+    arch = md.get("general.architecture")
+    print(f"  version {getattr(h, 'version', '?')}, tensors {getattr(h, 'tensor_count', '?')}, metadata entries {len(md)}, general.architecture {arch!r}")
+    for k in sorted(md):
+        v = md[k]
+        if k.startswith("tokenizer.") and isinstance(v, gguf.Array):
+            print(f"  {k}: array of {v.length}")
+            continue
+        s = repr(v)
+        if k in ("tokenizer.chat_template",):
+            s = "(%d characters)" % len(v)
+        print(f"  {k}: {s[:160]}")

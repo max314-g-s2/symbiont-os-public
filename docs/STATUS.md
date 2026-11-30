@@ -1,10 +1,10 @@
 # STATUS: SymbiontOS
 
-Updated 2026-11-29 (the T06a companion thread: PR #21 reviewed and merged; part 1 of its closing packet). This file is rewritten at the end of every session, never appended to, and stays under 200 lines; history belongs to `docs/decision_log.md`. Section 6 is the timeline map (D35) and is rewritten with every update. Dates are UTC dates (D48).
+Updated 2026-11-30 (the T06a companion thread: part 1 of its closing packet merged as PR #22; part 2 with the T06b handoff). This file is rewritten at the end of every session, never appended to, and stays under 200 lines; history belongs to `docs/decision_log.md`. Section 6 is the timeline map (D35) and is rewritten with every update. Dates are UTC dates (D48).
 
 ## 1. Where things stand
 
-- `main` is at `9ed13fb` (PR #21, T06a) plus this docs pull request. Built and merged: phases 00 to 08, with T06a's changes to phases 01 and 03 to 07. Phases 09 to 12 are placeholders.
+- `main` is at `4d69bbe` (PR #22, part 1 of the T06a thread's closing packet, on `9ed13fb`, PR #21, T06a) plus this docs pull request, part 2. Built and merged: phases 00 to 08, with T06a's changes to phases 01 and 03 to 07. Phases 09 to 12 are placeholders.
 - The review of PR #21: 13 of 14 acceptance items pass, 3 fixes (R60). Item 6 does not hold as written with a slot busy: the pinned engine refused a request above the window after 1169.5 s (O21). The record: `docs/runs/2026-11-24_T06a/thread/review_pr/review_record_pr21.md`.
 - The engine as T06a leaves it: every model at the context length of its own file (fast, fast-vision and deep 262144 tokens; deep-moe 131072; the embedding model 32768; the reranker 40960), 2 slots per chat model and 1 per small server (D110), the 8-bit cache, flash attention on, the fit off, 32 checkpoints per slot named (D111); the router with `--timeout 2147483` (D114); the i915 request timeout off (D108); the router's wait for its render nodes without limit (D115, D117) and the GPU guard (D116); the prompt cache in RAM off and one chat model at a time, as before (D102).
 - The memory sum (phase 05, `memory.py`) stands on the box's MemTotal and on the terms as D120 sets them: `HOST_RAM_BYTES` 1898258432, `VM_QEMU_RAM_BYTES` 600952832 (Vault) and 547041280 (Studio), VMs of 4 GiB; the preflight's floor `MIN_RAM_BYTES` is 87217559264. On the reference box every chat model holds 2 slots; the smallest margin at 2 slots is deep-moe's, 10889515488 bytes by the box's own last run.
@@ -13,27 +13,28 @@ Updated 2026-11-29 (the T06a companion thread: PR #21 reviewed and merged; part 
 - Tried on the box: the decision log read whole by each chat model (96936 to 110684 prompt tokens, 5899 s on fast to 50760 s on deep-moe); two chats at once; the engine's refusal above a window; 60 MiB through nginx; a request silent for longer than 600 s; a document under the whole-text number read whole and one above it through retrieval. Not tried: a request that fills a window (D113).
 - Max's look of stage 2: the second chat's file hung in the page after a reload while the box had finished its intake (C17); the remedy is to remove the item and attach the file again.
 - Not verified, in those words: a request that fills a window; the backend `cpu` and the `cuda` stop on a box, the optional entry `qwen3-32b`, the Wi-Fi-only boot and the forwarding path of T03, a stop and start of the Studio's network with its bridge sockets; C13 to C15 in a browser; a web search in the Studio; the cause of deep-moe's uneven time per batch (C22).
-- Open questions: O23 (before the T06b kick-off), O11 (before T07), O21 (before T09), O9, O10 and O17 (before T10), O14 and O18 (before T12), O15 (before T14), O16 and O22 (before T15). Concerns open: C1, C3, C5, C8, C10 to C24, with C11 kept for v0.1 by D102, point 5.
+- For T06b, read at the sources on 2026-11-30 and run nowhere (the rows under "Inputs of T06b" of `docs/reference.md`): the Library's recogniser with its projector, the projector of `fast-vision` (D123), the layout model and the formula model, each with its revision, size and sha256. The engine's pin knows the recogniser's architecture and both projector types; the recogniser's own window is 131072 tokens. It becomes a fourth process of the engine (D124), and the task's values are set after a measuring stage, as T06a's were (D125). The specification carries what T06a built (D122). Max's answers of 2026-11-30: the scope unchanged and the gates without dates (D127), the formula model ships (D128), V4's samples per document and engine (D129).
+- Open questions: O23 in its open part, the hard stop and a release date (Max's talk with the thread after this packet), O11 (before T07), O21 (before T09), O9, O10 and O17 (before T10), O14 and O18 (before T12), O15 (before T14), O16 and O22 (before T15). Concerns open: C1, C3, C5, C8, C10 to C24, with C11 kept for v0.1 by D102, point 5.
 
 ## 2. Next step (in order)
 
-1. Max: the merge of this docs pull request (part 1 of the T06a thread's closing packet).
-2. The T06a thread: part 2 of the packet, with the T06b handoff, its expectations and prompts, and the changes of spec §8, §10 and §15.
-3. Max: his word on O23, the five Library test documents, and the branch `task/T06b` from `main` at the merge of part 2.
-4. Then T06b, T06c, T07 and T08, in that order.
+1. Max: the merge of this docs pull request (part 2 of the T06a thread's closing packet).
+2. Max and the thread: the talk on the timeline that he asked for after this packet (O23's open part: the hard stop of 2026-12-17 and a release date).
+3. Max: the T06b companion thread from `docs/prompts/T06b_companion.md`; with its block, his five test documents into one folder of the qube under their class names; then the branch `task/T06b` from `main` at the merge of part 2 and the code session from `docs/prompts/T06b_claude_code.md`.
+4. Then T06c, T07 and T08, in that order.
 
 ## 3. Blockers
 
-- T06b waits for part 2 of the packet and for the five Library test documents, which are owed.
+- T06b waits for the five Library test documents, which are owed.
 - Hardware (C9, closed): after a power cut or a reboot the box waits for its passphrase in the initramfs; T06a's two reboots were unlocked over SSH from Max's terminal, and the engine, both VMs and both stacks came back by themselves.
 
 ## 4. Inputs owed
 
 Facts and files that only a person can supply, each with its open question in `docs/decision_log.md` where it has one.
 
-- O23: which gates move, or which tasks leave v0.1 (section 6).
-- For T06b: the five Library test documents (one Physical Review two-column paper, one scanned textbook chapter, one born-digital textbook chapter, one arXiv `.tex` with custom macros, one EPUB), supplied outside git; his ruling on the formula model's licence, CDLA-Permissive-2.0 beside spec §8. Helpful and not owed: the session's `a29_report.md`, `r57_report.md` and `r58_report.md` (C22).
-- Max's word on decisions that are in force and his to overrule: D105 to D121; D98; the two clauses of spec §7.1 that cite D86; the twelve entries of `.gitleaksignore`; and from earlier packets D65, D67, the first line of D73, and D76.
+- O23, its open part: whether the hard stop of 2026-12-17 and a release date stand, now that the gates have no dates (D127).
+- For T06b: the five Library test documents (one Physical Review two-column paper, one scanned textbook chapter, one born-digital textbook chapter, one arXiv `.tex` with custom macros, one EPUB), supplied outside git and named by class alone; and his look at the gates, 160 looks at equations and 20 at paragraphs (D129). Helpful and not owed: the session's `a29_report.md`, `r57_report.md` and `r58_report.md` (C22).
+- Max's word on decisions that are in force and his to overrule: D105 to D126, D128 and D129; D98; the two clauses of spec §7.1 that cite D86; the twelve entries of `.gitleaksignore`; and from earlier packets D65, D67, the first line of D73, and D76.
 - O21: whether the product refuses a request above a window earlier than the engine does when a slot is busy (before T09's handoff).
 - O22: before the repository is public, a new engine key on the reference box or the public repository made fresh from `main` (before T15).
 - O17: whether Local Deep Research returns to v0.1 (before T10's handoff). O18: a contact address of the project for three of SearXNG's engines, or none (before T12).
@@ -50,11 +51,11 @@ Facts and files that only a person can supply, each with its open question in `d
 
 ## 5. Green tests
 
-`cd installer && ../.venv/bin/python -m pytest -q`: 1203 passed (912 subtests) on the files of `main` at `9ed13fb`, by the thread's run under CPython 3.12.3 with the pinned tools (row `tests_at_main`); none skipped, deleted or marked as expected to fail. `ruff check .` and `ruff format --check .` clean. The CI's shellcheck line exits 0 over the 2 tracked shell files. CI on `9ed13fb`: both jobs succeeded.
+`cd installer && ../.venv/bin/python -m pytest -q`: 1203 passed (912 subtests) on the head of PR #22, whose tree is that of `main` at `4d69bbe`, and again on this pull request's head, by the thread's runs under CPython 3.12.3 with the pinned tools (row `tests_at_main`); none skipped, deleted or marked as expected to fail. `ruff check .` and `ruff format --check .` clean. The CI's shellcheck line exits 0 over the 2 tracked shell files. CI on `4d69bbe`: both jobs succeeded.
 
 ## 6. Timeline map (D35; rewritten with every update)
 
-Projection, not measurement, except the rows marked done or in review (rows `session_hours_t01` to `session_hours_t06` of `docs/reference.md`; T06a's span from the session's first message and the run folder's first and last record). Every other duration is the Master Plan's working assumption (2 to 4 hours of Claude Code per session) plus about one hour of companion-thread review, tagged [assumed] (row `session_hours_assumed`), unless the row says otherwise. A session's span holds Max's waits. Dates are UTC dates and shift as a block when a session slips; the gates are hard (D22) and close at the end of their UTC day (D48). The next step is marked with "<- next".
+Projection, not measurement, except the rows marked done or in review (rows `session_hours_t01` to `session_hours_t06` of `docs/reference.md`; T06a's span from the session's first message and the run folder's first and last record). Every other duration is the Master Plan's working assumption (2 to 4 hours of Claude Code per session) plus about one hour of companion-thread review, tagged [assumed] (row `session_hours_assumed`), unless the row says otherwise. A session's span holds Max's waits. Dates are UTC dates and shift as a block when a session slips. Since D127 the gates have no dates: the windows are projections and no deadlines. The next step is marked with "<- next".
 
 | step | what | who | projected effort | window (2026) | gate |
 |---|---|---|---|---|---|
@@ -80,19 +81,19 @@ Projection, not measurement, except the rows marked done or in review (rows `ses
 | docs PR | T06 closing packet, part 1: D86 to D92, D97 to D100, the review and the look, the thread's records | T06 thread + Max merge | done (PR #19): 63 minutes from its creation to the merge | 11-22 | |
 | docs PR | T06 closing packet, part 2: D101 to D104, the rows T06a and T06c, the T06a handoff, expectations and prompts | T06 thread + Max merge | done (PR #20); begun on 11-22, 33.5 hours of pause while the thread's chat was out of tokens | 11-22 to 11-24 | |
 | T06a | the models at their own windows, the 8-bit cache, a slot per request, no limit of ours on a request or a document, the VMs' memory, the ledger, the trial at the sizes of D100 | Claude Code + Max (the plan and the thread's 29 answers and 60 revisions passed on, two steps of his own, two unlocks, three runs of the check and two pushes, the merge) + review | done (PR #21): from the first record on the box, 2026-11-24 04:08 UTC, to the pull request on 2026-11-29 22:51 UTC and the merge at 23:15 UTC; 11-24 to 11-26 were projected | 11-23 to 11-29 | |
-| docs PR | T06a closing packet, part 1: the review of PR #21, the thread's records, D105 to D121, O21 to O23, C17 to C24 | T06a thread + Max merge | this pull request | 11-29 to 11-30 | |
-| docs PR | T06a closing packet, part 2: the T06b handoff, expectations and prompts; spec §8, §10 and §15 | T06a thread + Max merge | half a day of the thread | 11-30 | **next** |
-| T06b | symbiont-ingest, the layout service and the models of D82, the projector files of D81, Library gates | Claude Code 5 h + batch runs + review 1 h | 6 h plus machine time | 12-01 to 12-03; it needs the five test documents by its start | |
+| docs PR | T06a closing packet, part 1: the review of PR #21, the thread's records, D105 to D121, O21 to O23, C17 to C24 | T06a thread + Max merge | done (PR #22): 11 minutes from its creation to the merge | 11-29 | |
+| docs PR | T06a closing packet, part 2: D122 to D129, O24 and O25 opened and closed, O23 answered in part, the row T06b refined, the T06b handoff, expectations and prompts; spec §5, §7.1, §8, §9, §10, §13 and §15 | T06a thread + Max merge | this pull request | 11-30 | |
+| T06b | symbiont-ingest, the recogniser as a process of the engine (D124), the layout service and the models of D82, the projector files of D81, the Library gates with Max's look | Claude Code + Max (the plan's approval, his documents into their folder, his choices after stage 1, his look, one unlock, the check and the push, the merge) + review | 6 h plus machine time by the Plan's assumption, the lower bound; T06a, a task of the same shape, took 5.8 days | 12-01 to 12-03 at the lower bound; it needs the five test documents by its start | **next** |
 | T06c | waits as reports (D96), the ledger completed | Claude Code 3 h + review 1 h | 4 h | 12-04 | |
 | T07 | phase 09 security layers | Claude Code 4 h + review 1 h | 5 h | 12-05 | |
-| T08 | phase 10 air-gap, verify, phase 12, Console skeleton | Claude Code 4 h + review 1 h + Max 2 h (wiped-drive install) | 7 h | 12-06 | G2 12-02: not reachable at these efforts (O23) |
+| T08 | phase 10 air-gap, verify, phase 12, Console skeleton | Claude Code 4 h + review 1 h + Max 2 h (wiped-drive install) | 7 h | 12-06 | G2, without a date (D127) |
 | T09 | Symbiont Console complete | Claude Code 6 h (two sittings) + review 1 h | 7 h | 12-07 to 12-08 | |
 | T10 | Symbiont Companion | Claude Code 6 h (two sittings) + review 1 h | 7 h | 12-09 to 12-10 | |
 | T11 | Companion packaging, usability pass | Claude Code 3 h + review 1 h | 4 h | 12-11 | |
-| T12 | documentation first full draft, icon | Claude Code 4 h + review 1 h | 5 h | 12-12 | G3 12-09: not reachable at these efforts (O23) |
+| T12 | documentation first full draft, icon | Claude Code 4 h + review 1 h | 5 h | 12-12 | G3, without a date (D127) |
 | T13 | hardening from Gate 3 | Claude Code 4 h + review 1 h | 5 h | 12-14 to 12-15 | |
 | T14 | generic-hardware dry run | Claude Code 2 h + review 0.5 h | 2.5 h | 12-15 | |
-| T15 | release v0.1.0 | Claude Code 3 h + review 1 h + Max 1 h | 5 h | 12-16 to 12-17 | G4 12-13: not reachable at these efforts (O23) |
-| buffer | slack for slips (the Plan's S16) | | | none left | hard stop 12-17 |
+| T15 | release v0.1.0 | Claude Code 3 h + review 1 h + Max 1 h | 5 h | 12-16 to 12-17 | G4, without a date (D127) |
+| buffer | slack for slips (the Plan's S16) | | | none left | the hard stop of 12-17: O23's open part |
 
-T06a took six days where three were projected: the box's own hours were most of it (the trial's longest run alone took 50760 s, and one attempt was lost to an automatic upgrade), and the thread's rounds the rest. Every row from T06b on is the Master Plan's working assumption of 2 to 4 hours of Claude Code per session, moved as a block; T06a exceeded that assumption several times over, so the windows are a lower bound and no promise. At these efforts T08 ends four days after Gate 2, T12 three days after Gate 3 and T15 four days after Gate 4, on the hard stop itself. Which gates move, or which tasks leave v0.1, is Max's (O23).
+T06a took six days where three were projected: the box's own hours were most of it (the trial's longest run alone took 50760 s, and one attempt was lost to an automatic upgrade), and the thread's rounds the rest. Every row from T06b on is the Master Plan's working assumption of 2 to 4 hours of Claude Code per session, moved as a block; T06a exceeded that assumption several times over, so the windows are a lower bound and no promise. Max, 2026-11-30: "Scope is unchanged. Gates move to undefined times. As a result it takes as long as it takes." (D127). At the Plan's efforts T15 ends on 12-17. T06b has T06a's shape, a measuring stage, values set by a revision, a build and Max's look: if it takes what T06a took, 5.8 days from the first record on the box to the pull request, every row after it moves three days further and T15 ends on 12-20. Whether the hard stop of 12-17 and a release date stand is O23's open part, which Max wants to talk through after this packet.

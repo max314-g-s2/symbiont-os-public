@@ -1,0 +1,97 @@
+PaddlePaddle/PaddleOCR-VL-1.6-GGUF at main: commit 511b09642bb324401f15f97cc23bc67e8f0a291d, last modified 2026-06-10T03:49:06.000Z, licence apache-2.0, gated False
+  .gitattributes  1562 bytes  git blob f15b49c2e62c6e52121f7b498c0b245512d97955
+  PaddleOCR-VL-1.6-GGUF-mmproj.gguf  881770560 bytes  sha256 204d757d7610d9b3faab10d506d69e5b244e32bf765e2bab2d0167e65e0a058a
+  PaddleOCR-VL-1.6-GGUF.gguf  935769056 bytes  sha256 f3ae46ec885050acf4b3d31944431e1fd90d50664fb09126af4a3c050ba14ee8
+  README.md  14958 bytes  git blob cc04233e55388315f706b87f4614b2299f689b3d
+  chat_template.jinja  1831 bytes  git blob 2755cf9e4ff507cd56889585720934092b058513
+PaddlePaddle/PaddleOCR-VL-1.6-GGUF at 511b09642bb324401f15f97cc23bc67e8f0a291d: commit 511b09642bb324401f15f97cc23bc67e8f0a291d, last modified 2026-06-10T03:49:06.000Z, licence apache-2.0, gated False
+  .gitattributes  1562 bytes  git blob f15b49c2e62c6e52121f7b498c0b245512d97955
+  PaddleOCR-VL-1.6-GGUF-mmproj.gguf  881770560 bytes  sha256 204d757d7610d9b3faab10d506d69e5b244e32bf765e2bab2d0167e65e0a058a
+  PaddleOCR-VL-1.6-GGUF.gguf  935769056 bytes  sha256 f3ae46ec885050acf4b3d31944431e1fd90d50664fb09126af4a3c050ba14ee8
+  README.md  14958 bytes  git blob cc04233e55388315f706b87f4614b2299f689b3d
+  chat_template.jinja  1831 bytes  git blob 2755cf9e4ff507cd56889585720934092b058513
+ggml-org/gemma-4-26B-A4B-it-GGUF at main: commit 1ca99aae748b4b01f609fa51eb23682ee5f00b85, last modified 2026-11-12T09:56:35.000Z, licence apache-2.0, gated False
+  .gitattributes  2548 bytes  git blob d5963d2b09aa961f8c72b2c06288012d20ac0834
+  .src_sha  260 bytes  git blob 74f4ce5fb37a8981cd5c6d0520e4dfadc51227d7
+  README.md  717 bytes  git blob 24df3c8d71110b453a23b9dc5197c54ee8c34557
+  convert.log  544349 bytes  git blob 6fa1af06ab27699d8cf35ac75170854fc3f6eaa7
+  dflash-gemma-4-26B-A4B-it-BF16.gguf  875234464 bytes  sha256 a91729f6dd7f9845f7ea3bf6cddebc3113c588f35565b53ea2d10db94f353fd5
+  dflash-gemma-4-26B-A4B-it-Q8_0.gguf  472433824 bytes  sha256 b353b64a95f4a498ce036969df21a15191cc85800722a3e1f62f6110b91f01b2
+  gemma-4-26B-A4B-it-BF16.gguf  50505137152 bytes  sha256 463c88dbc5f692e812013e6449253eae4cff0fc10fbbd8d0f038d3690f03eb72
+  gemma-4-26B-A4B-it-Q4_0.gguf  14618145824 bytes  sha256 d208665ab1cd3a69f7a9a4bc59430e8448c8093d9b06334f566ac59d6d504a03
+  gemma-4-26B-A4B-it-Q8_0.gguf  26859860992 bytes  sha256 b5108fd13147d1c866bb595295bc9d56f5fe744d7209f18421031d0cc47009c6
+  mmproj-gemma-4-26B-A4B-it-BF16.gguf  1194828160 bytes  sha256 d53ac2b7e0869a70133935985a647f3d53196e14719cceeb9554742529d1f785
+  mmproj-gemma-4-26B-A4B-it-Q8_0.gguf  806408320 bytes  sha256 cc4e855736da450bf1e162d8cccfe0ad685727d0c9e04ef7dd8d884f3121039b
+  mtp-gemma-4-26B-A4B-it-BF16.gguf  855228544 bytes  sha256 8615c12ec6504f469beaa8a7bd594d55e899f4830064c1f01d892d9ef64889c8
+  mtp-gemma-4-26B-A4B-it-Q4_0.gguf  251939520 bytes  sha256 e00b0ce326d03d8f6f6972ad2320fe90b6ff25a3da5fc51bec15efe283052aa2
+  mtp-gemma-4-26B-A4B-it-Q8_0.gguf  461766784 bytes  sha256 ea4f772ffb70e02127c5f142f9ed9af97add7ca0f2bcc7b277244a9771b436bd
+ggml-org/gemma-4-26B-A4B-it-GGUF at 1ca99aae748b4b01f609fa51eb23682ee5f00b85: commit 1ca99aae748b4b01f609fa51eb23682ee5f00b85, last modified 2026-11-12T09:56:35.000Z, licence apache-2.0, gated False
+  .gitattributes  2548 bytes  git blob d5963d2b09aa961f8c72b2c06288012d20ac0834
+  .src_sha  260 bytes  git blob 74f4ce5fb37a8981cd5c6d0520e4dfadc51227d7
+  README.md  717 bytes  git blob 24df3c8d71110b453a23b9dc5197c54ee8c34557
+  convert.log  544349 bytes  git blob 6fa1af06ab27699d8cf35ac75170854fc3f6eaa7
+  dflash-gemma-4-26B-A4B-it-BF16.gguf  875234464 bytes  sha256 a91729f6dd7f9845f7ea3bf6cddebc3113c588f35565b53ea2d10db94f353fd5
+  dflash-gemma-4-26B-A4B-it-Q8_0.gguf  472433824 bytes  sha256 b353b64a95f4a498ce036969df21a15191cc85800722a3e1f62f6110b91f01b2
+  gemma-4-26B-A4B-it-BF16.gguf  50505137152 bytes  sha256 463c88dbc5f692e812013e6449253eae4cff0fc10fbbd8d0f038d3690f03eb72
+  gemma-4-26B-A4B-it-Q4_0.gguf  14618145824 bytes  sha256 d208665ab1cd3a69f7a9a4bc59430e8448c8093d9b06334f566ac59d6d504a03
+  gemma-4-26B-A4B-it-Q8_0.gguf  26859860992 bytes  sha256 b5108fd13147d1c866bb595295bc9d56f5fe744d7209f18421031d0cc47009c6
+  mmproj-gemma-4-26B-A4B-it-BF16.gguf  1194828160 bytes  sha256 d53ac2b7e0869a70133935985a647f3d53196e14719cceeb9554742529d1f785
+  mmproj-gemma-4-26B-A4B-it-Q8_0.gguf  806408320 bytes  sha256 cc4e855736da450bf1e162d8cccfe0ad685727d0c9e04ef7dd8d884f3121039b
+  mtp-gemma-4-26B-A4B-it-BF16.gguf  855228544 bytes  sha256 8615c12ec6504f469beaa8a7bd594d55e899f4830064c1f01d892d9ef64889c8
+  mtp-gemma-4-26B-A4B-it-Q4_0.gguf  251939520 bytes  sha256 e00b0ce326d03d8f6f6972ad2320fe90b6ff25a3da5fc51bec15efe283052aa2
+  mtp-gemma-4-26B-A4B-it-Q8_0.gguf  461766784 bytes  sha256 ea4f772ffb70e02127c5f142f9ed9af97add7ca0f2bcc7b277244a9771b436bd
+PaddlePaddle/PP-DocLayoutV3 at main: commit 241f8bdfc77a7c7bee915a5057aaee58c235a8d3, last modified 2026-09-30T04:59:24.000Z, licence apache-2.0, gated False
+  .gitattributes  1575 bytes  git blob c48a31d8dce80bfbfe392212dc49792e212a6436
+  README.md  12092 bytes  git blob 3b22ab9b69ed88281455807cc3d7917f7748827b
+  inference.json  1196890 bytes  git blob 5fd3ae9d9615dd36cd2134551a3bcc60d222ed21
+  inference.pdiparams  130806572 bytes  sha256 70bd316b0582769ec968829fd1feb1a6a58b7c941b938327e551b6b12b45c137
+  inference.yml  1482 bytes  git blob ed7472400b398e0e0e032893f7986b32692980e7
+PaddlePaddle/PP-DocLayoutV3 at 241f8bdfc77a7c7bee915a5057aaee58c235a8d3: commit 241f8bdfc77a7c7bee915a5057aaee58c235a8d3, last modified 2026-09-30T04:59:24.000Z, licence apache-2.0, gated False
+  .gitattributes  1575 bytes  git blob c48a31d8dce80bfbfe392212dc49792e212a6436
+  README.md  12092 bytes  git blob 3b22ab9b69ed88281455807cc3d7917f7748827b
+  inference.json  1196890 bytes  git blob 5fd3ae9d9615dd36cd2134551a3bcc60d222ed21
+  inference.pdiparams  130806572 bytes  sha256 70bd316b0582769ec968829fd1feb1a6a58b7c941b938327e551b6b12b45c137
+  inference.yml  1482 bytes  git blob ed7472400b398e0e0e032893f7986b32692980e7
+PaddlePaddle/PP-DocLayoutV3_safetensors at main: commit e4f489dc536556fc1be02b973ba06756e0d4a2ac, last modified 2026-09-30T05:01:30.000Z, licence apache-2.0, gated False
+  .gitattributes  1519 bytes  git blob a6344aac8c09253b3b630fb776ae94478aa0275b
+  README.md  13166 bytes  git blob d03604ce4c6a7fbe75c0a8184f3364225d17d4b3
+  config.json  2460 bytes  git blob 5a22928c191950850cbc0e56e43f722073e7c8da
+  inference.yml  1482 bytes  git blob ed7472400b398e0e0e032893f7986b32692980e7
+  model.safetensors  133270468 bytes  sha256 5ea422c6cc5fe759a47e1357c35639b58173508e025a3131cbe4b6ac59e2b85e
+  preprocessor_config.json  575 bytes  git blob ab66797648e5a3247eca2988e9fcd8af07a6a038
+PaddlePaddle/PP-DocLayoutV3_safetensors at e4f489dc536556fc1be02b973ba06756e0d4a2ac: commit e4f489dc536556fc1be02b973ba06756e0d4a2ac, last modified 2026-09-30T05:01:30.000Z, licence apache-2.0, gated False
+  .gitattributes  1519 bytes  git blob a6344aac8c09253b3b630fb776ae94478aa0275b
+  README.md  13166 bytes  git blob d03604ce4c6a7fbe75c0a8184f3364225d17d4b3
+  config.json  2460 bytes  git blob 5a22928c191950850cbc0e56e43f722073e7c8da
+  inference.yml  1482 bytes  git blob ed7472400b398e0e0e032893f7986b32692980e7
+  model.safetensors  133270468 bytes  sha256 5ea422c6cc5fe759a47e1357c35639b58173508e025a3131cbe4b6ac59e2b85e
+  preprocessor_config.json  575 bytes  git blob ab66797648e5a3247eca2988e9fcd8af07a6a038
+docling-project/CodeFormulaV2 at main: commit ecedbe111d15c2dc60bfd4a823cbe80127b58af4, last modified 2025-08-11T13:44:51.000Z, licence cdla-permissive-2.0, gated False
+  .gitattributes  1519 bytes  git blob a6344aac8c09253b3b630fb776ae94478aa0275b
+  README.md  1511 bytes  git blob 70e88257bb1fb46b470fd1efbb163a9ac967c575
+  added_tokens.json  975 bytes  git blob c9d4d39e1c5e9247a895a404fdfd7eece995e3fc
+  chat_template.json  422 bytes  git blob acc2acf81c603bcdaec1b6806b592b44f130ce30
+  config.json  2638 bytes  git blob ac931358b512fd683deed6ce07d154d4947576a0
+  generation_config.json  169 bytes  git blob f34e02c8b42f0a0d3c6eac76e4f0e84819028516
+  model.safetensors  630993616 bytes  sha256 4b04e77af34c4e682a7ab1617628340d658f3c3dcd12456dd2a7fff805cf79d2
+  preprocessor_config.json  486 bytes  git blob 893236748032d4bf033823d6a4a0d62b78b6bc0e
+  processor_config.json  68 bytes  git blob b3b1deadd0e6e18c2070fdb0c29074892ea58ffe
+  special_tokens_map.json  1071 bytes  git blob 62eb0df50b48277dc8824b4f6117c1684794c6b8
+  tokenizer.json  7160031 bytes  git blob 120f755869b80a9ad41aea3ba95acff83051886e
+  tokenizer_config.json  24952 bytes  git blob 94ec944dbd1cf1eb40cfdec02d433ab3439bbc71
+  vocab.json  1612747 bytes  git blob 3d43e13943cfbdbd6f1d50aad78c7ea229bb15a6
+docling-project/CodeFormulaV2 at ecedbe111d15c2dc60bfd4a823cbe80127b58af4: commit ecedbe111d15c2dc60bfd4a823cbe80127b58af4, last modified 2025-08-11T13:44:51.000Z, licence cdla-permissive-2.0, gated False
+  .gitattributes  1519 bytes  git blob a6344aac8c09253b3b630fb776ae94478aa0275b
+  README.md  1511 bytes  git blob 70e88257bb1fb46b470fd1efbb163a9ac967c575
+  added_tokens.json  975 bytes  git blob c9d4d39e1c5e9247a895a404fdfd7eece995e3fc
+  chat_template.json  422 bytes  git blob acc2acf81c603bcdaec1b6806b592b44f130ce30
+  config.json  2638 bytes  git blob ac931358b512fd683deed6ce07d154d4947576a0
+  generation_config.json  169 bytes  git blob f34e02c8b42f0a0d3c6eac76e4f0e84819028516
+  model.safetensors  630993616 bytes  sha256 4b04e77af34c4e682a7ab1617628340d658f3c3dcd12456dd2a7fff805cf79d2
+  preprocessor_config.json  486 bytes  git blob 893236748032d4bf033823d6a4a0d62b78b6bc0e
+  processor_config.json  68 bytes  git blob b3b1deadd0e6e18c2070fdb0c29074892ea58ffe
+  special_tokens_map.json  1071 bytes  git blob 62eb0df50b48277dc8824b4f6117c1684794c6b8
+  tokenizer.json  7160031 bytes  git blob 120f755869b80a9ad41aea3ba95acff83051886e
+  tokenizer_config.json  24952 bytes  git blob 94ec944dbd1cf1eb40cfdec02d433ab3439bbc71
+  vocab.json  1612747 bytes  git blob 3d43e13943cfbdbd6f1d50aad78c7ea229bb15a6
+read at 2026-11-30T00:01:43Z

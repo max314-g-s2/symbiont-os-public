@@ -1205,3 +1205,56 @@ read (review_pr/own_text/document_like_names.out); each is a made-up name of T06
 control, or a path of the repository.
 In the repository every script of these records carries a further ending .txt (make_t06a.py.txt, regress_t06a.sh.txt and so
 on), so that the CI's shellcheck and ruff leave records alone; the notes name them as they stood in the workspace.
+The fourth run and the push (2026-11-29 UTC, 23:48): the head that adds the third run's output, ae717701cf3e0a5f68bcc8dad5ecf0b525fe1f4b
+(one commit on 9ed13fb, 338 files, +16913 and -43 lines; 330 files under this folder): RESULT: clean, the control ok, 382
+new objects, the scanner's generic rule 0 candidates over 680 hunks, the body 2641 bytes, four names allowed by digest. On
+that head by the thread's own runs under CPython 3.12.3: 1203 passed (912 subtests); ruff check and ruff format --check
+clean (227 files: 106 Python files and 121 Markdown files, which this ruff counts too; the 17 more than at the reviewed
+head are the Markdown files that the packet adds); the CI's shellcheck line exit 0 over 2 files; the compose check ok.
+Pushed by a line that pushes only that branch at that head with nothing uncommitted; pull request #22 opened by the thread
+at that head ("docs: T06a closing packet, part 1: the review of PR #21, the thread's records, D105 to D121"). GitHub shows
+the body as the check read it but for its last lines: the platform through which the thread reaches GitHub wrote the two
+attribution lines as one line with the same link. The CI on ae71770: lint jobs 141542490882 and 141542533888, gitleaks jobs
+141542491240 and 141542533849, all success (2026-11-29T23:48:24Z to 23:48:55Z); GitHub reports the pull request as
+mergeable, state clean. These lines are not in the packet's part 1; part 2 carries them.
+The merge line given to Max for pull request #22 (2026-11-29 UTC, 23:51): the T06 thread's committed line (docs/prompts/
+T06_max_steps.md, "The merge of a docs pull request") with the number and the head replaced and nothing else (compared);
+bash -n passes. gh pr view and gh pr checks cannot run in the thread's workspace (GraphQL is refused there); the head and
+the four checks were read over REST. As given:
+cd ~/symbiont-os && H=$(GH_PAGER=cat gh pr view 22 --json headRefOid --jq .headRefOid) && echo "head on GitHub: $H" && if [ "$H" = ae717701cf3e0a5f68bcc8dad5ecf0b525fe1f4b ]; then GH_PAGER=cat gh pr checks 22 && GH_PAGER=cat gh pr merge 22 --squash --delete-branch && git switch main && git pull --ff-only && GIT_PAGER=cat git log --oneline -1; else echo "STOP: the head on GitHub is not the one the thread checked; nothing was merged"; fi
+Max's merge of pull request #22 (his terminal's capture, attached without words; received 2026-11-30 UTC): the line as given,
+the head on GitHub ae717701cf3e0a5f68bcc8dad5ecf0b525fe1f4b, "All checks were successful" with 4 successful, the squash
+and merge, the remote branch deleted, main from 9ed13fb to 4d69bbe by a fast-forward of 338 files with 16913 insertions and
+43 deletions, the last line with 4d69bbe and the title. Read by the thread over REST: merged at 2026-11-29T23:59:01Z, the
+pull request created at 23:48:19Z; the tree of 4d69bbe is the tree of ae71770 (f1212e63b876e2989e31956ba9074575e1dc64bb);
+CI on 4d69bbe: jobs 141545482210 (lint) and 141545482508 (gitleaks), both success; the only branch is main. He did not ask
+for the check of the docs branch in the qube, so the names of his documents were not searched by value in that branch.
+Part 2 of the closing packet (2026-11-30 UTC, from 00:00): branch docs/T06a-closing-part2 on 4d69bbe.
+Read at the sources for the T06b handoff (t06b_inputs/, its README.txt): the five model repositories again (no file differs
+from the T06 thread's reading of 2026-11-21); the pairing route for the projector (D123); four headers by range requests with
+the installer's gguf.py (the recogniser: architecture paddleocr, context length 131072, 18 blocks); the engine's source at
+its pin (the architecture and both projector types are known there); no conversion by ggml-org (D45); the layout pipeline's
+tutorial at the tag v3.7.0 and its Intel Arc tutorial; the package index. A fetch of the pipeline's web page asked for an
+approval that nobody gave; the same text was read in the repository at the tag.
+Decisions written by the thread for the handoff: D122 (the specification follows T06a), D123 (the projector's file), D124
+(the recogniser as a fourth process of the engine), D125 (how T06b's values are set), D126 (the row T06b refined); O24 (the
+formula model's licence) and O25 (the unit of V4's samples) opened; C3 updated.
+Erratum (ag), the thread's: the review of PR #21 did not see that five rows of "Product defaults" in docs/reference.md
+still carried the values T06a replaced (vm_ram_gb_default, min_ram_bytes, engine_cpu_flash_attn, stack_login,
+stack_nginx_limits). Found when part 2 read the reference for the specification's floors; brought to the code in part 2.
+Bounded: no code and no decision read those rows.
+Erratum (ah), the thread's: a draft of the T06b expectations counted one slot of deep-moe as its window plus 32 times
+checkpoint_ram, 4.81 GiB; checkpoint_ram is the full list of one slot (memory.py), so it is 2.49 GiB. Found when the
+specification's floor was summed from defaults.py's own comment; corrected before the file was committed.
+Part 2's first head, cd7481a44a381d7c4dfccc4e0dd7b8468000d341 (one commit on 4d69bbe, 25 files, +1056 and -40 lines): by the
+thread's runs under CPython 3.12.3, 1203 passed (912 subtests), ruff check and ruff format --check clean (232 files), the
+CI's shellcheck line exit 0, the compose check ok; the check of the branch in its fourth form with the five values, no
+allowance: RESULT: clean, the control ok, 35 new objects, the body 2515 bytes. Pushed and opened as pull request #23 at
+2026-11-30T00:26:59Z; CI on cd7481a: four of four success (jobs 141554103487, 141554122507, 141554103329, 141554122668).
+Max's answers in the question dialog (2026-11-30 UTC, after pull request #23 was up; the thread had asked him not to merge
+before them). On the gates: "Scope is unchanged. Gates move to undefined times. As a result it takes as long as it takes. -
+I wanted to talk to you about this in more detail after the T06b handoff packet." On the formula model's licence: "The
+formula model's license says we can re-distribute for non-commercial purposes, correct? - If so, it ships. If that is not
+explicitly allowed, it does not ship". On the unit of V4's samples: "I follow your recommendation on this. Whatever you
+think is better." The thread read the licence's text at the licence list's repository (t06b_inputs/README.txt): sharing is
+allowed explicitly, for any purpose, with one condition. Folded into the same pull request as D127, D128 and D129.

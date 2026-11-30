@@ -1,0 +1,8 @@
+41a42
+> PaddlePaddle/PP-DocLayoutV3 at 241f8bdfc77a7c7bee915a5057aaee58c235a8d3: commit 241f8bdfc77a7c7bee915a5057aaee58c235a8d3, last modified 2026-09-30T04:59:24.000Z, licence apache-2.0, gated False
+42a44
+> PaddlePaddle/PP-DocLayoutV3_safetensors at e4f489dc536556fc1be02b973ba06756e0d4a2ac: commit e4f489dc536556fc1be02b973ba06756e0d4a2ac, last modified 2026-09-30T05:01:30.000Z, licence apache-2.0, gated False
+43a46
+> PaddlePaddle/PaddleOCR-VL-1.6-GGUF at 511b09642bb324401f15f97cc23bc67e8f0a291d: commit 511b09642bb324401f15f97cc23bc67e8f0a291d, last modified 2026-06-10T03:49:06.000Z, licence apache-2.0, gated False
+44a48
+> docling-project/CodeFormulaV2 at ecedbe111d15c2dc60bfd4a823cbe80127b58af4: commit ecedbe111d15c2dc60bfd4a823cbe80127b58af4, last modified 2025-08-11T13:44:51.000Z, licence cdla-permissive-2.0, gated False

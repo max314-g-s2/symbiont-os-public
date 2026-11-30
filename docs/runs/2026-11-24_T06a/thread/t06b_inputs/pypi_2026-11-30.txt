@@ -1,0 +1,21 @@
+paddleocr: latest 3.7.0; licence field 'Apache License 2.0'; last five by upload: [('3.4.0', '2026-01-29'), ('3.4.1', '2026-04-14'), ('3.5.0', '2026-04-21'), ('3.6.0', '2026-05-28'), ('3.7.0', '2026-06-11')]
+  requires: paddlex[ocr-core]<3.8.0,>=3.7.0
+  requires: PyYAML>=6
+  requires: requests
+  requires: aiohttp>=3.8.0
+  requires: typing-extensions>=4.12
+  requires: paddlex[genai-client,ie,ocr,trans]<3.8.0,>=3.7.0; extra == "all"
+  requires: python-docx>=0.8.11; extra == "all"
+  requires: python-pptx>=0.6.21; extra == "all"
+  requires: openpyxl>=3.0.0; extra == "all"
+  requires: paddlex[genai-client,ocr]<3.8.0,>=3.7.0; extra == "doc-parser"
+  requires: python-docx>=0.8.11; extra == "doc2md"
+  requires: python-pptx>=0.6.21; extra == "doc2md"
+  requires: openpyxl>=3.0.0; extra == "doc2md"
+  requires: pylatexenc<3,>=2.10; extra == "doc2md"
+  requires: paddlex[ie]<3.8.0,>=3.7.0; extra == "ie"
+  requires: paddlex[trans]<3.8.0,>=3.7.0; extra == "trans"
+paddlex: latest 3.7.2; licence field 'Apache-2.0'; last five by upload: [('3.6.0', '2026-05-27'), ('3.6.1', '2026-05-27'), ('3.7.0', '2026-06-11'), ('3.7.1', '2026-06-11'), ('3.7.2', '2026-06-25')]
+paddlepaddle: latest 3.3.1; licence field 'Apache Software License'; last five by upload: [('3.2.0', '2025-09-08'), ('3.2.1', '2025-10-31'), ('3.2.2', '2025-11-19'), ('3.3.0', '2026-01-13'), ('3.3.1', '2026-03-26')]
+  wheel paddlepaddle-3.3.1-cp312-cp312-manylinux1_x86_64.whl: 194839332 bytes, sha256 9016fc497213e1101261684321fbb31ef5960019ef39cb07ded27bc70e2a9858
+read at 2026-11-30T00:20:53Z

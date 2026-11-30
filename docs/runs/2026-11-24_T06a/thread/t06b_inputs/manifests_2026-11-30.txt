@@ -1,0 +1,8 @@
+The route that llama.cpp's own download asks for a tag (User-Agent llama-cpp), read by the T06a thread:
+GET https://huggingface.co/v2/ggml-org/gemma-4-26B-A4B-it-GGUF/manifests/Q4_0
+  ggufFile: gemma-4-26B-A4B-it-Q4_0.gguf, 14618145824 bytes, sha256 d208665ab1cd3a69f7a9a4bc59430e8448c8093d9b06334f566ac59d6d504a03
+  mmprojFile: mmproj-gemma-4-26B-A4B-it-Q8_0.gguf, 806408320 bytes, sha256 cc4e855736da450bf1e162d8cccfe0ad685727d0c9e04ef7dd8d884f3121039b
+GET https://huggingface.co/v2/PaddlePaddle/PaddleOCR-VL-1.6-GGUF/manifests/latest
+  ggufFile: PaddleOCR-VL-1.6-GGUF.gguf, 935769056 bytes, sha256 f3ae46ec885050acf4b3d31944431e1fd90d50664fb09126af4a3c050ba14ee8
+  mmprojFile: PaddleOCR-VL-1.6-GGUF-mmproj.gguf, 881770560 bytes, sha256 204d757d7610d9b3faab10d506d69e5b244e32bf765e2bab2d0167e65e0a058a
+read at 2026-11-30T00:03:54Z

@@ -1,0 +1,23 @@
+#!/usr/bin/env python3
+"""T06a companion thread, for the T06b handoff: the package index's own record of the layout
+pipeline's packages: the latest version, the last five by upload, the extras of paddleocr, and the
+CPU wheel of paddlepaddle for CPython 3.12. Leads, no pins."""
+import json, urllib.request
+
+def get(u):
+    with urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "t06a-thread"}), timeout=60) as r:
+        return json.load(r)
+
+for pkg in ("paddleocr", "paddlex", "paddlepaddle"):
+    d = get(f"https://pypi.org/pypi/{pkg}/json")
+    info, rel = d["info"], d["releases"]
+    vers = sorted(rel, key=lambda v: max((f["upload_time_iso_8601"] for f in rel[v]), default=""))
+    last = [(v, max((f["upload_time_iso_8601"][:10] for f in rel[v]), default="")) for v in vers[-5:]]
+    print(f"{pkg}: latest {info['version']}; licence field {(info.get('license') or '')[:40]!r}; last five by upload: {last}")
+    if pkg == "paddleocr":
+        for r in info.get("requires_dist") or []:
+            print("  requires:", r)
+    if pkg == "paddlepaddle":
+        for f in rel[info["version"]]:
+            if "manylinux" in f["filename"] and "cp312" in f["filename"] and "x86_64" in f["filename"]:
+                print(f"  wheel {f['filename']}: {f['size']} bytes, sha256 {f['digests']['sha256']}")
