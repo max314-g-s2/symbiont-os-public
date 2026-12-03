@@ -1,0 +1,47 @@
+== no marker file
+      not pushed: no clean result of this form of the check is on file
+      refs of the public repository: 
+== the marker says running
+      not pushed: no clean result of this form of the check is on file
+      refs of the public repository: 
+== a clean result of another form of the check
+      not pushed: no clean result of this form of the check is on file
+      refs of the public repository: 
+== a clean result for a commit that the clone does not hold
+      not pushed: no clean result of this form of the check is on file
+      refs of the public repository: 
+== a clean result for main~1: the first push
+      To <folder>/public.git
+       * [new branch]      <40 characters> -> main
+      push: exit code 0
+      the public head as this clone now has it: <40 characters>
+      refs of the public repository: refs/heads/main b1091d9;
+      the tag and the task branch of the clone are not in the public repository: 0
+== a clean result for main: the second push, a fast-forward
+      To <folder>/public.git
+         b1091d9..6110f97  <40 characters> -> main
+      push: exit code 0
+      the public head as this clone now has it: <40 characters>
+      refs of the public repository: refs/heads/main 6110f97;
+== a clean result for main~3, behind the public head: not a fast-forward
+      To <folder>/public.git
+       ! [rejected]        <40 characters> -> main (non-fast-forward)
+      error: failed to push some refs to '<folder>/public.git'
+      hint: Updates were rejected because the tip of your current branch is behind
+      hint: its remote counterpart. If you want to integrate the remote changes,
+      hint: use 'git pull' before pushing again.
+      hint: See the 'Note about fast-forwards' in 'git push --help' for details.
+      push: exit code 1
+      refs of the public repository: refs/heads/main 6110f97;
+== a push to the remote by its name, four ways
+      git push public main: fatal: '/dev/null/no-push-here-use-the-guarded-line' does not appear to be a git repository (exit 128)
+      git push public task/standin: fatal: '/dev/null/no-push-here-use-the-guarded-line' does not appear to be a git repository (exit 128)
+      git push --all public: fatal: '/dev/null/no-push-here-use-the-guarded-line' does not appear to be a git repository (exit 128)
+      git push --mirror public: fatal: '/dev/null/no-push-here-use-the-guarded-line' does not appear to be a git repository (exit 128)
+      refs of the public repository: refs/heads/main 6110f97;
+== the daily push of a task branch: git push -u origin task/standin
+      refs of the private stand-in: refs/heads/main;refs/heads/task/standin;
+      refs of the public repository: refs/heads/main 6110f97;
+== git push with no argument on that branch
+         <range>  task/standin -> task/standin
+      refs of the public repository: refs/heads/main 6110f97;

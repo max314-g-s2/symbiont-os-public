@@ -1,0 +1,89 @@
+#!/usr/bin/env python3
+"""P1, second thread, item 7: write docs/prompts/P1_public_push_check.md from its text and from the files that
+hold its numbers, so that the document, the scripts and their outputs show the same number.
+
+Every number of the document that a file of the thread's folder holds is read from that file here: the body and
+the block from the filler's outputs, what is allowed from the table and the parameters, the counts of the history
+from the reading aid's output, the outcomes of the regression from its four summaries, which must agree but for
+the number that the planted host key gets among the three that each stand-in makes on the spot.
+
+Usage: make_doc.py <folder with the thread's files> <document out>
+"""
+import collections
+import hashlib
+import json
+import pathlib
+import re
+import sys
+
+folder, out = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
+text = (folder / "doc_template.txt").read_text()
+body = (folder / "public_body.py.txt").read_text()
+block = (folder / "public_block_values_out.txt").read_text()
+params = json.loads((folder / "public_params.json").read_text())
+assert block.split("\n", 1)[1] == body + "PY\n"
+digest = hashlib.sha256(body.encode()).hexdigest()
+assert ('ok = d == "%s"' % digest[:16]) in block.split("\n", 1)[0]
+rows = [r.split("\t") for r in (folder / "allowances_reading.tsv").read_text().split("\n") if r.strip() and not r.startswith("#")]
+by_kind = collections.Counter(r[0] for r in rows)
+SHORT = {
+    "a UUID": "UUIDs",
+    "a hardware address outside the documentation range": "hardware addresses",
+    "a key fingerprint": "key fingerprints",
+    "an IPv6 address outside the documentation range": "IPv6 addresses",
+    "an address in the notation of /proc/net/route outside the kept ranges": "tokens in route notation",
+    "an address outside the kept ranges, in a file outside the run folders": "dotted tokens",
+    "the shape of a key": "tokens of a key's shape",
+}
+scan = (folder / "history_scan.txt").read_text()
+rev = re.search(r"^rev ([0-9a-f]{40}) ", scan, re.M).group(1)
+counts = re.search(r"objects of its history: \{'blob': (\d+), 'commit': (\d+), 'tree': (\d+)\}", scan)
+for kind, n in by_kind.items():  # the table holds what the reading aid found, less the names that follow from a path
+    found = int(re.search(r"^   " + re.escape(kind) + r": (\d+) distinct", scan, re.M).group(1))
+    assert found == n or kind == "the shape of a key", (kind, found, n)
+push_line = (folder / "push_line_template.sh.txt").read_text().rstrip("\n").replace("@BODY16@", digest[:16])
+assert "@" not in push_line
+
+
+def norm(s):
+    s = re.sub(r"\b(blob|commit|object|released commit of the private main:) [0-9a-f]{7}", r"\1 <7>", s)
+    return re.sub(r"host key \d of the installed system", "host key <n> of the installed system", s)
+
+
+summaries = {v: (folder / ("regress_py%s.out" % v)).read_text() for v in ("311", "312", "313", "314")}
+assert len({norm(s) for s in summaries.values()}) == 1, "the four summaries differ beyond the planted host key's number"
+one = summaries["314"]
+cases = re.findall(r"^== (\S+): exit (\d+) \| (RESULT: \S+).*?\| hits (\d+) problems (\d+) candidates (\d+)", one, re.M)
+case = {c[0]: c for c in cases}
+tests = (folder / "tests_section.txt").read_text().rstrip("\n")
+run1 = (folder / "max_run1.out").read_text()
+unlisted = (folder / "real_unlisted.out").read_text()
+run2 = (folder / "max_run2.out").read_text()
+assert run2.rstrip().endswith("RESULT: clean") and ("its body's sha256: " + digest[:16]) in run2
+places = lambda text, lead: sorted(re.sub(lead, "", row).strip() for row in re.findall(r"^" + lead + r"x\d+ in .*$", text, re.M))
+assert sorted(r for r in places(run2, "    ") if "a value of the capture" not in r and "router-side" not in r) == places(run1, "  hit: a name under documents/ of the capture archive "), "the second run leaves out other places than the first run hit"
+fill = {
+    "BODY_BYTES": len(body.encode()), "BODY_LINES": body.count("\n"), "BODY_SHA": digest,
+    "BLOCK_BYTES": len(block.encode()), "BLOCK_LINES": block.count("\n"), "BLOCK_SHA": hashlib.sha256(block.encode()).hexdigest(),
+    "NETS": ", ".join("`%s`" % n for n in params["NETS"]), "IGNORE": params["IGNORE"],
+    "REV7": rev[:7], "N_COMMITS": counts.group(2), "N_TREES": counts.group(3), "N_BLOBS": counts.group(1),
+    "N_TOKENS": len(rows), "TOKENS_BY_KIND": ", ".join("%d %s" % (by_kind[k], SHORT[k]) for k in SHORT),
+    "PUSH_LINE": push_line, "TESTS": tests, "BLOCK": block, "RUN1": run1, "RUN2": run2,
+    "LOOK": (folder / "names_look.sh.txt").read_text().replace("@TEXT@", "<the text of main that the name met>"),
+    "ALLOW": (folder / "names_allow.sh.txt").read_text().replace("@TEXT@", "<the text of main that the name met>"),
+    "N_CASES": len(cases), "HITS_NOTHING": case["real_nothing"][3], "HITS_PLANTED": case["planted"][3], "HITS_BASE_PLANTED": case["base_planted"][3],
+    "CAND_PLANTED": case["planted"][5],
+}
+CLEAN = ("real_listed", "real_clean", "base_clean", "moved")
+assert all(case[n][1:3] == ("0", "RESULT: clean") for n in CLEAN)
+assert all(c[1] != "0" and c[2] != "RESULT: clean" for n, c in case.items() if n not in CLEAN), "a case that must stop did not"
+assert case["real_unlisted"][3] == "11"
+assert sorted(re.findall(r"^  hit: .*$", run1, re.M)) == sorted(re.findall(r"^  hit: .*$", unlisted, re.M)), "the stand-in does not give the hit lines of the first run in the qube"
+for _ in range(2):  # the tests' text holds fields of its own
+    for k, v in fill.items():
+        text = text.replace("@%s@" % k, str(v))
+left = re.findall(r"@[A-Z0-9_]+@", text.replace(block, "").replace(run1, "").replace(run2, ""))
+assert not left, left
+assert "—" not in text
+out.write_text(text)
+print("written", out, len(text.encode()), "bytes,", text.count("\n"), "lines; body sha256", digest, "; cases", len(cases))

@@ -1,0 +1,118 @@
+# Check before a push to the public repository (the second P1 companion thread, 2026-12-03)
+
+A block for Max, not a prompt for a session. He runs it in the dev qube before every push to the public repository `symbiont-os-public` (D131, D139, C25), on the commit of `main` that he releases. It prints names, counts, paths, line numbers, lengths and the first digits of digests, never a value. He pushes after `RESULT: clean` and after no other result, and only with the push line below, which pushes the commit that the check found clean and nothing else. `RESULT: WAIT` says that nothing was found by value or by shape and that the scanner's generic rule has candidates, which the thread judges before the push (D74). Every other result, a Python error included, is a stop: nothing is pushed, and the output goes to the thread.
+
+It is made from the fourth form of the check before a push (`docs/prompts/T06a_prepush_check.md`), as item 7 of `docs/handoffs/handoff_2026-11-30_P1.md` asks. The patterns that search by shape, the scanner's rule and its data are the fourth form's, byte for byte: the script that derives this block asserts it, and the digest of the patterns is the one the T05 thread tested, `caee9da62184a010`.
+
+## What differs from the fourth form
+
+1. **What is checked is a commit, not a branch.** The block's first line names the commit of the private `main` that Max releases, by its 40 characters. The check reads that commit and what it reaches; it does not read what is checked out. The uncommitted files, the archive of fetched originals and a drafted body of a pull request are not read, because none of them is pushed. The commit must be on `main` of the private repository as the clone last fetched it.
+2. **The base is the public head, or nothing.** The base is `refs/remotes/public/main`, the public head as the clone last fetched it. Before the first push that ref does not exist, every commit of `main` is new, and nothing is allowed because a base holds it. With a base, a token by shape that a file of the public head holds is not a hit, as in the fourth form; a value and a name of a document are searched in every new object whatever the base holds.
+3. **The body holds no value.** The five values that stay in the chat stand on the block's first line and reach the body through the environment. The body below that line is the same for every push until the thread changes what is allowed, so the body in this file is the body that runs, and its digest may stand in a record: @BODY_BYTES@ bytes, @BODY_LINES@ lines, sha256 `@BODY_SHA@`.
+4. **The values of the capture archive.** The second values file of the handoff's sentence is the one that the qube's block of P1 wrote from the capture archive of T01 on 2026-12-02 (`docs/runs/2026-11-30_P1/thread/tools/p1_collect_and_scan_v2.py.txt`): `~/symbiont-private/p1/values_capture.tsv`, outside the clone. The check reads it at run time and searches every value in every new object and path, in the forms of that block (its lines 156 to 213, taken by line and proven by digest). It prints the number of values and their kinds.
+5. **Everything that is allowed is allowed by name, each after a reading by the thread.** See the next section.
+6. **The ledgers, over the whole history.** Every version of a `commands.jsonl` under a run folder in what is pushed is read, and a digest in a record's `outputs` that no file of the pushed history or of the public head has is a hit (finding F3 of the review of PR #21). The fourth form read the ledgers of one branch; no form had read the ledgers of T03 to T06 by this rule.
+7. **It binds to the commit it checked.** On `RESULT: clean`, and on no other result, the check writes the commit, the base and the first 16 digits of its own body's digest to `~/symbiont-private/p1/public_push_clean.txt`; at its start it writes "running" there. The push line reads that file and pushes that commit alone, and only if the result is of this form of the check.
+8. **A name that Max has looked at is left out by a list in the qube.** `~/symbiont-private/p1/names_allowed.txt` holds one line for each pattern of a name under `documents/` that he has looked at and allowed: the first 16 digits of the sha256 of the pattern, and his note. The list holds no name, stands in no record, and is written by the block below. The check prints every place at which it left such a name out, so the thread reads the places at every run. Added after the first run in the qube (D155).
+
+Further guards that the fourth form did not need: a commit with more than one parent among the new ones is a stop, because the check reads a commit by its one diff; a shallow clone is a stop; the default subnets of `defaults.py` at the released commit must be the three that the thread read (@NETS@); `.gitleaksignore` at the released commit must be the blob `@IGNORE@` (14 entries of the generic rule, D74).
+
+## What is allowed by name
+
+Read by the thread at `@REV7@` over the whole history (@N_COMMITS@ commits, @N_TREES@ trees, @N_BLOBS@ blobs), with nothing allowed and no base; the reading aid is `read_history.py.txt` in the thread's folder, and its counts are in `history_scan.txt` there.
+
+| what | how it is allowed | count | where the reading stands |
+|---|---|---|---|
+| a token by its shape | by its kind and the first 16 digits of the sha256 of its bytes | @N_TOKENS@: @TOKENS_BY_KIND@ | `allowances_reading.tsv`: every token with its places and what it is |
+| a made-up line of the engine's form | by its path and the characters after the stars, as in the fourth form | 2: `installer/tests/test_bench_engine.py` with `Zq7x`, `installer/tests/test_dev_install_t06a.py` with `AbC1` | the T06a thread's reading; 7 lines in 3 objects of the history |
+| the line of the message of commit `1e12e94` that names the two tokens of finding F1 | by the commit's name and the digest of the line, for one notation of the router-side network and for the address kinds of the capture archive, and for nothing else in that message | 1 line | D138; the line is line 287 of the object as the check numbers it |
+| a place of a value of the capture archive | by the kind, the path and the digest of the line | 3 lines: one of `docs/runs/2026-11-20_T03/probe-wifi-adapter.txt`, one of `installer/tests/fixtures/sys_class_net_synthetic.txt`, one of `installer/tests/test_dev_install.py` | the first thread's reading of Max's run of 2026-12-02 (`docs/runs/2026-11-30_P1/thread/interim/qube_run_2026-12-02_reading.txt`); D150 for the third |
+| a digest of a ledger | by the digest | 1: in records 72 and 73 of `docs/runs/2026-11-21_T05/commands.jsonl` | `ledger_t05_proof.py.txt` and its output: the earlier text is the committed `measurements.txt` without its line 26 |
+| a name under `documents/` that is a word of the scanner's own word list | by its nature and not by its name: the name is one word of that list, and it stands on a line that holds nothing but words of that list | the case of D142 | D142; the two names, the word and the line stand in no record, so the check cannot name them either |
+| a name under `documents/` that Max has looked at | by an entry of the qube's own list, which holds no name | 1 since the first run: the reference build's own security and logging guide, a copy kept in its knowledge base | D155; the check prints every place |
+| a token of a key's shape that is a path of the pushed history or of the public head with its slash written as `__`, `--`, `_`, `-` or nothing | by the fourth form's rule, now over the paths of what is pushed too | 17 at `@REV7@` | the T06a thread's judgement of the rule; the check prints each path |
+| a candidate of the scanner's generic rule | by an entry of `.gitleaksignore` (D74) | 14 | the entries' own comments |
+
+Allowed by place and not by value: the thread never sees a value of the capture archive. A line that is allowed stays allowed when it moves and stops being allowed when one character of it changes.
+
+The counts by kind equal the expectation of `docs/handoffs/expectations_2026-12-03_P1.md` (3 key fingerprints, 11 hardware addresses, 20 UUIDs, 3 IPv6 addresses, 2 tokens in route notation, 24 dotted tokens, 24 tokens of a key's shape, of which 17 follow from a path and 7 are in the table). One allowance is new against that expectation: the digest of the T05 ledger.
+
+## How it was derived and tested
+
+`docs/runs/2026-12-03_P1/thread/check/`: `make_public.py.txt` derives the template from the fourth form's by replacements that each must match exactly once and by cuts whose removed text is proven by its digest; `fill_public.py.txt` fills it from `public_params.json` and `allowances_reading.tsv` and wraps it with the line that checks its own digest; `standin_public.py.txt` builds stand-in homes; `regress_public.sh.txt` runs the cases; `push_line_test.sh.txt` tries the push line and the remote's setup on stand-in repositories; `README.txt` has every step. The stand-ins and the blocks as given are not in the repository: the blocks as given hold the five values.
+
+@TESTS@
+
+## The steps of a push
+
+The first push has more steps (the public repository itself, its settings and the remote): they stand in the thread's message for item 9 of the handoff and in its closing packet. Every push has these three, in the dev qube, in this order.
+
+1. Fetch both sides, so that the check knows the private `main` and the public head:
+
+```
+cd ~/symbiont-os && git fetch origin && { git ls-remote --heads public | grep -q refs/heads/main && git fetch public; echo "private main: $(git rev-parse origin/main) | public head: $(git rev-parse -q --verify refs/remotes/public/main || echo none)"; }
+```
+
+Expected: one line, `private main: <40 characters> | public head: <40 characters>`, or `public head: none` before the first push.
+
+2. The check, as the thread gives it in the chat with its first line filled in (the released commit and the five values). Expected: `the block arrived unchanged: yes`, the lines of what was read, searched and left out, `control ... ok`, `the patterns are the ones the thread tested: yes`, `checked head: <the released commit>`, `RESULT: clean`. Any other last line: stop, and the output goes to the thread.
+
+3. The push line, pasted as it stands:
+
+```
+@PUSH_LINE@
+```
+
+Expected: git's lines for the push, `push: exit code 0`, and `the public head as this clone now has it: <the released commit>`. `not pushed: no clean result of this form of the check is on file` means that step 2 did not end in `RESULT: clean` for this form. Then the thread verifies over GitHub's REST interface that the public repository holds `main` at that commit and no other ref.
+
+The remote `public` is set up so that no other command pushes there: its fetch address is the public repository's and its push address is no repository, so `git push public`, with any argument, fails before it reaches the network. The push line passes the fetch address to `git push` by itself.
+
+## When the check stops on a name
+
+The check cannot say which name it met: it prints the place in `main`. The thread reads that place in its clone and finds the text that the name met there, which is text of the repository. With that text in the field of their third line, two blocks for the dev qube, made by `names_blocks.py.txt` from the check's own rule for the forms of a name.
+
+The look. It prints to Max's terminal alone the files under `documents/` whose name meets the text, and writes nothing:
+
+```
+@LOOK@```
+
+Expected: `files under documents/: 46; names that meet the text: <n>`, one indented line per file, `nothing was written`.
+
+The allow. Only after his look and his ruling. It appends, for the patterns of those names that meet the text, their entries to the qube's list:
+
+```
+@ALLOW@```
+
+Expected: `names that meet the text: <n>; entries written: <n>; entries in the list now: <n>`. A second run writes nothing.
+
+## Max's runs
+
+1. 2026-12-03, the first form (body `d93670969ff023e2`) at `6110f97`, under the qube's Python 3.14.10: `RESULT: STOP` on one kind, a name under `documents/`, in 11 hit lines, and on nothing else. The name meets the file name of the publication-safe security and logging guide at its five places: the file's path, one line of the decision log in its 8 versions, the record of the first thread's quick-add 4, the message of commit `e3a86b7`. That file had been added on 2026-12-03, after the names were last searched on 2026-12-02. Max looked at the file in the qube: it is the reference build's own guide, a copy kept in its knowledge base (D155). Everything else is as the thread's stand-in run printed it: the 77 values of the capture archive hit nowhere but at the places allowed by name, the rule of D142 leaves out 1 pattern 9 times, the ledger digest twice, 70 tokens, 0 candidates. His output as his terminal showed it, from the check's first line to its last (`max_run1.out` in the thread's folder):
+
+```
+@RUN1@```
+
+This form, with the list of point 8, follows from that run.
+
+2. 2026-12-03, the second form (body `abc7cf3269959116`) at `6110f97`, after the allow block, which printed `names that meet the text: 1; entries written: 1; entries in the list now: 1`: `RESULT: clean`. The list leaves out 1 name 12 times, at the 11 places that run 1 had as its hit lines, and at no other place. Every other line is that of run 1 but for the form's digest. His output (`max_run2.out`):
+
+```
+@RUN2@```
+
+Both runs were at `6110f97`, before the pull request with this file was merged. The run that a push stands on is the one at the released commit.
+
+## What the check does not find
+
+- A credential of the reference build's originals. The capture of T01 redacted credentials, so the values file of the capture archive holds none. The first P1 thread collected them from the originals into a private file, searched `main`'s whole history with it up to the head of its interim packet and each later document before its commit; that file ended with the thread (D148). No later thread reads the originals, and no publication-safe document is made again from them without a new collection.
+- A label inside an image (D134, point 3), and a personal detail that has no shape and stands in no values file. The review by a fresh thread reads for those.
+- A fingerprint of an unpublished file outside a ledger's `outputs`: a digest quoted in a note, a document or a commit message.
+- The names of the Library test documents: no folder with them is named to the thread; they come into the qube under their class names (docs/STATUS.md, section 4).
+- Anything that is not pushed: the pull requests, the task branches and the CI logs of the private repository (D131). What the public repository's own Actions runs print, once they run there, is public with them.
+- A place that a record names. The check prints, and this file names, the three lines of `main` where a value of the capture archive stands, by kind. Whoever reads the line then knows the value. For two of the three the value is a position on the board's bus; for the third it is a user name of the reference build, which Max accepted on 2026-12-03 as one that may be known (D150).
+
+## The block
+
+The body is the text from the line after the first line to the line before the closing `PY`. The first line carries six fields in angle brackets: the released commit and the five values, which are in the chat only. The block as it stands here, from its `cd` line to its closing `PY` line with the final newline: @BLOCK_BYTES@ bytes, @BLOCK_LINES@ lines, sha256 `@BLOCK_SHA@`.
+
+```
+@BLOCK@```

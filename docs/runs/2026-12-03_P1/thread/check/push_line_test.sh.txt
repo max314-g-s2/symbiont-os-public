@@ -1,0 +1,40 @@
+#!/bin/bash
+# P1, second thread, workspace only: the guarded push line and the remote's setup on stand-in repositories.
+# Usage: push_line_test.sh <new folder> <clone> <push line template> <the body's 16 digits> <revision of main>
+# Builds <new folder>/home/symbiont-os with two bare repositories beside it as its origin and its public remote, and
+# tries the line in every state of the marker file. Removes nothing; the folder must not exist.
+D=$1; CLONE=$2; TPL=$3; BODY=$4; REV=$5
+[ -e "$D" ] && { echo "the folder exists already"; exit 2; }
+mkdir -p "$D/home/symbiont-private/p1" && cd "$D" || exit 2
+export HOME=$D/home GIT_AUTHOR_NAME=standin GIT_AUTHOR_EMAIL=standin@example.invalid GIT_COMMITTER_NAME=standin GIT_COMMITTER_EMAIL=standin@example.invalid
+git init -q --bare private.git; git init -q --bare public.git
+git clone -q "$CLONE" home/symbiont-os; cd home/symbiont-os || exit 2
+git checkout -q -B main "$REV" || exit 2
+git remote set-url origin "$D/private.git"; git push -q origin main 2>/dev/null
+# the setup of the steps for Max: the fetch address is the public repository's, the push address is no repository
+git remote add public "$D/public.git"
+git config remote.public.pushurl /dev/null/no-push-here-use-the-guarded-line
+git config remote.public.fetch "+refs/heads/main:refs/remotes/public/main"
+git config remote.public.tagOpt --no-tags
+LINE=$(sed "s/@BODY16@/$BODY/" "$TPL")
+M=$HOME/symbiont-private/p1/public_push_clean.txt
+HEAD0=$(git rev-parse main); OLD=$(git rev-parse main~3); MID=$(git rev-parse main~1)
+refs() { echo "      refs of the public repository: $(git --git-dir="$D/public.git" for-each-ref --format='%(refname) %(objectname:short)' | tr '\n' ';')"; }
+try() { echo "== $1"; bash -c "$LINE" 2>&1 | sed -E 's/[0-9a-f]{40}/<40 characters>/g; s#'"$D"'#<folder>#g' | sed 's/^/      /'; refs; }
+git tag standin-tag main~2; git branch task/standin main~1
+try "no marker file"
+echo "running $MID" > "$M";                         try "the marker says running"
+echo "clean $MID none 0000000000000000" > "$M";     try "a clean result of another form of the check"
+echo "clean 0000000000000000000000000000000000000001 none $BODY" > "$M"; try "a clean result for a commit that the clone does not hold"
+echo "clean $MID none $BODY" > "$M";                try "a clean result for main~1: the first push"
+echo "      the tag and the task branch of the clone are not in the public repository: $(git --git-dir="$D/public.git" for-each-ref | grep -c 'tags\|task')"
+echo "clean $HEAD0 $MID $BODY" > "$M";              try "a clean result for main: the second push, a fast-forward"
+echo "clean $OLD $HEAD0 $BODY" > "$M";              try "a clean result for main~3, behind the public head: not a fast-forward"
+echo "== a push to the remote by its name, four ways"
+for c in "git push public main" "git push public task/standin" "git push --all public" "git push --mirror public"; do out=$($c 2>&1); rc=$?; echo "      $c: $(echo "$out" | head -1 | sed "s#$D#<folder>#g") (exit $rc)"; done
+refs
+git switch -q task/standin; git commit -q --allow-empty -m "stand-in: a commit of a task branch"
+echo "== the daily push of a task branch: git push -u origin task/standin"
+git push -q -u origin task/standin 2>&1 | grep -v 'negotiation' | head -2 | sed 's/^/      /'
+echo "      refs of the private stand-in: $(git --git-dir="$D/private.git" for-each-ref --format='%(refname)' | tr '\n' ';')"; refs
+echo "== git push with no argument on that branch"; git commit -q --allow-empty -m "stand-in: one more"; git push 2>&1 | grep -v 'negotiation' | tail -1 | sed -E 's/[0-9a-f]{7}\.\.[0-9a-f]{7}/<range>/; s#'"$D"'#<folder>#g; s/^/      /'; refs

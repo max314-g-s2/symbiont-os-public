@@ -1,0 +1,189 @@
+== real_unlisted: exit 1 | RESULT: STOP | hits 11 problems 0 candidates 0 | marker: running | none of the five values in the output
+      11 a name under documents/ of the capture archive
+      x1 in commit e3a86b7, first at line 8
+      x1 in blob f61243f docs/decision_log.md, first at line 802
+      x1 in the path of object fe2fc76, first at line 1
+      x2 in blob de1e2b4 docs/runs/2026-11-30_P1/thread/quickadd4/security_guide_record.txt, first at line 1
+      x1 in blob 375f20a docs/decision_log.md, first at line 801
+      x1 in blob 92d0023 docs/decision_log.md, first at line 800
+      x1 in blob 1ef14f6 docs/decision_log.md, first at line 799
+      x1 in blob dde0d8e docs/decision_log.md, first at line 799
+      x1 in blob a49fe6b docs/decision_log.md, first at line 799
+      x1 in blob bb2d873 docs/decision_log.md, first at line 798
+      x1 in blob de44b4a docs/decision_log.md, first at line 798
+      the look: files under documents/: 8; names that meet the text: 1;nothing was written;
+      the allow: names that meet the text: 1; entries written: 1; entries in the list now: 1;
+      the allow, a second time: names that meet the text: 1; entries written: 0; entries in the list now: 1;
+== real_listed: exit 0 | RESULT: clean | hits 0 problems 0 candidates 0 | marker: clean | none of the five values in the output
+      names under documents/ that Max's own list in the qube allows, each after his look (1 entries; the list holds no name): 1 met, 12 time(s)
+          x1 in commit e3a86b7, first at line 8
+          x1 in blob f61243f docs/decision_log.md, first at line 802
+          x1 in the path of object fe2fc76, first at line 1
+          x2 in blob de1e2b4 docs/runs/2026-11-30_P1/thread/quickadd4/security_guide_record.txt, first at line 1
+          x1 in blob 375f20a docs/decision_log.md, first at line 801
+          x1 in blob 92d0023 docs/decision_log.md, first at line 800
+          x1 in blob 1ef14f6 docs/decision_log.md, first at line 799
+          x1 in blob dde0d8e docs/decision_log.md, first at line 799
+          x1 in blob a49fe6b docs/decision_log.md, first at line 799
+          x1 in blob bb2d873 docs/decision_log.md, first at line 798
+          x1 in blob de44b4a docs/decision_log.md, first at line 798
+== real_clean: exit 0 | RESULT: clean | hits 0 problems 0 candidates 0 | marker: clean | none of the five values in the output
+      this form of the check, by the first 16 digits of its body's sha256: abc7cf3269959116
+      released commit of the private main: 6110f97; the public head as this clone last fetched it: nothing; commits new to the public repository: 36; objects new: 3252 {'blob': 2770, 'commit': 36, 'tree': 446}
+      read for the allowances: 0 files of the public head, 3 default subnets, 0 tokens and 0 networks that the public head already holds
+      values of the capture archive, read from the values file outside the clone, searched by value and never printed: 20 values of 13 kinds, 35 patterns
+      names under documents/ of the capture archive, searched by value and never printed: 8 files, 14 patterns
+      the generic rule of the scanner (gitleaks 8.24.3) over the lines that 36 commits add, and over the range as one commit (6875 hunks): 0 candidate(s), 14 ignored by .gitleaksignore
+      lines of the engine's form left out by name (made up, in a test): 7
+      tokens by shape left out by name: a UUID: 20 different, 87 times; a hardware address outside the documentation range: 11 different, 143 times; a key fingerprint: 3 different, 183 times; an IPv6 address outside the documentation range: 3 different, 10 times; an address in the notation of /proc/net/route outside the kept ranges: 2
+      places of a value left out by name: 8
+          a value of the capture archive: address, private range, as /proc/net/route prints it x1 in commit 1e12e94
+          a value of the capture archive: address, private range, its network of 24 bits, as /proc/net/route prints it x4 in commit 1e12e94
+          a value of the capture archive: address, public range, as /proc/net/route prints it x1 in commit 1e12e94
+          a value of the capture archive: serial number x1 in blob 755a41d installer/tests/fixtures/sys_class_net_synthetic.txt
+          a value of the capture archive: serial number x1 in blob c1dfec5 docs/runs/2026-11-20_T03/probe-wifi-adapter.txt
+          a value of the capture archive: user name, in a login, a home path or after a user key x1 in blob 4b27b3a installer/tests/test_dev_install.py
+          a value of the capture archive: user name, in a login, a home path or after a user key x1 in blob ff0ce04 installer/tests/test_dev_install.py
+          router-side network, as /proc/net/route prints it x1 in commit 1e12e94
+      digests of a ledger left out by name: 2 time(s)
+      names of files that the pushed history or the public head holds, written with another sign for the slash (the shape of a key, and none), left out: 17 different, 60 times
+      control (every pattern finds its own value, and none finds a neighbour): ok
+      checked head: 6110f97ba98b22377b972b70b42f6094310186e2
+      marker file: clean <40 characters> none abc7cf3269959116
+== real_nothing: exit 1 | RESULT: STOP | hits 328 problems 0 candidates 0 | marker: running | none of the five values in the output
+      34 a UUID
+      62 a hardware address outside the documentation range
+      86 a key fingerprint
+      1 a record's digest that no committed file has (the fingerprint of a file that is not published)
+      1 a value of the capture archive: address, private range, as /proc/net/route prints it
+      1 a value of the capture archive: address, private range, its network of 24 bits, as /proc/net/route prints it
+      1 a value of the capture archive: address, public range, as /proc/net/route prints it
+      2 a value of the capture archive: serial number
+      2 a value of the capture archive: user name, in a login, a home path or after a user key
+      6 an IPv6 address outside the documentation range
+      2 an address in the notation of /proc/net/route outside the kept ranges
+      25 an address outside the kept ranges, in a file outside the run folders
+      1 router-side network, as /proc/net/route prints it
+      3 the engine's line with the end of its key
+      101 the shape of a key
+== planted: exit 1 | RESULT: STOP | hits 39 problems 0 candidates 1 | marker: running | none of the five values in the output
+      1 Wi-Fi name
+      1 a UUID
+      1 a hardware address outside the documentation range
+      1 a key fingerprint
+      1 a name under documents/ of the capture archive
+      1 a record's digest that no committed file has (the fingerprint of a file that is not published)
+      1 a value of the capture archive: IPv6 prefix of 64 bits
+      1 a value of the capture archive: UUID
+      1 a value of the capture archive: Wi-Fi name
+      1 a value of the capture archive: address, private range, dotted
+      1 a value of the capture archive: address, private range, its network of 24 bits, as /proc/net/route prints it
+      1 a value of the capture archive: address, private range, its network of 24 bits, dotted
+      1 a value of the capture archive: address, public range, dotted
+      1 a value of the capture archive: hash of a USB device
+      1 a value of the capture archive: host name
+      1 a value of the capture archive: identifier of a drive
+      1 a value of the capture archive: key fingerprint
+      1 a value of the capture archive: name in a knowledge inventory
+      1 a value of the capture archive: serial number
+      1 a value of the capture archive: serial number, letters only
+      1 a value of the capture archive: user name, in a login, a home path or after a user key
+      1 an IPv6 address outside the documentation range
+      1 an address in the notation of /proc/net/route outside the kept ranges
+      1 an address outside the kept ranges, in a file outside the run folders
+      1 host key 1 of the installed system
+      1 host name
+      1 key file name
+      2 login
+      1 router-side address, as /proc/net/route prints it
+      1 router-side address, decimal
+      1 router-side address, dotted
+      1 router-side address, hexadecimal
+      1 router-side address, inside an IPv6 address
+      1 router-side address, reverse or dashed
+      1 router-side network, as /proc/net/route prints it
+      1 router-side network, dotted
+      1 the engine's line with the end of its key
+      1 the shape of a key
+== base_clean: exit 0 | RESULT: clean | hits 0 problems 0 candidates 0 | marker: clean | none of the five values in the output
+      this form of the check, by the first 16 digits of its body's sha256: abc7cf3269959116
+      released commit of the private main: 6110f97; the public head as this clone last fetched it: b1091d9; commits new to the public repository: 1; objects new: 19 {'blob': 8, 'commit': 1, 'tree': 10}
+      read for the allowances: 2713 files of the public head, 3 default subnets, 103 tokens and 25 networks that the public head already holds
+      tokens by shape left out by name: none
+      places of a value left out by name: 0
+      names of files that the pushed history or the public head holds, written with another sign for the slash (the shape of a key, and none), left out: 0 different, 0 times
+== base_planted: exit 1 | RESULT: STOP | hits 38 problems 0 candidates 1 | marker: running | none of the five values in the output
+      1 Wi-Fi name
+      1 a UUID
+      1 a hardware address outside the documentation range
+      1 a key fingerprint
+      1 a name under documents/ of the capture archive
+      1 a record's digest that no committed file has (the fingerprint of a file that is not published)
+      1 a value of the capture archive: IPv6 prefix of 64 bits
+      1 a value of the capture archive: UUID
+      1 a value of the capture archive: Wi-Fi name
+      1 a value of the capture archive: address, private range, dotted
+      1 a value of the capture archive: address, private range, its network of 24 bits, as /proc/net/route prints it
+      1 a value of the capture archive: address, private range, its network of 24 bits, dotted
+      1 a value of the capture archive: address, public range, dotted
+      1 a value of the capture archive: hash of a USB device
+      1 a value of the capture archive: host name
+      1 a value of the capture archive: identifier of a drive
+      1 a value of the capture archive: key fingerprint
+      1 a value of the capture archive: name in a knowledge inventory
+      1 a value of the capture archive: serial number
+      1 a value of the capture archive: serial number, letters only
+      1 a value of the capture archive: user name, in a login, a home path or after a user key
+      1 an IPv6 address outside the documentation range
+      1 an address outside the kept ranges, in a file outside the run folders
+      1 host key 1 of the installed system
+      1 host name
+      1 key file name
+      2 login
+      1 router-side address, as /proc/net/route prints it
+      1 router-side address, decimal
+      1 router-side address, dotted
+      1 router-side address, hexadecimal
+      1 router-side address, inside an IPv6 address
+      1 router-side address, reverse or dashed
+      1 router-side network, as /proc/net/route prints it
+      1 router-side network, dotted
+      1 the engine's line with the end of its key
+      1 the shape of a key
+== moved: exit 0 | RESULT: clean | hits 0 problems 0 candidates 0 | marker: clean | none of the five values in the output
+      places of a value left out by name: 1
+          a value of the capture archive: user name, in a login, a home path or after a user key x1 in blob dbc55a0 installer/tests/test_dev_install.py
+== changed: exit 1 | RESULT: STOP | hits 1 problems 0 candidates 0 | marker: running | none of the five values in the output
+      1 a value of the capture archive: user name, in a login, a home path or after a user key
+== prose: exit 1 | RESULT: STOP | hits 1 problems 0 candidates 0 | marker: running | none of the five values in the output
+      1 a name under documents/ of the capture archive
+== ignore: exit 1 | RESULT: STOP | hits 0 problems 1 candidates 0 | marker: running | none of the five values in the output
+  problem: .gitleaksignore at the released commit is not the file the thread expects (D74)
+== config: exit 1 | RESULT: STOP | hits 0 problems 1 candidates 0 | marker: running | none of the five values in the output
+  problem: the released commit carries a scanner config, .gitleaks.toml (D74)
+== nets: exit 1 | RESULT: STOP | hits 0 problems 1 candidates 0 | marker: running | none of the five values in the output
+  problem: the default subnets of defaults.py at the released commit are not the ones the thread read: 3 read, 3 expected
+== merge: exit 1 | RESULT: STOP | hits 0 problems 1 candidates 0 | marker: running | none of the five values in the output
+  problem: 1 commit(s) with more than one parent among the new ones: the check reads a commit by its one diff
+== ledger: exit 1 | RESULT: STOP | hits 1 problems 0 candidates 0 | marker: running | none of the five values in the output
+      1 a record's digest that no committed file has (the fingerprint of a file that is not published)
+== notorigin: exit 1 | RESULT: STOP | hits 0 problems 1 candidates 0 | marker: running | none of the five values in the output
+  problem: the released commit 11ab5f6 is not on the private main as this clone last fetched it (git fetch origin)
+== same: exit 1 | RESULT: STOP | hits 0 problems 1 candidates 0 | marker: running | none of the five values in the output
+  problem: no commit is new to the public repository
+== notancestor: exit 1 | RESULT: STOP | hits 0 problems 1 candidates 0 | marker: running | none of the five values in the output
+  problem: the public head 6110f97 is not an ancestor of the released commit: the push would not be a fast-forward
+== novalues: exit 1 | RESULT: STOP | hits 0 problems 1 candidates 0 | marker: running | none of the five values in the output
+  problem: the values file of the capture archive is not where the qube's block of P1 wrote it: its values were not searched
+== nodocs: exit 1 | RESULT: STOP | hits 0 problems 1 candidates 0 | marker: running | none of the five values in the output
+  problem: no file found under documents/ of the capture archive: its names were not searched
+== nokeys: exit 1 | RESULT: STOP | hits 0 problems 1 candidates 0 | marker: running | none of the five values in the output
+  problem: 0 host key(s) of the installed system read from the qube's known hosts, not the 3 that the check of T05 read there
+== onekey: exit 1 | RESULT: STOP | hits 0 problems 1 candidates 0 | marker: running | none of the five values in the output
+  problem: 1 host key(s) of the installed system read from the qube's known hosts, not the 3 that the check of T05 read there
+== nofifth: exit 1 | RESULT: STOP | hits 0 problems 1 candidates 0 | marker: running | none of the five values in the output
+  problem: the block's first line does not carry the five values and the 40 characters of the released commit
+== norelease: exit 1 | RESULT: STOP | hits 0 problems 1 candidates 0 | marker: running | none of the five values in the output
+  problem: the clone does not hold the released commit 0000000 (git fetch origin)
+== changedblock: exit 1 | RESULT: STOP (the block arrived changed: copy it again) | hits 0 problems 0 candidates 0 | marker: running | none of the five values in the output
+      RESULT: STOP (the block arrived changed: copy it again)|the block arrived unchanged: NO|

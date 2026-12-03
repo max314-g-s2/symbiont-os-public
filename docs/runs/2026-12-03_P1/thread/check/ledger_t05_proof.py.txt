@@ -1,0 +1,45 @@
+#!/usr/bin/env python3
+"""P1, second thread, item 7: what the one digest is that the ledger rule stops on in main's history.
+
+The check for a push to the public repository reads every version of a commands.jsonl in what is pushed and stops
+on a digest in a record's "outputs" that no file of the pushed history has: the fingerprint of a file that is not
+published (finding F3 of the review of PR #21). Over main's whole history it stops on one digest, in records 72
+and 73 of docs/runs/2026-11-21_T05/commands.jsonl: two earlier attempts of the step local/measurements, which
+wrote measurements.txt before the session's commit d643aff added the base's last pass to the report (the section
+of the T05 session in docs/decision_log.md, "Changes during the run").
+
+This script proves what that earlier text was: the committed measurements.txt with one line taken out. A text that
+follows from a committed file holds nothing that the file does not hold, so the digest is allowed by name.
+
+Usage: ledger_t05_proof.py <clone> <revision>
+"""
+import hashlib
+import json
+import subprocess
+import sys
+
+clone, rev = sys.argv[1:3]
+
+
+def show(path):
+    return subprocess.run(["git", "-C", clone, "show", rev + ":" + path], capture_output=True, check=True).stdout
+
+
+ledger = show("docs/runs/2026-11-21_T05/commands.jsonl").decode().split("\n")
+text = show("docs/runs/2026-11-21_T05/measurements.txt").decode()
+committed = hashlib.sha256(text.encode()).hexdigest()
+print("the committed measurements.txt: %d lines, sha256 %s" % (text.count("\n"), committed))
+wanted = set()
+for n in (72, 73, 74):
+    record = json.loads(ledger[n - 1])
+    digest = record["outputs"]["measurements.txt"]
+    print("record %d: %s attempt %s at %s, measurements.txt %s%s" % (n, record["label"], record["attempt"], record["time"], digest, " (the committed file)" if digest == committed else ""))
+    if digest != committed:
+        wanted.add(digest)
+assert len(wanted) == 1
+rows = text.split("\n")
+found = [i + 1 for i in range(len(rows)) if hashlib.sha256("\n".join(rows[:i] + rows[i + 1 :]).encode()).hexdigest() in wanted]
+print("lines of the committed file whose removal gives the digest of records 72 and 73:", found)
+for n in found:
+    print("line %d: %s" % (n, rows[n - 1].strip()))
+print("RESULT:", "the earlier text is the committed text without that one line" if len(found) == 1 else "NOT PROVEN")

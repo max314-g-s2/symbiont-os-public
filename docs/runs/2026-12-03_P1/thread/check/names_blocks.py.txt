@@ -1,0 +1,64 @@
+#!/usr/bin/env python3
+"""P1, second thread, item 7: the two blocks for Max when the check stops on a name under documents/.
+
+The check cannot say which of the names it met: it prints the place in main. The thread reads the place in its
+clone and finds the text that the name met there, which is text of the repository. With that text:
+  the look   prints, in the qube and to Max's terminal alone, the files under documents/ of the capture archive
+             whose name meets the text, so that he can look at them. It writes nothing.
+  the allow  appends, for those names, the patterns that meet the text to the qube's own list,
+             ~/symbiont-private/p1/names_allowed.txt: the first 16 digits of the sha256 of each pattern and a note.
+             He runs it only if he has looked and rules that the name may be met. The list holds no name.
+Both carry the check's own rule for the forms of a name: the lines of its body from UPLOAD_PREFIX to the end of
+doc_patterns, taken from the body by their anchors and proven here to compile and to give the control's results.
+
+Usage: names_blocks.py <body of the check> <look out> <allow out> [<text that the name met>]
+Without the text the blocks keep the field @TEXT@, as the repository holds them.
+"""
+import pathlib
+import re
+import sys
+
+body = pathlib.Path(sys.argv[1]).read_text()
+a = body.index('UPLOAD_PREFIX = re.compile(r"^[0-9A-Fa-f]{8}')
+b = body.index("doc_files = sorted(", a)
+rule = body[a:b]
+assert rule.count("def doc_patterns(name):") == 1 and rule.rstrip().endswith("return found")
+ns = {"re": re, "os": __import__("os")}
+exec(compile(rule, "rule", "exec"), ns)
+assert ns["doc_patterns"]("a.md") == [] and len(ns["doc_patterns"]("notes.txt")) == 1 and len(ns["doc_patterns"]("Thermodynamik.pdf")) == 2
+HEAD = '''cd ~ && python3 -I - <<'PY'
+import datetime, hashlib, os, pathlib, re
+TEXT = b"@TEXT@"
+DOCS = pathlib.Path.home() / "symbiont-archive" / "reference-build-2026-11-18-run2" / "documents"
+LIST = pathlib.Path.home() / "symbiont-private" / "p1" / "names_allowed.txt"
+''' + rule + '''files = sorted(p for p in DOCS.rglob("*") if p.is_file()) if DOCS.is_dir() else []
+met = [(p, [pat for pat in doc_patterns(p.name) if re.search(pat, TEXT, re.I)]) for p in files]
+met = [(p, pats) for p, pats in met if pats]
+'''
+LOOK = HEAD + '''print("files under documents/: %d; names that meet the text: %d" % (len(files), len(met)))
+for p, pats in met:
+    print("    %s  (%d bytes, %d of its forms)" % (p.relative_to(DOCS), p.stat().st_size, len(pats)))
+print("nothing was written")
+PY
+'''
+ALLOW = HEAD + '''have = {row[:16] for row in LIST.read_text().split("\\n")} if LIST.is_file() else set()
+new = sorted({hashlib.sha256(pat).hexdigest()[:16] for p, pats in met for pat in pats} - have)
+if not files or not LIST.parent.is_dir():
+    print("STOP: the documents folder or the private folder is not where the check reads it; nothing was written")
+else:
+    with open(LIST, "a") as f:
+        for d in new:
+            f.write("%s allowed by Max on %s (UTC) after his look: the name meets a text of main that is public\\n" % (d, datetime.datetime.now(datetime.timezone.utc).date()))
+    os.chmod(LIST, 0o600)
+    print("names that meet the text: %d; entries written: %d; entries in the list now: %d" % (len(met), len(new), len(have - {""}) + len(new)))
+PY
+'''
+text = sys.argv[4] if len(sys.argv) > 4 else None
+for out, block in ((sys.argv[2], LOOK), (sys.argv[3], ALLOW)):
+    assert block.count("@TEXT@") == 1
+    if text is not None:
+        assert re.fullmatch(r"[0-9A-Za-z._/ -]+", text), "a text the block's one line cannot carry"
+        block = block.replace("@TEXT@", text)
+    assert all(ord(c) < 128 for c in block) and "\t" not in block
+    pathlib.Path(out).write_text(block)
+print("the rule taken from the body: %d lines; look %d lines, allow %d lines" % (rule.count("\n"), LOOK.count("\n"), ALLOW.count("\n")))

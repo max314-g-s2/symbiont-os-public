@@ -1,0 +1,33 @@
+cd ~ && python3 -I - <<'PY'
+import datetime, hashlib, os, pathlib, re
+TEXT = b"@TEXT@"
+DOCS = pathlib.Path.home() / "symbiont-archive" / "reference-build-2026-11-18-run2" / "documents"
+LIST = pathlib.Path.home() / "symbiont-private" / "p1" / "names_allowed.txt"
+UPLOAD_PREFIX = re.compile(r"^[0-9A-Fa-f]{8}(?:-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}[_-]")
+EDGE = (rb"(?<![0-9A-Za-z\x80-\xff])", rb"(?![0-9A-Za-z\x80-\xff])")
+def doc_patterns(name):
+    name = UPLOAD_PREFIX.sub("", name)
+    stem = name.rsplit(".", 1)[0] if "." in name[1:] else name
+    parts = [t for t in re.split(r"[^0-9A-Za-z\u0080-\uffff]+", stem) if t]
+    found = []
+    if len(name) >= 5:
+        found.append(EDGE[0] + re.escape(os.fsencode(name)) + EDGE[1])
+    if len(parts) >= 2 and sum(len(t) for t in parts) >= 10:
+        found.append(EDGE[0] + rb"[^0-9A-Za-z\x80-\xff]{0,3}".join(re.escape(os.fsencode(t)) for t in parts) + EDGE[1])
+    elif len(stem) >= 8:
+        found.append(EDGE[0] + re.escape(os.fsencode(stem)) + EDGE[1])
+    return found
+files = sorted(p for p in DOCS.rglob("*") if p.is_file()) if DOCS.is_dir() else []
+met = [(p, [pat for pat in doc_patterns(p.name) if re.search(pat, TEXT, re.I)]) for p in files]
+met = [(p, pats) for p, pats in met if pats]
+have = {row[:16] for row in LIST.read_text().split("\n")} if LIST.is_file() else set()
+new = sorted({hashlib.sha256(pat).hexdigest()[:16] for p, pats in met for pat in pats} - have)
+if not files or not LIST.parent.is_dir():
+    print("STOP: the documents folder or the private folder is not where the check reads it; nothing was written")
+else:
+    with open(LIST, "a") as f:
+        for d in new:
+            f.write("%s allowed by Max on %s (UTC) after his look: the name meets a text of main that is public\n" % (d, datetime.datetime.now(datetime.timezone.utc).date()))
+    os.chmod(LIST, 0o600)
+    print("names that meet the text: %d; entries written: %d; entries in the list now: %d" % (len(met), len(new), len(have - {""}) + len(new)))
+PY

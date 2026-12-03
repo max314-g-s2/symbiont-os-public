@@ -1,0 +1,32 @@
+rev 6110f97ba98b22377b972b70b42f6094310186e2 tree c01b79003adceafb32e45dbff2c297c97d63b191
+objects of its history: {'blob': 2770, 'commit': 36, 'tree': 446} ; shallow: false
+the patterns are the tested ones (caee9da62184a010): yes ; default subnets read: ['10.10.10.0/24', '192.168.100.0/24', '192.168.200.0/24']
+== by value: the five values in the fourth form's notations, and the engine's form
+   login:                                                         0 object(s)
+   host name:                                                     0 object(s)
+   router-side address, dotted:                                   0 object(s)
+   router-side address, as /proc/net/route prints it:             0 object(s)
+   router-side address, hexadecimal:                              0 object(s)
+   router-side address, decimal:                                  0 object(s)
+   router-side address, reverse or dashed:                        0 object(s)
+   router-side address, inside an IPv6 address:                   0 object(s)
+   router-side network, dotted:                                   0 object(s)
+   router-side network, as /proc/net/route prints it:             1 object(s)
+        commit 1e12e94  x1, line(s) 287
+   key file name:                                                 0 object(s)
+   Wi-Fi name:                                                    0 object(s)
+   the engine's line with the end of its key:                     3 object(s)
+        blob 968c861 installer/tests/test_bench_engine.py x2, line(s) 1087,1088
+        blob 26d07ca installer/tests/test_dev_install_t06a.py x3, line(s) 2397,2432,2473
+        blob bc26985 installer/tests/test_bench_engine.py x2, line(s) 1087,1088 (not at the head)
+== by shape, nothing allowed
+   a UUID: 20 distinct, 87 places, 20 distinct at the head
+   a hardware address outside the documentation range: 11 distinct, 143 places, 11 distinct at the head
+   a key fingerprint: 3 distinct, 183 places, 3 distinct at the head
+   an IPv6 address outside the documentation range: 3 distinct, 10 places, 3 distinct at the head
+   an address in the notation of /proc/net/route outside the kept ranges: 2 distinct, 4 places, 2 distinct at the head
+   an address outside the kept ranges, in a file outside the run folders: 24 distinct, 119 places, 24 distinct at the head
+   the shape of a key: 24 distinct, 218 places, 24 distinct at the head
+== ledgers: 6 versions of a commands.jsonl read against the digests of 2770 different blobs; versions with a digest that no blob has: 1
+   blob dfb3376 docs/runs/2026-11-21_T05/commands.jsonl: x2, first lines [72, 73]
+== the scanner's generic rule over the lines that 36 commits add (4192 hunks): 0 candidate(s), 14 ignored by .gitleaksignore (14 entries); unread parts: 0

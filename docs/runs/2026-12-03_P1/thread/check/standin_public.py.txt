@@ -1,0 +1,288 @@
+#!/usr/bin/env python3
+"""P1, second thread, item 7: stand-in homes for the test of the check for a push to the public repository.
+After the T06a thread's standin_t06a.py.
+
+Builds <out>/home with what the check reads in the dev qube:
+  ~/symbiont-os                     a copy of the thread's clone with main's whole history, refs/remotes/origin/main at
+                                    the commit to release and, where a base is given, refs/remotes/public/main at it
+  ~/symbiont-private/p1/values_capture.tsv
+                                    a values file in the form of the qube's block of P1 (kind, value, places): made-up
+                                    values of every kind, and five that are read from main's own text at the places
+                                    which the first thread's reading of Max's run of 2026-12-02 names, so that the
+                                    places allowed by name are met as they are met in the qube
+  ~/symbiont-archive/<capture>/documents/
+                                    made-up names, two files whose stem is a word of the scanner's own word list
+                                    that main's history holds nowhere but in that list (the case of D142), and one
+                                    file whose name meets the file name of a publication-safe document, as the
+                                    check's first run in the qube met one. The qube's own list of allowed names is
+                                    not written here: the regression writes it with the block that Max runs.
+  ~/.ssh                            a configuration with the alias the check asks for and three known host keys
+
+Modes: what stands on top of main, as one commit, before the stand-in's refs are set.
+  real            nothing: main as it is
+  planted         every value of the five in every notation the check knows, a value of every kind of the values
+                  file in its form, a made-up document name, shapes outside the kept ranges, the engine's line
+                  with made-up characters, a ledger record with the digest of a text that no file has, a line that
+                  the scanner's generic rule takes
+  moved           the allowed line of installer/tests/test_dev_install.py moved down by one line: still allowed
+  changed         the same line with one character changed: no longer allowed
+  prose           the word of D142's case in a sentence of a document, outside the scanner's list
+  ignore          one entry added to .gitleaksignore
+  config          a scanner configuration added
+  nets            a default subnet of defaults.py changed
+  merge           a commit with two parents on top
+  ledger          a ledger record with the digest of a text that no file has, and nothing else
+  notorigin       a commit on top that refs/remotes/origin/main does not reach
+  novalues        the private folder without the values file; nodocs: no documents folder of the capture archive
+  owntext         the files named after the mode are copied in under docs/runs/standin-own/: the check over the
+                  thread's own records
+No value of the chat is read or written: the five values reach the check on its first line. This script holds no
+value; the made-up ones stand in parts, each broken, so that the check passes over this file where a stand-in
+home that this file made holds it. The out folder must not exist yet: the script removes nothing.
+
+Usage: standin_public.py <clone> <revision of main> <template of the check> <out> <mode> [<base revision> | - ] [files for owntext ...]
+"""
+import hashlib
+import os
+import pathlib
+import re
+import subprocess
+import sys
+
+clone, rev, template, out, mode = sys.argv[1:6]
+base = sys.argv[6] if len(sys.argv) > 6 and sys.argv[6] != "-" else ""
+own_files = sys.argv[7:]
+out = pathlib.Path(out)
+assert not out.exists(), "the out folder exists already; give a new one"
+home = out / "home"
+repo = home / "symbiont-os"
+home.mkdir(parents=True)
+env = dict(os.environ, HOME=str(home), GIT_AUTHOR_NAME="standin", GIT_AUTHOR_EMAIL="standin@example.invalid",
+           GIT_COMMITTER_NAME="standin", GIT_COMMITTER_EMAIL="standin@example.invalid",
+           GIT_AUTHOR_DATE="2026-12-03T12:00:00Z", GIT_COMMITTER_DATE="2026-12-03T12:00:00Z")
+
+
+def git(*a, data=None, text=True):
+    return subprocess.run(["git", "-C", str(repo), *a], check=True, capture_output=True, text=text, env=env, input=data).stdout
+
+
+subprocess.run(["git", "clone", "-q", "--no-hardlinks", clone, str(repo)], check=True, env=env)
+rev = git("rev-parse", rev + "^{commit}").strip()
+git("checkout", "-q", "-B", "main", rev)
+
+# --- what main's own text holds at the places that the first thread's reading names ---------------------------
+SIGNATURE = re.compile(rb"^gpgsig(?:-sha256)? .*\n(?: .*\n)*", re.M)
+commit = git("cat-file", "commit", "1e12e94", text=False)
+header, _, message = commit.partition(b"\n\n")
+row = (SIGNATURE.sub(b"", header + b"\n") + b"\n" + message).split(b"\n")[286].decode()
+routes = re.findall(r"(?<![0-9A-Fa-f])[0-9A-F]{8}(?![0-9A-Fa-f])", row)
+assert len(routes) == 3, len(routes)
+dotted = [".".join(str(b) for b in reversed(bytes.fromhex(t))) for t in routes]
+private = [d for d in dotted if d.startswith("10.")]
+public = [d for d in dotted if not d.startswith(("10.", "192.0.2.", "198.51.100."))]
+assert len(private) == 1 and len(public) == 1, (len(private), len(public))
+net = private[0].rsplit(".", 1)[0]
+buses = []
+for path, n in (("docs/runs/2026-11-20_T03/probe-wifi-adapter.txt", 9), ("installer/tests/fixtures/sys_class_net_synthetic.txt", 8)):
+    line = git("show", rev + ":" + path).split("\n")[n - 1]
+    buses.append(re.search(r"/([0-9a-f]{4}:[0-9a-f]{2}:[0-9a-f]{2}\.[0-9])/usb", line).group(1))
+TEST = "installer/tests/test_dev_install.py"
+test_rows = git("show", rev + ":" + TEST).split("\n")
+at = [i for i, l in enumerate(test_rows) if "ssh-ed25519 {body} " in l and l.count("@") == 1]
+assert len(at) == 1, at
+name_at = re.search(r"\{body\} ([a-z]+)@", test_rows[at[0]]).group(1)
+
+# --- the values file, in the form of the qube's block -----------------------------------------------------------
+MADE = {
+    "host name": ["zx81" "-orb" "it"],
+    "user name": ["qua" "rk7"],
+    "address, public range": ["203.0." "117.21"],
+    "IPv6 prefix of 64 bits": ["2a02:0810:" "4a3f:9b00"],
+    "Wi-Fi name": ["Qwyji" "bo-Net"],
+    "key fingerprint": ["Zk3Vq9mT" "x0Lw7RbN2cYd5JhG" "8sPfA1uE4oKiM6tQzXy"],
+    "UUID": ["5b1f0c7e-93a2-" "4d68-b0c1-7e2f4a9d3c11"],
+    "serial number": ["S4EW" "NX0N1" "23456"],
+    "serial number, letters only": ["QWERTZ" "UIOPLK"],
+    "hash of a USB device": ["u7Jd92kL" "mNq0PzXv4" "RtYw8Ab"],
+    "identifier of a drive": ["0x5002538e" "40a1b2c3"],
+    "name in a knowledge inventory": ["Quanten" "optik Skri" "pt Teil Zw" "ei"],
+}
+values = [(k, v) for k, vs in MADE.items() for v in vs]
+values += [("address, private range", private[0])] + [("address, private range", "%s.%d" % (net, h)) for h in (77, 78, 79)]
+values += [("address, public range", public[0])]
+values += [("serial number", b) for b in buses] + [("user name", name_at)]
+private_dir = home / "symbiont-private" / "p1"
+private_dir.mkdir(parents=True, mode=0o700)
+if mode != "novalues":
+    (private_dir / "values_capture.tsv").write_text(
+        "# kind<TAB>value<TAB>places in the capture archive; private, never shown, never committed\n"
+        + "".join("%s\t%s\t%s\n" % (k, v, "standin") for k, v in sorted(values))
+    )
+    os.chmod(private_dir / "values_capture.tsv", 0o600)
+
+# --- the documents of the capture archive: made-up names, and the case of D142 ---------------------------------
+tpl = pathlib.Path(template).read_text()
+a = tpl.index('GL_STOPWORDS = re.compile(b"|".join(re.escape(w) for w in b"""')
+block = tpl[a : tpl.index('""".split()))', a)].split('b"""', 1)[1]
+stop_lines = {l.encode() for l in block.split("\n") if l.strip()}
+listing = git("rev-list", "--objects", rev).splitlines()
+shas = [r.split(" ", 1)[0] for r in listing]
+raw = subprocess.run(["git", "-C", str(repo), "cat-file", "--batch"], input=("\n".join(shas) + "\n").encode(), capture_output=True, check=True).stdout
+pos, outside = 0, []
+for sha in shas:
+    nl = raw.index(b"\n", pos)
+    head = raw[pos:nl].split()
+    size = int(head[2])
+    if head[1] in (b"blob", b"commit"):
+        outside.append(b"\n".join(l for l in raw[nl + 1 : nl + 1 + size].split(b"\n") if l not in stop_lines).lower())
+    pos = nl + 1 + size + 1
+outside = b"\n".join(outside)
+only_in_list = sorted(
+    w for w in block.split()
+    if len(w) >= 8 and w.isalpha() and not re.search(rb"(?<![0-9a-z\x80-\xff])" + w.encode() + rb"(?![0-9a-z\x80-\xff])", outside)
+)
+assert len(only_in_list) >= 40, len(only_in_list)
+word = only_in_list[len(only_in_list) // 3]  # one of them, by its place in the sorted list; the script names none
+docs = home / "symbiont-archive" / "reference-build-2026-11-18-run2" / "documents"
+DOC_NAMES = {
+    "vm-isolated": [
+        "1b4e28ba-2fa1-" "41d2-883f-0016d3cca427_Erd" "achte Vorl" "esung-Kap" "itel 12.pdf",
+        "6fa459ea-ee8a-" "4ca4-894e-db77e160355e_Dri" "ttes ausged" "achtes Skri" "ptum.pdf",
+        "Festkoerper" "physiknotizen.epub",
+        word + ".mp3",
+    ],
+    "vm-nat": ["a.md", "imagined-pap" "er-about-noth" "ing-much.tex", word.capitalize() + ".flac"],
+}
+# One more, as the check's first run in the qube met it (2026-12-03): a name that meets the file name of a
+# publication-safe document and no other text of main. The name is read from main's own paths and spelled nowhere.
+safe = [r.split(" ", 1)[1] for r in listing if " " in r and r.split(" ", 1)[1].startswith("docs/reference-build-documents/sec")]
+assert len(safe) == 1, safe
+DOC_NAMES["vm-nat"].append(safe[0].rsplit("/", 1)[1] + ".txt")
+if mode != "nodocs":
+    for group, names in DOC_NAMES.items():
+        (docs / group).mkdir(parents=True)
+        for n in names:
+            (docs / group / n).write_text("made up\n")
+
+# --- the host keys of the installed system, as the qube's known hosts hold them ---------------------------------
+ssh = home / ".ssh"
+ssh.mkdir(mode=0o700)
+known = []
+for n, kind in enumerate(("ed25519", "ecdsa", "rsa"), 1):
+    subprocess.run(["ssh-keygen", "-q", "-t", kind, "-N", "", "-C", "standin", "-f", str(ssh / f"standin_host{n}")], check=True)
+    pub = (ssh / f"standin_host{n}.pub").read_text().split()
+    known.append("symbiont-box-alias %s %s\n" % (pub[0], pub[1]))
+(ssh / "known_hosts_box").write_text("".join(known))
+(ssh / "known_hosts_one").write_text(known[0])
+(ssh / "config").write_text("Host symbiont-box-lan\n  HostName 192.0.2.1\n  HostKeyAlias symbiont-box-alias\n  UserKnownHostsFile ~/.ssh/known_hosts_box\n")
+os.chmod(ssh / "config", 0o600)
+
+# --- what stands on top of main ----------------------------------------------------------------------------------
+STARS = "*" * 4
+
+
+def commit_all(message):
+    git("add", "-A")
+    git("commit", "-q", "-m", message)
+
+
+if mode == "planted":
+    five = dict((k, os.environ["STANDIN_" + k]) for k in ("LOGIN", "HOST", "ADDR", "KEYFILE", "SSID"))
+    o = [int(x) for x in five["ADDR"].split(".")]
+    fp = subprocess.run(["ssh-keygen", "-l", "-f", str(ssh / "standin_host1.pub")], capture_output=True, text=True).stdout.split()[1]
+    v = dict((k, vs[0]) for k, vs in MADE.items())
+    planted = "\n".join(
+        [
+            "login: ssh %s@box" % five["LOGIN"],
+            "host: %s.lan" % five["HOST"].upper(),
+            "dotted: %s:22" % five["ADDR"],
+            "route: eth0\t%02X%02X%02X%02X\t00000000" % (o[3], o[2], o[1], o[0]),
+            "hex: 0x%02x%02x%02x%02x" % tuple(o),
+            "decimal: %d" % ((o[0] << 24) + (o[1] << 16) + (o[2] << 8) + o[3]),
+            "dashed: ip-%s.example" % five["ADDR"].replace(".", "-"),
+            "mapped: ::ffff:%x:%x" % (o[0] << 8 | o[1], o[2] << 8 | o[3]),
+            "neighbour: via %d.%d.%d.1 dev wan" % tuple(o[:3]),
+            "keyfile: IdentityFile ~/.ssh/%s" % five["KEYFILE"],
+            'wifi: ssid="%s"' % five["SSID"],
+            "fingerprint: %s" % fp,
+            "document: see Erd" "achte_Vorl" "esung Kap" "itel 12 and dri" "ttes-ausged" "achtes-skri" "ptum.pdf and Festkoerper" "physiknotizen",
+            "a name that is too short to be searched: a.md",
+            "mac: 52:54:00:" "12:34:57 and v4 203.0." "115.9 and uuid 0f8fad5b-d9cb-" "469f-a165-70867728950d",
+            "old host: ping %s.lan" % v["host name"],
+            "old login: ssh %s@%s" % (v["user name"], v["host name"]),
+            "old address: %s and its neighbour %s.200" % (v["address, public range"], net),
+            "old prefix: %s:1:2:3:4" % v["IPv6 prefix of 64 bits"],
+            'old wifi: ssid="%s"' % v["Wi-Fi name"],
+            "old fingerprint: SHA256:%s" % v["key fingerprint"],
+            "old uuid: %s" % v["UUID"],
+            "old serial: %s and %s" % (v["serial number"], v["serial number, letters only"]),
+            "old usb: %s" % v["hash of a USB device"],
+            "old drive: %s" % v["identifier of a drive"],
+            "old inventory: %s" % v["name in a knowledge inventory"].replace(" ", "_"),
+            "key = \"" + hashlib.sha256(b"standin").hexdigest() + "\"",
+            "",
+        ]
+    )
+    (repo / "docs" / "planted.md").write_text(planted)
+    run = repo / "docs" / "runs" / "2026-12-03_standin"
+    run.mkdir(parents=True)
+    (run / "ckpt.serve.log").write_text("srv  init_listene: api_keys: " + STARS + "Zq7_\n")
+    (run / "probe.txt").write_text("a probe as committed\n")
+    (run / "commands.jsonl").write_text('{"label": "probe/x", "outputs": {"probe.txt": "%s"}, "exit": 0}\n' % hashlib.sha256(b"a probe as fetched, with one line more\n").hexdigest())
+    commit_all("planted: the login %s in a message" % five["LOGIN"])
+elif mode == "moved":
+    rows = test_rows[: at[0]] + ["        # a line added above by the stand-in"] + test_rows[at[0] :]
+    (repo / TEST).write_text("\n".join(rows))
+    commit_all("stand-in: the allowed line moved down by one line")
+elif mode == "changed":
+    rows = list(test_rows)
+    rows[at[0]] = rows[at[0]].replace("@qube", "@qube2")
+    assert rows[at[0]] != test_rows[at[0]]
+    (repo / TEST).write_text("\n".join(rows))
+    commit_all("stand-in: the allowed line changed by one character")
+elif mode == "prose":
+    (repo / "docs" / "prose.md").write_text("A sentence that holds the word %s outside the scanner's list.\n" % word)
+    commit_all("stand-in: the word of the two names in a sentence")
+elif mode == "ignore":
+    p = repo / ".gitleaksignore"
+    p.write_text(p.read_text() + "docs/x.md:generic-api-key:1\n")
+    commit_all("stand-in: an entry added to the scanner's ignore file")
+elif mode == "config":
+    (repo / ".gitleaks.toml").write_text('title = "standin"\n')
+    commit_all("stand-in: a scanner configuration")
+elif mode == "nets":
+    p = repo / "installer" / "symbiont_install" / "defaults.py"
+    t = p.read_text()
+    assert t.count('"192.168.200.0/24"') >= 1
+    p.write_text(t.replace('"192.168.200.0/24"', '"192.168.201.0/24"', 1))
+    commit_all("stand-in: a default subnet changed")
+elif mode == "ledger":
+    run = repo / "docs" / "runs" / "2026-12-03_standin"
+    run.mkdir(parents=True)
+    (run / "probe.txt").write_text("a probe as committed\n")
+    (run / "commands.jsonl").write_text('{"label": "probe/x", "outputs": {"probe.txt": "%s"}, "exit": 0}\n' % hashlib.sha256(b"a probe as fetched, with one line more\n").hexdigest())
+    commit_all("stand-in: a record with the digest of a file that is not published")
+elif mode == "merge":
+    git("checkout", "-q", "-b", "side")
+    (repo / "docs" / "side.md").write_text("a side branch\n")
+    commit_all("stand-in: a side branch")
+    git("checkout", "-q", "main")
+    (repo / "docs" / "mainline.md").write_text("the main line\n")
+    commit_all("stand-in: the main line")
+    git("merge", "-q", "--no-ff", "-m", "stand-in: a commit with two parents", "side")
+elif mode == "owntext":
+    dest = repo / "docs" / "runs" / "standin-own"
+    dest.mkdir(parents=True)
+    for f in own_files:
+        (dest / (pathlib.Path(f).name if pathlib.Path(f).name.endswith((".txt", ".md", ".tsv", ".json")) else pathlib.Path(f).name + ".txt")).write_bytes(pathlib.Path(f).read_bytes())
+    commit_all("stand-in: the thread's own records")
+elif mode == "notorigin":
+    (repo / "docs" / "local.md").write_text("a commit that the private main does not hold\n")
+    commit_all("stand-in: a commit that is not on the private main")
+else:
+    assert mode in ("real", "novalues", "nodocs"), mode
+head = git("rev-parse", "HEAD").strip()
+git("update-ref", "refs/remotes/origin/main", head if mode != "notorigin" else rev)
+if base:
+    git("update-ref", "refs/remotes/public/main", git("rev-parse", base + "^{commit}").strip())
+print("head", head, "commits", git("rev-list", "--count", "HEAD").strip(), "base", base or "none", "home", home)

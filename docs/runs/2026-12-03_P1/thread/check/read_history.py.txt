@@ -1,0 +1,135 @@
+#!/usr/bin/env python3
+"""P1, second thread, item 7: a reading aid, not the check. The whole history of a revision by the fourth form's
+own patterns (read from the committed template by line ranges and proven by the patterns' digest), with nothing
+allowed and with no base: the five values in their notations, the engine's form, the shapes, the ledgers' digests,
+the scanner's generic rule. Unlike the check it prints the tokens it finds by shape, which are text of the
+repository, so that the thread can read each one before it is allowed by name. It never prints a value of the
+values file: for a hit by value it prints the kind and the place.
+
+Usage: read_history.py <clone> <values file of the five> <revision> <detail out, a JSON file in a private folder>
+"""
+import collections, hashlib, ipaddress, json, math, os, pathlib, re, subprocess, sys
+
+REPO, FIVE, REV, OUT = sys.argv[1:5]
+tpl = open(os.path.join(REPO, "docs/runs/2026-11-24_T06a/thread/p/t06a_template.py.txt"), encoding="utf-8").read().split("\n")
+
+
+def block(a, b, first, last):
+    seg = tpl[a - 1 : b]
+    assert seg[0].startswith(first), (a, seg[0][:50])
+    assert seg[-1].startswith(last), (b, seg[-1][:50])
+    return "\n".join(seg) + "\n"
+
+
+five = dict(l.rstrip("\n").split("=", 1) for l in open(FIVE) if "=" in l and not l.startswith("#"))
+LOGIN, HOST, ADDR, KEYFILE, SSID = (five[k] for k in ("LOGIN", "HOST", "ADDR", "KEYFILE", "SSID"))
+SYSTEM_FPS = []
+ALLOWED_MACS = ALLOWED_V4 = ALLOWED_ALPHABETS = ALLOWED_ENGK = ()
+G = globals()
+exec(block(32, 55, "o = [int(x)", "}"), G)
+exec(block(58, 63, "ENGK = ", "    return found"), G)
+exec(block(64, 215, 'KEY = "the shape of a key"', "SIGNATURE = re.compile"), G)
+TESTED = "caee9da62184a010"
+exec(block(217, 217, "intact = hashlib.sha256", "intact = hashlib.sha256"), G)
+
+
+def git(*args, data=None, check=True):
+    return subprocess.run(["git", "-C", REPO, *args], input=data, capture_output=True, check=check).stdout
+
+
+defaults_text = git("show", REV + ":installer/symbiont_install/defaults.py", check=False)
+DEFAULT_NETS = [ipaddress.ip_network(m.decode()) for m in re.findall(rb'"(\d{1,3}(?:\.\d{1,3}){3}/\d{1,2})"', defaults_text)]
+exec(block(222, 269, "def kept4(a):", "    return found"), G)
+exec(block(301, 315, "LEDGERN = ", "    return found"), G)
+exec(block(393, 415, "def entropy(t):", "        yield frag.count"), G)
+exec(block(416, 445, "unread = []", "DIFF = ("), G)
+exec(block(446, 452, "def read_ignore(rev):", "    return found"), G)
+
+lines = git("rev-list", "--objects", REV).decode("utf-8", "surrogateescape").splitlines()
+paths = dict((l.partition(" ")[0], l.partition(" ")[2]) for l in lines)
+shas = list(paths)
+out = git("cat-file", "--batch", data=("\n".join(shas) + "\n").encode())
+pos, kinds = 0, collections.Counter()
+hits = collections.defaultdict(list)
+shape_tokens = collections.defaultdict(lambda: collections.defaultdict(list))
+head_blobs = set(e.split(b"\t", 1)[0].split()[2].decode() for e in git("ls-tree", "-r", "-z", REV).split(b"\0") if e)
+digests, ledgers_seen = set(), []
+for sha in shas:
+    nl = out.index(b"\n", pos)
+    head = out[pos:nl].split()
+    typ, size = head[1].decode(), int(head[2])
+    body = out[nl + 1 : nl + 1 + size]
+    pos = nl + 1 + size + 1
+    kinds[typ] += 1
+    path = paths[sha]
+    where = "%s %s %s" % (typ, sha[:7], path)
+    if typ == "blob":
+        digests.add(hashlib.sha256(body).hexdigest())
+        if path.startswith(RUN_FOLDERS) and path.endswith("/commands.jsonl"):
+            ledgers_seen.append((sha, path, body))
+    if path:
+        pb = os.fsencode(path)
+        for name, pat in value_pats.items():
+            if name != ENGK and pat.search(pb):
+                hits[name].append("the path of " + where)
+        for name, tok, start, net24 in shapes(pb, True):
+            shape_tokens[name][tok].append(("the path of " + where, 0, sha in head_blobs))
+    if typ == "commit":
+        header, _, message = body.partition(b"\n\n")
+        body = SIGNATURE.sub(b"", header + b"\n") + b"\n" + message
+    if typ in ("blob", "commit"):
+        for name, pat in value_pats.items():
+            found = list(pat.finditer(body))
+            if name == ENGK:
+                found = engk_hits(body, path)
+            if found:
+                rows = sorted({body.count(b"\n", 0, m.start()) + 1 for m in found})
+                at_head = sha in head_blobs or typ == "commit"
+                hits[name].append("%s x%d, line(s) %s%s" % (where, len(found), ",".join(map(str, rows[:8])), "" if at_head else " (not at the head)"))
+        for name, tok, start, net24 in shapes(body, not path.startswith(RUN_FOLDERS)):
+            shape_tokens[name][tok].append((where, body.count(b"\n", 0, start) + 1, sha in head_blobs or typ == "commit"))
+ledger_hits = []
+for sha, path, body in ledgers_seen:
+    misses = ledger_misses(body, digests)
+    if misses:
+        ledger_hits.append((sha[:7], path, len(misses), misses[:12], sha in head_blobs))
+ignored = read_ignore(REV)
+commits = git("rev-list", "--reverse", REV).decode().split()
+cands, seen, skipped, nfrag = [], set(), set(), 0
+for c in commits:
+    patch = git("-c", "core.quotepath=off", "diff-tree", "--root", *DIFF, c)
+    for path, first, frag in fragments(patch):
+        nfrag += 1
+        for offset, e, n, before in generic_rule(frag):
+            lineno = first + offset
+            if (path, lineno) in ignored:
+                skipped.add((path, lineno))
+            elif (path, lineno, c) not in seen:
+                seen.add((path, lineno, c))
+                cands.append((path, lineno, c[:7], round(e, 2), n, before))
+P = print
+P("rev", git("rev-parse", REV).decode().strip(), "tree", git("rev-parse", REV + "^{tree}").decode().strip())
+P("objects of its history:", dict(sorted(kinds.items())), "; shallow:", git("rev-parse", "--is-shallow-repository").decode().strip())
+P("the patterns are the tested ones (caee9da62184a010):", "yes" if intact else "NO", "; default subnets read:", [str(n) for n in DEFAULT_NETS])
+P("== by value: the five values in the fourth form's notations, and the engine's form")
+for name in value_pats:
+    P("   %-62s %d object(s)" % (name + ":", len(hits.get(name, []))))
+    for w in hits.get(name, [])[:8]:
+        P("        " + w)
+P("== by shape, nothing allowed")
+for name in sorted(shape_tokens):
+    toks = shape_tokens[name]
+    P("   %s: %d distinct, %d places, %d distinct at the head" % (name, len(toks), sum(len(v) for v in toks.values()), sum(1 for v in toks.values() if any(p[2] for p in v))))
+P("== ledgers: %d versions of a commands.jsonl read against the digests of %d different blobs; versions with a digest that no blob has: %d" % (len(ledgers_seen), len(digests), len(ledger_hits)))
+for h in ledger_hits:
+    P("   blob %s %s: x%d, first lines %s%s" % (h[0], h[1], h[2], h[3], "" if h[4] else " (not at the head)"))
+P("== the scanner's generic rule over the lines that %d commits add (%d hunks): %d candidate(s), %d ignored by .gitleaksignore (%d entries); unread parts: %d" % (len(commits), nfrag, len(cands), len(skipped), len(ignored), len(unread)))
+for c in cands[:40]:
+    P("   candidate: %s:%d in commit %s, entropy %.2f, %d characters after %r" % c)
+detail = {
+    "hits": dict(hits),
+    "shapes": {k: {t.decode("ascii", "replace"): [list(p) for p in v] for t, v in toks.items()} for k, toks in shape_tokens.items()},
+    "ledgers": ledger_hits,
+    "candidates": cands,
+}
+pathlib.Path(OUT).write_text(json.dumps(detail, indent=1))

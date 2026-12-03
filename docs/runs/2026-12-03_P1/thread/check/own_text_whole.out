@@ -1,0 +1,62 @@
+the block arrived unchanged: yes
+this form of the check, by the first 16 digits of its body's sha256: abc7cf3269959116
+released commit of the private main: 47d9ecc; the public head as this clone last fetched it: nothing; commits new to the public repository: 40; objects new: 3359 {'blob': 2843, 'commit': 40, 'tree': 476}
+read for the allowances: 0 files of the public head, 3 default subnets, 0 tokens and 0 networks that the public head already holds
+host keys of the installed system read from the qube's known hosts, searched by value: 3
+the ledgers of the run folders (commands.jsonl), every version among the new objects: 6; each record's digest searched among those of the 2843 different files of the new objects and of the public head
+the engine's line with the end of its key (api_keys: and four stars, then a character of a key), searched by its form: in every new object and path
+values of the capture archive, read from the values file outside the clone, searched by value and never printed: 20 values of 13 kinds, 35 patterns
+    kinds: IPv6 prefix of 64 bits; UUID; Wi-Fi name; address, private range; address, public range; hash of a USB device; host name; identifier of a drive; key fingerprint; name in a knowledge inventory; serial number; serial number, letters only; user name
+names under documents/ of the capture archive, searched by value and never printed: 8 files, 14 patterns
+allowed by name, each after the thread's reading: 20 x a UUID, 11 x a hardware address outside the documentation range, 3 x a key fingerprint, 3 x an IPv6 address outside the documentation range, 2 x an address in the notation of /proc/net/route outside the kept ranges, 24 x an address outside the kept ranges, in a file outside the run folders, 7 x the shape of a key (each by digest); 2 made-up lines of the engine's form (by path and ending); 5 places of a value (by kind, object and the line's digest); 1 digest(s) of a ledger
+the generic rule of the scanner (gitleaks 8.24.3) over the lines that 40 commits add, and over the range as one commit (7116 hunks): 0 candidate(s), 14 ignored by .gitleaksignore
+the scanner's files at the released commit: .gitleaksignore as expected (14 entries of the generic rule); no scanner config
+lines of the engine's form left out by name (made up, in a test): 7
+tokens by shape left out by name: a UUID: 20 different, 147 times; a hardware address outside the documentation range: 11 different, 171 times; a key fingerprint: 3 different, 185 times; an IPv6 address outside the documentation range: 3 different, 16 times; an address in the notation of /proc/net/route outside the kept ranges: 2 different, 4 times; an address outside the kept ranges, in a file outside the run folders: 24 different, 119 times; the shape of a key: 7 different, 175 times
+places of a value left out by name: 8
+    a value of the capture archive: address, private range, as /proc/net/route prints it x1 in commit 1e12e94
+    a value of the capture archive: address, private range, its network of 24 bits, as /proc/net/route prints it x4 in commit 1e12e94
+    a value of the capture archive: address, public range, as /proc/net/route prints it x1 in commit 1e12e94
+    a value of the capture archive: serial number x1 in blob 755a41d installer/tests/fixtures/sys_class_net_synthetic.txt
+    a value of the capture archive: serial number x1 in blob c1dfec5 docs/runs/2026-11-20_T03/probe-wifi-adapter.txt
+    a value of the capture archive: user name, in a login, a home path or after a user key x1 in blob 4b27b3a installer/tests/test_dev_install.py
+    a value of the capture archive: user name, in a login, a home path or after a user key x1 in blob ff0ce04 installer/tests/test_dev_install.py
+    router-side network, as /proc/net/route prints it x1 in commit 1e12e94
+digests of a ledger left out by name: 2 time(s)
+names under documents/ that are a word of the scanner's own word list, on a line of that list (D142), left out: 2 pattern(s), 36 time(s)
+names under documents/ that Max's own list in the qube allows, each after his look (1 entries; the list holds no name): 1 met, 14 time(s)
+    x1 in commit e3a86b7, first at line 8
+    x1 in blob 8ef1732 docs/decision_log.md, first at line 809
+    x1 in the path of object fe2fc76, first at line 1
+    x2 in blob de1e2b4 docs/runs/2026-11-30_P1/thread/quickadd4/security_guide_record.txt, first at line 1
+    x1 in blob c3e1d9c docs/decision_log.md, first at line 808
+    x1 in blob f61243f docs/decision_log.md, first at line 802
+    x1 in blob 375f20a docs/decision_log.md, first at line 801
+    x1 in blob 92d0023 docs/decision_log.md, first at line 800
+    x1 in blob 1ef14f6 docs/decision_log.md, first at line 799
+    x1 in blob dde0d8e docs/decision_log.md, first at line 799
+    x1 in blob a49fe6b docs/decision_log.md, first at line 799
+    x1 in blob bb2d873 docs/decision_log.md, first at line 798
+    x1 in blob de44b4a docs/decision_log.md, first at line 798
+names of files that the pushed history or the public head holds, written with another sign for the slash (the shape of a key, and none), left out: 17 different, 102 times
+    docs/runs/2026-11-20_T03/thread/README.md: x3
+    docs/runs/2026-11-20_T04/thread/README.md: x3
+    docs/runs/2026-11-21_T05/thread/README.md: x3
+    docs/runs/2026-11-22_T06/thread/README.md: x3
+    docs/runs/2026-11-22_T06/thread/review_pr18/review_record.md: x3
+    docs/runs/2026-11-24_T06a/thread/review/answer_A25_before_addendum4_review_as_given.txt: x20
+    docs/runs/2026-11-24_T06a/thread/review/answer_A28_pr_body_gotcha_count_as_given.txt: x20
+    docs/runs/2026-11-24_T06a/thread/review/answer_A29_look_done_hung_upload_as_given.txt: x20
+    docs/sync_addenda/2026-11-18_T01_max_inputs.md: x3
+    docs/sync_addenda/2026-11-18_T01b_max_inputs.md: x3
+    docs/sync_addenda/2026-11-18_T01b_quick_add.md: x3
+    docs/sync_addenda/2026-11-18_T02_block9.md: x3
+    docs/sync_addenda/2026-11-20_T03_max_inputs.md: x3
+    docs/sync_addenda/2026-11-20_T04_max_inputs.md: x3
+    docs/sync_addenda/2026-11-21_T05_max_inputs.md: x3
+    docs/sync_addenda/2026-11-22_T06_max_inputs.md: x3
+    docs/sync_addenda/2026-11-22_T06_max_inputs_2.md: x3
+control (every pattern finds its own value, and none finds a neighbour): ok
+the patterns are the ones the thread tested: yes
+checked head: 47d9ecc6bb432acd9d75a6d824d05203b20ffe59
+RESULT: clean

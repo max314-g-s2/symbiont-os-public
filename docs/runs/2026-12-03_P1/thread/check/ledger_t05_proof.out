@@ -1,0 +1,7 @@
+the committed measurements.txt: 45 lines, sha256 1aeeca0a91bdc2813cd8f8800a9cbb7f7a1c55311ce2bf88d88c91bc536788f0
+record 72: local/measurements attempt 1 at 2026-11-21T03:46:19Z, measurements.txt a6896c8310fb48e639c3e9e86f0c7ba0f076fe536e3f87dd1df774b35e4258af
+record 73: local/measurements attempt 2 at 2026-11-21T03:46:42Z, measurements.txt a6896c8310fb48e639c3e9e86f0c7ba0f076fe536e3f87dd1df774b35e4258af
+record 74: local/measurements attempt 3 at 2026-11-21T03:47:06Z, measurements.txt 1aeeca0a91bdc2813cd8f8800a9cbb7f7a1c55311ce2bf88d88c91bc536788f0 (the committed file)
+lines of the committed file whose removal gives the digest of records 72 and 73: [26]
+line 26: pass 3: Docker, compose v2, pandoc, python3-venv; the account; no host key: 10.1
+RESULT: the earlier text is the committed text without that one line

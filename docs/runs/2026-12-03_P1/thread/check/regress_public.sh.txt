@@ -1,0 +1,83 @@
+#!/bin/bash
+# P1, second thread, workspace only: the check for a push to the public repository on the stand-ins.
+# Usage: PYTHON=python3.13 regress_public.sh <private dir> <run name> <clone> <revision of main>
+# Holds no value: the fill reads the five values from <private dir>/values.env and writes each block as given into
+# the run folder, which lies in the private dir. Every stand-in is built anew under <private dir>/<run name>/, which
+# must not exist: nothing is removed. The wrapper lets the stand-in's own SSH configuration be read (ssh takes the
+# home of the passwd entry, not $HOME).
+P=$1; R=$P/$2; CLONE=$3; REV=$4; T=$(dirname "$(readlink -f "$0")"); PYTHON=${PYTHON:-python3}
+[ -e "$R" ] && { echo "the run folder exists already"; exit 2; }
+mkdir -p "$R/fakebin" "$R/fakebin1" "$R/fakebin0"
+printf '#!/bin/sh\nexec /usr/bin/ssh -F "$HOME/.ssh/config" -o UserKnownHostsFile="$HOME/.ssh/known_hosts_box" "$@"\n' > "$R/fakebin/ssh"; chmod +x "$R/fakebin/ssh"
+printf '#!/bin/sh\nexec /usr/bin/ssh -F "$HOME/.ssh/config" -o UserKnownHostsFile="$HOME/.ssh/known_hosts_one" "$@"\n' > "$R/fakebin1/ssh"; chmod +x "$R/fakebin1/ssh"
+printf '#!/bin/sh\nexec /usr/bin/ssh -F /dev/null -o UserKnownHostsFile=/dev/null "$@"\n' > "$R/fakebin0/ssh"; chmod +x "$R/fakebin0/ssh"
+for d in fakebin fakebin1 fakebin0; do printf '#!/bin/sh\nexec %s "$@"\n' "$(command -v $PYTHON)" > "$R/$d/python3"; chmod +x "$R/$d/python3"; done
+REVFULL=$(git -C "$CLONE" rev-parse "$REV^{commit}"); PARENT=$(git -C "$CLONE" rev-parse "$REV~1")
+python3 -I "$T/fill_public.py" "$T/public_template.py.txt" "$T/public_params.json" "$T/allowances_reading.tsv" "$R/body.py.txt" "$R/block_values_out.txt" > "$R/fill.log" 2>&1 || { echo "the fill failed"; tail -3 "$R/fill.log"; exit 2; }
+python3 -I "$T/fill_public.py" "$T/public_template.py.txt" "$T/public_params.json" "$T/allowances_reading.tsv" "$R/body_nothing.py.txt" "$R/block_nothing_values_out.txt" nothing-allowed > "$R/fill_nothing.log" 2>&1 || { echo "the fill with nothing allowed failed"; exit 2; }
+set -a; . "$P/values.env"; set +a
+TEXT=$(basename "$(git -C "$CLONE" ls-tree -r --name-only "$REVFULL" | grep '^docs/reference-build-documents/sec')")
+python3 -I "$T/names_blocks.py" "$R/body.py.txt" "$R/names_look.sh" "$R/names_allow.sh" "$TEXT" > "$R/names_blocks.log" 2>&1 || { echo "the blocks for a name failed"; exit 2; }
+standin() { # name mode base-or-dash [own files]
+  local name=$1 mode=$2 base=$3; shift 3
+  STANDIN_LOGIN=$LOGIN STANDIN_HOST=$HOST STANDIN_ADDR=$ADDR STANDIN_KEYFILE=$KEYFILE STANDIN_SSID=$SSID python3 -I "$T/standin_public.py" "$CLONE" "$REVFULL" "$T/public_template.py.txt" "$R/standin-$name" "$mode" "$base" "$@" > "$R/standin-$name.log" 2>&1 || { echo "stand-in $name failed"; tail -3 "$R/standin-$name.log"; }
+  # the qube's own list of allowed names, written by the block that Max runs; not in the stand-in that has none yet
+  [ "$name" = unlisted ] || (cd / && env -i HOME="$R/standin-$name/home" PATH=$R/fakebin:/usr/local/bin:/usr/bin:/bin bash "$R/names_allow.sh" >> "$R/standin-$name.log" 2>&1)
+}
+run() { # name standin release-or-empty bin [nothing]
+  local name=$1 home=$R/standin-$2/home rel=$3 bin=$4 tpl=$T/public_template.py.txt first
+  [ -n "$rel" ] || rel=$(git -C "$home/symbiont-os" rev-parse HEAD)
+  python3 -I "$T/fill_public.py" "$tpl" "$T/public_params.json" "$T/allowances_reading.tsv" "$R/b_$name.py.txt" "$R/v_$name.txt" "$P/values.env" "$rel" "$R/g_$name.sh" > "$R/g_$name.fill" 2>&1 || { echo "$name: the fill failed"; tail -2 "$R/g_$name.fill"; return; }
+  if [ "$5" = nothing ]; then  # the same first line over the body with nothing allowed
+    first=$(head -1 "$R/g_$name.sh" | sed "s/ok = d == \"[0-9a-f]\{16\}\"/ok = d == \"$(sha256sum "$R/body_nothing.py.txt" | cut -c1-16)\"/"); { echo "$first"; cat "$R/body_nothing.py.txt"; echo PY; } > "$R/g_$name.sh"
+  fi
+  [ -n "$EDIT" ] && sed -i "$EDIT" "$R/g_$name.sh"
+  (cd / && env -i HOME="$home" PATH=$R/$bin:/usr/local/bin:/usr/bin:/bin bash "$R/g_$name.sh" > "$R/g_$name.out" 2>&1); local rc=$?
+  echo "== $name: exit $rc | $(grep -a '^RESULT' "$R/g_$name.out" | tail -1 | cut -c1-60) | hits $(grep -ac '^  hit:' "$R/g_$name.out") problems $(grep -ac '^  problem:' "$R/g_$name.out") candidates $(grep -ac '^  candidate' "$R/g_$name.out") | marker: $(cut -d' ' -f1 "$home/symbiont-private/p1/public_push_clean.txt" 2>/dev/null || echo none) | $(python3 -I "$T/values_absent.py" "$P/values.env" "$R/g_$name.out")"
+  grep -a '^  problem:' "$R/g_$name.out" | cut -c1-170
+}
+kinds() { grep -a '^  hit:' "$R/g_$1.out" | sed -E 's/^  hit: //; s/ x[0-9]+ in .*//' | sort | uniq -c | sed 's/^ */      /'; }
+standin unlisted real -
+standin real real -
+standin planted planted -
+standin base real "$PARENT"
+standin baseplanted planted "$REVFULL"
+for m in moved changed prose ignore config nets merge ledger notorigin; do standin $m $m "$REVFULL"; done
+standin same real "$REVFULL"
+standin novalues novalues -
+standin nodocs nodocs -
+run real_unlisted   unlisted "" fakebin; kinds real_unlisted
+grep -a '^  hit:' "$R/g_real_unlisted.out" | sed -E 's/^  hit: a name under documents\/ of the capture archive /      /' | cut -c1-150
+echo "      the look: $(cd / && env -i HOME="$R/standin-unlisted/home" PATH=$R/fakebin:/usr/local/bin:/usr/bin:/bin bash "$R/names_look.sh" 2>&1 | grep -v '^    ' | tr '\n' ';')"
+echo "      the allow: $(cd / && env -i HOME="$R/standin-unlisted/home" PATH=$R/fakebin:/usr/local/bin:/usr/bin:/bin bash "$R/names_allow.sh" 2>&1 | tr '\n' ';')"
+echo "      the allow, a second time: $(cd / && env -i HOME="$R/standin-unlisted/home" PATH=$R/fakebin:/usr/local/bin:/usr/bin:/bin bash "$R/names_allow.sh" 2>&1 | tr '\n' ';')"
+run real_listed     unlisted "" fakebin
+grep -a "^names under documents/ that Max\|^    x" "$R/g_real_listed.out" | cut -c1-200 | sed 's/^/      /'
+run real_clean      real "" fakebin
+grep -a "^this form\|^released\|^read for\|^values of\|^names under documents/ of\|^the generic\|^lines of\|^tokens by\|^places of\|^    a value\|^    router\|^digests of\|^names of files\|^control\|^checked" "$R/g_real_clean.out" | cut -c1-330 | sed 's/^/      /'
+echo "      marker file: $(sed -E 's/[0-9a-f]{40}/<40 characters>/g' "$R/standin-real/home/symbiont-private/p1/public_push_clean.txt")"
+run real_nothing    real "" fakebin nothing; kinds real_nothing
+run planted         planted "" fakebin; kinds planted
+run base_clean      base "" fakebin
+grep -a "^this form\|^released\|^read for\|^tokens by\|^places of\|^names of files" "$R/g_base_clean.out" | cut -c1-300 | sed 's/^/      /'
+run base_planted    baseplanted "" fakebin; kinds base_planted
+run moved           moved "" fakebin
+grep -a "^places of\|^    a value" "$R/g_moved.out" | cut -c1-200 | sed 's/^/      /'
+run changed         changed "" fakebin; kinds changed
+run prose           prose "" fakebin; kinds prose
+run ignore          ignore "" fakebin
+run config          config "" fakebin
+run nets            nets "" fakebin; kinds nets
+run merge           merge "" fakebin
+run ledger          ledger "" fakebin; kinds ledger
+run notorigin       notorigin "" fakebin
+run same            same "" fakebin
+run notancestor     same "$PARENT" fakebin
+run novalues        novalues "" fakebin
+run nodocs          nodocs "" fakebin
+run nokeys          real "" fakebin0
+run onekey          real "" fakebin1
+EDIT="1s/ P1_SSID='[^']*'//" run nofifth real "" fakebin
+EDIT="1s/P1_RELEASE=[0-9a-f]\{40\}/P1_RELEASE=0000000000000000000000000000000000000001/" run norelease real "" fakebin
+EDIT='300s/$/ /' run changedblock real "" fakebin
+echo "      $(head -2 "$R/g_changedblock.out" | tr '\n' '|' | cut -c1-200)"

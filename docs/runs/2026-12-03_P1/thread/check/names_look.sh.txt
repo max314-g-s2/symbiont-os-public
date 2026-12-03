@@ -1,0 +1,27 @@
+cd ~ && python3 -I - <<'PY'
+import datetime, hashlib, os, pathlib, re
+TEXT = b"@TEXT@"
+DOCS = pathlib.Path.home() / "symbiont-archive" / "reference-build-2026-11-18-run2" / "documents"
+LIST = pathlib.Path.home() / "symbiont-private" / "p1" / "names_allowed.txt"
+UPLOAD_PREFIX = re.compile(r"^[0-9A-Fa-f]{8}(?:-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}[_-]")
+EDGE = (rb"(?<![0-9A-Za-z\x80-\xff])", rb"(?![0-9A-Za-z\x80-\xff])")
+def doc_patterns(name):
+    name = UPLOAD_PREFIX.sub("", name)
+    stem = name.rsplit(".", 1)[0] if "." in name[1:] else name
+    parts = [t for t in re.split(r"[^0-9A-Za-z\u0080-\uffff]+", stem) if t]
+    found = []
+    if len(name) >= 5:
+        found.append(EDGE[0] + re.escape(os.fsencode(name)) + EDGE[1])
+    if len(parts) >= 2 and sum(len(t) for t in parts) >= 10:
+        found.append(EDGE[0] + rb"[^0-9A-Za-z\x80-\xff]{0,3}".join(re.escape(os.fsencode(t)) for t in parts) + EDGE[1])
+    elif len(stem) >= 8:
+        found.append(EDGE[0] + re.escape(os.fsencode(stem)) + EDGE[1])
+    return found
+files = sorted(p for p in DOCS.rglob("*") if p.is_file()) if DOCS.is_dir() else []
+met = [(p, [pat for pat in doc_patterns(p.name) if re.search(pat, TEXT, re.I)]) for p in files]
+met = [(p, pats) for p, pats in met if pats]
+print("files under documents/: %d; names that meet the text: %d" % (len(files), len(met)))
+for p, pats in met:
+    print("    %s  (%d bytes, %d of its forms)" % (p.relative_to(DOCS), p.stat().st_size, len(pats)))
+print("nothing was written")
+PY

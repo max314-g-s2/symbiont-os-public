@@ -1,0 +1,16 @@
+reference_box                line  19 of docs/reference.md: architecture-as-built.md "The hardware", lines 33 to 42, holds GMKtec NucBox K9
+k9_cpu                       line  32 of docs/reference.md: architecture-as-built.md "The hardware", lines 33 to 42, holds 125H, 14 cores, 18 threads, VT-d
+k9_gpu                       line  34 of docs/reference.md: architecture-as-built.md "The hardware", lines 33 to 42, holds Xe-LPG, 112
+k9_nics                      line  35 of docs/reference.md: architecture-as-built.md "The hardware", lines 33 to 42, holds i226
+k9_mem_bandwidth_gbps        line  53 of docs/reference.md: architecture-as-built.md "The hardware", lines 33 to 42, holds 89.6
+ref_build_tps_moe_30b_a3b    line  63 of docs/reference.md: architecture-as-built.md "The LLM models", lines 137 to 152, holds 18, 22
+ref_build_tps_moe_30b_a3b    line  63 of docs/reference.md: operations-manual.md "4.2: Pull or Update a Model", lines 148 to 170, holds 18, 22
+ref_build_models             line  66 of docs/reference.md: architecture-as-built.md "The LLM models", lines 137 to 152, holds Qwen3:30b-a3b, Qwen3:32b, DeepSeek-R1:70b, nomic-embed-text
+ref_build_vm_ram_gb          line  67 of docs/reference.md: operations-manual.md "4.2: Pull or Update a Model", lines 148 to 170, holds 16 GB
+ref_build_containers_vault   line  68 of docs/reference.md: architecture-as-built.md "Secure VM", lines 125 to 136, holds Open WebUI, docling-serve
+ref_build_containers_studio  line  69 of docs/reference.md: architecture-as-built.md "Insecure VM", lines 105 to 124, holds nginx, Open WebUI, SearXNG, Valkey, docling-serve, Local Deep Research
+ref_build_sycl_cold_start_s  line  70 of docs/reference.md: architecture-as-built.md "Known limitations", lines 269 to 282, holds 136
+ref_build_rag_settings       line 179 of docs/reference.md: architecture-as-built.md "The persistent knowledge bases (RAG)", lines 153 to 168, holds 1024, 100, cl100k_base, hybrid
+session_hours_assumed        line 386 of docs/reference.md: how-symbiontos-was-planned.md "11. Schedule (4 weeks)", lines 800 to 834, holds 2 to 4 hours
+rows that gain a public locator: 13
+docs/reference.md written

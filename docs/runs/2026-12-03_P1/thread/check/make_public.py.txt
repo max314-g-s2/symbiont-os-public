@@ -1,0 +1,454 @@
+#!/usr/bin/env python3
+"""P1, second thread, item 7: derive the check for a push to the public repository (D131) from the fourth form
+of the check before a push (docs/runs/2026-11-24_T06a/thread/p/t06a_template.py.txt, 44259 bytes, 627 lines), by
+replacements that each must match exactly once and by cuts between two anchors whose removed text is proven by
+its digest. The forms in which a value of the capture archive is searched are the second form's of the qube's
+block (docs/runs/2026-11-30_P1/thread/tools/p1_collect_and_scan_v2.py.txt), taken by line and proven by digest.
+
+What changes against the fourth form, and why (the handoff of 2026-11-30, item 7):
+ 1. What is checked is a commit of the private main that Max releases, named on the block's first line, and no
+    branch that is checked out. The push sends that commit and what it reaches, so the uncommitted files, the
+    archive of fetched originals and a drafted body of a pull request are not read: none of them is pushed.
+ 2. The base is the public head as the clone last fetched it, or nothing before the first push, when every
+    commit of main is new. With no base nothing is allowed because a base holds it.
+ 3. The five values that stay in the chat reach the check through the environment, on the block's first line.
+    The body below that line holds no value, so the body in the repository is the body that runs, and its
+    digest may stand in a record.
+ 4. The values of the capture archive, read at run time from the values file that the qube's block of P1 wrote
+    outside the clone, are searched in every new object and path, in the second form's forms.
+ 5. What is allowed is allowed by name, each after a reading by the thread: a token by its shape, by kind and
+    digest; a made-up line of the engine's form, by path and ending (as before); a place of a value, by kind,
+    object and the digest of the line; a digest of a ledger; and a name under documents/ that is a word of the
+    scanner's own word list where it stands on a line of that list (D142).
+ 6. The ledgers: every version of a commands.jsonl in what is pushed, as before, now over the whole history.
+ 7. On RESULT: clean the check writes the commit, the base and the body's digest to a file outside the clone.
+    The push line reads that file and pushes that commit alone: it binds to the head the check found clean.
+ 8. A name under documents/ that Max has looked at and allowed is left out by a list that lies in the qube alone,
+    ~/symbiont-private/p1/names_allowed.txt: one line per pattern, the first 16 digits of the sha256 of the pattern
+    and his note. The list holds no name and no record holds the list. The check prints every place at which it
+    left such a name out, so that the thread reads the places. Added after the check's first run in the qube
+    (2026-12-03), which stopped on one name that meets the file name of a publication-safe document.
+
+The patterns that search by shape, the scanner's rule and its data are the fourth form's byte for byte: the
+script asserts it, and the digest of the patterns stays caee9da62184a010.
+
+Usage: make_public.py <t06a_template.py.txt> <p1_collect_and_scan_v2.py.txt> <template out>
+"""
+import hashlib
+import pathlib
+import re
+import sys
+
+src = pathlib.Path(sys.argv[1]).read_text()
+LEARN = len(sys.argv) > 4 and sys.argv[4] == "learn"  # prints the digests instead of asserting them; for the maker's own making
+SRC_DIGEST = hashlib.sha256(src.encode()).hexdigest()
+assert LEARN or SRC_DIGEST == "936b88863a2b330e0865d857b5c3d6dc90d8472cfdd5eee13645143eabbc1d2f", SRC_DIGEST
+v2 = pathlib.Path(sys.argv[2]).read_text()
+assert hashlib.sha256(v2.encode()).hexdigest() == "06efd0a58c9d7eb264701bd1b02135cb9d54f00deaeea1fffa869afe7dc71439"
+before = src
+cuts = []
+
+
+def sub(old, new):
+    global src
+    assert src.count(old) == 1, (src.count(old), old[:80])
+    src = src.replace(old, new)
+
+
+def cut(first, last, new, expect=None):
+    """Replace the text from the line that begins with `first` to the end of the line that begins with `last`."""
+    global src
+    a = src.index("\n" + first) + 1 if not src.startswith(first) else 0
+    assert src.count("\n" + first) + (1 if src.startswith(first) else 0) == 1, first[:60]
+    assert src.count("\n" + last) == 1, last[:60]
+    b = src.index("\n", src.index("\n" + last) + 1) + 1
+    assert a < b
+    removed = src[a:b]
+    digest = hashlib.sha256(removed.encode()).hexdigest()[:16]
+    cuts.append((first[:40], removed.count("\n"), digest))
+    assert LEARN or expect is None or digest == expect, (first[:40], digest)
+    src = src[:a] + new + src[b:]
+
+
+# --- 1. the head: what is checked, where the values come from --------------------------------------------------
+cut(
+    "BRANCH, BASE, HEAD_EXPECTED = ",
+    "LOGIN, HOST, ADDR, KEYFILE, SSID = ",
+    r'''RELEASE = os.environ.get("P1_RELEASE", "")
+PUBLIC_REF, ORIGIN_REF = "refs/remotes/@REMOTE@/main", "refs/remotes/origin/main"
+IGNORE_EXPECTED = "@IGNORE@"
+home = pathlib.Path(os.path.expanduser("~"))
+PRIVATE = home / "symbiont-private" / "p1"
+VALUES, CLEAN, NAMES_ALLOWED = PRIVATE / "values_capture.tsv", PRIVATE / "public_push_clean.txt", PRIVATE / "names_allowed.txt"
+DOCS = home / "symbiont-archive" / "@CAPTURE@" / "documents"
+LOGIN, HOST, ADDR, KEYFILE, SSID = (os.environ.get("P1_" + k, "") for k in ("LOGIN", "HOST", "ADDR", "KEYFILE", "SSID"))
+if not all((LOGIN, HOST, KEYFILE, SSID)) or not re.fullmatch(r"\d{1,3}(?:\.\d{1,3}){3}", ADDR) or not re.fullmatch(r"[0-9a-f]{40}", RELEASE):
+    print("  problem: the block's first line does not carry the five values and the 40 characters of the released commit")
+    print("RESULT: STOP")
+    sys.exit(1)
+if PRIVATE.is_dir():
+    CLEAN.write_text("running %s\n" % RELEASE)
+''',
+    expect="6c751a766e7c38b6",
+)
+
+# --- 2. what is allowed by name ---------------------------------------------------------------------------------
+sub(
+    'UUIDN = "a UUID"\n',
+    r'''UUIDN = "a UUID"
+ALLOWED_SHAPES = {}
+ALLOWED_SHAPES[UUIDN] = "@S_UUID@".split()
+ALLOWED_SHAPES[MACN] = "@S_MAC@".split()
+ALLOWED_SHAPES[FPR] = "@S_FPR@".split()
+ALLOWED_SHAPES[V6N] = "@S_V6@".split()
+ALLOWED_SHAPES[RTN] = "@S_RTN@".split()
+ALLOWED_SHAPES[V4N] = "@S_V4@".split()
+ALLOWED_SHAPES[KEY] = "@S_LONG@".split()
+ALLOWED_LEDGER = "@LEDGERS@".split()
+ALLOWED_PLACES = (@PLACES@)
+DEFAULT_NETS_EXPECTED = "@NETS@".split()
+shapes_left, places_left, ledger_left, stop_left = {}, {}, [0], [0, set()]
+def allowed_shape(name, tok, table=None):
+    return hashlib.sha256(tok).hexdigest()[:16] in (ALLOWED_SHAPES if table is None else table).get(name, ())
+def line_at(data, start):
+    a = data.rfind(b"\n", 0, start) + 1
+    b = data.find(b"\n", start)
+    return data[a : len(data) if b < 0 else b]
+def place_allowed(name, typ, key, data, start, table=None):
+    digest = hashlib.sha256(line_at(data, start)).hexdigest()[:16]
+    return any(name.startswith(k) and (t, w, d) == (typ, key, digest) for k, t, w, d in (ALLOWED_PLACES if table is None else table))
+''',
+)
+
+# --- 3. the released commit, the base, the default subnets -----------------------------------------------------
+sub(
+    'defaults_text = git("show", BASE + ":installer/symbiont_install/defaults.py", check=False)\n',
+    r'''if subprocess.run(["git", "cat-file", "-e", RELEASE + "^{commit}"], capture_output=True).returncode:
+    print("  problem: the clone does not hold the released commit " + RELEASE[:7] + " (git fetch origin)")
+    print("RESULT: STOP")
+    sys.exit(1)
+BASE = git("rev-parse", "-q", "--verify", PUBLIC_REF + "^{commit}", check=False).decode().strip()
+EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
+RANGE = [BASE + ".." + RELEASE] if BASE else [RELEASE]
+defaults_text = git("show", RELEASE + ":installer/symbiont_install/defaults.py", check=False)
+''',
+)
+
+# --- 4. the values of the capture archive, in the second form's forms; no name is left out for a base ----------
+v2_lines = v2.split("\n")
+
+
+def v2_block(a, b, first, last):
+    seg = v2_lines[a - 1 : b]
+    assert seg[0].startswith(first) and seg[-1].startswith(last), (a, b, seg[0][:40], seg[-1][:40])
+    return "\n".join(seg) + "\n"
+
+
+assert v2_lines[157] == r'EDGE = (rb"(?<![0-9A-Za-z\x80-\xff])", rb"(?![0-9A-Za-z\x80-\xff])")' and src.count(v2_lines[157] + "\n") == 1
+assert v2_lines[158] == r'UPLOAD_PREFIX = re.compile(r"^[0-9A-Fa-f]{8}(?:-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}[_-]")' and src.count(v2_lines[158] + "\n") == 1
+forms_text = (
+    v2_block(156, 157, "HI = chr(0x80)", 'WORD = "0-9A-Za-z"')
+    + v2_block(163, 166, "def name_parts(name):", "    return name, stem")
+    + v2_block(169, 178, "def doc_patterns(name):", "    return found")
+    + v2_block(186, 187, "def esc(v):", "    return re.escape")
+    + v2_block(190, 213, "def forms(kind, v):", '    return [(kind, low, rb"(?i)" + esc(v))]')
+)
+FORMS_DIGEST = hashlib.sha256(forms_text.encode()).hexdigest()[:16]
+assert LEARN or FORMS_DIGEST == "3f8971053b80c29d", FORMS_DIGEST
+assert forms_text.count("doc_patterns(") == 2
+forms_text = forms_text.replace("def doc_patterns(name):  # the fourth form's rule, docs/runs/2026-11-24_T06a/thread/p/t06a_template.py.txt lines 282 to 293", "def cap_doc_patterns(name):")
+forms_text = forms_text.replace("for needle, pat in doc_patterns(v)]", "for needle, pat in cap_doc_patterns(v)]")
+assert forms_text.count("cap_doc_patterns(") == 2 and forms_text.count("doc_patterns(") == 2
+sub(
+    r'''doc_held = set()
+main_blobs = [e.split(b"\t", 1)[0].split()[2].decode() for e in git("ls-tree", "-r", "-z", BASE).split(b"\0") if e and e.split()[1] == b"blob"]
+''',
+    forms_text
+    + r'''CAPN = "a value of the capture archive"
+cap_values, cap_pats, cap_unread = set(), [], 0
+if VALUES.is_file():
+    for row in VALUES.read_text(encoding="utf-8", errors="replace").split("\n"):
+        if row.strip() and not row.startswith("#"):
+            cap_values.add(tuple((row.split("\t") + [""])[:2]))
+for kind, value in sorted(cap_values):
+    try:
+        cap_pats += [(CAPN + ": " + name, needle, re.compile(pat)) for name, needle, pat in forms(kind, value)]
+    except (ValueError, IndexError, TypeError, re.error):
+        cap_unread += 1
+STOP_SET = {w.replace(b"\\", b"") for w in GL_STOPWORDS.pattern.split(b"|")}
+def stop_line(data, m):
+    row = line_at(data, m.start()).split()
+    return len(row) >= 2 and m.group(0).lower() in STOP_SET and all(w in STOP_SET for w in row)
+main_blobs = [e.split(b"\t", 1)[0].split()[2].decode() for e in (git("ls-tree", "-r", "-z", BASE) if BASE else b"").split(b"\0") if e and e.split()[1] == b"blob"]
+''',
+)
+sub("    doc_held.update(pat for pat, rx in doc_pats.items() if pat not in doc_held and rx.search(body))\n", "")
+sub(
+    r'''main_paths = git("ls-tree", "-r", "--name-only", "-z", BASE)
+doc_held.update(pat for pat, rx in doc_pats.items() if rx.search(main_paths))
+doc_search = [rx for pat, rx in sorted(doc_pats.items()) if pat not in doc_held]
+''',
+    r'''main_paths = git("ls-tree", "-r", "--name-only", "-z", BASE) if BASE else b""
+doc_search = [(hashlib.sha256(pat).hexdigest()[:16], rx) for pat, rx in sorted(doc_pats.items())]
+names_ok = set()
+if NAMES_ALLOWED.is_file():
+    names_ok = {row[:16] for row in NAMES_ALLOWED.read_text(errors="replace").split("\n") if re.fullmatch(r"[0-9a-f]{16}(?:[ \t].*)?", row)}
+names_met = [{}, set()]
+''',
+)
+
+# --- 5. the search of one object ------------------------------------------------------------------------------
+cut(
+    "def shown(name):",
+    "            hits.append(f\"  hit: {name} x{len(lines)} in {where}, first at line {lines[0]}\")",
+    r'''def shown(name):
+    raw = os.fsencode(name)
+    return name if not any(p.search(raw) for p in [*value_pats.values(), *(rx for d, rx in doc_search if d not in names_ok), *(rx for _, _, rx in cap_pats)]) else "<name withheld>"
+def scan(data, where, values=True, shape_names=None, handwritten=True, path="", typ="", key=""):
+    def first_line(found):
+        return data.count(b"\n", 0, found[0].start()) + 1
+    def left(name, found, kept):
+        if len(kept) != len(found):
+            places_left[(name, where)] = places_left.get((name, where), 0) + len(found) - len(kept)
+        return kept
+    if values:
+        low = data.lower()
+        for name, pat in value_pats.items():
+            found = engk_hits(data, path) if name == ENGK else list(pat.finditer(data))
+            if name == ENGK:
+                engk_left[0] += len(pat.findall(data)) - len(found)
+            kept = left(name, found, [m for m in found if not place_allowed(name, typ, key, data, m.start())])
+            if kept:
+                hits.append(f"  hit: {name} x{len(kept)} in {where}, first at line {first_line(kept)}")
+        by_label = {}
+        for name, needle, rx in cap_pats:
+            if needle is None or needle in low:
+                found = list(rx.finditer(data))
+                by_label.setdefault(name, []).extend(left(name, found, [m for m in found if not place_allowed(name, typ, key, data, m.start())]))
+        for name, kept in by_label.items():
+            if kept:
+                kept.sort(key=lambda m: m.start())
+                hits.append(f"  hit: {name} x{len(kept)} in {where}, first at line {first_line(kept)}")
+        found = [(d, m, stop_line(data, m)) for d, rx in doc_search for m in rx.finditer(data)]
+        kept = sorted((m for d, m, word in found if not word and d not in names_ok), key=lambda m: m.start())
+        listed = sorted((m for d, m, word in found if not word and d in names_ok), key=lambda m: m.start())
+        stop_left[0] += sum(1 for d, m, word in found if word)
+        stop_left[1].update(d for d, m, word in found if word)
+        if listed:
+            names_met[0][where] = (len(listed), first_line(listed))
+            names_met[1].update(d for d, m, word in found if not word and d in names_ok)
+        if kept:
+            hits.append(f"  hit: {DOCN} x{len(kept)} in {where}, first at line {first_line(kept)}")
+    if shape_names is None or shape_names:
+        seen = {}
+        for name, tok, start, net24 in shapes(data, handwritten):
+            if (name, tok) not in main_holds and net24 not in main_nets and (shape_names is None or name in shape_names):
+                if name == KEY and tok in base_names:
+                    names_left[tok] = names_left.get(tok, 0) + 1
+                    continue
+                if allowed_shape(name, tok):
+                    shapes_left.setdefault(name, {})[tok] = shapes_left.setdefault(name, {}).get(tok, 0) + 1
+                    continue
+                seen.setdefault(name, []).append(data.count(b"\n", 0, start) + 1)
+                if name == KEY:
+                    key_places.setdefault(tok, []).append(where)
+        for name, lines in seen.items():
+            hits.append(f"  hit: {name} x{len(lines)} in {where}, first at line {lines[0]}")
+''',
+    expect="1cb0a90887a6540c",
+)
+
+# --- 6. the range that is new to the public repository --------------------------------------------------------
+cut(
+    'branch = git("branch", "--show-current").decode().strip()',
+    'paths = dict((line.partition(" ")[0], line.partition(" ")[2]) for line in lines)',
+    r'''head = git("rev-parse", RELEASE + "^{commit}").decode().strip()
+on_origin = subprocess.run(["git", "merge-base", "--is-ancestor", RELEASE, ORIGIN_REF], capture_output=True).returncode == 0
+shallow = git("rev-parse", "--is-shallow-repository").decode().strip() != "false"
+base_shown = BASE[:7] if BASE else "nothing"
+ahead = int(git("rev-list", "--count", *RANGE).decode())
+merges = int(git("rev-list", "--count", "--merges", *RANGE).decode())
+base_ok = not BASE or subprocess.run(["git", "merge-base", "--is-ancestor", BASE, RELEASE], capture_output=True).returncode == 0
+lines = git("rev-list", "--objects", *RANGE).decode("utf-8", "surrogateescape").splitlines()
+paths = dict((line.partition(" ")[0], line.partition(" ")[2]) for line in lines)
+for tok, raw in names_from(b"\0".join(sorted({os.fsencode(p) for p in paths.values() if p}))).items():
+    base_names.setdefault(tok, raw)
+''',
+    expect="7a36a48cec63ba05",
+)
+sub(
+    '        scan(body, typ + " " + sha[:7] + ((" " + shown(path)) if path else ""), handwritten=not path.startswith(RUN_FOLDERS), path=path)\n',
+    '        scan(body, typ + " " + sha[:7] + ((" " + shown(path)) if path else ""), handwritten=not path.startswith(RUN_FOLDERS), path=path, typ=typ, key=sha if typ == "commit" else path)\n',
+)
+sub(
+    r'''    misses = ledger_misses(body, file_digests)
+    if misses:
+''',
+    r'''    misses = ledger_misses(body, file_digests | set(ALLOWED_LEDGER))
+    ledger_left[0] += len(ledger_misses(body, file_digests)) - len(misses)
+    if misses:
+''',
+)
+
+# --- 7. the scanner's rule over what is new, and what the check prints -----------------------------------------
+cut(
+    'ignored = read_ignore("HEAD")',
+    "    print(\"    \" + shown(os.fsdecode(base_names[tok])) + f\": x{names_left[tok]}\")",
+    r'''ignored = read_ignore(RELEASE)
+ignore_blob = git("rev-parse", "-q", "--verify", RELEASE + ":.gitleaksignore", check=False).decode().strip()
+ignore_expected = IGNORE_EXPECTED or (git("rev-parse", "-q", "--verify", BASE + ":.gitleaksignore", check=False).decode().strip() if BASE else "")
+scanner_config = git("rev-parse", "-q", "--verify", RELEASE + ":.gitleaks.toml", check=False).decode().strip()
+candidates, seen, skipped, fragments_read = [], set(), set(), 0
+commits = git("rev-list", "--reverse", *RANGE).decode().split()
+views = [(sha[:7], "in commit " + sha[:7], git("-c", "core.quotepath=off", "diff-tree", "--root", *DIFF, sha)) for sha in commits]
+views.append(("whole", "in the range as one commit", git("-c", "core.quotepath=off", "diff-tree", *DIFF, BASE or EMPTY_TREE, RELEASE)))
+for _, where, patch in views:
+    for path, first, frag in fragments(patch):
+        fragments_read += 1
+        for offset, e, n, before in generic_rule(frag):
+            lineno = first + offset
+            if (path, lineno) in ignored:
+                skipped.add((path, lineno))
+            elif (path, lineno) not in seen:
+                seen.add((path, lineno))
+                candidates.append(f"  candidate of the scanner's generic rule: {shown(path)}:{lineno} {where}, entropy {e:.2f}, {n} characters after {before!r}")
+cap_kinds = sorted({kind for kind, _ in cap_values})
+print("this form of the check, by the first 16 digits of its body's sha256:", globals().get("BODY", "unbound"))
+print(f"released commit of the private main: {head[:7]}; the public head as this clone last fetched it: {base_shown}; commits new to the public repository: {ahead}; objects new: {len(paths)} {dict(sorted(kinds.items()))}")
+print(f"read for the allowances: {len(main_blobs)} files of the public head, {len(DEFAULT_NETS)} default subnets, {len(main_holds)} tokens and {len(main_nets)} networks that the public head already holds")
+print(f"host keys of the installed system read from the qube's known hosts, searched by value: {len(SYSTEM_FPS)}")
+print(f"the ledgers of the run folders (commands.jsonl), every version among the new objects: {len(ledgers)}; each record's digest searched among those of the {len(file_digests)} different files of the new objects and of the public head")
+print("the engine's line with the end of its key (api_keys: and four stars, then a character of a key), searched by its form: in every new object and path")
+print(f"values of the capture archive, read from the values file outside the clone, searched by value and never printed: {len(cap_values)} values of {len(cap_kinds)} kinds, {len(cap_pats)} patterns")
+print("    kinds: " + ("; ".join(cap_kinds) or "none"))
+print(f"names under documents/ of the capture archive, searched by value and never printed: {len(doc_files)} files, {len(doc_search)} patterns")
+print("allowed by name, each after the thread's reading: " + ", ".join("%d x %s" % (len(v), k) for k, v in ALLOWED_SHAPES.items()) + f" (each by digest); {len(ALLOWED_ENGK)} made-up lines of the engine's form (by path and ending); {len(ALLOWED_PLACES)} places of a value (by kind, object and the line's digest); {len(ALLOWED_LEDGER)} digest(s) of a ledger")
+print(f"the generic rule of the scanner (gitleaks 8.24.3) over the lines that {len(commits)} commits add, and over the range as one commit ({fragments_read} hunks): {len(candidates)} candidate(s), {len(skipped)} ignored by .gitleaksignore")
+print("the scanner's files at the released commit: .gitleaksignore", "as expected" if ignore_blob == ignore_expected else "NOT as expected", f"({len(ignored)} entries of the generic rule);", "a scanner config" if scanner_config else "no scanner config")
+print(f"lines of the engine's form left out by name (made up, in a test): {engk_left[0]}")
+print("tokens by shape left out by name: " + ("; ".join("%s: %d different, %d times" % (k, len(v), sum(v.values())) for k, v in sorted(shapes_left.items())) or "none"))
+print(f"places of a value left out by name: {len(places_left)}")
+for (name, where), n in sorted(places_left.items()):
+    print(f"    {name} x{n} in {where}")
+print(f"digests of a ledger left out by name: {ledger_left[0]} time(s)")
+print(f"names under documents/ that are a word of the scanner's own word list, on a line of that list (D142), left out: {len(stop_left[1])} pattern(s), {stop_left[0]} time(s)")
+print(f"names under documents/ that Max's own list in the qube allows, each after his look ({len(names_ok)} entries; the list holds no name): {len(names_met[1])} met, {sum(n for n, _ in names_met[0].values())} time(s)")
+for where, (n, row) in names_met[0].items():
+    print(f"    x{n} in {where}, first at line {row}")
+print(f"names of files that the pushed history or the public head holds, written with another sign for the slash (the shape of a key, and none), left out: {len(names_left)} different, {sum(names_left.values())} times")
+for tok in sorted(names_left, key=lambda t: base_names[t]):
+    print("    " + shown(os.fsdecode(base_names[tok])) + f": x{names_left[tok]}")
+''',
+    expect="54d8964389bd70ca",
+)
+
+# --- 8. the control: what is new is proven on made-up data -----------------------------------------------------
+sub(
+    r'''    and names_of(b"SHA256:" + bytes(range(48, 58)) + bytes(range(65, 75)) + b"+" + bytes(range(75, 91)) + bytes(range(97, 101)) + b"/e x") == [FPR]
+''',
+    r'''    and names_of(b"SHA256:" + bytes(range(48, 58)) + bytes(range(65, 75)) + b"+" + bytes(range(75, 91)) + bytes(range(97, 101)) + b"/e x") == [FPR]
+    and (one := {KEY: (hashlib.sha256(sample_key).hexdigest()[:16],)}) is not None
+    and allowed_shape(KEY, sample_key, one) and not allowed_shape(FPR, sample_key, one) and not allowed_shape(KEY, sample_key + b"x", one) and not allowed_shape(KEY, sample_key)
+    and (spot := ((CAPN + ": serial", "blob", "a/b.txt", hashlib.sha256(b"the second line").hexdigest()[:16]),)) is not None
+    and place_allowed(CAPN + ": serial number", "blob", "a/b.txt", b"first\nthe second line\nthird", 9, spot)
+    and not place_allowed(CAPN + ": user name", "blob", "a/b.txt", b"first\nthe second line\nthird", 9, spot)
+    and not place_allowed(CAPN + ": serial number", "blob", "a/c.txt", b"first\nthe second line\nthird", 9, spot)
+    and not place_allowed(CAPN + ": serial number", "commit", "a/b.txt", b"first\nthe second line\nthird", 9, spot)
+    and not place_allowed(CAPN + ": serial number", "blob", "a/b.txt", b"first\nthe second line.\nthird", 9, spot)
+    and not place_allowed(CAPN + ": serial number", "blob", "a/b.txt", b"first\nthe second line\nthird", 2, spot)
+    and len(STOP_SET) == GL_STOPWORDS.pattern.count(b"|") + 1 and all(GL_STOPWORDS.fullmatch(w) for w in STOP_SET)
+    and (words := sorted(w for w in STOP_SET if len(w) >= 9 and w.isalpha())[:3]) is not None and len(words) == 3
+    and stop_line(b"x\n" + b" ".join(words) + b"\ny", re.search(re.escape(words[1]), b"x\n" + b" ".join(words) + b"\ny"))
+    and not stop_line(b"see " + words[1] + b" there", re.search(re.escape(words[1]), b"see " + words[1] + b" there"))
+    and not stop_line(b" ".join(words), re.search(re.escape(words[1] + b" " + words[2]), b" ".join(words)))
+    and not stop_line(words[1], re.search(re.escape(words[1]), words[1]))
+    and ledger_misses(b'{"outputs": {"a.txt": "' + sample_hex + b'", "b.txt": "' + sample_hex[::-1] + b'"}}\n', {sample_hex.decode()} | {sample_hex[::-1].decode()}) == []
+    and all(re.fullmatch(r"[0-9a-f]{16}", d) for d, _ in doc_search) and len({d for d, _ in doc_search}) == len(doc_search)
+    and cap_unread == 0
+    and all(
+        any(rx.search(b" " + (value + "@x" if kind == "user name" else value + ":" if kind.startswith("IPv6") else value).encode("utf-8") + b" ") for _, _, rx in [(n, s, re.compile(p)) for n, s, p in forms(kind, value)][:1])
+        for kind, value in cap_values if kind != "name in a knowledge inventory"
+    )
+    and [name for name, _, _ in ((CAPN + ": " + n, s, p) for n, s, p in forms("address, private range", "192.0.2.77"))] == [CAPN + ": address, private range" + t for t in (", dotted", ", as /proc/net/route prints it", ", its network of 24 bits, dotted", ", its network of 24 bits, as /proc/net/route prints it")]
+    and all(re.search(p, t) for (_, _, p), t in zip(forms("address, private range", "192.0.2.77"), (b" 192.0.2.77 ", b"\t4D0200C0\t", b"via 192.0.2.1 dev", b"\t010200c0\t")))
+    and not any(re.search(p, b" 198.51.100.77 4D0200C01 1192.0.2.77 192.0.2.0/16 ") for _, _, p in forms("address, private range", "192.0.2.77"))
+    and re.search(forms("user name", "zaphod")[0][2], b"ssh zaphod@box") and re.search(forms("user name", "zaphod")[0][2], b"/home/zaphod/x") and not re.search(forms("user name", "zaphod")[0][2], b"zaphod said: /home/zaphodx a.zaphod@x")
+    and re.search(forms("host name", "Marvin-07")[0][2], b"host marvin-07.lan") and not re.search(forms("host name", "Marvin-07")[0][2], b"marvin-070 xmarvin-07")
+''',
+)
+
+# --- 9. the problems, the result, and the file that the push line reads ----------------------------------------
+cut(
+    "problems = []",
+    'print("RESULT: clean")',
+    r'''problems = []
+if shallow:
+    problems.append("the clone is shallow: its history is not whole")
+if not on_origin:
+    problems.append("the released commit " + head[:7] + " is not on the private main as this clone last fetched it (git fetch origin)")
+if not base_ok:
+    problems.append("the public head " + base_shown + " is not an ancestor of the released commit: the push would not be a fast-forward")
+if base_ok and ahead < 1:
+    problems.append("no commit is new to the public repository")
+if merges:
+    problems.append("%d commit(s) with more than one parent among the new ones: the check reads a commit by its one diff" % merges)
+if sorted(str(n) for n in DEFAULT_NETS) != sorted(DEFAULT_NETS_EXPECTED):
+    problems.append("the default subnets of defaults.py at the released commit are not the ones the thread read: %d read, %d expected" % (len(DEFAULT_NETS), len(DEFAULT_NETS_EXPECTED)))
+if not PRIVATE.is_dir() or not VALUES.is_file():
+    problems.append("the values file of the capture archive is not where the qube's block of P1 wrote it: its values were not searched")
+elif not cap_values:
+    problems.append("the values file of the capture archive holds no value")
+if cap_unread:
+    problems.append("%d row(s) of the values file could not be read as a value of their kind" % cap_unread)
+if str(VALUES.resolve()).startswith(str(pathlib.Path.cwd().resolve()) + os.sep):
+    problems.append("the values file lies inside the clone")
+if not doc_files:
+    problems.append("no file found under documents/ of the capture archive: its names were not searched")
+if len(SYSTEM_FPS) != HOST_KEYS_EXPECTED:
+    problems.append("%d host key(s) of the installed system read from the qube's known hosts, not the %d that the check of T05 read there" % (len(SYSTEM_FPS), HOST_KEYS_EXPECTED))
+if unread:
+    problems.append("the check could not read %d part(s) of a diff (%s)" % (len(unread), ", ".join(sorted(set(unread)))))
+if ignore_blob != ignore_expected:
+    problems.append(".gitleaksignore at the released commit is not the file the thread expects (D74)")
+if scanner_config:
+    problems.append("the released commit carries a scanner config, .gitleaks.toml (D74)")
+if not control:
+    problems.append("the control failed")
+if not intact:
+    problems.append("a pattern arrived changed: copy the block again")
+for h in hits:
+    print(h)
+for tok in sorted(key_places, key=lambda t: key_places[t][0]):
+    print(f"  of the shape of a key: {len(tok)} characters, sha256 begins {hashlib.sha256(tok).hexdigest()[:16]}, x{len(key_places[tok])}, first in {key_places[tok][0]}")
+for c in candidates:
+    print(c)
+for p in problems:
+    print("  problem:", p)
+if hits or problems:
+    print("RESULT: STOP")
+    sys.exit(1)
+if candidates:
+    print("RESULT: WAIT (nothing found by value or by shape; %d candidate(s) of the scanner's rule: the thread judges them before the push)" % len(candidates))
+    sys.exit(3)
+print("checked head:", head)
+CLEAN.write_text("clean %s %s %s\n" % (head, BASE or "none", globals().get("BODY", "unbound")))
+print("RESULT: clean")
+''',
+    expect="a8f79b6f168329e3",
+)
+
+# --- what must not have changed --------------------------------------------------------------------------------
+for start, end in (("GL = re.compile(", "DOC4 = [ipaddress.ip_network(n)"), ("def entropy(t):", "def read_ignore(rev):"), ("def kept4(a):", "def read_objects(shas):"), ("def doc_patterns(name):", "doc_files = sorted(")):
+    assert src[src.index(start) : src.index(end)] == before[before.index(start) : before.index(end)], start
+for line in before.splitlines():
+    if re.match(r"^(TOKEN|CHAT_ID|HEXONLY|FPRINT|PUBKEY|PRIVKEY|MAC|V6|ROUTE|V4|UUID|SIGNATURE|HUNK|TESTED|intact) = ", line):
+        assert src.count(line + "\n") == 1, line[:40]
+for gone in ("BRANCH", "HEAD_EXPECTED", "HEAD_FILE", "PUSHED", "PR_BODY", "archive.rglob", "archive = home", "afiles", "pr_text", "doc_held", '"HEAD"', "@HEAD@", "@BASE@", "@LOGIN@", "ls-files", "since_text"):
+    assert not re.search(r"(?<![A-Za-z_])" + re.escape(gone) + r"(?![A-Za-z_])", src), gone
+compile(re.sub(r"\(@(?:MACS|V4S|ALPHAS|ENGKS|PLACES)@\)", "()", src).replace("@HOSTKEYS@", "3"), "template", "exec")
+pathlib.Path(sys.argv[3]).write_text(src)
+print("the forms of the second form of the qube's block, as taken:", forms_text.count("\n"), "lines, sha256 begins", FORMS_DIGEST)
+print("the fourth form's template:", len(before.encode()), "bytes,", before.count("\n"), "lines, sha256", SRC_DIGEST)
+for first, n, digest in cuts:
+    print("cut from %r: %d lines removed, sha256 begins %s" % (first, n, digest))
+print("written", sys.argv[3], len(src.encode()), "bytes,", src.count("\n"), "lines; the shapes, the scanner's rule and its data are the fourth form's")

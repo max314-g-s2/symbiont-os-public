@@ -1,0 +1,386 @@
+the block arrived unchanged: yes
+this form of the check, by the first 16 digits of its body's sha256: d95923b22a19ee62
+released commit of the private main: 6110f97; the public head as this clone last fetched it: nothing; commits new to the public repository: 36; objects new: 3252 {'blob': 2770, 'commit': 36, 'tree': 446}
+read for the allowances: 0 files of the public head, 3 default subnets, 0 tokens and 0 networks that the public head already holds
+host keys of the installed system read from the qube's known hosts, searched by value: 3
+the ledgers of the run folders (commands.jsonl), every version among the new objects: 6; each record's digest searched among those of the 2770 different files of the new objects and of the public head
+the engine's line with the end of its key (api_keys: and four stars, then a character of a key), searched by its form: in every new object and path
+values of the capture archive, read from the values file outside the clone, searched by value and never printed: 20 values of 13 kinds, 35 patterns
+    kinds: IPv6 prefix of 64 bits; UUID; Wi-Fi name; address, private range; address, public range; hash of a USB device; host name; identifier of a drive; key fingerprint; name in a knowledge inventory; serial number; serial number, letters only; user name
+names under documents/ of the capture archive, searched by value and never printed: 8 files, 14 patterns
+allowed by name, each after the thread's reading: 0 x a UUID, 0 x a hardware address outside the documentation range, 0 x a key fingerprint, 0 x an IPv6 address outside the documentation range, 0 x an address in the notation of /proc/net/route outside the kept ranges, 0 x an address outside the kept ranges, in a file outside the run folders, 0 x the shape of a key (each by digest); 0 made-up lines of the engine's form (by path and ending); 0 places of a value (by kind, object and the line's digest); 0 digest(s) of a ledger
+the generic rule of the scanner (gitleaks 8.24.3) over the lines that 36 commits add, and over the range as one commit (6875 hunks): 0 candidate(s), 14 ignored by .gitleaksignore
+the scanner's files at the released commit: .gitleaksignore as expected (14 entries of the generic rule); no scanner config
+lines of the engine's form left out by name (made up, in a test): 0
+tokens by shape left out by name: none
+places of a value left out by name: 0
+digests of a ledger left out by name: 0 time(s)
+names under documents/ that are a word of the scanner's own word list, on a line of that list (D142), left out: 2 pattern(s), 18 time(s)
+names under documents/ that Max's own list in the qube allows, each after his look (1 entries; the list holds no name): 1 met, 12 time(s)
+    x1 in commit e3a86b7, first at line 8
+    x1 in blob f61243f docs/decision_log.md, first at line 802
+    x1 in the path of object fe2fc76, first at line 1
+    x2 in blob de1e2b4 docs/runs/2026-11-30_P1/thread/quickadd4/security_guide_record.txt, first at line 1
+    x1 in blob 375f20a docs/decision_log.md, first at line 801
+    x1 in blob 92d0023 docs/decision_log.md, first at line 800
+    x1 in blob 1ef14f6 docs/decision_log.md, first at line 799
+    x1 in blob dde0d8e docs/decision_log.md, first at line 799
+    x1 in blob a49fe6b docs/decision_log.md, first at line 799
+    x1 in blob bb2d873 docs/decision_log.md, first at line 798
+    x1 in blob de44b4a docs/decision_log.md, first at line 798
+names of files that the pushed history or the public head holds, written with another sign for the slash (the shape of a key, and none), left out: 17 different, 60 times
+    docs/runs/2026-11-20_T03/thread/README.md: x3
+    docs/runs/2026-11-20_T04/thread/README.md: x3
+    docs/runs/2026-11-21_T05/thread/README.md: x3
+    docs/runs/2026-11-22_T06/thread/README.md: x3
+    docs/runs/2026-11-22_T06/thread/review_pr18/review_record.md: x3
+    docs/runs/2026-11-24_T06a/thread/review/answer_A25_before_addendum4_review_as_given.txt: x6
+    docs/runs/2026-11-24_T06a/thread/review/answer_A28_pr_body_gotcha_count_as_given.txt: x6
+    docs/runs/2026-11-24_T06a/thread/review/answer_A29_look_done_hung_upload_as_given.txt: x6
+    docs/sync_addenda/2026-11-18_T01_max_inputs.md: x3
+    docs/sync_addenda/2026-11-18_T01b_max_inputs.md: x3
+    docs/sync_addenda/2026-11-18_T01b_quick_add.md: x3
+    docs/sync_addenda/2026-11-18_T02_block9.md: x3
+    docs/sync_addenda/2026-11-20_T03_max_inputs.md: x3
+    docs/sync_addenda/2026-11-20_T04_max_inputs.md: x3
+    docs/sync_addenda/2026-11-21_T05_max_inputs.md: x3
+    docs/sync_addenda/2026-11-22_T06_max_inputs.md: x3
+    docs/sync_addenda/2026-11-22_T06_max_inputs_2.md: x3
+control (every pattern finds its own value, and none finds a neighbour): ok
+the patterns are the ones the thread tested: yes
+  hit: a hardware address outside the documentation range x4 in commit 6986417, first at line 13
+  hit: an address outside the kept ranges, in a file outside the run folders x4 in commit 6986417, first at line 11
+  hit: router-side network, as /proc/net/route prints it x1 in commit 1e12e94, first at line 287
+  hit: a value of the capture archive: address, private range, as /proc/net/route prints it x1 in commit 1e12e94, first at line 287
+  hit: a value of the capture archive: address, private range, its network of 24 bits, as /proc/net/route prints it x4 in commit 1e12e94, first at line 287
+  hit: a value of the capture archive: address, public range, as /proc/net/route prints it x1 in commit 1e12e94, first at line 287
+  hit: the shape of a key x1 in commit 1e12e94, first at line 197
+  hit: a key fingerprint x1 in commit 1e12e94, first at line 197
+  hit: an address outside the kept ranges, in a file outside the run folders x2 in commit 1e12e94, first at line 105
+  hit: a UUID x2 in blob e9871fe docs/benchmarks/2026-11-k9/2026-11-18_probe-vulkaninfo-login.txt, first at line 54
+  hit: a UUID x4 in blob 5cb5f27 docs/benchmarks/2026-11-k9/2026-11-18_run-vulkaninfo.txt, first at line 54
+  hit: the shape of a key x1 in blob f61243f docs/decision_log.md, first at line 438
+  hit: a key fingerprint x1 in blob f61243f docs/decision_log.md, first at line 438
+  hit: a hardware address outside the documentation range x2 in blob f61243f docs/decision_log.md, first at line 542
+  hit: the shape of a key x1 in blob d6d7bc8 docs/handoffs/expectations_2026-11-19_T03.md, first at line 115
+  hit: a key fingerprint x1 in blob d6d7bc8 docs/handoffs/expectations_2026-11-19_T03.md, first at line 115
+  hit: a hardware address outside the documentation range x4 in blob 184ad03 docs/handoffs/handoff_2026-11-21_T06.md, first at line 16
+  hit: an address outside the kept ranges, in a file outside the run folders x4 in blob 184ad03 docs/handoffs/handoff_2026-11-21_T06.md, first at line 16
+  hit: an IPv6 address outside the documentation range x2 in blob 7ceec2a docs/handoffs/handoff_2026-12-03_P1.md, first at line 22
+  hit: an address outside the kept ranges, in a file outside the run folders x3 in blob 7ceec2a docs/handoffs/handoff_2026-12-03_P1.md, first at line 22
+  hit: an address outside the kept ranges, in a file outside the run folders x2 in blob 7662d6e docs/prompts/T03_plan_revision.md, first at line 24
+  hit: a hardware address outside the documentation range x5 in blob 15f887c docs/prompts/T05_prepush_check.md, first at line 68
+  hit: a UUID x1 in blob 15f887c docs/prompts/T05_prepush_check.md, first at line 497
+  hit: an address outside the kept ranges, in a file outside the run folders x4 in blob 15f887c docs/prompts/T05_prepush_check.md, first at line 575
+  hit: a UUID x2 in blob 99b2b65 docs/prompts/T06_prepush_check.md, first at line 536
+  hit: a UUID x2 in blob 82c2c12 docs/prompts/T06a_prepush_check.md, first at line 627
+  hit: an address outside the kept ranges, in a file outside the run folders x1 in blob 62a3846 docs/reference-build-documents/architecture-as-built.md, first at line 83
+  hit: a hardware address outside the documentation range x2 in blob e34c8b7 docs/reference.md, first at line 356
+  hit: a value of the capture archive: serial number x1 in blob c1dfec5 docs/runs/2026-11-20_T03/probe-wifi-adapter.txt, first at line 9
+  hit: the shape of a key x2 in blob 2064f2f docs/runs/2026-11-20_T03/run-03.journal.txt, first at line 13
+  hit: a key fingerprint x3 in blob 2064f2f docs/runs/2026-11-20_T03/run-03.journal.txt, first at line 13
+  hit: the shape of a key x2 in blob 256128c docs/runs/2026-11-20_T03/run-03.progress.txt, first at line 12
+  hit: a key fingerprint x3 in blob 256128c docs/runs/2026-11-20_T03/run-03.progress.txt, first at line 12
+  hit: the shape of a key x2 in blob 2b1d6f7 docs/runs/2026-11-20_T03/run-all-after-boot.journal.txt, first at line 24
+  hit: a key fingerprint x3 in blob 2b1d6f7 docs/runs/2026-11-20_T03/run-all-after-boot.journal.txt, first at line 24
+  hit: the shape of a key x2 in blob ed8f231 docs/runs/2026-11-20_T03/run-all-after-boot.progress.txt, first at line 23
+  hit: a key fingerprint x3 in blob ed8f231 docs/runs/2026-11-20_T03/run-all-after-boot.progress.txt, first at line 23
+  hit: the shape of a key x2 in blob ed8aa1d docs/runs/2026-11-20_T03/run-all-cable.journal.txt, first at line 24
+  hit: a key fingerprint x3 in blob ed8aa1d docs/runs/2026-11-20_T03/run-all-cable.journal.txt, first at line 24
+  hit: the shape of a key x2 in blob 286443c docs/runs/2026-11-20_T03/run-all-cable.progress.txt, first at line 23
+  hit: a key fingerprint x3 in blob 286443c docs/runs/2026-11-20_T03/run-all-cable.progress.txt, first at line 23
+  hit: the shape of a key x2 in blob dd795ab docs/runs/2026-11-20_T03/run-all-wifi.journal.txt, first at line 24
+  hit: a key fingerprint x3 in blob dd795ab docs/runs/2026-11-20_T03/run-all-wifi.journal.txt, first at line 24
+  hit: the shape of a key x2 in blob 30b1da1 docs/runs/2026-11-20_T03/run-all-wifi.progress.txt, first at line 23
+  hit: a key fingerprint x3 in blob 30b1da1 docs/runs/2026-11-20_T03/run-all-wifi.progress.txt, first at line 23
+  hit: the shape of a key x2 in blob 0a44b36 docs/runs/2026-11-20_T03/run-all.journal.txt, first at line 24
+  hit: a key fingerprint x3 in blob 0a44b36 docs/runs/2026-11-20_T03/run-all.journal.txt, first at line 24
+  hit: the shape of a key x2 in blob 0f9c8d4 docs/runs/2026-11-20_T03/run-all.progress.txt, first at line 23
+  hit: a key fingerprint x3 in blob 0f9c8d4 docs/runs/2026-11-20_T03/run-all.progress.txt, first at line 23
+  hit: the shape of a key x1 in blob b2ec687 docs/runs/2026-11-20_T03/wait-unlock.txt, first at line 1
+  hit: a key fingerprint x1 in blob b2ec687 docs/runs/2026-11-20_T03/wait-unlock.txt, first at line 1
+  hit: the shape of a key x2 in blob 43cad1b docs/runs/2026-11-20_T04/run-all-again.journal.txt, first at line 24
+  hit: a key fingerprint x3 in blob 43cad1b docs/runs/2026-11-20_T04/run-all-again.journal.txt, first at line 24
+  hit: the shape of a key x2 in blob 2323465 docs/runs/2026-11-20_T04/run-all-again.progress.txt, first at line 23
+  hit: a key fingerprint x3 in blob 2323465 docs/runs/2026-11-20_T04/run-all-again.progress.txt, first at line 23
+  hit: the shape of a key x2 in blob 9eedc41 docs/runs/2026-11-20_T04/run-all.journal.txt, first at line 24
+  hit: a key fingerprint x3 in blob 9eedc41 docs/runs/2026-11-20_T04/run-all.journal.txt, first at line 24
+  hit: the shape of a key x2 in blob 04e4a1b docs/runs/2026-11-20_T04/run-all.progress.txt, first at line 23
+  hit: a key fingerprint x3 in blob 04e4a1b docs/runs/2026-11-20_T04/run-all.progress.txt, first at line 23
+  hit: the shape of a key x2 in blob f5932a9 docs/runs/2026-11-21_T05/run-all-again.journal.txt, first at line 24
+  hit: a key fingerprint x3 in blob f5932a9 docs/runs/2026-11-21_T05/run-all-again.journal.txt, first at line 24
+  hit: the shape of a key x2 in blob 3cb28fb docs/runs/2026-11-21_T05/run-all-again.progress.txt, first at line 23
+  hit: a key fingerprint x3 in blob 3cb28fb docs/runs/2026-11-21_T05/run-all-again.progress.txt, first at line 23
+  hit: the shape of a key x2 in blob fb630d6 docs/runs/2026-11-21_T05/run-all.journal.txt, first at line 42
+  hit: a key fingerprint x3 in blob fb630d6 docs/runs/2026-11-21_T05/run-all.journal.txt, first at line 42
+  hit: the shape of a key x2 in blob 9168fe1 docs/runs/2026-11-21_T05/run-all.progress.txt, first at line 41
+  hit: a key fingerprint x3 in blob 9168fe1 docs/runs/2026-11-21_T05/run-all.progress.txt, first at line 41
+  hit: an IPv6 address outside the documentation range x1 in blob b7b1a7a docs/runs/2026-11-21_T05/thread/plan_review/appliance_network_transcript.txt, first at line 39
+  hit: a UUID x1 in blob 9344673 docs/runs/2026-11-21_T05/thread/plan_review/assemble_base.sh.txt, first at line 5
+  hit: a UUID x11 in blob 0f87357 docs/runs/2026-11-21_T05/thread/plan_review/base_growth_transcript.txt, first at line 24
+  hit: a hardware address outside the documentation range x1 in blob 08bc645 docs/runs/2026-11-21_T05/thread/plan_review/seedboot/network-config.txt, first at line 5
+  hit: a hardware address outside the documentation range x1 in blob c5978c4 docs/runs/2026-11-21_T05/thread/plan_review/seedboot/run.sh.txt, first at line 40
+  hit: a hardware address outside the documentation range x1 in blob 974f191 docs/runs/2026-11-21_T05/thread/plan_review/seedboot/transcript_run1.txt, first at line 96
+  hit: a hardware address outside the documentation range x1 in blob 853d3ca docs/runs/2026-11-21_T05/thread/plan_review/seedboot/transcript_run2.txt, first at line 90
+  hit: a hardware address outside the documentation range x1 in blob d70a39b docs/runs/2026-11-21_T05/thread/plan_review/xml/domain.xml.txt, first at line 35
+  hit: a hardware address outside the documentation range x1 in blob 1284035 docs/runs/2026-11-21_T05/thread/plan_review/xml/network-studio.xml.txt, first at line 7
+  hit: a hardware address outside the documentation range x1 in blob 1610912 docs/runs/2026-11-21_T05/thread/plan_review/xml/network-vault.xml.txt, first at line 7
+  hit: the shape of a key x1 in blob a9ce7b5 docs/runs/2026-11-21_T05/thread/prepush/gl_corpus.py.txt, first at line 139
+  hit: a hardware address outside the documentation range x9 in blob a976f7b docs/runs/2026-11-21_T05/thread/prepush/identify_standin_output.txt, first at line 25
+  hit: a hardware address outside the documentation range x6 in blob a2d507e docs/runs/2026-11-21_T05/thread/prepush/identify_standin_repo.py.txt, first at line 18
+  hit: a UUID x1 in blob 66f7567 docs/runs/2026-11-21_T05/thread/prepush/make_t05.py.txt, first at line 111
+  hit: a hardware address outside the documentation range x8 in blob aefac03 docs/runs/2026-11-21_T05/thread/prepush/max_run2_identify_output.txt, first at line 20
+  hit: a hardware address outside the documentation range x2 in blob 1b02eaa docs/runs/2026-11-21_T05/thread/prepush/regress.py.txt, first at line 22
+  hit: a hardware address outside the documentation range x2 in blob 5a0bed7 docs/runs/2026-11-21_T05/thread/prepush/regress_v3.py.txt, first at line 22
+  hit: a hardware address outside the documentation range x5 in blob 92b95cb docs/runs/2026-11-21_T05/thread/prepush/stop_case_repo.py.txt, first at line 38
+  hit: a hardware address outside the documentation range x2 in blob 120f808 docs/runs/2026-11-21_T05/thread/prepush/validate.sh.txt, first at line 76
+  hit: a hardware address outside the documentation range x2 in blob cd90c83 docs/runs/2026-11-21_T05/thread/prepush/validate_stops.sh.txt, first at line 10
+  hit: a UUID x4 in blob f98fb69 docs/runs/2026-11-21_T05/thread/t05_image_transcript.txt, first at line 12
+  hit: the shape of a key x2 in blob cf0f13c docs/runs/2026-11-22_T06/dry-d92.txt, first at line 23
+  hit: a key fingerprint x3 in blob cf0f13c docs/runs/2026-11-22_T06/dry-d92.txt, first at line 23
+  hit: the shape of a key x2 in blob 7d700fd docs/runs/2026-11-22_T06/run-all-again.journal.txt, first at line 24
+  hit: a key fingerprint x3 in blob 7d700fd docs/runs/2026-11-22_T06/run-all-again.journal.txt, first at line 24
+  hit: the shape of a key x2 in blob b213d87 docs/runs/2026-11-22_T06/run-all-again.progress.txt, first at line 23
+  hit: a key fingerprint x3 in blob b213d87 docs/runs/2026-11-22_T06/run-all-again.progress.txt, first at line 23
+  hit: the shape of a key x2 in blob 583fa29 docs/runs/2026-11-22_T06/run-all.journal.txt, first at line 24
+  hit: a key fingerprint x3 in blob 583fa29 docs/runs/2026-11-22_T06/run-all.journal.txt, first at line 24
+  hit: the shape of a key x2 in blob 681112c docs/runs/2026-11-22_T06/run-all.progress.txt, first at line 23
+  hit: a key fingerprint x3 in blob 681112c docs/runs/2026-11-22_T06/run-all.progress.txt, first at line 23
+  hit: the shape of a key x2 in blob bf3b373 docs/runs/2026-11-22_T06/run-d92.journal.txt, first at line 24
+  hit: a key fingerprint x3 in blob bf3b373 docs/runs/2026-11-22_T06/run-d92.journal.txt, first at line 24
+  hit: the shape of a key x2 in blob 9c7cd3c docs/runs/2026-11-22_T06/run-d92.progress.txt, first at line 23
+  hit: a key fingerprint x3 in blob 9c7cd3c docs/runs/2026-11-22_T06/run-d92.progress.txt, first at line 23
+  hit: the shape of a key x3 in blob ea523c8 docs/runs/2026-11-22_T06/thread/look/tokens/sums_tokens.py.txt, first at line 35
+  hit: the shape of a key x3 in blob 90dfbd8 docs/runs/2026-11-22_T06/thread/look/tokens/transcript_sums_tokens.txt, first at line 6
+  hit: the shape of a key x1 in blob f68fb04 docs/runs/2026-11-22_T06/thread/look/tokens/transcript_tokens_own.txt, first at line 13
+  hit: a hardware address outside the documentation range x2 in blob cd6012e docs/runs/2026-11-22_T06/thread/prepush/make_t06.py.txt, first at line 63
+  hit: a UUID x1 in blob cd6012e docs/runs/2026-11-22_T06/thread/prepush/make_t06.py.txt, first at line 167
+  hit: the shape of a key x1 in blob f8dbb7d docs/runs/2026-11-22_T06/thread/prepush/standin.py.txt, first at line 117
+  hit: a hardware address outside the documentation range x2 in blob f8dbb7d docs/runs/2026-11-22_T06/thread/prepush/standin.py.txt, first at line 86
+  hit: a UUID x3 in blob f8dbb7d docs/runs/2026-11-22_T06/thread/prepush/standin.py.txt, first at line 116
+  hit: the shape of a key x2 in blob 58d6d5d docs/runs/2026-11-24_T06a/dry-all-a22.txt, first at line 23
+  hit: a key fingerprint x3 in blob 58d6d5d docs/runs/2026-11-24_T06a/dry-all-a22.txt, first at line 23
+  hit: the shape of a key x2 in blob 3fa56d4 docs/runs/2026-11-24_T06a/dry-all-a26.a2.txt, first at line 53
+  hit: a key fingerprint x3 in blob 3fa56d4 docs/runs/2026-11-24_T06a/dry-all-a26.a2.txt, first at line 53
+  hit: the shape of a key x2 in blob aeedc7c docs/runs/2026-11-24_T06a/dry-all-a26.txt, first at line 53
+  hit: a key fingerprint x3 in blob aeedc7c docs/runs/2026-11-24_T06a/dry-all-a26.txt, first at line 53
+  hit: the shape of a key x2 in blob c8be60b docs/runs/2026-11-24_T06a/dry-all-r58.txt, first at line 53
+  hit: a key fingerprint x3 in blob c8be60b docs/runs/2026-11-24_T06a/dry-all-r58.txt, first at line 53
+  hit: the shape of a key x2 in blob d7cd21e docs/runs/2026-11-24_T06a/dry-all-s2.a2.txt, first at line 44
+  hit: a key fingerprint x3 in blob d7cd21e docs/runs/2026-11-24_T06a/dry-all-s2.a2.txt, first at line 44
+  hit: the shape of a key x2 in blob 7fce52b docs/runs/2026-11-24_T06a/dry-all-s2.txt, first at line 44
+  hit: a key fingerprint x3 in blob 7fce52b docs/runs/2026-11-24_T06a/dry-all-s2.txt, first at line 44
+  hit: the shape of a key x1 in blob b4b1301 docs/runs/2026-11-24_T06a/max-step-2.txt, first at line 22
+  hit: a key fingerprint x1 in blob b4b1301 docs/runs/2026-11-24_T06a/max-step-2.txt, first at line 22
+  hit: the shape of a key x2 in blob d9011d1 docs/runs/2026-11-24_T06a/run-all-a22.journal.txt, first at line 24
+  hit: a key fingerprint x3 in blob d9011d1 docs/runs/2026-11-24_T06a/run-all-a22.journal.txt, first at line 24
+  hit: the shape of a key x2 in blob 97f3c3e docs/runs/2026-11-24_T06a/run-all-a22.progress.txt, first at line 23
+  hit: a key fingerprint x3 in blob 97f3c3e docs/runs/2026-11-24_T06a/run-all-a22.progress.txt, first at line 23
+  hit: the shape of a key x2 in blob d04256e docs/runs/2026-11-24_T06a/run-all-a26.journal.txt, first at line 49
+  hit: a key fingerprint x3 in blob d04256e docs/runs/2026-11-24_T06a/run-all-a26.journal.txt, first at line 49
+  hit: the shape of a key x2 in blob 99b5407 docs/runs/2026-11-24_T06a/run-all-a26.progress.txt, first at line 48
+  hit: a key fingerprint x3 in blob 99b5407 docs/runs/2026-11-24_T06a/run-all-a26.progress.txt, first at line 48
+  hit: the shape of a key x2 in blob 3acdb10 docs/runs/2026-11-24_T06a/run-all-again-a22.journal.txt, first at line 24
+  hit: a key fingerprint x3 in blob 3acdb10 docs/runs/2026-11-24_T06a/run-all-again-a22.journal.txt, first at line 24
+  hit: the shape of a key x2 in blob 5d52613 docs/runs/2026-11-24_T06a/run-all-again-a22.progress.txt, first at line 23
+  hit: a key fingerprint x3 in blob 5d52613 docs/runs/2026-11-24_T06a/run-all-again-a22.progress.txt, first at line 23
+  hit: the shape of a key x2 in blob 2ef99be docs/runs/2026-11-24_T06a/run-all-again-a26.journal.txt, first at line 24
+  hit: a key fingerprint x3 in blob 2ef99be docs/runs/2026-11-24_T06a/run-all-again-a26.journal.txt, first at line 24
+  hit: the shape of a key x2 in blob 7c48b84 docs/runs/2026-11-24_T06a/run-all-again-a26.progress.txt, first at line 23
+  hit: a key fingerprint x3 in blob 7c48b84 docs/runs/2026-11-24_T06a/run-all-again-a26.progress.txt, first at line 23
+  hit: the shape of a key x2 in blob ecfad4f docs/runs/2026-11-24_T06a/run-all-again-r58.journal.txt, first at line 24
+  hit: a key fingerprint x3 in blob ecfad4f docs/runs/2026-11-24_T06a/run-all-again-r58.journal.txt, first at line 24
+  hit: the shape of a key x2 in blob 5790c0b docs/runs/2026-11-24_T06a/run-all-again-r58.progress.txt, first at line 23
+  hit: a key fingerprint x3 in blob 5790c0b docs/runs/2026-11-24_T06a/run-all-again-r58.progress.txt, first at line 23
+  hit: the shape of a key x2 in blob b298a47 docs/runs/2026-11-24_T06a/run-all-again-s2.journal.txt, first at line 24
+  hit: a key fingerprint x3 in blob b298a47 docs/runs/2026-11-24_T06a/run-all-again-s2.journal.txt, first at line 24
+  hit: the shape of a key x2 in blob 5340e14 docs/runs/2026-11-24_T06a/run-all-again-s2.progress.txt, first at line 23
+  hit: a key fingerprint x3 in blob 5340e14 docs/runs/2026-11-24_T06a/run-all-again-s2.progress.txt, first at line 23
+  hit: the shape of a key x2 in blob 796cca1 docs/runs/2026-11-24_T06a/run-all-r58.journal.txt, first at line 49
+  hit: a key fingerprint x3 in blob 796cca1 docs/runs/2026-11-24_T06a/run-all-r58.journal.txt, first at line 49
+  hit: the shape of a key x2 in blob f3d14c4 docs/runs/2026-11-24_T06a/run-all-r58.progress.txt, first at line 48
+  hit: a key fingerprint x3 in blob f3d14c4 docs/runs/2026-11-24_T06a/run-all-r58.progress.txt, first at line 48
+  hit: the shape of a key x2 in blob 645d02a docs/runs/2026-11-24_T06a/run-all-s2.journal.txt, first at line 42
+  hit: a key fingerprint x3 in blob 645d02a docs/runs/2026-11-24_T06a/run-all-s2.journal.txt, first at line 42
+  hit: the shape of a key x2 in blob 44f0eae docs/runs/2026-11-24_T06a/run-all-s2.progress.txt, first at line 41
+  hit: a key fingerprint x3 in blob 44f0eae docs/runs/2026-11-24_T06a/run-all-s2.progress.txt, first at line 41
+  hit: a UUID x2 in blob 9b1edc2 docs/runs/2026-11-24_T06a/thread/p/block2_as_given_values_out.txt, first at line 514
+  hit: a UUID x2 in blob a824fc0 docs/runs/2026-11-24_T06a/thread/p/block3_as_given_values_out.txt, first at line 545
+  hit: a UUID x2 in blob 8558fba docs/runs/2026-11-24_T06a/thread/p/block_as_given_values_out.txt, first at line 491
+  hit: a hardware address outside the documentation range x1 in blob c9a4c4b docs/runs/2026-11-24_T06a/thread/p/standin_t06a.py.txt, first at line 260
+  hit: a UUID x1 in blob c9a4c4b docs/runs/2026-11-24_T06a/thread/p/standin_t06a.py.txt, first at line 260
+  hit: a UUID x2 in blob 3b0824f docs/runs/2026-11-24_T06a/thread/p/t06_block_as_committed.txt, first at line 474
+  hit: a UUID x2 in blob 943796a docs/runs/2026-11-24_T06a/thread/p/t06_template_back.py.txt, first at line 474
+  hit: a UUID x2 in blob 855493d docs/runs/2026-11-24_T06a/thread/p/t06a_template.py.txt, first at line 544
+  hit: the shape of a key x2 in blob 3917f28 docs/runs/2026-11-24_T06a/thread/prbody/pr12_body.md, first at line 199
+  hit: a key fingerprint x2 in blob 3917f28 docs/runs/2026-11-24_T06a/thread/prbody/pr12_body.md, first at line 199
+  hit: the shape of a key x2 in blob 60ee058 docs/runs/2026-11-24_T06a/thread/prbody/pr14_body.md, first at line 307
+  hit: a key fingerprint x2 in blob 60ee058 docs/runs/2026-11-24_T06a/thread/prbody/pr14_body.md, first at line 307
+  hit: the shape of a key x2 in blob 406ff29 docs/runs/2026-11-24_T06a/thread/prbody/pr18_body.md, first at line 365
+  hit: a key fingerprint x2 in blob 406ff29 docs/runs/2026-11-24_T06a/thread/prbody/pr18_body.md, first at line 365
+  hit: the shape of a key x1 in blob 7019a97 docs/runs/2026-11-24_T06a/thread/review/README.txt, first at line 523
+  hit: the shape of a key x1 in blob f7da94d docs/runs/2026-11-24_T06a/thread/review_pr/own_text/document_like_names.out, first at line 16
+  hit: a UUID x2 in blob f7da94d docs/runs/2026-11-24_T06a/thread/review_pr/own_text/document_like_names.out, first at line 5
+  hit: an IPv6 address outside the documentation range x1 in blob 2f61fd7 docs/runs/2026-11-30_P1/thread/tools/README.txt, first at line 43
+  hit: an IPv6 address outside the documentation range x2 in blob 1c510ac docs/runs/2026-11-30_P1/thread/tools/p1_collect_and_scan.py.txt, first at line 106
+  hit: a UUID x4 in blob 1c510ac docs/runs/2026-11-30_P1/thread/tools/p1_collect_and_scan.py.txt, first at line 23
+  hit: an IPv6 address outside the documentation range x2 in blob 4d6fa45 docs/runs/2026-11-30_P1/thread/tools/p1_collect_and_scan_v2.py.txt, first at line 111
+  hit: a UUID x4 in blob 4d6fa45 docs/runs/2026-11-30_P1/thread/tools/p1_collect_and_scan_v2.py.txt, first at line 27
+  hit: the shape of a key x1 in blob 71abc6a docs/sync_addenda/2026-11-20_T03_max_inputs.md, first at line 21
+  hit: a key fingerprint x1 in blob 71abc6a docs/sync_addenda/2026-11-20_T03_max_inputs.md, first at line 21
+  hit: a hardware address outside the documentation range x2 in blob 2de1e8a installer/symbiont_install/defaults.py, first at line 258
+  hit: the shape of a key x1 in blob 41bf3b9 installer/symbiont_install/phases/p07_vm_stacks.py, first at line 60
+  hit: an address outside the kept ranges, in a file outside the run folders x3 in blob eb69ed8 installer/symbiont_install/templates/unbound/symbiont.conf.tmpl, first at line 18
+  hit: a UUID x1 in blob 85030ca installer/tests/fixtures/capture/virsh_net_isolated.xml, first at line 3
+  hit: a UUID x1 in blob fc38bbe installer/tests/fixtures/capture/virsh_net_natnet.xml, first at line 3
+  hit: a value of the capture archive: serial number x1 in blob 755a41d installer/tests/fixtures/sys_class_net_synthetic.txt, first at line 8
+  hit: a UUID x4 in blob ad2bf0b installer/tests/fixtures/vulkaninfo_summary_k9.txt, first at line 54
+  hit: an address outside the kept ranges, in a file outside the run folders x2 in blob ad2bf0b installer/tests/fixtures/vulkaninfo_summary_k9.txt, first at line 53
+  hit: a UUID x2 in blob 1bf4b9c installer/tests/fixtures/vulkaninfo_summary_llvmpipe.txt, first at line 31
+  hit: an address outside the kept ranges, in a file outside the run folders x1 in blob 1bf4b9c installer/tests/fixtures/vulkaninfo_summary_llvmpipe.txt, first at line 30
+  hit: the engine's line with the end of its key x2 in blob 968c861 installer/tests/test_bench_engine.py, first at line 1087
+  hit: a UUID x1 in blob 968c861 installer/tests/test_bench_engine.py, first at line 1025
+  hit: an address outside the kept ranges, in a file outside the run folders x3 in blob 968c861 installer/tests/test_bench_engine.py, first at line 991
+  hit: an address outside the kept ranges, in a file outside the run folders x5 in blob a3c694a installer/tests/test_config.py, first at line 149
+  hit: a value of the capture archive: user name, in a login, a home path or after a user key x1 in blob 4b27b3a installer/tests/test_dev_install.py, first at line 482
+  hit: a hardware address outside the documentation range x1 in blob 4b27b3a installer/tests/test_dev_install.py, first at line 636
+  hit: an address in the notation of /proc/net/route outside the kept ranges x2 in blob 4b27b3a installer/tests/test_dev_install.py, first at line 654
+  hit: a UUID x5 in blob 4b27b3a installer/tests/test_dev_install.py, first at line 546
+  hit: an address outside the kept ranges, in a file outside the run folders x23 in blob 4b27b3a installer/tests/test_dev_install.py, first at line 223
+  hit: the engine's line with the end of its key x3 in blob 26d07ca installer/tests/test_dev_install_t06a.py, first at line 2397
+  hit: a hardware address outside the documentation range x2 in blob 39a63dc installer/tests/test_kvm.py, first at line 17
+  hit: an address outside the kept ranges, in a file outside the run folders x5 in blob 56b828d installer/tests/test_network_roles.py, first at line 144
+  hit: an address outside the kept ranges, in a file outside the run folders x1 in blob ce1d051 installer/tests/test_p02_network.py, first at line 256
+  hit: a UUID x2 in blob 4682854 installer/tests/test_p03_encryption.py, first at line 110
+  hit: the shape of a key x1 in blob 048f12c installer/tests/test_p07_vm_stacks.py, first at line 26
+  hit: a UUID x2 in blob f1926bc installer/tests/test_t03_templates.py, first at line 338
+  hit: an address outside the kept ranges, in a file outside the run folders x1 in blob ac93a08 requirements-dev.txt, first at line 11
+  hit: the shape of a key x1 in blob 375f20a docs/decision_log.md, first at line 437
+  hit: a key fingerprint x1 in blob 375f20a docs/decision_log.md, first at line 437
+  hit: a hardware address outside the documentation range x2 in blob 375f20a docs/decision_log.md, first at line 541
+  hit: an IPv6 address outside the documentation range x2 in blob b57c3ff docs/handoffs/handoff_2026-12-03_P1.md, first at line 22
+  hit: an address outside the kept ranges, in a file outside the run folders x3 in blob b57c3ff docs/handoffs/handoff_2026-12-03_P1.md, first at line 22
+  hit: the shape of a key x1 in blob 92d0023 docs/decision_log.md, first at line 436
+  hit: a key fingerprint x1 in blob 92d0023 docs/decision_log.md, first at line 436
+  hit: a hardware address outside the documentation range x2 in blob 92d0023 docs/decision_log.md, first at line 540
+  hit: the shape of a key x1 in blob 1ef14f6 docs/decision_log.md, first at line 435
+  hit: a key fingerprint x1 in blob 1ef14f6 docs/decision_log.md, first at line 435
+  hit: a hardware address outside the documentation range x2 in blob 1ef14f6 docs/decision_log.md, first at line 539
+  hit: a hardware address outside the documentation range x2 in blob 81dc861 docs/reference.md, first at line 353
+  hit: the shape of a key x1 in blob dde0d8e docs/decision_log.md, first at line 435
+  hit: a key fingerprint x1 in blob dde0d8e docs/decision_log.md, first at line 435
+  hit: a hardware address outside the documentation range x2 in blob dde0d8e docs/decision_log.md, first at line 539
+  hit: the shape of a key x1 in blob b2887ab docs/handoffs/expectations_2026-11-19_T03.md, first at line 115
+  hit: a key fingerprint x1 in blob b2887ab docs/handoffs/expectations_2026-11-19_T03.md, first at line 115
+  hit: a hardware address outside the documentation range x2 in blob 01ac5cf docs/reference.md, first at line 353
+  hit: the shape of a key x1 in blob bf4e8be docs/runs/2026-11-24_T06a/max-step-2.txt, first at line 22
+  hit: a key fingerprint x1 in blob bf4e8be docs/runs/2026-11-24_T06a/max-step-2.txt, first at line 22
+  hit: the shape of a key x1 in blob df73a8f docs/runs/2026-11-24_T06a/thread/review/README.txt, first at line 523
+  hit: the shape of a key x1 in blob a49fe6b docs/decision_log.md, first at line 435
+  hit: a key fingerprint x1 in blob a49fe6b docs/decision_log.md, first at line 435
+  hit: a hardware address outside the documentation range x2 in blob a49fe6b docs/decision_log.md, first at line 539
+  hit: the shape of a key x1 in blob 3637b27 docs/handoffs/expectations_2026-11-19_T03.md, first at line 115
+  hit: a key fingerprint x1 in blob 3637b27 docs/handoffs/expectations_2026-11-19_T03.md, first at line 115
+  hit: a hardware address outside the documentation range x2 in blob 5e008ba docs/reference.md, first at line 353
+  hit: the shape of a key x1 in blob 0947b80 docs/runs/2026-11-24_T06a/max-step-2.txt, first at line 22
+  hit: a key fingerprint x1 in blob 0947b80 docs/runs/2026-11-24_T06a/max-step-2.txt, first at line 22
+  hit: the shape of a key x1 in blob 5827082 docs/runs/2026-11-24_T06a/thread/review/README.txt, first at line 523
+  hit: the shape of a key x1 in blob bb2d873 docs/decision_log.md, first at line 434
+  hit: a key fingerprint x1 in blob bb2d873 docs/decision_log.md, first at line 434
+  hit: a hardware address outside the documentation range x2 in blob bb2d873 docs/decision_log.md, first at line 538
+  hit: the shape of a key x1 in blob de44b4a docs/decision_log.md, first at line 434
+  hit: a key fingerprint x1 in blob de44b4a docs/decision_log.md, first at line 434
+  hit: a hardware address outside the documentation range x2 in blob de44b4a docs/decision_log.md, first at line 538
+  hit: the shape of a key x1 in blob a9c7c89 docs/decision_log.md, first at line 434
+  hit: a key fingerprint x1 in blob a9c7c89 docs/decision_log.md, first at line 434
+  hit: a hardware address outside the documentation range x2 in blob a9c7c89 docs/decision_log.md, first at line 538
+  hit: the shape of a key x1 in blob 4d3a561 docs/decision_log.md, first at line 433
+  hit: a key fingerprint x1 in blob 4d3a561 docs/decision_log.md, first at line 433
+  hit: a hardware address outside the documentation range x2 in blob 4d3a561 docs/decision_log.md, first at line 537
+  hit: the shape of a key x1 in blob f7399f8 docs/decision_log.md, first at line 432
+  hit: a key fingerprint x1 in blob f7399f8 docs/decision_log.md, first at line 432
+  hit: a hardware address outside the documentation range x2 in blob f7399f8 docs/decision_log.md, first at line 536
+  hit: the shape of a key x1 in blob a552425 docs/decision_log.md, first at line 424
+  hit: a key fingerprint x1 in blob a552425 docs/decision_log.md, first at line 424
+  hit: a hardware address outside the documentation range x2 in blob a552425 docs/decision_log.md, first at line 528
+  hit: the shape of a key x1 in blob 779b4fb docs/decision_log.md, first at line 415
+  hit: a key fingerprint x1 in blob 779b4fb docs/decision_log.md, first at line 415
+  hit: a hardware address outside the documentation range x2 in blob 779b4fb docs/decision_log.md, first at line 519
+  hit: the shape of a key x1 in blob d328fce docs/runs/2026-11-24_T06a/thread/review/README.txt, first at line 523
+  hit: the shape of a key x1 in blob 456e4b7 docs/decision_log.md, first at line 405
+  hit: a key fingerprint x1 in blob 456e4b7 docs/decision_log.md, first at line 405
+  hit: a hardware address outside the documentation range x2 in blob 456e4b7 docs/decision_log.md, first at line 509
+  hit: a hardware address outside the documentation range x2 in blob f437a41 docs/reference.md, first at line 338
+  hit: the shape of a key x1 in blob 2b27cc1 docs/runs/2026-11-24_T06a/thread/review/README.txt, first at line 523
+  hit: the shape of a key x1 in blob d062e25 docs/decision_log.md, first at line 377
+  hit: a key fingerprint x1 in blob d062e25 docs/decision_log.md, first at line 377
+  hit: a hardware address outside the documentation range x2 in blob d062e25 docs/decision_log.md, first at line 481
+  hit: a hardware address outside the documentation range x2 in blob d66cdce docs/reference.md, first at line 338
+  hit: the shape of a key x1 in blob 839333b docs/decision_log.md, first at line 377
+  hit: a key fingerprint x1 in blob 839333b docs/decision_log.md, first at line 377
+  hit: a hardware address outside the documentation range x2 in blob 839333b docs/decision_log.md, first at line 481
+  hit: a hardware address outside the documentation range x2 in blob a30cd9e docs/reference.md, first at line 306
+  hit: a hardware address outside the documentation range x2 in blob e57c610 installer/symbiont_install/defaults.py, first at line 185
+  hit: the shape of a key x1 in blob ae4624f installer/symbiont_install/phases/p07_vm_stacks.py, first at line 60
+  hit: an address outside the kept ranges, in a file outside the run folders x5 in blob ed5f8f0 installer/tests/test_config.py, first at line 149
+  hit: the shape of a key x1 in blob 01ef033 installer/tests/test_p07_vm_stacks.py, first at line 26
+  hit: a UUID x2 in blob a6e0229 installer/tests/test_t03_templates.py, first at line 305
+  hit: the shape of a key x1 in blob 3d039ba docs/decision_log.md, first at line 368
+  hit: a key fingerprint x1 in blob 3d039ba docs/decision_log.md, first at line 368
+  hit: a hardware address outside the documentation range x2 in blob 3d039ba docs/decision_log.md, first at line 472
+  hit: a hardware address outside the documentation range x2 in blob 42fe705 docs/reference.md, first at line 284
+  hit: the shape of a key x1 in blob 0d70599 docs/decision_log.md, first at line 344
+  hit: a key fingerprint x1 in blob 0d70599 docs/decision_log.md, first at line 344
+  hit: a hardware address outside the documentation range x2 in blob 0d70599 docs/decision_log.md, first at line 448
+  hit: a hardware address outside the documentation range x2 in blob 88f5b12 docs/reference.md, first at line 265
+  hit: the shape of a key x1 in blob f7fd741 docs/decision_log.md, first at line 344
+  hit: a key fingerprint x1 in blob f7fd741 docs/decision_log.md, first at line 344
+  hit: a hardware address outside the documentation range x2 in blob f7fd741 docs/decision_log.md, first at line 448
+  hit: a hardware address outside the documentation range x2 in blob d9040a0 docs/reference.md, first at line 265
+  hit: a hardware address outside the documentation range x2 in blob 94bb7f8 installer/symbiont_install/defaults.py, first at line 185
+  hit: an address outside the kept ranges, in a file outside the run folders x8 in blob 8773aab installer/tests/test_dev_install_t05.py, first at line 177
+  hit: a hardware address outside the documentation range x5 in blob 405a6ea installer/tests/test_kvm.py, first at line 13
+  hit: a hardware address outside the documentation range x1 in blob 87fca9e installer/tests/test_p06_kvm.py, first at line 715
+  hit: an address outside the kept ranges, in a file outside the run folders x1 in blob 87fca9e installer/tests/test_p06_kvm.py, first at line 705
+  hit: the shape of a key x1 in blob 9ad25c0 docs/decision_log.md, first at line 337
+  hit: a key fingerprint x1 in blob 9ad25c0 docs/decision_log.md, first at line 337
+  hit: a hardware address outside the documentation range x2 in blob 9ad25c0 docs/decision_log.md, first at line 441
+  hit: the shape of a key x1 in blob 984edb4 docs/decision_log.md, first at line 330
+  hit: a key fingerprint x1 in blob 984edb4 docs/decision_log.md, first at line 330
+  hit: a hardware address outside the documentation range x2 in blob 984edb4 docs/decision_log.md, first at line 434
+  hit: the shape of a key x1 in blob a12e5d1 docs/decision_log.md, first at line 324
+  hit: a key fingerprint x1 in blob a12e5d1 docs/decision_log.md, first at line 324
+  hit: a hardware address outside the documentation range x2 in blob a12e5d1 docs/decision_log.md, first at line 428
+  hit: a hardware address outside the documentation range x2 in blob 8b2c25b docs/reference.md, first at line 236
+  hit: the shape of a key x1 in blob 4dbca5f docs/decision_log.md, first at line 324
+  hit: a key fingerprint x1 in blob 4dbca5f docs/decision_log.md, first at line 324
+  hit: a UUID x2 in blob 80b93cc installer/tests/test_t03_templates.py, first at line 302
+  hit: the shape of a key x1 in blob 123f7e7 docs/decision_log.md, first at line 312
+  hit: a key fingerprint x1 in blob 123f7e7 docs/decision_log.md, first at line 312
+  hit: the shape of a key x1 in blob 383fc57 docs/decision_log.md, first at line 312
+  hit: a key fingerprint x1 in blob 383fc57 docs/decision_log.md, first at line 312
+  hit: an address outside the kept ranges, in a file outside the run folders x5 in blob 9f8a9de installer/tests/test_config.py, first at line 149
+  hit: a value of the capture archive: user name, in a login, a home path or after a user key x1 in blob ff0ce04 installer/tests/test_dev_install.py, first at line 481
+  hit: a hardware address outside the documentation range x1 in blob ff0ce04 installer/tests/test_dev_install.py, first at line 635
+  hit: an address in the notation of /proc/net/route outside the kept ranges x2 in blob ff0ce04 installer/tests/test_dev_install.py, first at line 653
+  hit: a UUID x5 in blob ff0ce04 installer/tests/test_dev_install.py, first at line 545
+  hit: an address outside the kept ranges, in a file outside the run folders x23 in blob ff0ce04 installer/tests/test_dev_install.py, first at line 222
+  hit: the shape of a key x1 in blob d199d27 docs/STATUS.md, first at line 17
+  hit: a key fingerprint x1 in blob d199d27 docs/STATUS.md, first at line 17
+  hit: the shape of a key x1 in blob 928ac9a docs/decision_log.md, first at line 295
+  hit: a key fingerprint x1 in blob 928ac9a docs/decision_log.md, first at line 295
+  hit: a UUID x4 in blob 15c328c installer/tests/fixtures/vulkaninfo_summary_k9.txt, first at line 31
+  hit: an address outside the kept ranges, in a file outside the run folders x2 in blob 15c328c installer/tests/fixtures/vulkaninfo_summary_k9.txt, first at line 30
+  hit: an address outside the kept ranges, in a file outside the run folders x5 in blob 1e4ce43 installer/tests/test_config.py, first at line 146
+  hit: the engine's line with the end of its key x2 in blob bc26985 installer/tests/test_bench_engine.py, first at line 1087
+  hit: a UUID x1 in blob bc26985 installer/tests/test_bench_engine.py, first at line 1025
+  hit: an address outside the kept ranges, in a file outside the run folders x3 in blob bc26985 installer/tests/test_bench_engine.py, first at line 991
+  hit: a record's digest that no committed file has (the fingerprint of a file that is not published) x2 in blob dfb3376 docs/runs/2026-11-21_T05/commands.jsonl, first at line 72
+  of the shape of a key: 43 characters, sha256 begins cfbbbc4b4700452a, x47, first in blob 2064f2f docs/runs/2026-11-20_T03/run-03.journal.txt
+  of the shape of a key: 62 characters, sha256 begins a58bba2cc561bddb, x4, first in blob 41bf3b9 installer/symbiont_install/phases/p07_vm_stacks.py
+  of the shape of a key: 43 characters, sha256 begins bcc104615dc9a6ae, x5, first in blob 7019a97 docs/runs/2026-11-24_T06a/thread/review/README.txt
+  of the shape of a key: 62 characters, sha256 begins 540363d1071a0029, x1, first in blob a9ce7b5 docs/runs/2026-11-21_T05/thread/prepush/gl_corpus.py.txt
+  of the shape of a key: 46 characters, sha256 begins 14241c8e217b88a4, x7, first in blob ea523c8 docs/runs/2026-11-22_T06/thread/look/tokens/sums_tokens.py.txt
+  of the shape of a key: 44 characters, sha256 begins b0536f5f835062d7, x2, first in blob f8dbb7d docs/runs/2026-11-22_T06/thread/prepush/standin.py.txt
+  of the shape of a key: 43 characters, sha256 begins 9a17064c1e4fe374, x89, first in commit 1e12e94
+RESULT: STOP

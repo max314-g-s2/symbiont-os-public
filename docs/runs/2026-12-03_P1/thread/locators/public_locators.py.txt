@@ -1,0 +1,84 @@
+#!/usr/bin/env python3
+"""P1, second thread: the public locators of D134, point 4. A guarded patch of docs/reference.md.
+
+A row whose locator is a document of the Project gains the publication-safe version of that document as its
+public locator: the file under docs/reference-build-documents/ and the section. Thirteen rows: twelve name the
+As-Built document or the Operations Manual, one the Master Plan, which is part 3 of the planning document
+(D136, D146). The rows that name the Integration Guide alone keep their locator: it has no safe version (D143);
+so do the rows of the Business Case and Hardware Digest (D14).
+
+For every row the script proves, before it writes: the old locator stands in that row exactly once; the section
+is a heading of the safe file; and every word of the row's value that is listed here stands in that section of
+the safe file. No key, no value, no tag and no note of a row changes. It refuses to write unless every row
+passes.
+
+Usage: public_locators.py <clone> [write]
+"""
+import pathlib
+import re
+import sys
+
+root = pathlib.Path(sys.argv[1])
+write = sys.argv[2:3] == ["write"]
+SAFE = "docs/reference-build-documents/"
+A, O, H = SAFE + "architecture-as-built.md", SAFE + "operations-manual.md", SAFE + "how-symbiontos-was-planned.md"
+AS = "(the publication-safe version of the Project's As-Built document)"
+OS = "(the publication-safe version of the Project's Operations Manual v1.0)"
+# key, old locator, new locator, [(safe file, heading, words of the value that must stand in that section)]
+ROWS = [
+    ("reference_box", 'the Project\'s As-Built document, "The hardware"; Business Case and Hardware Digest §7 (photos of 2026-08-03)',
+     '`%s`, "The hardware" %s; Business Case and Hardware Digest §7 (photos of 2026-08-03)' % (A, AS), [(A, "## The hardware", ["GMKtec NucBox K9"])]),
+    ("k9_cpu", 'the Project\'s As-Built document, "The hardware"', '`%s`, "The hardware" %s' % (A, AS), [(A, "## The hardware", ["125H", "14 cores", "18 threads", "VT-d"])]),
+    ("k9_gpu", 'the Project\'s As-Built document, "The hardware"', '`%s`, "The hardware" %s' % (A, AS), [(A, "## The hardware", ["Xe-LPG", "112"])]),
+    ("k9_nics", 'As-Built "The hardware"; Digest §7', '`%s`, "The hardware" %s; Digest §7' % (A, AS), [(A, "## The hardware", ["i226"])]),
+    ("k9_mem_bandwidth_gbps", 'the Project\'s As-Built document, "The hardware" (a calculation, not a measurement)',
+     '`%s`, "The hardware" %s (a calculation, not a measurement)' % (A, AS), [(A, "## The hardware", ["89.6"])]),
+    ("ref_build_tps_moe_30b_a3b", 'the Project\'s As-Built document, "The LLM models"; Operations Manual §4.2',
+     '`%s`, "The LLM models" %s; `%s`, section 4.2 %s' % (A, AS, O, OS), [(A, "## The LLM models", ["18", "22"]), (O, "## 4.2: Pull or Update a Model", ["18", "22"])]),
+    ("ref_build_models", 'the Project\'s As-Built document, "The LLM models"', '`%s`, "The LLM models" %s' % (A, AS),
+     [(A, "## The LLM models", ["Qwen3:30b-a3b", "Qwen3:32b", "DeepSeek-R1:70b", "nomic-embed-text"])]),
+    ("ref_build_vm_ram_gb", "the Project's Operations Manual v1.0, §4.2", '`%s`, section 4.2 %s' % (O, OS), [(O, "## 4.2: Pull or Update a Model", ["16 GB"])]),
+    ("ref_build_containers_vault", "As-Built, Secure VM stack", '`%s`, "The Docker architecture inside each VM", "Secure VM" %s' % (A, AS),
+     [(A, "### Secure VM", ["Open WebUI", "docling-serve"])]),
+    ("ref_build_containers_studio", "As-Built, Insecure VM stack; Integration Guide v6.0 Phase 14",
+     '`%s`, "The Docker architecture inside each VM", "Insecure VM" %s; Integration Guide v6.0 Phase 14' % (A, AS),
+     [(A, "### Insecure VM", ["nginx", "Open WebUI", "SearXNG", "Valkey", "docling-serve", "Local Deep Research"])]),
+    ("ref_build_sycl_cold_start_s", 'As-Built, "Known limitations"', '`%s`, "Known limitations" %s' % (A, AS), [(A, "## Known limitations", ["136"])]),
+    ("ref_build_rag_settings", 'Integration Guide v6.0, Phase 14, the compose file and Step 14.12; As-Built, "The persistent knowledge bases (RAG)" (the Project\'s guides, outside git)',
+     'Integration Guide v6.0, Phase 14, the compose file and Step 14.12 (the Project\'s guide, outside git); `%s`, "The persistent knowledge bases (RAG)" %s' % (A, AS),
+     [(A, "## The persistent knowledge bases (RAG)", ["1024", "100", "cl100k_base", "hybrid"])]),
+    ("session_hours_assumed", "Master Plan §11 working assumption; Session 0's duration was not recorded",
+     '`%s`, part 3 of 3, section 11 (the publication-safe version of the Master Plan v0.4), its working assumption; Session 0\'s duration was not recorded' % H,
+     [(H, "#### 11. Schedule (4 weeks)", ["2 to 4 hours"])]),
+]
+
+
+def section(path, heading):
+    rows = (root / path).read_text().split("\n")
+    at = [i for i, r in enumerate(rows) if r == heading]
+    assert len(at) == 1, (path, heading, len(at))
+    level = len(heading) - len(heading.lstrip("#"))
+    end = next((i for i in range(at[0] + 1, len(rows)) if re.match(r"#{1,%d} " % level, rows[i])), len(rows))
+    return "\n".join(rows[at[0] : end]), at[0] + 1, end
+
+
+ref = root / "docs" / "reference.md"
+rows = ref.read_text().split("\n")
+changed = 0
+for key, old, new, proofs in ROWS:
+    at = [i for i, r in enumerate(rows) if r.startswith("| %s | " % key)]
+    assert len(at) == 1, (key, len(at))
+    cells = rows[at[0]].split(" | ")
+    assert rows[at[0]].count(" | " + old + " | ") == 1 and cells[4] == old, (key, cells[4][:60])
+    assert "|" not in new and "—" not in new
+    for path, heading, words in proofs:
+        text, first, end = section(path, heading)
+        missing = [w for w in words if w.lower() not in text.lower()]
+        assert not missing, (key, path, heading, missing)
+        print("%-28s line %3d of docs/reference.md: %s, lines %d to %d, holds %s" % (key, at[0] + 1, path.rsplit("/", 1)[1] + ' "' + heading.lstrip("# ") + '"', first, end, ", ".join(words)))
+    rows[at[0]] = rows[at[0]].replace(" | " + old + " | ", " | " + new + " | ")
+    changed += 1
+print("rows that gain a public locator:", changed)
+if write:
+    ref.write_text("\n".join(rows))
+    print("docs/reference.md written")

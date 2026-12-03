@@ -1,0 +1,119 @@
+#!/usr/bin/env python3
+"""P1, second thread, item 7: fill the template of the check for a push to the public repository and wrap it
+with the line that checks its own digest. After the T06a thread's filler (fill_t06a.py.txt).
+
+The body that this script writes holds no value of the chat: the five values and the released commit stand on
+the block's first line, outside the digest, and reach the body through the environment. So the body is written
+once, and the same bytes stand in the repository and run in the qube.
+
+What is allowed by name comes from two files of the thread, both committed beside this script:
+  the table of tokens (kind, token, places, files, what it is): each token is allowed by its kind and by the
+    first 16 digits of the sha256 of its bytes;
+  the parameters (JSON): the remote's name, the folder of the capture archive, the number of host keys, the blob
+    of .gitleaksignore that the thread expects, the default subnets it read, the made-up lines of the engine's
+    form (path and ending), the digests of a ledger, and the places of a value (kind, the object's type, the
+    commit's name or the blob's path, and the first 16 digits of the sha256 of the line).
+
+The digest of the patterns is computed from the template's own definitions and must equal the one the T05
+thread tested, because no pattern of a shape changed.
+
+Usage: fill_public.py <template> <parameters JSON> <table of tokens> <body out> <block out, values out>
+                      [nothing-allowed | <values file> <released commit, 40 characters> <block as given, out>]
+"""
+import hashlib
+import json
+import os
+import pathlib
+import re
+import sys
+
+T05_TESTED = "caee9da62184a010"
+tmpl, params_file, table, body_out, block_out = sys.argv[1:6]
+extra = sys.argv[6:]
+params = json.loads(pathlib.Path(params_file).read_text())
+KINDS = {
+    "a UUID": "S_UUID",
+    "a hardware address outside the documentation range": "S_MAC",
+    "a key fingerprint": "S_FPR",
+    "an IPv6 address outside the documentation range": "S_V6",
+    "an address in the notation of /proc/net/route outside the kept ranges": "S_RTN",
+    "an address outside the kept ranges, in a file outside the run folders": "S_V4",
+    "the shape of a key": "S_LONG",
+}
+digests = {k: [] for k in KINDS.values()}
+for row in pathlib.Path(table).read_text().split("\n"):
+    if row.strip() and not row.startswith("#"):
+        kind, token = row.split("\t")[:2]
+        if KINDS[kind] == "S_V4":  # written with the length of its range where the source has one; the token is the address
+            token = re.sub(r"/\d{1,2}$", "", token)
+        digests[KINDS[kind]].append(hashlib.sha256(token.encode()).hexdigest()[:16])
+nothing = extra[:1] == ["nothing-allowed"]
+if nothing:
+    digests = {k: [] for k in digests}
+    params = dict(params, ENGKS=[], LEDGERS=[], PLACES=[])
+s = pathlib.Path(tmpl).read_text()
+for k in ("REMOTE", "CAPTURE", "IGNORE"):
+    assert s.count("@%s@" % k) == 1 and re.fullmatch(r"[0-9A-Za-z._-]+", params[k]), k
+    s = s.replace("@%s@" % k, params[k])
+assert s.count("@HOSTKEYS@") == 1 and isinstance(params["HOSTKEYS"], int)
+s = s.replace("@HOSTKEYS@", str(params["HOSTKEYS"]))
+for k, found in digests.items():
+    assert s.count("@%s@" % k) == 1 and len(set(found)) == len(found), k
+    s = s.replace("@%s@" % k, " ".join(sorted(found)))
+for k in ("MACS", "V4S", "ALPHAS"):  # the fourth form's three lists stay empty: what is allowed stands in the table
+    assert s.count("(@%s@)" % k) == 1
+    s = s.replace("(@%s@)" % k, "()")
+assert all(re.fullmatch(r"[0-9A-Za-z_./-]+", p) and re.fullmatch(r"[0-9A-Za-z_-]{1,4}", e) for p, e in params["ENGKS"])
+s = s.replace("(@ENGKS@)", "(" + "".join('("%s", b"%s"), ' % (p, e) for p, e in params["ENGKS"]) + ")")
+assert all(re.fullmatch(r"[0-9a-f]{64}", d) for d in params["LEDGERS"])
+s = s.replace("@LEDGERS@", " ".join(params["LEDGERS"]))
+assert all(re.fullmatch(r"\d{1,3}(?:\.\d{1,3}){3}/\d{1,2}", n) for n in params["NETS"])
+s = s.replace("@NETS@", " ".join(params["NETS"]))
+places = ""
+for kind, typ, key, digest in params["PLACES"]:
+    assert typ in ("commit", "blob") and re.fullmatch(r"[0-9a-f]{16}", digest) and '"' not in kind + key and "\\" not in kind + key, (kind, key)
+    assert typ == "blob" or re.fullmatch(r"[0-9a-f]{40}", key), key
+    places += '("%s", "%s", "%s", "%s"), ' % (kind, typ, key, digest)
+assert s.count("(@PLACES@)") == 1
+s = s.replace("(@PLACES@)", "(" + places + ")")
+head = s.split('TESTED = "@TESTED@"')[0]
+head = re.sub(r"^SYSTEM_FPS = host_fingerprints\(\)$", "SYSTEM_FPS = []", head, flags=re.M)
+head, n = re.subn(r"^if PRIVATE\.is_dir\(\):\n    CLEAN\.write_text\(.*\n", "", head, flags=re.M)
+assert n == 1
+os.environ.update(P1_RELEASE="0" * 40, P1_LOGIN="x", P1_HOST="x", P1_ADDR="192.0.2.1", P1_KEYFILE="x", P1_SSID="x")
+ns = {}
+exec(compile(head, "patterns", "exec"), ns)
+names = re.search(r"for x in \(([^)]*)\)\)\)\.hexdigest\(\)\[:16\] == TESTED", s).group(1)
+tested = hashlib.sha256(b"\n".join(x.pattern for x in eval("(" + names + ")", ns))).hexdigest()[:16]
+assert tested == T05_TESTED, (tested, "a pattern of a shape differs from the ones the T05 thread tested")
+s = s.replace("@TESTED@", tested)
+left = [m for m in re.findall(r"@[A-Z0-9_]+@", s)]
+assert not left, left
+assert all(ord(c) < 128 for c in s) and "\t" not in s and not re.search(r" \n", s) and s.endswith("\n")
+compile(s, "body", "exec")
+digest = hashlib.sha256(s.encode()).hexdigest()
+FIRST = (
+    "cd ~/symbiont-os && P1_RELEASE=%s P1_LOGIN='%s' P1_HOST='%s' P1_ADDR='%s' P1_KEYFILE='%s' P1_SSID='%s' "
+    "python3 -I -c 'import hashlib, sys; s = sys.stdin.read(); d = hashlib.sha256(s.encode()).hexdigest()[:16]; ok = d == \"%s\"; "
+    'print("the block arrived unchanged:", "yes" if ok else "NO"); '
+    'exec(compile(s, "check", "exec"), {"__name__": "__main__", "BODY": d}) if ok else sys.exit("RESULT: STOP (the block arrived changed: copy it again)")\' <<\'PY\'\n'
+)
+OUT = ("<the released commit, 40 characters>", "<login>", "<host name>", "<router-side address>", "<name of the key file>", "<name of the Wi-Fi network>")
+pathlib.Path(body_out).write_text(s)
+block = FIRST % (*OUT, digest[:16]) + s + "PY\n"
+pathlib.Path(block_out).write_text(block)
+print("patterns", tested, "| body", len(s.encode()), "bytes,", s.count("\n"), "lines, sha256", digest)
+print("block with the values out:", len(block.encode()), "bytes,", block.count("\n"), "lines, sha256", hashlib.sha256(block.encode()).hexdigest())
+print("allowed by name:", ", ".join("%s %d" % (k, len(v)) for k, v in digests.items()), "| engine lines", len(params["ENGKS"]), "| ledger digests", len(params["LEDGERS"]), "| places", len(params["PLACES"]))
+if extra and not nothing:
+    values_file, release, given_out = extra
+    assert re.fullmatch(r"[0-9a-f]{40}", release)
+    kv = dict(line.split("=", 1) for line in pathlib.Path(values_file).read_text().splitlines() if line.strip() and not line.startswith("#"))
+    five = [kv[k].strip() for k in ("LOGIN", "HOST", "ADDR", "KEYFILE", "SSID")]
+    assert all(v and re.fullmatch(r"[0-9A-Za-z._ -]+", v) for v in five), "a value with a character the first line cannot carry"
+    given = FIRST % (release, *five, digest[:16]) + s + "PY\n"
+    assert all(ord(c) < 128 for c in given) and "\t" not in given
+    out = pathlib.Path(given_out)
+    out.write_text(given)
+    out.chmod(0o600)
+    print("block as given, written to the private folder:", given.count("\n"), "lines (its size and its digest are not printed: it holds the five values)")

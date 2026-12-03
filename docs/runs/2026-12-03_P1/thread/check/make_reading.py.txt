@@ -1,0 +1,137 @@
+#!/usr/bin/env python3
+"""P1, second thread, item 7: the reading of every token that the check allows by name, as a table.
+
+It takes the detail that read_history.py wrote (every token by shape with its places, nothing allowed) and the
+thread's judgement of each token, which stands in this file, and writes one row per token: kind, token, the
+number of places in main's history, the number of files, and what the token is. It stops if a token of the
+history has no judgement here, or a judgement has no token. The tokens are text of the repository.
+
+A token of a key's shape that is a path of the history with its slash written as another sign is left to the
+check's own rule for such names and gets no row.
+
+Usage: make_reading.py <detail JSON of read_history.py> <table out> <clone> <revision>
+"""
+import collections
+import json
+import re
+import subprocess
+import sys
+
+MADE = "made up"
+J = {
+    "a UUID": {
+        "00000000-0000-0000-0000-000000000001": MADE + ", in tests and fixtures",
+        "00000000-0000-0000-0000-000000000002": MADE + ", in tests and fixtures",
+        "00000000-0000-0000-0000-000000000003": MADE + ", in two fixtures",
+        "00000000-0000-0000-0000-000000000004": MADE + ", in two fixtures",
+        "0ecd2d33-9db3-468f-b283-b6ba89ea7132": "the name of a scratch folder in the T05 thread's cloud workspace, in a path of its script",
+        "0f8fad5b-d9cb-469f-a165-70867728950e": "the sample of the check's own control, in every form of the check since T05",
+        "0f8fad5b-d9cb-469f-a165-70867728950f": MADE + ", planted by the stand-ins of the T06 and T06a threads",
+        "0fc63daf-8483-4772-8e79-3d69d8477de4": "the GPT partition type of a Linux filesystem, a public constant",
+        "12345678-abcd-4ef0-8123-0123456789ab": MADE + ", in a test",
+        "21686148-6449-6e6f-744e-656564454649": "the GPT partition type of a BIOS boot partition, a public constant",
+        "3f2c1a7e-0b4d-4c8e-9a1f-2b3c4d5e6f70": MADE + ", in a test",
+        "43c1531a-af69-9bbd-629f-29c75ec2c5e8": "the line driverUUID of the vulkaninfo record of T02's benchmark on the reference box; see the note in README.txt",
+        "59134bd0-a76f-4ea0-8e4a-770b2e1eafc2": "the filesystem of Ubuntu's cloud image as the T05 thread booted it in its own workspace; no value of the box",
+        "6c6c766d-7069-7065-5555-494400000000": "the bytes of the word llvmpipeUUID: the software renderer's device identifier, a public constant",
+        "6d657361-3235-2e32-2e38-2d3075627500": "the bytes of a Mesa version string: the software renderer's driver identifier",
+        "7c9e6679-7425-40de-944b-e07fc1f90ae7": MADE + ", the prefix of a made-up document name in the T06 thread's stand-in",
+        "8680557d-0800-0000-0002-000000000000": "the line deviceUUID of the same vulkaninfo record: vendor 8086, device 7d55 and the position 00:02.0 on the bus; see the note in README.txt",
+        "9a1b2c3d-4e5f-6a7b-8c9d-0e1f2a3b4c5d": MADE + ", in a test",
+        "bc13c2ff-59e6-4262-a352-b275fd6f7172": "the GPT partition type of an extended boot loader partition, a public constant",
+        "c12a7328-f81f-11d2-ba4b-00a0c93ec93b": "the GPT partition type of an EFI system partition, a public constant",
+    },
+    "a hardware address outside the documentation range": {
+        "08:00:27:aa:bb:cc": MADE + ", in a test",
+        "52:54:00:00:00:00": MADE + ": the bridge's address in a synthetic dump (the T05 thread's reading of its run 2)",
+        "52:54:00:00:01:01": "the product's default for the Vault's virtual machine, a value of defaults.py with the prefix of KVM",
+        "52:54:00:00:01:02": MADE + ": a second reservation in a test (the T05 thread's reading of its run 2)",
+        "52:54:00:00:02:01": "the product's default for the Studio's virtual machine, a value of defaults.py with the prefix of KVM",
+        "52:54:00:00:09:09": MADE + ": a wrong address in a test (the T05 thread's reading of its run 2)",
+        "52:54:00:12:34:56": "QEMU's own default address, planted by the stand-ins of the T06 and T06a threads",
+        "52:54:00:6b:3c:58": MADE + ", in a stand-in of the T05 thread",
+        "52:54:00:aa:bb:01": MADE + ", in a stand-in of the T05 thread",
+        "52:54:00:aa:bb:02": MADE + ", in a stand-in of the T05 thread",
+        "52:54:00:aa:bb:03": MADE + ", in a stand-in of the T05 thread",
+    },
+    "a key fingerprint": {
+        "9lfCOvHbZ2Zbl9UWagz5wBV+Kr3W1P0CTdH+YCyLnqE": "a host key of the box's initramfs, which phase 03 reports so that the unlock can be verified; recorded on purpose since T03",
+        "ArYKNDB82XifaXyr7YNudSLwbZbDpU7uEBKY4U0l18Q": "a host key of the box's initramfs, as above (the ed25519 key; C6)",
+        "eFV3uYcfcxWzKN9g0jHrE2fV32Ixq3IR8JbFYrmTNm8": "a host key of the box's initramfs, as above",
+    },
+    "an IPv6 address outside the documentation range": {
+        "2000::": "the prefix of the global unicast addresses, a public constant, in the first P1 thread's tools and handoff",
+        "fc00::": "the prefix of the unique local addresses, a public constant, in the same files",
+        "fe80::5054:ff:fe12:3456": "the link-local address that follows from QEMU's own default hardware address, in a transcript of the T05 thread's workspace",
+    },
+    "an address in the notation of /proc/net/route outside the kept ranges": {
+        "0007A8C0": MADE + ": the network 192.168.7.0 of a test",
+        "0107A8C0": MADE + ": the address 192.168.7.1 of the same test",
+    },
+    "an address outside the kept ranges, in a file outside the run folders": {
+        "0.11.0.1": "a version number, of shellcheck-py in requirements-dev.txt",
+        "0.99.49.3": "a version number of an Ubuntu package, in a test of the redaction on fetch (T03, R7)",
+        "0.99.49.4": "a version number of an Ubuntu package, as above",
+        "1.23.145.201": MADE + ": a log stamp of the engine in the redaction test (the T05 thread's reading of its run 2)",
+        "1.3.1.1": "a version number, in two vulkaninfo fixtures and a test",
+        "1.4.0.0": "a version number, in a vulkaninfo fixture and two tests",
+        "10.0.0.0/8": "a private range in the product's resolver template, a public constant",
+        "10.20.30.0": MADE + ": a subnet in a record of the T05 thread",
+        "12.34.145.201": MADE + ": a log stamp of the engine in the redaction test (the T05 thread's reading of its run 2)",
+        "140.82.121.4": "an address of github.com, as a resolver's answer in a test of phase 02",
+        "172.16.0.0/12": "a private range in the product's resolver template, a public constant",
+        "172.20.0.0": MADE + ": a subnet in the tests of the configuration",
+        "172.20.0.1": MADE + ", in the same tests",
+        "172.20.0.50": MADE + ", in the same tests",
+        "172.20.0.62": MADE + ", in the same tests",
+        "192.168.0.0/16": "a private range in the product's resolver template, a public constant",
+        "192.168.122.0": "the default network of libvirt, a public constant; the as-built document names it as the network that was removed",
+        "192.168.7.1": MADE + ": the network 192.168.7.0/24 of a test",
+        "192.168.7.23": MADE + ", in the same test",
+        "192.168.7.255": MADE + ", in the same test",
+        "198.18.7.200": MADE + ": an address to be masked in the redaction test (the T05 thread's reading of its run 2)",
+        "3.192.68.1": "a version number of an Ubuntu package, in a test of the redaction on fetch (T03, R7)",
+        "3.192.68.2": "a version number of an Ubuntu package, as above",
+        "8.8.8.0": "a public network as the example of what is no private network, in a test of the configuration",
+    },
+    "the shape of a key": {
+        "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz": "an alphabet: the characters of a salt in phase 07, and its test",
+        "7c9e6679-7425-40de-944b-e07fc1f90ae7_Zweites": MADE + ": the start of a made-up document name in the T06 thread's stand-in",
+        "ArYKNDB82XifaXyr7YNudSLwbZbDpU7uEBKY4U0l18Q": "a host key of the box's initramfs, see the kind key fingerprint",
+        "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789": "an alphabet, in the T05 thread's corpus for the scanner's rule",
+        "e57e15a7-T06a-addendum-4-automatic-upgrades": "the name of a file that Max uploaded to the T06a thread, in a path of its workspace",
+        "eFV3uYcfcxWzKN9g0jHrE2fV32Ixq3IR8JbFYrmTNm8": "a host key of the box's initramfs, see the kind key fingerprint",
+        "main_docs_handoffs_expectations_2026-11-21_T06": "the name of a copy of a committed file in the T06 thread's look",
+    },
+}
+detail = json.load(open(sys.argv[1]))
+TOKEN = re.compile(rb"(?<![A-Za-z0-9_-])[A-Za-z0-9_-]{40,}(?![A-Za-z0-9_-])")  # the check's own, with its rule for names
+listing = subprocess.run(["git", "-C", sys.argv[3], "rev-list", "--objects", sys.argv[4]], capture_output=True, check=True).stdout
+from_paths = set()
+for row in listing.split(b"\n"):
+    raw = row.partition(b" ")[2]
+    for sign in (b"/", b"__", b"--", b"_", b"-", b""):
+        from_paths.update(m.group(0).decode() for m in TOKEN.finditer(raw.replace(b"/", sign)))
+derived = {t for t in detail["shapes"].get("the shape of a key", {}) if t in from_paths}
+DOTTED = "an address outside the kept ranges, in a file outside the run folders"
+# Three tokens are written as their source writes them, with the length of the range: bare, the first is a notation of
+# the router-side network, which the check searches by value. The filler takes the length off before it computes a digest.
+WITH_LENGTH = {"10.0." "0.0": "10.0.0.0/8", "172.16.0.0": "172.16.0.0/12", "192.168.0.0": "192.168.0.0/16"}
+rows, missing, used = [], [], set()
+for kind in sorted(detail["shapes"]):
+    for tok, places in sorted(detail["shapes"][kind].items()):
+        if kind == "the shape of a key" and tok in derived:
+            continue
+        files = collections.Counter(p[0].split(" ", 2)[2] if p[0].startswith(("blob ", "commit ")) else p[0] for p in places)
+        written = WITH_LENGTH.get(tok, tok) if kind == DOTTED else tok
+        if written not in J.get(kind, {}):
+            missing.append((kind, tok))
+            continue
+        used.add((kind, written))
+        rows.append("%s\t%s\t%d\t%d\t%s" % (kind, written, len(places), len(files), J[kind][written]))
+unused = [(k, t) for k, v in J.items() for t in v if (k, t) not in used]
+assert not missing and not unused, (missing, unused)
+head = "# kind<TAB>token<TAB>places in main's history<TAB>files<TAB>what it is, by the thread's reading of the places\n"
+open(sys.argv[2], "w").write(head + "\n".join(rows) + "\n")
+print("rows:", len(rows), "; by kind:", dict(collections.Counter(r.split("\t")[0] for r in rows)))
+print("tokens of a key's shape that are a path of the history with another sign for the slash, left to the check's rule:", len(derived))

@@ -1,0 +1,56 @@
+{
+ "REMOTE": "public",
+ "CAPTURE": "reference-build-2026-11-18-run2",
+ "HOSTKEYS": 3,
+ "IGNORE": "316b531118ef499e39fd68b58cbc5fc221a15c8e",
+ "NETS": [
+  "10.10.10.0/24",
+  "192.168.100.0/24",
+  "192.168.200.0/24"
+ ],
+ "ENGKS": [
+  [
+   "installer/tests/test_bench_engine.py",
+   "Zq7x"
+  ],
+  [
+   "installer/tests/test_dev_install_t06a.py",
+   "AbC1"
+  ]
+ ],
+ "LEDGERS": [
+  "a6896c8310fb48e639c3e9e86f0c7ba0f076fe536e3f87dd1df774b35e4258af"
+ ],
+ "PLACES": [
+  [
+   "router-side network, as /proc/net/route prints it",
+   "commit",
+   "1e12e940232235e973cc56e87a6cc60a282ca995",
+   "44197ad9520e0436"
+  ],
+  [
+   "a value of the capture archive: address",
+   "commit",
+   "1e12e940232235e973cc56e87a6cc60a282ca995",
+   "44197ad9520e0436"
+  ],
+  [
+   "a value of the capture archive: serial number",
+   "blob",
+   "docs/runs/2026-11-20_T03/probe-wifi-adapter.txt",
+   "a9277374837d9689"
+  ],
+  [
+   "a value of the capture archive: serial number",
+   "blob",
+   "installer/tests/fixtures/sys_class_net_synthetic.txt",
+   "f3f1ce8de0298f0a"
+  ],
+  [
+   "a value of the capture archive: user name",
+   "blob",
+   "installer/tests/test_dev_install.py",
+   "a196fc45a5212319"
+  ]
+ ]
+}
