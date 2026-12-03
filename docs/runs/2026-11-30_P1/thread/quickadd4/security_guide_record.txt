@@ -1,0 +1,23 @@
+# The making and the checks of docs/reference-build-documents/security-and-logging-guide.md, as the P1 thread's tools printed them on 2026-12-03 (UTC).
+# The original and the list of operations stay in the thread's private folder; the tools print kinds and counts, never a value.
+
+## made by an ordered list of operations, each of which had to apply the stated number of times
+operations by class: {'reduction: the third sentence of the closing line': 1, 'mail address': 9, 'address': 1, 'hardware address': 1, 'user name': 23, 'title': 1, 'name in running text': 4, 'name inside a name or a path': 40, 'em-dash to colon': 3, 'em-dash to comma': 14}
+lines: original 740, result 772
+the result of this run equals the committed file, byte for byte
+
+## compared with the original, line by line
+lines of the original: 741; of these unchanged byte for byte in the result: 657; lines of the result: 773
+box-drawing characters in the result: 0 (the guide holds no diagram)
+
+## searched by value and by shape
+== security-and-logging-guide.md (772 lines)
+   the five values, 11 notations and the engine's form: 0 hit(s)
+   the old build's values: 1 hit(s) {'user name, in a login or a home path or as a word': 1}
+   shapes, nothing allowed: 0 kind(s)
+   the scanner's generic rule on the whole file: 0 candidate(s)
+the 1 hit is of an entry of the private file that is no value: the name of a public company, which the script had taken from an example command of an original
+Counted by the thread beside the tool, with the case ignored: one more entry of that kind, an ordinary word of 4 letters, stands 12 times as a whole word, as the name of a variable in the guide's own script.
+
+## gitleaks 8.24.3
+INF no leaks found
