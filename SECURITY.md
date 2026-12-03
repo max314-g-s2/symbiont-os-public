@@ -8,8 +8,12 @@ reports are welcome and handled with priority.
 Please report vulnerabilities privately. Do not open a public issue.
 
 - Email: physicist341@pm.me
-- Once the repository is public, GitHub's private vulnerability reporting ("Report a
-  vulnerability" under the Security tab) can be used as well.
+- GitHub's private vulnerability reporting on the public repository
+  `max314-g-s2/symbiont-os-public`: the tab "Security and quality", then "Report a vulnerability".
+
+The work is done in a private repository, and the public one receives its `main` (see "How it is
+built" in the [README](README.md)). A report through either channel reaches the maintainer. A fix
+arrives in the public repository with a later push of `main`.
 
 Please include the SymbiontOS version or commit, the affected component (installer, Console,
 Companion, air-gap toggle, Library), steps to reproduce, and the impact you observed. Remove

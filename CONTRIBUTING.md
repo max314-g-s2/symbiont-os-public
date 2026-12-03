@@ -2,6 +2,17 @@
 
 Read [CLAUDE.md](CLAUDE.md) first. Its non-negotiables apply to human and AI contributors alike.
 
+## Two repositories
+
+The work is done in a private repository. The public repository `max314-g-s2/symbiont-os-public`
+receives its `main` by the maintainer's push after a merge (D131 in
+[docs/decision_log.md](docs/decision_log.md)). Pull requests are switched off there: a commit
+merged there would be missing in the private `main`, and the next push would be refused. Issues
+there are open to invited collaborators only. For everyone else the public repository is
+read-only today. Security reports have their own channels: [SECURITY.md](SECURITY.md).
+
+The workflow below is the one of the private repository.
+
 ## Workflow
 
 - Work on a feature branch and open a pull request against `main`; nothing is pushed to `main`
