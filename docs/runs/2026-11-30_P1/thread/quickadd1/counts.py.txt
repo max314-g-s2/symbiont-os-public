@@ -1,0 +1,45 @@
+#!/usr/bin/env python3
+"""P1, quick-add 1: the counts that the decision lines D138 and D142 and the quick-add's section cite.
+Run in a clone of symbiont-os: python3 -I counts.py.txt <commit of main>. It reads git objects and changes nothing.
+It prints counts, commit names and paths; it holds and prints no value, and it spells the reference build's
+earlier name as a pattern (D135)."""
+import collections, re, subprocess, sys
+HEAD = sys.argv[1]
+def git(*a, binary=False):
+    r = subprocess.run(["git", *a], capture_output=True, check=True)
+    return r.stdout if binary else r.stdout.decode("utf-8", "replace")
+objs = [l.split(" ", 1) for l in git("rev-list", "--objects", HEAD).split("\n") if l]
+kinds, blobs = collections.Counter(), []
+p = subprocess.Popen(["git", "cat-file", "--batch"], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+NAME = re.compile(("g" + "andalf").encode(), re.I)
+LINE = b"instant intellij interface internet"  # a part of one line of the scanner's stop-word list
+SESSION = re.compile(rb"claude\.ai/code/(session_[A-Za-z0-9]+)")
+with_name = with_line = 0
+for o in objs:
+    p.stdin.write((o[0] + "\n").encode()); p.stdin.flush()
+    head = p.stdout.readline().split()
+    data = p.stdout.read(int(head[2])); p.stdout.read(1)
+    kinds[head[1].decode()] += 1
+    if head[1] == b"blob":
+        with_name += bool(NAME.search(data))
+        with_line += LINE in data
+print("commit read:", git("rev-parse", HEAD).strip())
+print("objects reachable from it:", dict(sorted(kinds.items())))
+print("blobs that carry the earlier name, case ignored:", with_name, "of", kinds["blob"])
+print("blobs that carry the line of the stop-word list:", with_line)
+msgs = [m for m in git("log", "--format=%H%x09%B%x00", HEAD).split("\0") if m.strip()]
+sess = [m.strip().split("\t")[0][:7] for m in msgs if SESSION.search(m.encode())]
+ids = set(SESSION.findall("".join(msgs).encode()))
+print("commits: %d; with the earlier name in the message: %d; with a link to a Claude session in the message: %d (%d sessions)" % (
+    len(msgs), sum(bool(NAME.search(m.encode())) for m in msgs), len(sess), len(ids)))
+print("   newest and oldest of them:", sess[0], sess[-1])
+paths = [l for l in git("ls-tree", "-r", "--name-only", HEAD).split("\n") if l]
+lines = files = links = 0
+for f in paths:
+    b = git("show", HEAD + ":" + f, binary=True)
+    n = sum(1 for l in b.split(b"\n") if NAME.search(l))
+    lines += n; files += bool(n); links += bool(SESSION.search(b))
+print("at the head: %d files; the earlier name on %d lines of %d files, in %d paths; files with a link to a Claude session: %d" % (
+    len(paths), lines, files, sum(bool(NAME.search(f.encode())) for f in paths), links))
+first = "1e12e94"
+print("commits from %s to the head, both included: %s" % (first, git("rev-list", "--count", first + "^.." + HEAD).strip()))
