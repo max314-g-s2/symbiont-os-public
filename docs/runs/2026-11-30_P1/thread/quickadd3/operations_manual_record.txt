@@ -1,0 +1,24 @@
+# The making and the checks of docs/reference-build-documents/operations-manual.md, as the P1 thread's tools printed them on 2026-12-03 (UTC).
+# The original and the list of operations stay in the thread's private folder; the tools print kinds and counts, never a value.
+
+## made by an ordered list of operations, each of which had to apply the stated number of times
+operations by class: {'reduction: the table of the section of credentials': 1, 'reduction: a sentence that points to a document that is not published': 1, 'reduction: the second sentence of the closing line': 1, 'password': 4, 'user name': 11, 'title': 1, 'name in running text': 5, 'name inside a name or a path': 17, 'em-dash to colon': 7, 'em-dash to comma': 28}
+lines: original 607, result 624
+the result of this run equals the committed file, byte for byte
+
+## compared with the original, line by line
+lines of the original: 608; of these unchanged byte for byte in the result: 529; lines of the result: 625
+
+## searched by value and by shape
+== operations-manual.md (624 lines)
+   the five values, 11 notations and the engine's form: 0 hit(s)
+   the old build's values: 23 hit(s) {'credential, the value after a credential key': 19, 'user name, in a login or a home path or as a word': 4}
+   shapes, nothing allowed: 0 kind(s)
+   the scanner's generic rule on the whole file: 0 candidate(s)
+the 23 hits are of two entries of the private file that are no values: the word for a credential itself (8 letters, 19 hits with the case ignored)
+and the name of a preprint server (5 letters, 4 hits). The script had taken both from ordinary text of an original.
+Counted by the thread beside the tool, with the case ignored: one more entry of that kind, an ordinary word of 4 letters, stands 5 times as a whole word;
+the old build's user name (3 letters) stands nowhere as a word of its own and 2 times inside longer words.
+
+## gitleaks 8.24.3
+INF no leaks found
