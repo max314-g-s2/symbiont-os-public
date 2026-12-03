@@ -1,0 +1,43 @@
+# The correction of the forms that PR 31 had left (erratum (k) of the P1 thread), as the thread's script and git printed them on 2026-12-03 (UTC).
+# The handoff's item 5: the earlier name becomes "the reference build", in a quotation "[the reference build]", and a file name of a Project document becomes the kind of the document.
+# The script names every operation with its file, its old text, its new text and its count, and refuses to write unless every count holds. It holds neither the earlier name nor a value.
+
+## before, at main (11ff363)
+places where PR 31 had written <name>: 31; of these inside the file name of a Project document: 16; before a noun or in a title: 10; inside an identifier (two DNS names, a unit, its script, a default path): 5
+lines that hold <name> in the 10 files of those places: 23, and 2 lines of the decisions of docs/decision_log.md (lines 12 and 25)
+
+## the run on a clean tree of main: the file, the line and the kind of each operation
+docs/TASKS.md:12  a file name of a Project document, now the kind of the document
+docs/decision_log.md:12  before a noun or in a title, now the reference build
+docs/decision_log.md:25  before a noun or in a title, now the reference build
+docs/handoffs/expectations_2026-11-19_T03.md:27  a file name of a Project document, now the kind of the document
+docs/handoffs/handoff_2026-11-18_T01.md:9  a file name of a Project document, now the kind of the document
+docs/prompts/T01_claude_code.md:19 to 21  a file name of a Project document, now the kind of the document
+docs/reference.md:19  a file name of a Project document, now the kind of the document
+docs/reference.md:32  a file name of a Project document, now the kind of the document
+docs/reference.md:34  a file name of a Project document, now the kind of the document
+docs/reference.md:53  a file name of a Project document, now the kind of the document
+docs/reference.md:63  a file name of a Project document, now the kind of the document
+docs/reference.md:66  a file name of a Project document, now the kind of the document
+docs/reference.md:67  a file name of a Project document, now the kind of the document
+docs/reference.md:71  a file name of a Project document, now the kind of the document
+docs/runs/2026-11-24_T06a/max-step-2.txt:22  before a noun or in a title, now the reference build
+docs/runs/2026-11-24_T06a/max-step-2.txt:22  before a noun or in a title, now the reference build
+docs/runs/2026-11-24_T06a/thread/review/README.txt:190  before a noun or in a title, now the reference build
+docs/runs/2026-11-24_T06a/thread/review/README.txt:301  before a noun or in a title, now the reference build
+docs/runs/2026-11-24_T06a/thread/review/README.txt:477  before a noun or in a title, now the reference build
+docs/runs/2026-11-24_T06a/thread/review/README.txt:639  in a quotation, now in brackets
+docs/runs/2026-11-24_T06a/thread/review/README.txt:662  in a quotation, now in brackets
+docs/spec.md:142  before a noun or in a title, now the reference build
+operations applied: 22 in 9 files
+the 22 operations cover 26 places: the operation in the T01 handoff covers 3 file names, and so does the one in the T01 prompt
+
+## after
+the tree of that run equals the tree of this pull request in the 9 files: yes
+files changed: 9; lines removed and added: 23 and 23
+lines that hold <name> in the 10 files: 3: docs/handoffs/handoff_2026-11-18_T01.md line 9 (a default path) and docs/troubleshooting.md lines 81 and 115 (a unit and its script; two DNS names)
+lines of the head that hold the earlier name, case ignored: 0
+
+## the two files of the T06a run folder that changed again
+docs/runs/2026-11-24_T06a/max-step-2.txt: sha256 at the run 40f5fbd2c535e3e6c238ba9b05b4a2a66c39c2cc083464271c238c5ea67e213e (docs/runs/2026-11-24_T06a/commands.jsonl line 393); after PR 31 c18f1b26cb9969b5f22280c6c98d883345401f75c8c27c8990592af6be7985b5; now 78b37fef631c794ef46bc5a0e0597813b9dce398f4a663c26ea4c7eb050c4e3e; 2 places on its line 22
+docs/runs/2026-11-24_T06a/thread/review/README.txt: sha256 after PR 31 3989e688e31b42b07d671571d6459083c600dcd4fc8ee291ccabdab1d8555454; now 63ad7e7594a8dbcbbb256f1df305b81172f8f215c7e47b09d519ff48fddf9d7b; 5 places on 5 lines
