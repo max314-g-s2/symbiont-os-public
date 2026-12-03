@@ -1,10 +1,10 @@
 # STATUS: SymbiontOS
 
-Updated 2026-12-03 (the first P1 companion thread: its interim closing packet; P1 goes on in a second thread, D148). This file is rewritten at the end of every session, never appended to, and stays under 200 lines; history belongs to `docs/decision_log.md`. Section 6 is the timeline map (D35) and is rewritten with every update. Dates are UTC dates (D48).
+Updated 2026-12-03 (the first P1 companion thread: its quick-add 10 after its interim closing packet; P1 goes on in a second thread, D148). This file is rewritten at the end of every session, never appended to, and stays under 200 lines; history belongs to `docs/decision_log.md`. Section 6 is the timeline map (D35) and is rewritten with every update. Dates are UTC dates (D48).
 
 ## 1. Where things stand
 
-- `main` is at `1a7f614` (PR #33, the README by state) plus this docs pull request, the first P1 thread's interim closing packet. Built and merged: phases 00 to 08, with T06a's changes to phases 01 and 03 to 07. Phases 09 to 12 are placeholders.
+- `main` is at `b1091d9` (PR #34, the first P1 thread's interim closing packet) plus this docs pull request, its quick-add 10: the borders of one diagram of the planning document aligned at Max's request (D149). Built and merged: phases 00 to 08, with T06a's changes to phases 01 and 03 to 07. Phases 09 to 12 are placeholders.
 - P1 (D130 to D135): the repository opens to the public as work in progress, as a second repository, `symbiont-os-public` (D139), which receives `main` alone by Max's push after a merge that he releases; `max314-g-s2/symbiont-os` stays private, keeps its name and stays the place of all work (D131). Nothing is public yet. The first P1 thread did items 1 to 6 of `docs/handoffs/handoff_2026-11-30_P1.md` (PRs #25 to #33): the old build's values collected in the thread and, by Max, in the qube; `main`'s whole history searched by value and by shape; six publication-safe documents under `docs/reference-build-documents/` (D133, D136, D143, D146); the earlier name replaced at the head, where no line holds it (D135); the README by state, with SECURITY.md and CONTRIBUTING.md set against two repositories (D147). It closed by Max's ruling of 2026-12-03 (D148). A second thread does items 7 to 11: the check for a push to the public repository, the review by a fresh thread, the first push, the article, the closing packet.
 - What the searches of `main`'s history found (the sections "Companion thread P1" of the decision log): no credential, no hardware address and no host name of a machine of the old build in any commit; of mail addresses of persons, the root commit's author address, which stays (D137), and the contact address of SECURITY.md. Kept by decision and public with the first push: the message of `1e12e94` with the two tokens of T03's finding F1 (D138); the fingerprints of the initramfs host keys, recorded since T03; 17 commit messages with links to ten Claude Code sessions, each of which Max checked as Private (D144). The history keeps the earlier name and one reference to a private person (D135, D146).
 - The public repository's settings, to be made by Max in the steps of the first push before it is public (D147): pull requests off, issues for collaborators only, GitHub's private vulnerability reporting enabled beside the mail address of SECURITY.md. Open and his: what Actions does there.
@@ -22,7 +22,7 @@ Updated 2026-12-03 (the first P1 companion thread: its interim closing packet; P
 
 ## 2. Next step (in order)
 
-1. Max: the merge of this docs pull request (the first P1 thread's interim closing packet).
+1. Max: the merge of this docs pull request (the first P1 thread's quick-add 10).
 2. Max: the second P1 companion thread from `docs/prompts/P1_companion_2.md`, with the five values that stay in the chat.
 3. P1, items 7 to 11, as `docs/handoffs/handoff_2026-11-30_P1.md` has them and with what `docs/handoffs/handoff_2026-12-03_P1.md` adds: the check for a push to the public repository, tested before Max runs it; the review by a fresh thread; the first push by Max with the settings of D147; the article; the closing packet with the T06b packet refreshed.
 4. Then T06b: its companion thread from `docs/prompts/T06b_companion.md`; with its block, Max's five test documents into one folder of the qube under their class names; the branch `task/T06b` from `main` after P1 and the code session from `docs/prompts/T06b_claude_code.md`.
@@ -53,7 +53,7 @@ Facts and files that only a person can supply, each with its open question in `d
 
 ## 5. Green tests
 
-`cd installer && ../.venv/bin/python -m pytest -q`: 1203 passed (912 subtests) on the head of PR #33, whose tree is that of `main` at `1a7f614`, and again on this pull request's head, by the thread's runs under CPython 3.13.18 with the pinned tools; none skipped, deleted or marked as expected to fail. `ruff check .` and `ruff format --check .` clean. CI on `1a7f614`: both jobs succeeded.
+`cd installer && ../.venv/bin/python -m pytest -q`: 1203 passed (912 subtests) on the head of PR #34, whose tree is that of `main` at `b1091d9`, and again on this pull request's head, by the thread's runs under CPython 3.13.18 with the pinned tools; none skipped, deleted or marked as expected to fail. `ruff check .` and `ruff format --check .` clean. CI on `b1091d9`: both jobs succeeded.
 
 ## 6. Timeline map (D35; rewritten with every update)
 
@@ -87,7 +87,8 @@ Measurement for the rows marked done (rows `session_hours_t01` to `session_hours
 | docs PR | T06a closing packet, part 2: D122 to D129, O24 and O25 opened and closed, O23 answered in part, the row T06b refined, the T06b handoff, expectations and prompts; spec §5, §7.1, §8, §9, §10, §13 and §15 | T06a thread + Max merge | done (PR #23) | 11-30 | |
 | docs PR | T06a quick-add after the talk on the timeline: D130 to D135, O22 and O23 closed, the row P1, the P1 handoff and kick-off prompt | T06a thread + Max merge | done (PR #24) | 11-30 | |
 | P1, items 1 to 6 | the old build's values, the search of `main`'s history, six publication-safe documents of the reference build, the earlier name at the head, the README by state | first P1 thread + Max (his values, the runs of blocks in the qube, the originals as files, his word on every diagram and every draft, nine merges) | done (PRs #25 to #33): from the kick-off on 2026-11-30 to the merge of PR #33 on 2026-12-03 at 02:35 UTC; it was not projected | 11-30 to 12-03 | |
-| docs PR | the first P1 thread's interim closing packet: D148, the handoff and the kick-off prompt of the second thread, the thread's tools | first P1 thread + Max merge | this pull request | | |
+| docs PR | the first P1 thread's interim closing packet: D148, the handoff and the kick-off prompt of the second thread, the thread's tools | first P1 thread + Max merge | done (PR #34) | 12-03 | |
+| docs PR | the first P1 thread's quick-add 10: the borders of one diagram of the planning document aligned (D149) | first P1 thread + Max merge | this pull request | | |
 | P1, items 7 to 11 | the check for a push to the public repository, the review by a fresh thread, the first push, the article, the closing packet | second P1 thread + Max (his values, his runs of the check, the public repository and the push, the article) + a fresh thread's review | not projected: the first task of its kind, with no measured span | | **next** |
 | T06b | symbiont-ingest, the recogniser as a process of the engine (D124), the layout service and the models of D82, the projector files of D81, the Library gates with Max's look | Claude Code + Max (the plan's approval, his documents into their folder, his choices after stage 1, his look, one unlock, the check and the push, the merge) + review | 6 h plus machine time by the Plan's assumption, the lower bound; T06a, a task of the same shape, took 5.8 days | | |
 | T06c | waits as reports (D96), the ledger completed | Claude Code 3 h + review 1 h | 4 h | | |

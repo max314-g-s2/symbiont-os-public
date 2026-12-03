@@ -4,7 +4,7 @@ For the next companion thread only. The expectations of 2026-11-30 (`expectation
 
 ## State
 
-`main` at `1a7f614` (PR #33) plus the docs pull request that adds this file, the first thread's interim closing packet. Normative documents, in order: docs/STATUS.md, docs/decision_log.md (D130 to D148; C25; the sections "Companion thread P1"), docs/spec.md (§9 row 9, §11), docs/TASKS.md (the row P1), docs/qc_checklist.md, and both handoffs of P1.
+`main` at `b1091d9` (PR #34, the first thread's interim closing packet, which added this file) plus its quick-add 10 (the diagram of the planning document, D149). Normative documents, in order: docs/STATUS.md, docs/decision_log.md (D130 to D149; C25; the sections "Companion thread P1"), docs/spec.md (§9 row 9, §11), docs/TASKS.md (the row P1), docs/qc_checklist.md, and both handoffs of P1.
 
 ## First job of the second thread
 
@@ -31,7 +31,7 @@ Errata on the expectations of 2026-11-30: the first and the fourth row, as above
 | the check's result on the head that is released | `RESULT: clean`, with every allowance named and none by a base | the handoff's item 7; `scan_at_head.txt` | a stop; nothing is pushed |
 | what the check has to allow by name, by kind, when no base exists | 3 key fingerprints; 11 hardware addresses; 20 UUIDs; 3 IPv6 addresses; 2 tokens in route notation; 24 dotted tokens; 24 tokens of a key's shape; 3 objects with made-up lines of the engine's form; 1 commit message (D138); 1 line for two names under `documents/` (D142); 14 entries of `.gitleaksignore` | the counts of `scan_at_head.txt` at `c5160dd`, by the fourth form's patterns with nothing allowed; the commits after it add what the second commit of the interim packet and the second thread's own documents hold | a token that is in no list: read it, and judge it before it is allowed. A count below these means that the new form looks at less than the fourth form's patterns do |
 | hits by value in the qube, with the values file of the capture archive | those of Max's run of 2026-12-02: 27 hit lines from 10 values, each read then and listed by kind in the section of quick-add 1 (the tokens of `1e12e94`, the line of the scanner's word list, two bus addresses that the capture has in a serial field, a user name in the comment of a made-up key, among them) | the section of quick-add 1; `docs/sync_addenda/2026-12-03_P1_max_inputs_1.md` | a new hit is a value that entered since, or a form that the second form of the block did not have |
-| refs of the public repository after the first push | one, `main`, at the released commit, with every commit of `main` up to it (35 once the interim packet is merged, and the merges since) | D131 | a second ref means that more than `main` was pushed (C25) |
+| refs of the public repository after the first push | one, `main`, at the released commit, with every commit of `main` up to it (36 once quick-add 10 is merged, and the merges since) | D131 | a second ref means that more than `main` was pushed (C25) |
 | the public repository's settings after the steps | pull requests off; issues for collaborators only; private vulnerability reporting enabled | D147 | README.md, CONTRIBUTING.md and SECURITY.md describe these; a setting that differs makes them wrong |
 | the fresh thread's verdict | not predicted | | |
 | the span of items 7 to 11 | not projected | the first of their kind; items 1 to 6 took from 2026-11-30 to 2026-12-03 with nine pull requests | |

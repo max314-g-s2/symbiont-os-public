@@ -17,8 +17,9 @@
 > word-processor file: its text stands here as Markdown, its headings are restored from the styles of that file,
 > and the running header of its pages and the page numbers are not carried. The title of this file, the three part
 > headings and the note under each are this file's own, and the headings of the three documents stand two levels
-> lower than in the originals. No other statement was removed and no other word was changed. The counts stand in
-> the list at the end.
+> lower than in the originals. In the diagram of the Master Plan's section 3 the borders of the two boxes are
+> aligned, which the original's were not: spaces, border signs and the length of one arrow changed there, and no
+> label. No other statement was removed and no other word was changed. The counts stand in the list at the end.
 >
 > **What it is not.** No part says what SymbiontOS is today. All three are plans. The source of truth of this
 > repository is docs/spec.md and docs/reference.md, not the Master Plan (CLAUDE.md), and the state stands in
@@ -579,28 +580,28 @@ Not yet verified (checked in S2 and S6, none of them blocks the plan): per-page 
 #### 3. Architecture (v0.1)
 
 ```
-Fedora host (Workstation or Qubes AppVM)      SymbiontOS box (Ubuntu Server 24.04.5, LUKS + TPM)
-+-----------------------------+    LAN cable   +------------------------------------------------+
-| symbiont-companion (Tauri)  |<-------------->| LAN iface  10.10.10.1  dnsmasq DHCP/DNS -> Unbound|
-|  - install wizard over SSH  |                | WAN iface  DHCP (metric 100), USB WiFi (600)      |
-|  - opens Symbiont Console   |                |                                                  |
-|  - holds sealing private key|                | symbiont-llm (llama-server, Vulkan/CUDA/CPU)      |
-+-----------------------------+                |   :8081 chat  :8082 embeddings  (bound 0.0.0.0;   |
-                                                |   nftables input: lo, virbr1, virbr2 only; never  |
-                                                |   LAN or WAN; api-key required; systemd sandbox;  |
-                                                |   egress rules keyed on the service uid)          |
-Browser -> https://10.10.10.1:8443  Console     | symbiont-console (FastAPI + static UI)             |
-Browser -> http://10.10.10.1:3000   Vault       |   sudo allowlist -> symbiont-airgap, models, logs  |
-Browser -> http://10.10.10.1:3001   Studio      |                                                  |
-Browser -> http://10.10.10.1:5000   Deep Research| KVM Vault VM (virbr1 isolated, 192.168.100.0/24)  |
-                                                |   nginx login + Open WebUI + Docling + ingest     |
-                                                | KVM Studio VM (virbr2 NAT, 192.168.200.0/24)      |
-                                                |   nginx login + Open WebUI + SearXNG + Valkey +    |
-                                                |   Docling + ingest + optional Deep Research        |
-                                                | Layers: nftables, AppArmor, Unbound logging,       |
-                                                |   tcpdump, HMAC audit chain, sealing, USBGuard,     |
-                                                |   NVMe tamper, air-gap toggle + 12 tests           |
-                                                +------------------------------------------------+
+Fedora host (Workstation or Qubes AppVM)          SymbiontOS box (Ubuntu Server 24.04.5, LUKS + TPM)
++-----------------------------+     LAN cable     +----------------------------------------------------+
+| symbiont-companion (Tauri)  |<----------------->| LAN iface  10.10.10.1  dnsmasq DHCP/DNS -> Unbound |
+|  - install wizard over SSH  |                   | WAN iface  DHCP (metric 100), USB WiFi (600)       |
+|  - opens Symbiont Console   |                   |                                                    |
+|  - holds sealing private key|                   | symbiont-llm (llama-server, Vulkan/CUDA/CPU)       |
++-----------------------------+                   |   :8081 chat  :8082 embeddings  (bound 0.0.0.0;    |
+                                                  |   nftables input: lo, virbr1, virbr2 only; never   |
+                                                  |   LAN or WAN; api-key required; systemd sandbox;   |
+                                                  |   egress rules keyed on the service uid)           |
+Browser -> https://10.10.10.1:8443  Console       | symbiont-console (FastAPI + static UI)             |
+Browser -> http://10.10.10.1:3000   Vault         |   sudo allowlist -> symbiont-airgap, models, logs  |
+Browser -> http://10.10.10.1:3001   Studio        |                                                    |
+Browser -> http://10.10.10.1:5000   Deep Research | KVM Vault VM (virbr1 isolated, 192.168.100.0/24)   |
+                                                  |   nginx login + Open WebUI + Docling + ingest      |
+                                                  | KVM Studio VM (virbr2 NAT, 192.168.200.0/24)       |
+                                                  |   nginx login + Open WebUI + SearXNG + Valkey +    |
+                                                  |   Docling + ingest + optional Deep Research        |
+                                                  | Layers: nftables, AppArmor, Unbound logging,       |
+                                                  |   tcpdump, HMAC audit chain, sealing, USBGuard,    |
+                                                  |   NVMe tamper, air-gap toggle + 12 tests           |
+                                                  +----------------------------------------------------+
 ```
 
 Engine access from the VMs: Vault VM reaches `192.168.100.1:8081` and Studio VM reaches `192.168.200.1:8081` (through nginx inside the Studio VM, as today for Ollama), both with the per-install engine API key injected into Open WebUI's OpenAI-compatible connection. Ollama's `/api/*` disappears; Open WebUI uses `OPENAI_API_BASE_URLS` and `RAG_EMBEDDING_ENGINE=openai` against the embeddings instance.
@@ -908,6 +909,7 @@ Part 3, the Master Plan:
 - the same reference at its second place, as "[a private person]": 1
 - reductions: two lists of files of the planning Project in section 13: 1
 - reductions: the appendices A and B: 1
+- the diagram of section 3, its borders aligned by spaces, border signs and the length of one arrow, no label changed: 22 lines
 
 In all three parts:
 

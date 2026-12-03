@@ -1,13 +1,13 @@
 # Kick-off prompt: the second P1 companion thread (items 7 to 11)
 
-Written by the first P1 companion thread on 2026-12-03. Angle-bracket fields are filled by Max when he pastes it. No code session belongs to this task.
+Written by the first P1 companion thread on 2026-12-03 and changed in two places by its quick-add 10 of the same day. Angle-bracket fields are filled by Max when he pastes it. No code session belongs to this task.
 
 ```
 Companion thread for task P1, second thread: the repository opens to the public as work in
 progress (D130 to D135). The first P1 thread did items 1 to 6 and closed with an interim packet
 (D148). You do items 7 to 11. No code session belongs to this task: you write the documents, and
 I run every terminal action, in the qube and on GitHub. main is at <hash> (the squash merge of
-the first thread's interim packet, PR #<n>, which follows PR #33).
+the first thread's last pull request, PR #<n>).
 
 Read the documents from the repository, not from the Project search: add max314-g-s2/symbiont-os
 to your session and read the files in your own clone at that commit. It is the private
@@ -15,7 +15,7 @@ repository and it keeps that name (D131). If you cannot add it, say so and I upl
 
 Read docs/STATUS.md, docs/handoffs/handoff_2026-11-30_P1.md,
 docs/handoffs/handoff_2026-12-03_P1.md, both expectations files of P1 and docs/qc_checklist.md,
-and in docs/decision_log.md D130 to D148, C25 and the sections "Companion thread P1". State the
+and in docs/decision_log.md D130 to D149, C25 and the sections "Companion thread P1". State the
 next step in two lines. Dates in the documents are UTC dates (D48).
 
 The Project's instructions are older than those decisions in four points, and the decisions

@@ -1,0 +1,35 @@
+# The borders of the diagram of the Master Plan's section 3 aligned in docs/reference-build-documents/how-symbiontos-was-planned.md (D149), as the P1 thread's tools printed it on 2026-12-03 (UTC).
+# The originals and the maker stay in the thread's private folder; the tools print counts, never a value.
+
+## the drawn blocks of the six publication-safe documents at main b1091d9: at how many columns their right borders end
+architecture-diagram.md, lines 18 to 104: 87 lines; right borders end at 1 column(s): [65]
+how-symbiontos-was-planned.md, lines 582 to 603: 22 lines; right borders end at 7 column(s): [97, 98, 99, 100, 101, 102, 103]
+operations-manual.md, lines 534 to 553: 20 lines; right borders end at 1 column(s): [5]
+
+## the maker's run with the diagram aligned (each operation names how often it must apply; the alignment asserts, line by line, that the words of the diagram and their order stay)
+report: {'name as the reference build': 3, 'name as <name>': 2, 'em-dash to colon': 12, 'em-dash to comma': 17}
+plan: {'reduction: the stub of a table of contents': 1, 'headings restored': 60, 'name in the title': 1, 'name as the reference build': 3, 'name as <name>': 18, 'em-dash to colon': 2}
+master: {'diagram lines aligned': 22, 'reduction: two lists of files of the planning Project': 1, 'reduction: the appendices A and B': 1, 'private person': 1, 'private person, second place': 1, 'user name': 1, 'file name of an original': 2, "name in a qube's name": 3, 'name as the reference build': 3, 'name as <name>': 3}
+written: 916 lines, 17319 words
+the result of this run equals the committed file, byte for byte
+
+## every line of each part against its line of the source
+part 1, the improvement report: lines compared 112; equal to the source's line 89; equal apart from the listed substitutions 23; other 0
+part 2, the improvement plan (pandoc's text without the stub of contents): lines compared 325; equal to the source's line 243; equal apart from the listed substitutions 22; a restored heading, with or without a substitution 60; other 0
+part 3, the Master Plan (without the two reductions): lines compared 392; equal to the source's line 359; equal apart from the listed substitutions 11; a line of a diagram with the same words in the same order and other spaces or border signs 22; other 0
+lines that are neither: 0
+
+## the diagram after it
+lines 583 to 604 of the file: 22 lines; lengths of lines 2 to 22: [104]; tabs: 0; signs outside ASCII: 0
+lines of the file that differ from main b1091d9: 24 removed, 26 added: the 22 lines of the diagram, 2 lines of the header replaced by 3, 1 line added to the closing list
+
+## searched by value and by shape
+== how-symbiontos-was-planned.md (916 lines)
+   the five values, 11 notations and the engine's form: 0 hit(s)
+   the old build's values: 49 hit(s) {'user name, in a login or a home path or as a word': 18, 'personal': 1, 'credential, the value after a credential key': 24, 'host name': 3, 'mail': 3}
+   shapes, nothing allowed: 0 kind(s)
+   the scanner's generic rule on the whole file: 0 candidate(s)
+the 49 hits are those of quick-add 6, read then (docs/runs/2026-11-30_P1/thread/quickadd6/planning_record.txt); the diagram holds none
+
+## gitleaks 8.24.3
+INF no leaks found
