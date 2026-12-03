@@ -16,9 +16,9 @@ installer/symbiont_install/hw.py lines 40 to 60 (the exact detection command lin
 installer/tests/fixtures/README.md (the fixtures and their capture commands),
 installer/tests/test_literals.py (what may not appear in scripts/).
 Reference material outside git, read for paths and service names only, never quoted into the
-repository: ~/symbiont-plan/GandalfAI_Architecture_As_Built.md,
-~/symbiont-plan/GandalfAI_Integration_Guide_v6.0.md,
-~/symbiont-plan/GandalfAI_Implementation_Guide_v4.1.md. These files contain plaintext
+repository: ~/symbiont-plan/<name>_Architecture_As_Built.md,
+~/symbiont-plan/<name>_Integration_Guide_v6.0.md,
+~/symbiont-plan/<name>_Implementation_Guide_v4.1.md. These files contain plaintext
 credentials of the reference build; none of them enters any committed file or the plan.
 
 The old box (the reference build) is reachable at 10.10.10.1 over the dev link; SSH user: <SSH user>.

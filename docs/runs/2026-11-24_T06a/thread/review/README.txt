@@ -187,7 +187,7 @@ impact stand in the proposal file. Corrected assumption, the T06 thread's (row t
 entries were taken to read their weights from the page cache; stage 1 measured them as anonymous memory of about the file's size.
 Owed with the revision: the pair of qwen3-32b for WHOLE_TEXT_CHARS_PER_TOKEN from the thread's own count (R11 b).
 Max's two general questions after the D104 proposals (2026-11-24, late evening UTC): why both VMs and "4 VMs", and why the project
-deviates from the GandalfAI design. Answered from six documents of the Project, named here by kind and place only: the file of
+deviates from the <name> design. Answered from six documents of the Project, named here by kind and place only: the file of
 everyday procedures (how the two VMs start; what the offline switch cuts); the Operations Manual, 10.3 (the VMs' start and the note
 on their memory); the Integration Guide (the old engine's settings for parallel requests and for loaded models); the
 Implementation Guide, step 10.3 (the context length of each profile); the improvement report and the improvement plan, 2.3 (the
@@ -298,7 +298,7 @@ text); probe/terms once more at the trial's end; the Studio's qemu part read 547
 (124407808 more; smallest margin of the sum less that +11509166944), to be set by the thread after the trial.
 For Max and the packet: the product leaves the two small servers in swap after a large model's load; what that costs the first
 embedding or rerank request is measured by trial/doc-above (A19 point 4); no vm setting in the installer's sysctl template
-(templates/sysctl/60-symbiont.conf.tmpl holds network keys only) and none found in the GandalfAI guides by a Project search
+(templates/sysctl/60-symbiont.conf.tmpl holds network keys only) and none found in the <name> guides by a Project search
 (a search, no proof of absence). Ubuntu's behaviour stays unless the measurement shows that it fails; the ruling is Max's.
 answer_A20_silence_stop_as_given.txt  the thread's answer to the session's stop at trial/silence-vault (2026-11-25 UTC; the report
 as Max attached it: /mnt/user-data/uploads/e2866685-attachment.txt, 93 lines; head 65e18b2; A19 built at 79f3a8c with 1100 tests;
@@ -474,7 +474,7 @@ started anew (its process ran 30.5 s and sent a chat nobody named: nginx's 502 a
 every engine process got a new id. The session's lead: Ubuntu's apt-daily-upgrade with needrestart.
 The thread's reading of the documents for it: the installer sets NEEDRESTART_MODE=l for its own apt runs only (apt.py lines 8 and
 32 at 06fa265) and sets nothing for Ubuntu's own; docs/decision_log.md, docs/spec.md and docs/troubleshooting.md (G1 to G38) do
-not name needrestart or unattended-upgrades. The reference build did: GandalfAI Update Guide v4.0 (a Project document, never in
+not name needrestart or unattended-upgrades. The reference build did: <name> Update Guide v4.0 (a Project document, never in
 git), sections A.0.1 (needrestart to list mode, with its reason: the default of Ubuntu 24.04 restarts services on its own),
 A.0.3 (holds on the kernel, the firmware and Docker), A.0.5 (GRUB's saved default) and A.0.12 (the apt timers
 without catch-up at boot; a package blacklist for the automatic upgrades; needrestart overrides). A Project search for a Master
@@ -514,7 +514,7 @@ wait); the Vault's writing ran at 0.57 tok/s while the Studio's prompt was read.
 projected 14667 s, an extrapolated line, 25 percent short; fast-vision 15522.2 s against 14477 s. The page's side requests in
 the two document runs wrote 4881 and 1810 tokens (582.7 s and 212.7 s). deep's device memory grew by 19488415744 bytes from the
 first sample after its load to the last, beside n times checkpoint_ram of 10041230912: not yet read against the sum (A25 3 d).
-Max's choice for addendum 4, through the question dialog with those facts: "As in GandalfAI (Recommended)": Ubuntu's automatic
+Max's choice for addendum 4, through the question dialog with those facts: "As in [the reference build] (Recommended)": Ubuntu's automatic
 upgrades stay and leave alone the kernel, firmware, libvirt, nftables and the GPU stack. For the packet as his ruling.
 answer_A25_before_addendum4_review_as_given.txt  the interim answer: the VMs' reading (upload named), the split of refuse-idle
 from the router's journal, R31 b's lines and the swap figures from the records, Max's choice. Addendum 4's text
@@ -636,7 +636,7 @@ github.com/w3c/webref/pull/245 (which also says the limit is not found documente
 pull request body in github.com/dead-claudia/github-limits; not found in GitHub's own documentation by the thread; not tried by
 the thread against this repository.
 (2) CLAUDE.md line 19 still says "The 38 gotchas"; on main also docs/README.md line 32 and docs/troubleshooting.md line 3
-("The 38 gotchas below come from building the GandalfAI reference system by hand"). CLAUDE.md is on the handoff's untouched
+("The 38 gotchas below come from building the <name> reference system by hand"). CLAUDE.md is on the handoff's untouched
 list.
 answer_A28_pr_body_gotcha_count_as_given.txt  the thread's answer: the proposal approved with conditions (the body keeps
 acceptance 14's line per record and the counts; one generated file in the run folder with each record's command as sent and
@@ -659,7 +659,7 @@ one line per record, the sentence naming the file by path, sha256, size and reco
 392 records, 218850 bytes, the body's section 31227 characters; the run folder's file is generated at the end from the final
 record. 23 records are readings outside the list (A9 to A14), each with a note on whose word it ran; their expected output
 reads "none, no step of this label in the T06a list". The register's opening sentence: "G1 to G38 come from building the
-GandalfAI reference system by hand (February 2026). G39 and G40 come from the reference box in T06a (November 2026), each
+<name> reference system by hand (February 2026). G39 and G40 come from the reference box in T06a (November 2026), each
 with its run record under `docs/runs/2026-11-24_T06a/`." then "CLAUDE.md makes them law until proven otherwise on hardware."
 G39 cites probe-gpu-module-limit.txt, probe-depth-log-fast-f16-wd0.txt, probe-i915-limit.a2.txt, probe-fence-trial.txt; G40
 cites probe-restart-window.txt. The session's decision-log section is not written yet; its draft table cites D105 to D119 by

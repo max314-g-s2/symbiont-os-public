@@ -1,6 +1,6 @@
 # Troubleshooting and gotcha register
 
-G1 to G38 come from building the GandalfAI reference system by hand (February 2026). G39 and G40
+G1 to G38 come from building the reference build by hand (February 2026). G39 and G40
 come from the reference box in T06a (November 2026), each with its run record under
 `docs/runs/2026-11-24_T06a/`. CLAUDE.md makes them law until proven otherwise on hardware. Each one
 is paraphrased and becomes a design choice, a test or a code comment in SymbiontOS, or is recorded
@@ -78,7 +78,7 @@ Cite gotchas as `G<n>` in commits and code comments.
   three ports are carried by socket proxies on the host, which libvirt's chains do not touch. The
   rule stands for any forwarding rule a later version adds.
 - Phase: 08.
-- Reference build example: `gandalfai-portforward.service` ran `gandalfai-portforward.sh`; its check-before-append logic left a stale DNAT rule in front when a VM's address changed.
+- Reference build example: `<name>-portforward.service` ran `<name>-portforward.sh`; its check-before-append logic left a stale DNAT rule in front when a VM's address changed.
 
 ## Network
 
@@ -112,7 +112,7 @@ Cite gotchas as `G<n>` in commits and code comments.
   through DNS, so this rule does not touch them. S6 checks that Open WebUI accepts that domain.
 - Disposition: design.
 - Phase: 02, docs/host-qubes.md.
-- Reference build example: `gandalfai.lan` and `gandalfai-secure.lan`.
+- Reference build example: `<name>.lan` and `<name>-secure.lan`.
 
 **G12. Lock `/etc/resolv.conf`.**
 - Rule: point `/etc/resolv.conf` at the local resolver and make it immutable (`chattr +i`) so that

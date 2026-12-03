@@ -1,0 +1,58 @@
+# The replacement of the reference build's earlier name at the head of main (D135) and of the reference to a private person (D146), as the P1 thread's script and git printed them on 2026-12-03 (UTC).
+# The script names every operation with its file, its old text, its new text and its count, and refuses to write unless every count holds. It stays in the thread's folder: it spells both old texts, from parts.
+
+## before, at main (ce2f530)
+lines that hold the earlier name, case ignored: 30 in 11 files; with the capital form: 28
+places of the name on those lines: 36
+lines that hold the reference to the private person: 2 in 2 files
+
+## the run on a clean tree of main: the file, the line and the kind of each operation
+docs/README.md:36  the name in brackets after the term, removed
+docs/TASKS.md:12  inside a file name, in code
+docs/decision_log.md:12  before a noun
+docs/decision_log.md:25  before a noun
+docs/decision_log.md:205  the private person
+docs/handoffs/expectations_2026-11-19_T03.md:27  inside a file name
+docs/handoffs/handoff_2026-11-18_T01.md:9  inside a path, in code
+docs/handoffs/handoff_2026-11-18_T01.md:9  inside a file name, in code
+docs/handoffs/handoff_2026-11-18_T01.md:9  inside a file name, in code
+docs/handoffs/handoff_2026-11-18_T01.md:9  inside a file name, in code
+docs/prompts/T01_claude_code.md:19  inside a file name, in a code block
+docs/prompts/T01_claude_code.md:20  inside a file name, in a code block
+docs/prompts/T01_claude_code.md:21  inside a file name, in a code block
+docs/reference.md:19  inside a file name
+docs/reference.md:32  inside a file name
+docs/reference.md:34  inside a file name
+docs/reference.md:53  inside a file name
+docs/reference.md:63  inside a file name
+docs/reference.md:66  inside a file name
+docs/reference.md:67  inside a file name
+docs/reference.md:71  inside a file name
+docs/reference.md:59  the name in brackets after the term, removed
+docs/runs/2026-11-24_T06a/max-step-2.txt:22  before a noun, plain text
+docs/runs/2026-11-24_T06a/max-step-2.txt:22  before a noun, plain text
+docs/runs/2026-11-24_T06a/max-step-2.txt:22  the private person
+docs/runs/2026-11-24_T06a/thread/review/README.txt:190  before a noun, plain text
+docs/runs/2026-11-24_T06a/thread/review/README.txt:301  before a noun, plain text
+docs/runs/2026-11-24_T06a/thread/review/README.txt:477  in the title of a document, plain text
+docs/runs/2026-11-24_T06a/thread/review/README.txt:517  as a noun, in a quotation
+docs/runs/2026-11-24_T06a/thread/review/README.txt:639  before a noun, plain text
+docs/runs/2026-11-24_T06a/thread/review/README.txt:662  before a noun, plain text
+docs/spec.md:34  the name in brackets after the term, removed
+docs/spec.md:142  in the title of a document
+docs/troubleshooting.md:3  as a noun, the project's own sentence
+docs/troubleshooting.md:81  inside a name, in code
+docs/troubleshooting.md:115  inside a name, in code
+operations applied: 36 in 11 files; lines of the working tree that still hold either: 0
+
+## after
+the tree of that run equals the tree of this pull request in the 11 files: yes
+files changed: 11; lines removed and added: 31 and 31
+lines that hold the earlier name, case ignored: 0; lines that hold the reference: 0
+
+## the two files of the T06a run folder that changed
+docs/runs/2026-11-24_T06a/max-step-2.txt: sha256 before 40f5fbd2c535e3e6c238ba9b05b4a2a66c39c2cc083464271c238c5ea67e213e, as docs/runs/2026-11-24_T06a/commands.jsonl line 393 has it from the run; after c18f1b26cb9969b5f22280c6c98d883345401f75c8c27c8990592af6be7985b5; 3 places on its line 22
+docs/runs/2026-11-24_T06a/thread/review/README.txt: sha256 before cc26f0489ca71d273e4c51da2c4f813f1975344bbaab3f5559c137b29f7b9518; after 3989e688e31b42b07d671571d6459083c600dcd4fc8ee291ccabdab1d8555454; 6 places on 6 lines
+
+## the history
+commits of main: 31; the history keeps both old texts (D135, D146); this pull request changes the head only
