@@ -1,0 +1,21 @@
+# The making and the checks of docs/reference-build-documents/everyday-use-procedures.md, as the P1 thread's tools printed them on 2026-12-03 (UTC).
+# The original, a one-page PDF, and its text stay in the thread's private folder; the tools print counts, never a value.
+
+## made from the text of the page, with every anchor checked, and proven by the order of its words
+words of the original page: 179; of the result's body: 179; equal in sequence: True
+written: 48 lines
+the result of this run equals the committed file, byte for byte
+
+## the original
+pages: 1; images: 0; metadata fields present: CreationDate, Creator, Producer
+
+## searched by value and by shape
+== everyday-use-procedures.md (48 lines)
+   the five values, 11 notations and the engine's form: 0 hit(s)
+   the old build's values: 1 hit(s) {'user name, in a login or a home path or as a word': 1}
+   shapes, nothing allowed: 0 kind(s)
+   the scanner's generic rule on the whole file: 0 candidate(s)
+the 1 hit is of an entry of the private file that is no value: an ordinary word of 4 letters in a common phrase
+
+## gitleaks 8.24.3
+INF no leaks found
