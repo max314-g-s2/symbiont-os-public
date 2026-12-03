@@ -1,0 +1,41 @@
+The second P1 thread's own read of max314-g-s2/symbiont-os-public after Max's first push, through gh api (REST) and a full clone of its own.
+Read-only. First read 2026-12-03T05:57Z; this transcript is the same reads again at 2026-12-03T06:36:37Z, with the same answers.
+
+$ gh api repos/max314-g-s2/symbiont-os-public --jq {full_name,private,visibility,default_branch,description,has_issues,has_pull_requests,has_wiki,has_projects,has_discussions,created_at,pushed_at}
+{"created_at":"2026-12-03T05:38:53Z","default_branch":"main","description":"SymbiontOS: an appliance layer on Ubuntu Server for an air-gappable AI research server on a mini PC. Work in progress, built in public; no release yet.","full_name":"max314-g-s2/symbiont-os-public","has_discussions":false,"has_issues":true,"has_projects":false,"has_pull_requests":false,"has_wiki":false,"private":true,"pushed_at":"2026-12-03T05:43:26Z","visibility":"private"}
+
+$ gh api repos/max314-g-s2/symbiont-os-public/git/refs   (every ref)
+refs/heads/main c50a1281722ab7cd99e9acec49960f1fda759e35 commit
+$ gh api repos/max314-g-s2/symbiont-os-public/git/matching-refs/tags   (count)
+0
+$ gh api repos/max314-g-s2/symbiont-os-public/git/matching-refs/pull   (count)
+0
+$ gh api repos/max314-g-s2/symbiont-os-public/git/matching-refs/notes   (count)
+0
+$ gh api repos/max314-g-s2/symbiont-os/git/matching-refs/pull   (count, the private repository, for comparison)
+36
+
+$ gh api repos/max314-g-s2/symbiont-os-public/commits/main   (head, tree, parent)
+c50a1281722ab7cd99e9acec49960f1fda759e35 tree 05ab7999a678333a8fa3bcf38ce1ebdb65271e7b parent 6110f97ba98b22377b972b70b42f6094310186e2
+$ gh api "repos/max314-g-s2/symbiont-os-public/commits?sha=main&per_page=100"   (count, and compared in order with git rev-list of the private main at c50a128)
+37
+identical, in order
+
+$ gh api "repos/max314-g-s2/symbiont-os-public/pulls?state=all"
+{"message":"Not Found","documentation_url":"https://docs.github.com/rest/pulls/pulls#list-pull-requests","status":"404"}
+$ issues, releases, tags (counts)
+0 0 0
+$ gh api repos/max314-g-s2/symbiont-os-public/commits/c50a1281722ab7cd99e9acec49960f1fda759e35/check-runs --jq .total_count
+0
+$ gh api repos/max314-g-s2/symbiont-os-public/private-vulnerability-reporting
+{"message":"Not Found","documentation_url":"https://docs.github.com/rest","status":"404"}
+
+The clone (git clone, then git fetch --depth=1000 origin main):
+shallow: false | head: c50a1281722ab7cd99e9acec49960f1fda759e35 | tree: 05ab7999a678333a8fa3bcf38ce1ebdb65271e7b | commits: 37 | root: 36d84c2a4e9260c9924bec0f130e24866cf7fb13
+objects reachable from the head: 3309; each by name in the private clone: yes
+git fsck --no-dangling: exit 0
+$ git ls-remote origin
+c50a1281722ab7cd99e9acec49960f1fda759e35	HEAD
+c50a1281722ab7cd99e9acec49960f1fda759e35	refs/heads/main
+
+Not readable by the thread: the Actions permissions (the session's proxy refuses the path), the issues policy and the box for commit comments (no field in the REST answer).

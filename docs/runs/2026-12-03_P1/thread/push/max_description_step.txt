@@ -1,0 +1,4 @@
+[user@fedora symbiont-os]$ R=repos/max314-g-s2/symbiont-os-public; GH_PAGER=cat gh api -X PATCH $R -f description='SymbiontOS: an appliance layer on Ubuntu Server for an air-gappable AI research server on a mini PC. Work in progress, built in public; no release yet.' -F has_wiki=false -F has_projects=false --silent && GH_PAGER=cat gh api $R --jq '"description: \(.description)\nwiki: \(.has_wiki) | projects: \(.has_projects) | pull requests: \(.has_pull_requests) | issues: \(.has_issues) | private: \(.private)"'
+description: SymbiontOS: an appliance layer on Ubuntu Server for an air-gappable AI research server on a mini PC. Work in progress, built in public; no release yet.
+wiki: false | projects: false | pull requests: false | issues: true | private: true
+[user@fedora symbiont-os]$ 

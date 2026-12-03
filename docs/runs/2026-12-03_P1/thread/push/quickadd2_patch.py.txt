@@ -1,0 +1,65 @@
+#!/usr/bin/env python3
+"""P1, second thread, quick-add 2: guarded edits of existing files. Every anchor must match exactly once, or nothing
+is written. Usage: quickadd2_patch.py <clone>"""
+import pathlib
+import sys
+
+root = pathlib.Path(sys.argv[1])
+edits = {}
+
+
+def sub(path, old, new):
+    text = edits.get(path) or (root / path).read_text()
+    n = text.count(old)
+    if n != 1:
+        sys.exit("STOP: %s: an anchor matches %d times: %r" % (path, n, old[:70]))
+    edits[path] = text.replace(old, new)
+
+
+def after_line(path, start, block):
+    text = edits.get(path) or (root / path).read_text()
+    lines = text.split("\n")
+    hits = [i for i, l in enumerate(lines) if l.startswith(start)]
+    if len(hits) != 1:
+        sys.exit("STOP: %s: a line start matches %d times: %r" % (path, len(hits), start[:70]))
+    lines[hits[0] + 1:hits[0] + 1] = block.rstrip("\n").split("\n")
+    edits[path] = "\n".join(lines)
+
+
+# 1. finding 5: the issue chooser's security link (D159)
+sub(".github/ISSUE_TEMPLATE/config.yml",
+    "    url: https://github.com/max314-g-s2/symbiont-os/security/policy\n",
+    "    url: https://github.com/max314-g-s2/symbiont-os-public/security/policy\n")
+
+# 2. finding 12, first point: SECURITY.md speaks of a file that does not exist
+sub("SECURITY.md",
+    "What SymbiontOS guarantees and what it does not is documented in `docs/security-model.md`\n(written before the first release).\n",
+    "What SymbiontOS guarantees and what it does not will be documented in `docs/security-model.md`.\nThat file does not exist yet; it is written before the first release.\n")
+
+# 3. docs/reference.md: the facts read at the source on 2026-12-03
+after_line("docs/reference.md", "| github_private_vulnerability_reporting |", """\
+| github_private_vulnerability_reporting_rest | the same setting over REST | `GET`, `PUT` and `DELETE /repos/{owner}/{repo}/private-vulnerability-reporting`; the `PUT` answers 204, or 422; the page says nothing of private repositories | [literature] | docs.github.com, "REST API endpoints for repositories" (accessed 2026-12-03) | D147: enabled right after the switch to public. Seen on 2026-12-03, not from the page: the `GET` answers 404 for both repositories while they are private |
+| github_commit_comments_setting | whether a repository can refuse comments on commits | the repository's Settings have a section "Commits" with "Allow comments on individual commits", enabled by default; with it off the comment form is hidden and creating a comment through REST or GraphQL is blocked, and existing comments stay | [literature] | GitHub changelog of 2026-03-25, "Disable comments on individual commits"; for personal accounts the changelog of 2026-05-08, "Disable commit comments on the user level" (accessed 2026-12-03) | D156: off in the public repository. No field of the REST answer shows it |
+| github_actions_permissions_rest | how Actions is disabled for one repository | `PUT /repos/{owner}/{repo}/actions/permissions` with `enabled` (boolean, required) answers 204; the `GET` of the same path returns `enabled`; classic and OAuth tokens need the scope `repo` | [literature] | docs.github.com, "REST API endpoints for GitHub Actions permissions" (accessed 2026-12-03) | D151: Max's read-back after the `PUT` is `Actions enabled: false`; the thread's session cannot read that path |
+| github_repository_rest_fields | which settings of D147 and D157 the REST interface carries | "Update a repository" takes `has_issues`, `has_projects`, `has_wiki`, `has_pull_requests` (each boolean, default true) and `pull_request_creation_policy` (`all` or `collaborators_only`); "Create a repository for the authenticated user" has `private` default false, `has_discussions` default false, `auto_init` default false, and a private repository needs the scope `repo`. The page lists no parameter for issues by collaborators only | [literature] | docs.github.com, "REST API endpoints for repositories" (accessed 2026-12-03) | the steps of the first push; issues for collaborators only is set in the browser |
+| github_visibility_change | what a change from private to public does | the code is visible to everyone and anyone can fork; push rulesets are disabled; the changes are published as activity; Actions history and logs become visible to everyone; stars and watchers are erased. In the Settings: "Danger Zone", "Change visibility" | [literature] | docs.github.com, "Setting repository visibility" (accessed 2026-12-03) | D151 and D152: no run of Actions exists in the public repository before the switch |
+| github_wiki_default | who can edit a public repository's wiki | only collaborators by default; on GitHub Free a wiki exists in public repositories only | [literature] | docs.github.com, "Changing access permissions for wikis" (accessed 2026-12-03) | D157: Wiki and Projects are off in the public repository |
+| github_app_repository_access | how an installed GitHub App is given one more repository | profile picture, "Settings", under "Integrations" "Applications", "Installed GitHub Apps", "Configure"; under "Repository access" "Only select repositories", "Select repositories", "Save" | [literature] | docs.github.com, "Reviewing and modifying installed GitHub Apps" (accessed 2026-12-03) | D158: the Claude GitHub app reads `symbiont-os-public` while it is private, and is taken off with the switch |
+| claude_github_integration_scope | what "Add from GitHub" gives a chat | the names and contents of the files of one branch; no commit history, no pull requests and no other metadata; the repository must fit the context window | [literature] | support.claude.com, "Use the GitHub integration" (accessed 2026-12-03) | D158: the fresh thread clones the repository |
+""")
+
+# 4. docs/decision_log.md: D156 to D160 after D155, C27 after C26
+after_line("docs/decision_log.md", "- D155. ", """\
+- D156. Comments on commits are off in the public repository. A fourth setting beside the three of D147. Since 2026-03-25 a repository on GitHub has the box "Allow comments on individual commits", selected by default (row `github_commit_comments_setting` of `docs/reference.md`). With it selected, any signed-in user could comment on a commit of the public repository, while D147 says "For everyone who is not invited the public repository is read-only" and CONTRIBUTING.md says "For everyone else the public repository is read-only today". The thread put the box into the steps of the first push and named the way out: to stop after step 2 if he wanted comments open, so that CONTRIBUTING.md changed first. Max cleared it; his word in the dialog of 2026-12-03, for this box and for issues "Collaborators only": "Both are set". GitHub's REST answer has a field for neither, so his word is the record. Status: the thread's reading of D147, carried out by Max.
+- D157. The public repository's description, and no Wiki and no Projects there. The P1 handoff leaves the description to Max. In the dialog of 2026-12-03, with two wordings and none before him, each carrying the state because the README says that nothing can be installed by a stranger yet: "Name first", which is "SymbiontOS: an appliance layer on Ubuntu Server for an air-gappable AI research server on a mini PC. Work in progress, built in public; no release yet." On the tabs Wiki and Projects, which GitHub turns on in a new repository and which would stand empty: "Both off (Recommended)", because that repository receives `main` and nothing else (D131). Set by his one PATCH and read back by him and by the thread (`docs/runs/2026-12-03_P1/thread/push/`). Status: Max's ruling.
+- D158. The fresh thread is a plain new chat that clones the repository, and its verdict stands. Completes D152. "Add from GitHub" gives a chat the files of one branch and no commit (row `claude_github_integration_scope`), while D152 has the fresh thread read the commits; so its prompt has it add `symbiont-os-public` to its session and clone it whole, and stop if it cannot. For that, and for the thread's own read, Max gave the Claude GitHub app that one repository (row `github_app_repository_access`); it is taken off again with the switch, when a session can clone the repository without it, so that no session holds a credential that could write there. That last clause is the thread's, under D131, his to overrule. Where the chat starts was put to Max with what each way lets in: a new empty Project with its memory kept separate (recommended), an incognito chat, or a plain new chat outside the Project, which reads his general memory, and this Project's memory if that is connected to it. Max: "Plain new chat". The prompt therefore makes the thread say first what it could see beyond the prompt and the clone. It said: his standing preferences, his short profile, and the listing of his memory files with one line each; it opened none, and one of its word sweeps used four terms from them. Max, asked whether the verdict stands as the review by a fresh thread: "It stands (Recommended)". Status: Max's rulings.
+- D159. The record goes public before the switch, and one line changes in `.github/`. The fresh thread holds that nothing must change first and names two small defects on the reader's path: `docs/STATUS.md` says that nothing is public yet, and the issue chooser's security link names the private repository (its findings 6 and 5). Max, in the dialog of 2026-12-03, on the order: "Record first (Recommended)": one docs pull request with the review as given, the status true for the day and the two fixes, then its merge, the check with the public head as its base, the push, and then the switch. On `.github/`, which the P1 handoff lists as untouched: "The link only (Recommended)": line 4 of `.github/ISSUE_TEMPLATE/config.yml` names the public repository's security policy; the two issue templates stay as they are and are recorded as known for T12. Status: Max's ruling.
+- D160. What the record keeps stays, confirmed before the switch. The fresh thread's findings 1 to 4, 7 and 8 name what the decision log already keeps and what cannot be taken back once the repository is public (C25): the links to ten Claude sessions in 17 commit messages (D144); the root commit's personal mail address, and his full name as the author of every commit (D137); the reference build's earlier name in the history, which one git command shows (D135); the reference to a private person in older versions of two files (D146); the two tokens in the message of `1e12e94`, from which a country and a provider can be read, with other small details that add up to a profile (D138); the fingerprints of the initramfs host keys (recorded since T03). The review brought no fact that the rulings did not have, so none is reopened by the thread. Max, with these before him and told that they become final with the switch: "All stay, never share (Recommended)". The second half is C27. Status: Max's ruling.
+""")
+after_line("docs/decision_log.md", "| C26 | ", """\
+| C27 | Ten Claude sessions are named by their addresses in 17 commit messages of `main` (D144), and the addresses are public with the switch. A session that its owner shares shows its whole conversation to whoever opens the address (D144's reading of Anthropic's documentation), and a companion thread's conversation can hold what is kept out of the repository. These ten sessions are never shared (Max, 2026-12-03, D160). No thread and no check can see that setting; the fresh thread's finding 1 asks for one more look on the day of the switch. Not known: whether a deleted session's address stops answering. | Max, for as long as the sessions exist | open |
+""")
+
+for path, text in edits.items():
+    (root / path).write_text(text)
+    print("written:", path)

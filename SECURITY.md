@@ -35,5 +35,5 @@ There is no release yet. Once v0.1.0 is published, security fixes target the lat
 
 ## Security model
 
-What SymbiontOS guarantees and what it does not is documented in `docs/security-model.md`
-(written before the first release).
+What SymbiontOS guarantees and what it does not will be documented in `docs/security-model.md`.
+That file does not exist yet; it is written before the first release.
