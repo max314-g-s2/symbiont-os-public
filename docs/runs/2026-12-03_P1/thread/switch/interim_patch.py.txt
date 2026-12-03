@@ -1,0 +1,92 @@
+#!/usr/bin/env python3
+"""P1, second thread, interim closing packet: guarded edits of existing files. Every anchor must match exactly once,
+or nothing is written. Usage: interim_patch.py <clone>"""
+import pathlib
+import re
+import sys
+
+root = pathlib.Path(sys.argv[1])
+edits = {}
+
+
+def get(path):
+    return edits.get(path) or (root / path).read_text()
+
+
+def sub(path, old, new):
+    text = get(path)
+    n = text.count(old)
+    if n != 1:
+        sys.exit("STOP: %s: an anchor matches %d times: %r" % (path, n, old[:70]))
+    edits[path] = text.replace(old, new)
+
+
+def line(path, start, new, after=False):
+    lines = get(path).split("\n")
+    hits = [i for i, l in enumerate(lines) if l.startswith(start)]
+    if len(hits) != 1:
+        sys.exit("STOP: %s: a line start matches %d times: %r" % (path, len(hits), start[:70]))
+    if after:
+        lines[hits[0] + 1:hits[0] + 1] = new.rstrip("\n").split("\n")
+    else:
+        lines[hits[0]:hits[0] + 1] = new.rstrip("\n").split("\n")
+    edits[path] = "\n".join(lines)
+
+
+# docs/reference.md: two rows read at the source on 2026-12-03
+line("docs/reference.md", "| claude_github_integration_scope |", """\
+| gh_default_repository | which repository `gh` means in a clone with several remotes | `gh repo set-default [<repository>]` sets the default remote repository that `gh` uses for pull requests, issues, releases and Actions in the local clone; `--view` shows it | [literature] | cli.github.com/manual/gh_repo_set-default (accessed 2026-12-03) | erratum (e) of the second P1 thread: set to the private repository in the qube; the clone's configuration then carries `remote.origin.gh-resolved base` |
+| gh_repo_edit_visibility | how `gh` changes a repository's visibility | `gh repo edit [<repository>] --visibility <string>`, and with that flag `--accept-visibility-change-consequences` is required | [literature] | cli.github.com/manual/gh_repo_edit (accessed 2026-12-03) | the switch of `symbiont-os-public` to public on 2026-12-03 |
+""", after=True)
+
+# docs/decision_log.md: D161 after D160
+line("docs/decision_log.md", "- D160. ", """\
+- D161. The second P1 thread closes with an interim packet, and a third thread does items 10 and 11. The thread ran long: its context was cut once before the first push. It told Max before the first push, before the second push and before the switch that it expected to hold through the switch and that the article and the closing packet go to a third thread; he did not object. With the switch done, items 7, 8 and 9 of the P1 handoff are done and all six acceptance items are met for the commit that is public. What a third thread needs is in `docs/handoffs/handoff_2026-12-03_P1_3.md`, its expectations file and `docs/prompts/P1_companion_3.md`. Its first step is the push of this packet's merge. Status: the thread's, announced three times and not objected to; Max's to overrule.
+""", after=True)
+
+# docs/TASKS.md: the status of P1
+sub("docs/TASKS.md",
+    "in_progress (items 1 to 6 of the handoff done by the first P1 thread, PRs #25 to #33 and its interim packet; items 7 to 11 by a second thread from `docs/handoffs/handoff_2026-12-03_P1.md`, D148)",
+    "in_progress (items 1 to 6 of the handoff done by the first P1 thread, PRs #25 to #33 and its interim packet, D148; items 7 to 9 by the second thread, PRs #36 and #37 and its interim packet: `symbiont-os-public` is public since 2026-12-03; items 10 and 11 by a third thread from `docs/handoffs/handoff_2026-12-03_P1_3.md`, D161)")
+
+# docs/STATUS.md
+S = "docs/STATUS.md"
+sub(S, "(the second P1 companion thread: its quick-add 2, the first push to the public repository and the review by a fresh thread).",
+    "(the second P1 companion thread: its interim closing packet, with the second push, the switch to public and the handoff of a third thread).")
+sub(S, "- `main` is at `c50a128` (PR #36, the second P1 thread's quick-add 1) plus this docs pull request, its quick-add 2.",
+    "- `main` is at `16ddc00` (PR #37, the second P1 thread's quick-add 2) plus this docs pull request, its interim closing packet.")
+line(S, "- The publication, as of this pull request:",
+     "- The publication: `max314-g-s2/symbiont-os-public` is public since 2026-12-03, switched by Max between 06:55:14 and 06:57:40 UTC, and holds `main` at `16ddc00` with one ref and nothing else (`docs/runs/2026-12-03_P1/thread/switch/`). Before the switch a fresh thread reviewed it at `c50a128` and would make it public as it stood; its 13 findings are each closed or put to Max (`docs/runs/2026-12-03_P1/thread/review/`, D158). The record went first (D159): Max's second push carried it, after the check had ended clean with the public head as its base (`docs/runs/2026-12-03_P1/thread/push2/`). The merge of this pull request is not pushed there yet. Since the switch every push is a publication at once (C25).")
+line(S, "- The public repository's settings, made by Max on 2026-12-03 while it is private:",
+     "- The public repository's settings, made by Max on 2026-12-03: Actions disabled before a commit reached it (D151); pull requests off and issues for collaborators only (D147); comments on commits off (D156); no Wiki and no Projects, and the description of D157; GitHub's private vulnerability reporting beside the mail address of SECURITY.md, enabled right after the switch (D147). Read back over REST: all but issues for collaborators only and the box for commit comments, which stand on his word. The Claude GitHub app is off that repository (D158), by his word. `gh` in the qube names the private repository as its default (erratum (e) of the second P1 thread). Seen and not decided: GitHub's secret scanning reads 'disabled' there.")
+text = get(S)
+m = re.search(r"## 2\. Next step \(in order\)\n\n(.*?)\n\n## 3\. Blockers", text, re.S)
+if not m or text.count("## 2. Next step (in order)") != 1:
+    sys.exit("STOP: section 2 of the status file not found once")
+old_steps = m.group(1).split("\n")
+t06b = [l for l in old_steps if l.startswith("5. Then T06b:")]
+if len(t06b) != 1 or len(old_steps) != 6:
+    sys.exit("STOP: section 2 of the status file is not the six steps the thread wrote")
+new_steps = [
+    "1. Max: the merge of this docs pull request.",
+    "2. The third P1 thread, started by Max from `docs/prompts/P1_companion_3.md`: the check and the push of that merge to the public repository, with `16ddc00` as the check's base.",
+    "3. P1, items 10 and 11, by that thread: Max's word on the open findings 9 to 12 of the review; the article with Max, for LinkedIn (D153), with its own short review by a fresh thread; the closing packet with the new text of the Project block and the T06b packet refreshed.",
+    "4. " + t06b[0][3:],
+    "5. Then T06c, T07 and T08, in that order.",
+]
+edits[S] = text.replace(m.group(1), "\n".join(new_steps))
+line(S, "- For P1, second thread:",
+     "- For P1, third thread: the five values in its kick-off; the merge of this pull request, his run of the check and the push; his word on the open findings 9 to 12 of the review and on a copy of a check file among the docs of the claude.ai Project (`docs/sync_addenda/2026-12-03_P1_max_inputs_13.md`, last section); his choice on GitHub's secret scanning in the public repository; the article's text with the thread (D153).")
+sub(S, "D156, the clause of D158 on the Claude GitHub app, and points 2 to 4 of D134;",
+    "D156, the clause of D158 on the Claude GitHub app, D161, and points 2 to 4 of D134;")
+sub(S, "and before that on the head of PR #36, whose tree is the tree of `main` at `c50a128`;",
+    "and before that on the head of PR #37, whose tree is the tree of `main` at `16ddc00`;")
+sub(S, "CI on `c50a128`: both jobs succeeded.", "CI on `16ddc00`: both jobs succeeded.")
+sub(S, "| second P1 thread + Max (the public repository and its settings, the run of the check and the push, the fresh thread's chat, eight answers, the merge) + a fresh thread | this pull request | | |",
+    "| second P1 thread + Max (the public repository and its settings, the run of the check and the push, the fresh thread's chat, eight answers, the merge) + a fresh thread | done (PR #37) | 12-03 | |\n| docs PR | the second P1 thread's interim closing packet: the second push, the switch to public, erratum (e), D161, the handoff, the expectations and the kick-off prompt of a third thread | second P1 thread + Max (the default repository of `gh`, the run of the check and the push, the switch with its steps, two answers, the merge) | this pull request | | |")
+line(S, "| P1, items 7 to 11 |",
+     "| P1, items 7 to 9 | the check for a push to the public repository; the public repository as a private one with its settings; the first push; the review by a fresh thread; the second push, with the record; the switch to public | second P1 thread + Max (his values, four runs of the check, the public repository, two pushes, the switch) + a fresh thread's review | done: one UTC day, with PRs #36 and #37 before the interim packet; it was not projected | 12-03 | |\n| P1, items 10 and 11 | the push of the interim packet; Max's word on the open findings of the review; the article; the closing packet | third P1 thread + Max (his values, the run of the check and the push, the article) + a fresh thread's review of the article | not projected: the first of its kind, with no measured span | | **next** |")
+
+for path, text in edits.items():
+    (root / path).write_text(text)
+    print("written:", path)

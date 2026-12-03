@@ -1,0 +1,25 @@
+The second P1 thread's own reads of max314-g-s2/symbiont-os-public around the switch, 2026-12-03 (UTC). Read-only, through gh api
+(REST) with the session's access and through git.
+
+06:55:14  before the switch, after the second push
+  repository: private true, visibility private; pull requests false, issues true, wiki false, projects false, discussions false; pushed_at 06:52:52Z
+  git/refs: refs/heads/main 16ddc00fa568d087aad126a6932ba634424b7f66, and no other; matching-refs tags 0, pull 0, notes 0
+  head: tree 29fc052b2cd2131ff5d59418d2a450e7ca879c46, parent c50a1281722ab7cd99e9acec49960f1fda759e35
+  commits over REST: 38, identical in name and order to git rev-list of the private main at 16ddc00
+  check runs: 0 on 16ddc00 and 0 on c50a128; issues 0, releases 0, tags 0
+  the thread's clone after git fetch: not shallow, 38 commits, 3338 objects reachable from the head, each by name in the private clone; git fsck clean
+  git ls-remote: HEAD and refs/heads/main at 16ddc00
+
+06:57:40  after the switch
+  repository: visibility public, private false; pull requests false, issues true, wiki false, projects false, discussions false; forks 0, stars 0, open issues 0
+  private-vulnerability-reporting: {"enabled":true}
+  git/refs: refs/heads/main 16ddc00fa568d087aad126a6932ba634424b7f66, and no other
+  check runs on the head: 0; the pulls endpoint answers 404
+  security_and_analysis in the REST answer: secret_scanning, its push protection and Dependabot security updates each "disabled". Seen, not decided, not looked up.
+  git ls-remote over anonymous HTTPS from a fresh folder: HEAD and refs/heads/main at 16ddc00
+
+06:59:24  after Max's word that the Claude GitHub app is off that repository
+  the same REST reads still answer with the session's access (visibility public; one ref at 16ddc00), and so does git
+  /events: one entry, "PublicEvent", with the time 05:38:53Z, which is the repository's creation time; it does not give the time of the switch
+
+The switch therefore lies between 06:55:14 and 06:57:40 UTC, by these two reads.

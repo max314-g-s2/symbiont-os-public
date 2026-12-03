@@ -1,0 +1,62 @@
+[user@fedora symbiont-os]$ cd ~/symbiont-os && gh repo set-default max314-g-s2/symbiont-os && echo "default repository for gh: $(gh repo set-default --view)" && git config --get-regexp 'gh-resolved'
+✓ Set max314-g-s2/symbiont-os as the default repository for the current directory
+default repository for gh: max314-g-s2/symbiont-os
+remote.origin.gh-resolved base
+[user@fedora symbiont-os]$ cd ~/symbiont-os && H=$(GH_PAGER=cat gh pr view 37 --json headRefOid --jq .headRefOid) && echo "head on GitHub: $H" && if [ "$H" = a129e9019467a4079fde046a347b4c54e89aa3b2 ]; then GH_PAGER=cat gh pr checks 37 && GH_PAGER=cat gh pr merge 37 --squash --delete-branch && git switch main && git pull --ff-only && GIT_PAGER=cat git log --oneline -1; else echo "STOP: the head on GitHub is not the one the thread checked; nothing was merged"; fi
+head on GitHub: a129e9019467a4079fde046a347b4c54e89aa3b2
+All checks were successful
+0 cancelled, 0 failing, 4 successful, 0 skipped, and 0 pending checks
+
+   NAME                                DESCRIPTION  ELAPSED  URL                               
+✓  lint/gitleaks (full history) (p...               11s      https://github.com/max314-g-s2/...
+✓  lint/gitleaks (full history) (p...               10s      https://github.com/max314-g-s2/...
+✓  lint/shellcheck, ruff, pytest, ...               56s      https://github.com/max314-g-s2/...
+✓  lint/shellcheck, ruff, pytest, ...               46s      https://github.com/max314-g-s2/...
+✓ Squashed and merged pull request max314-g-s2/symbiont-os#37 (docs: P1, second thread, quick-add 2: the first push to the public repository, the review by a fresh thread, D156 to D160, C27)
+✓ Deleted remote branch docs/P1-first-push-and-review
+Already on 'main'
+Your branch is up to date with 'origin/main'.
+Enter passphrase for key '/home/user/.ssh/id_ed25519': 
+remote: Enumerating objects: 42, done.
+remote: Counting objects: 100% (42/42), done.
+remote: Compressing objects: 100% (16/16), done.
+remote: Total 29 (delta 12), reused 28 (delta 12), pack-reused 0 (from 0)
+Unpacking objects: 100% (29/29), 40.12 KiB | 662.00 KiB/s, done.
+From github.com:max314-g-s2/symbiont-os
+   c50a128..16ddc00  main       -> origin/main
+Updating c50a128..16ddc00
+Fast-forward
+ .github/ISSUE_TEMPLATE/config.yml                            |   2 +-
+ SECURITY.md                                                  |   4 +-
+ docs/STATUS.md                                               |  31 ++--
+ docs/decision_log.md                                         |  25 ++++
+ docs/reference.md                                            |   8 ++
+ docs/runs/2026-12-03_P1/thread/push/README.txt               |  21 +++
+ docs/runs/2026-12-03_P1/thread/push/max_description_step.txt |   4 +
+ .../2026-12-03_P1/thread/push/max_first_push_terminal.txt    |  99 +++++++++++++
+ docs/runs/2026-12-03_P1/thread/push/max_run3.out             |  61 ++++++++
+ docs/runs/2026-12-03_P1/thread/push/quickadd2_patch.py.txt   |  65 +++++++++
+ docs/runs/2026-12-03_P1/thread/push/rest_read.txt            |  41 ++++++
+ docs/runs/2026-12-03_P1/thread/push/standin_first_push.out   |  61 ++++++++
+ docs/runs/2026-12-03_P1/thread/push/steps_as_given.md        |  73 ++++++++++
+ docs/runs/2026-12-03_P1/thread/review/README.txt             |  10 ++
+ docs/runs/2026-12-03_P1/thread/review/findings.md            |  38 +++++
+ docs/runs/2026-12-03_P1/thread/review/fresh_review_prompt.md |  32 +++++
+ .../runs/2026-12-03_P1/thread/review/fresh_review_verdict.md | 194 ++++++++++++++++++++++++++
+ docs/sync_addenda/2026-12-03_P1_max_inputs_13.md             |  41 ++++++
+ 18 files changed, 793 insertions(+), 17 deletions(-)
+ create mode 100644 docs/runs/2026-12-03_P1/thread/push/README.txt
+ create mode 100644 docs/runs/2026-12-03_P1/thread/push/max_description_step.txt
+ create mode 100644 docs/runs/2026-12-03_P1/thread/push/max_first_push_terminal.txt
+ create mode 100644 docs/runs/2026-12-03_P1/thread/push/max_run3.out
+ create mode 100644 docs/runs/2026-12-03_P1/thread/push/quickadd2_patch.py.txt
+ create mode 100644 docs/runs/2026-12-03_P1/thread/push/rest_read.txt
+ create mode 100644 docs/runs/2026-12-03_P1/thread/push/standin_first_push.out
+ create mode 100644 docs/runs/2026-12-03_P1/thread/push/steps_as_given.md
+ create mode 100644 docs/runs/2026-12-03_P1/thread/review/README.txt
+ create mode 100644 docs/runs/2026-12-03_P1/thread/review/findings.md
+ create mode 100644 docs/runs/2026-12-03_P1/thread/review/fresh_review_prompt.md
+ create mode 100644 docs/runs/2026-12-03_P1/thread/review/fresh_review_verdict.md
+ create mode 100644 docs/sync_addenda/2026-12-03_P1_max_inputs_13.md
+16ddc00 (HEAD -> main, origin/main, origin/HEAD) docs: P1, second thread, quick-add 2: the first push to the public repository, the review by a fresh thread, D156 to D160, C27 (#37)
+[user@fedora symbiont-os]$ 

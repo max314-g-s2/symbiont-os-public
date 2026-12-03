@@ -1,0 +1,51 @@
+[user@fedora symbiont-os]$ cd ~/symbiont-os && git fetch origin && { git ls-remote --heads public | grep -q refs/heads/main && git fetch public; echo "private main: $(git rev-parse origin/main) | public head: $(git rev-parse -q --verify refs/remotes/public/main || echo none)"; }
+Enter passphrase for key '/home/user/.ssh/id_ed25519': 
+Enter passphrase for key '/home/user/.ssh/id_ed25519': 
+Enter passphrase for key '/home/user/.ssh/id_ed25519': 
+private main: 16ddc00fa568d087aad126a6932ba634424b7f66 | public head: c50a1281722ab7cd99e9acec49960f1fda759e35
+[user@fedora symbiont-os]$ F=~/Downloads/p1_public_check_16ddc00.sh; if [ "$(sha256sum "$F" | cut -d' ' -f1)" = <the digest of the file as given: it stays in the chat> ]; then bash "$F"; else echo "STOP: the file is not the one the thread made; nothing was run"; fi
+the block arrived unchanged: yes
+this form of the check, by the first 16 digits of its body's sha256: abc7cf3269959116
+released commit of the private main: 16ddc00; the public head as this clone last fetched it: c50a128; commits new to the public repository: 1; objects new: 29 {'blob': 18, 'commit': 1, 'tree': 10}
+read for the allowances: 2760 files of the public head, 3 default subnets, 105 tokens and 26 networks that the public head already holds
+host keys of the installed system read from the qube's known hosts, searched by value: 3
+the ledgers of the run folders (commands.jsonl), every version among the new objects: 0; each record's digest searched among those of the 2483 different files of the new objects and of the public head
+the engine's line with the end of its key (api_keys: and four stars, then a character of a key), searched by its form: in every new object and path
+values of the capture archive, read from the values file outside the clone, searched by value and never printed: 77 values of 10 kinds, 91 patterns
+    kinds: UUID; Wi-Fi name; address, private range; address, public range; hash of a USB device; host name; key fingerprint; name in a knowledge inventory; serial number; user name
+names under documents/ of the capture archive, searched by value and never printed: 46 files, 60 patterns
+allowed by name, each after the thread's reading: 20 x a UUID, 11 x a hardware address outside the documentation range, 3 x a key fingerprint, 3 x an IPv6 address outside the documentation range, 2 x an address in the notation of /proc/net/route outside the kept ranges, 24 x an address outside the kept ranges, in a file outside the run folders, 7 x the shape of a key (each by digest); 2 made-up lines of the engine's form (by path and ending); 5 places of a value (by kind, object and the line's digest); 1 digest(s) of a ledger
+the generic rule of the scanner (gitleaks 8.24.3) over the lines that 1 commits add, and over the range as one commit (54 hunks): 0 candidate(s), 0 ignored by .gitleaksignore
+the scanner's files at the released commit: .gitleaksignore as expected (14 entries of the generic rule); no scanner config
+lines of the engine's form left out by name (made up, in a test): 0
+tokens by shape left out by name: none
+places of a value left out by name: 0
+digests of a ledger left out by name: 0 time(s)
+names under documents/ that are a word of the scanner's own word list, on a line of that list (D142), left out: 0 pattern(s), 0 time(s)
+names under documents/ that Max's own list in the qube allows, each after his look (1 entries; the list holds no name): 1 met, 1 time(s)
+    x1 in blob 27200f5 docs/decision_log.md, first at line 815
+names of files that the pushed history or the public head holds, written with another sign for the slash (the shape of a key, and none), left out: 0 different, 0 times
+control (every pattern finds its own value, and none finds a neighbour): ok
+the patterns are the ones the thread tested: yes
+checked head: 16ddc00fa568d087aad126a6932ba634424b7f66
+RESULT: clean
+[user@fedora symbiont-os]$ cd ~/symbiont-os && { read -r W S B D 2>/dev/null < ~/symbiont-private/p1/public_push_clean.txt; U=$(git remote get-url public 2>/dev/null); if [ "$W" = clean ] && [ "$D" = "abc7cf3269959116" ] && [ -n "$U" ] && [ "$(git rev-parse -q --verify "$S^{commit}" 2>/dev/null)" = "$S" ]; then git push --no-follow-tags "$U" "$S:refs/heads/main"; rc=$?; echo "push: exit code $rc"; [ $rc = 0 ] && git fetch -q public && echo "the public head as this clone now has it: $(git rev-parse refs/remotes/public/main)"; else echo "not pushed: no clean result of this form of the check is on file"; fi; }
+Enter passphrase for key '/home/user/.ssh/id_ed25519': 
+Enter passphrase for key '/home/user/.ssh/id_ed25519': 
+Enumerating objects: 42, done.
+Counting objects: 100% (42/42), done.
+Delta compression using up to 41 threads
+Compressing objects: 100% (28/28), done.
+Writing objects: 100% (29/29), 40.13 KiB | 8.03 MiB/s, done.
+Total 29 (delta 12), reused 0 (delta 0), pack-reused 0 (from 0)
+remote: Resolving deltas: 100% (12/12), completed with 10 local objects.
+To github.com:max314-g-s2/symbiont-os-public.git
+   c50a128..16ddc00  16ddc00fa568d087aad126a6932ba634424b7f66 -> main
+push: exit code 0
+Enter passphrase for key '/home/user/.ssh/id_ed25519': 
+the public head as this clone now has it: 16ddc00fa568d087aad126a6932ba634424b7f66
+[user@fedora symbiont-os]$ cd ~/symbiont-os && git ls-remote public
+Enter passphrase for key '/home/user/.ssh/id_ed25519': 
+16ddc00fa568d087aad126a6932ba634424b7f66	HEAD
+16ddc00fa568d087aad126a6932ba634424b7f66	refs/heads/main
+[user@fedora symbiont-os]$ 

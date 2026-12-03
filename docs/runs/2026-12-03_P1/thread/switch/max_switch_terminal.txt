@@ -1,0 +1,15 @@
+[user@fedora symbiont-os]$ cd ~/symbiont-os && GIT_PAGER=cat git log --format=%B origin/main | grep -o 'https://claude.ai/code/session_[A-Za-z0-9]*' | sort -u
+<ten lines: the ten addresses as they stand in the commit messages of main, left out of this record>
+[user@fedora symbiont-os]$ R=max314-g-s2/symbiont-os-public; S=$(GH_PAGER=cat gh api repos/$R --jq '"\(.full_name) private:\(.private) pulls:\(.has_pull_requests) wiki:\(.has_wiki) projects:\(.has_projects)"'); A=$(GH_PAGER=cat gh api repos/$R/actions/permissions --jq .enabled); H=$(GH_PAGER=cat gh api repos/$R/commits/main --jq .sha); echo "before: $S actions:$A head:$H"; if [ "$S" = "max314-g-s2/symbiont-os-public private:true pulls:false wiki:false projects:false" ] && [ "$A" = false ] && [ "$H" = 16ddc00fa568d087aad126a6932ba634424b7f66 ]; then GH_PAGER=cat gh repo edit $R --visibility public --accept-visibility-change-consequences && GH_PAGER=cat gh api repos/$R --jq '"after: \(.full_name) visibility:\(.visibility) private:\(.private)"'; else echo "STOP: this is not the repository as the thread read it; nothing was changed"; fi
+before: max314-g-s2/symbiont-os-public private:true pulls:false wiki:false projects:false actions:false head:16ddc00fa568d087aad126a6932ba634424b7f66
+✓ Edited repository max314-g-s2/symbiont-os-public
+after: max314-g-s2/symbiont-os-public visibility:public private:false
+[user@fedora symbiont-os]$ R=repos/max314-g-s2/symbiont-os-public; GH_PAGER=cat gh api -X PUT $R/private-vulnerability-reporting && GH_PAGER=cat gh api $R/private-vulnerability-reporting --jq '"private vulnerability reporting enabled: \(.enabled)"'
+private vulnerability reporting enabled: true
+[user@fedora symbiont-os]$ curl -s -o /dev/null -w 'public repository page: %{http_code}\n' https://github.com/max314-g-s2/symbiont-os-public; curl -s -o /dev/null -w 'private repository page: %{http_code}\n' https://github.com/max314-g-s2/symbiont-os; git ls-remote https://github.com/max314-g-s2/symbiont-os-public.git; echo "push.negotiate: $(git config --show-origin --get-all push.negotiate || echo 'not set')"
+public repository page: 200
+private repository page: 404
+16ddc00fa568d087aad126a6932ba634424b7f66	HEAD
+16ddc00fa568d087aad126a6932ba634424b7f66	refs/heads/main
+push.negotiate: not set
+[user@fedora symbiont-os]$

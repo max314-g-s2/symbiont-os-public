@@ -1,0 +1,6 @@
+[user@fedora symbiont-os]$ cd ~/symbiont-os && H=$(GH_PAGER=cat gh pr view 37 --json headRefOid --jq .headRefOid) && echo "head on GitHub: $H" && if [ "$H" = a129e9019467a4079fde046a347b4c54e89aa3b2 ]; then GH_PAGER=cat gh pr checks 37 && GH_PAGER=cat gh pr merge 37 --squash --delete-branch && git switch main && git pull --ff-only && GIT_PAGER=cat git log --oneline -1; else echo "STOP: the head on GitHub is not the one the thread checked; nothing was merged"; fi
+head on GitHub: a129e9019467a4079fde046a347b4c54e89aa3b2
+X No default remote repository has been set. To learn more about the default repository, run: gh repo set-default --help
+
+please run `gh repo set-default` to select a default remote repository.
+[user@fedora symbiont-os]$
