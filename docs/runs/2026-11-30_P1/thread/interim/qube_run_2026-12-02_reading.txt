@@ -1,0 +1,32 @@
+# The reading of the hits of Max's run of the qube's block on 2026-12-02 (UTC), by the first P1 thread.
+# The block: ../tools/p1_collect_and_scan_v2.py.txt (the second form). His terminal's summary is in
+# docs/sync_addenda/2026-12-03_P1_max_inputs_1.md; the thread read the hit lines as his output gave them in the
+# chat, by kind and place. The block writes the full list, p1_scan_output.txt, beside his values file in the qube.
+# This file names kinds and places, never a value.
+# It is the record that the section of quick-add 1 in docs/decision_log.md says was still owed.
+
+the run: 207 text files of the capture archive, 46 of them under documents/; the control passed
+the result: RESULT: STOP, 27 hit lines from 10 values, 0 problems
+searched: every commit, path and blob of main's history at the head of that day
+
+## the 10 values that hit, each read
+5 values of the address kinds: every hit lies on one line of the message of commit 1e12e94, the line that names the two
+   tokens of T03's finding F1 and their replacements (O16). Kept by Max's ruling, D138; the history is not rewritten.
+2 names under documents/ of the capture archive: each hits the same nine places, one line of the scanner's own word
+   list in nine copies of the check's text. The two names share their stem with a common word of that list. Max looked
+   at the two files in the qube; they are his own and unrelated to the project, and no document of the archive enters
+   a repository. D142: no stop; that line is allowed by name; all 46 names are searched before every push.
+2 values of the kind serial number: the bus addresses of two USB controllers, which the capture holds in the serial
+   field of a root hub. They stand in docs/runs/2026-11-20_T03/probe-wifi-adapter.txt line 9, a path of the new box
+   on the same board, and in installer/tests/fixtures/sys_class_net_synthetic.txt line 8, a synthetic fixture.
+   No value of the old build's identity.
+1 value of the kind user name: the comment of a made-up key in installer/tests/test_dev_install.py, line 482 at the
+   head and one older version. No login of a machine.
+
+## what did not hit
+No host name, Wi-Fi name, key fingerprint, UUID, hash of a USB device, name of a knowledge inventory and no dotted
+public address of the capture archive stands in any commit of main.
+
+## the first form
+Max's run of the first form on the same day ended in RESULT: STOP with 679 hit lines; the form was defective
+(erratum (a) of the thread) and nothing was judged on it.

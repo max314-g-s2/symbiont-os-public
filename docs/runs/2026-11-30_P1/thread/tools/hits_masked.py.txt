@@ -1,0 +1,47 @@
+#!/usr/bin/env python3
+"""P1: where the old build's values hit in one file, entry by entry, with the value masked by kind. Prints the row
+number of the entry, its kind, and for each hit the line, whether it stands as a word, whether it stands in code,
+and the text around it with the value masked. Never a value. Private; the output enters no record."""
+import collections, os, pathlib, re, sys
+OLD, HALF, F = sys.argv[1:4]
+src = pathlib.Path(HALF).read_text(encoding="utf-8")
+H = {"re": re, "os": os, "collections": collections, "OUT": pathlib.Path("/tmp/x/y")}
+exec(src[: src.index("entries = {}")], H)
+KIND = {"user": "user name", "host": "host name", "wanaddr": "address, private range", "ssid": "Wi-Fi name", "fingerprint": "key fingerprint"}
+body = pathlib.Path(F).read_bytes()
+starts = [0] + [m.end() for m in re.finditer(b"\n", body)]
+import bisect
+row = 0
+for l in open(OLD, encoding="utf-8").read().split("\n"):
+    if not l.strip() or l.startswith("#"):
+        continue
+    row += 1
+    kind, value = l.split("\t")[:2]
+    pats = []
+    if kind == "hwaddr":
+        pairs = [value[i:i + 2] for i in range(0, 12, 2)]
+        pats.append(("hardware address", re.compile((r"(?i)(?<![0-9A-Fa-f])" + r"[:.-]?".join(pairs) + r"(?![0-9A-Fa-f])").encode())))
+    elif kind == "user":
+        pats.append(("user", re.compile(rb"(?<![A-Za-z0-9_.-])" + re.escape(value.encode()) + rb"(?![A-Za-z0-9_-])")))
+    else:
+        for name, needle, pat in H["forms"](KIND.get(kind, kind), value):
+            pats.append((name, re.compile(pat)))
+    for name, pat in pats:
+        hits = list(pat.finditer(body))
+        if not hits:
+            continue
+        shape = "letters only" if value.isalpha() else ("letters and digits" if value.isalnum() else "with other signs")
+        print("row %d, kind %s, form %s, value of %s: %d hit(s)" % (row, kind, name, shape, len(hits)))
+        for h in hits:
+            ln = bisect.bisect_right(starts, h.start())
+            ls = starts[ln - 1]; le = body.find(b"\n", h.start()); le = len(body) if le < 0 else le
+            line = body[ls:le]
+            before = body[h.start() - 1:h.start()]; after = body[h.end():h.end() + 1]
+            word = not (before.isalnum() or after.isalnum())
+            code = line[:h.start() - ls].count(b"`") % 2 == 1
+            a = body[max(ls, h.start() - 60):h.start()].decode("utf-8", "replace")
+            b = body[h.end():min(le, h.end() + 60)].decode("utf-8", "replace")
+            if word:
+                print("   line %d, as a word, %s: ...%s[%s]%s..." % (ln, "in code" if code else "in text", a, kind.split(",")[0], b))
+            else:
+                print("   line %d, inside a longer word, %s" % (ln, "in code" if code else "in text"))

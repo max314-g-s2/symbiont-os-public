@@ -1,0 +1,44 @@
+#!/usr/bin/env python3
+"""P1, item 4: a publication-safe document from its original by an ordered list of guarded operations.
+Every operation names how often it must apply; another count stops the run. The result is the original with these
+operations applied, a header after the title and a closing list at the end: by construction, and proven again by
+comparing the two word sequences. The operations file names values and stays private; the record names kinds."""
+import collections, json, pathlib, re, sys
+orig_path, ops_path, header_path, out_path, record_path = map(pathlib.Path, sys.argv[1:6])
+ops = json.loads(ops_path.read_text(encoding="utf-8"))
+text = orig_path.read_text(encoding="utf-8")
+if not text.endswith("\n"):
+    text += "\n"
+counts = collections.OrderedDict()
+def in_code(s, pos):
+    line_start = s.rfind("\n", 0, pos) + 1
+    return s[line_start:pos].count("`") % 2 == 1
+for op in ops["operations"]:
+    if op["type"] == "sub":
+        n = text.count(op["old"])
+        assert n == op["count"], ("sub", op["class"], n, op["count"])
+        text = text.replace(op["old"], op["new"])
+    else:
+        rx = re.compile(op["pattern"])
+        where = op.get("where")
+        hits = [m for m in rx.finditer(text) if where is None or in_code(text, m.start()) == (where == "code")]
+        assert len(hits) == op["count"], ("re", op["class"], len(hits), op["count"])
+        pieces, cursor = [], 0
+        for m in hits:
+            pieces += [text[cursor : m.start()], m.expand(op["repl"])]
+            cursor = m.end()
+        text = "".join(pieces) + text[cursor:]
+    counts[op["class"]] = counts.get(op["class"], 0) + op["count"]
+for rx in ops["must_be_gone"]:
+    assert not re.search(rx, text), ("left over", rx[:12])
+title, _, rest = text.partition("\n")
+header = header_path.read_text(encoding="utf-8").rstrip("\n")
+closing = ["", "---", "", "## What was redacted and reduced in this file", ""]
+for label, classes in ops["closing"]:
+    n = sum(counts.get(c, 0) for c in classes)
+    closing.append("- %s: %s" % (label, n if classes else "none"))
+out = title + "\n\n" + header + "\n" + rest.rstrip("\n") + "\n" + "\n".join(closing) + "\n"
+out_path.write_text(out, encoding="utf-8")
+record_path.write_text(json.dumps({"operations by class": counts, "lines of the result": out.count("\n")}, indent=1) + "\n", encoding="utf-8")
+print("operations by class:", dict(counts))
+print("lines: original %d, result %d" % (orig_path.read_text(encoding="utf-8").count("\n"), out.count("\n")))

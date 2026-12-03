@@ -1,0 +1,87 @@
+#!/usr/bin/env python3
+"""P1, item 5, the correction after PR 31 (erratum (k)): where PR 31 left <name> in the file name of a Project
+document, the kind of the document; where it left <name> before a noun or in a title, "the reference build", in a
+quotation in brackets (the handoff's item 5, D135, Max's word of 2026-12-03). Guarded: every operation names the
+file, the old text, the new text and how often it must apply; nothing is written unless every count holds.
+Prints the file, the line and the kind of each operation. This script holds neither the earlier name nor a value."""
+import pathlib
+import sys
+
+REPO = pathlib.Path(sys.argv[1])
+A = "a file name of a Project document, now the kind of the document"
+B = "before a noun or in a title, now the reference build"
+Q = "in a quotation, now in brackets"
+OPS = {
+    "docs/TASKS.md": [
+        (A, "`~/symbiont-plan/<name>_Architecture_As_Built.md` and the two guides in the qube", "the As-Built document under `~/symbiont-plan/` and the two guides in the qube", 1),
+    ],
+    "docs/decision_log.md": [
+        (B, "the \\<name\\> drive is pulled", "the reference build's drive is pulled", 1),
+        (B, "the \\<name\\> guides, class material", "the reference build's guides, class material", 1),
+    ],
+    "docs/handoffs/expectations_2026-11-19_T03.md": [
+        (A, "the Project doc \\<name\\>_Architecture_As_Built.md, ", "the Project's As-Built document, ", 1),
+    ],
+    "docs/handoffs/handoff_2026-11-18_T01.md": [
+        (
+            A,
+            "is derived from `~/symbiont-plan/<name>_Architecture_As_Built.md`, `<name>_Integration_Guide_v6.0.md` and `<name>_Implementation_Guide_v4.1.md` (read",
+            "is derived from three documents under `~/symbiont-plan/`, the As-Built document, the Integration Guide v6.0 and the Implementation Guide v4.1 (read",
+            1,
+        ),
+    ],
+    "docs/prompts/T01_claude_code.md": [
+        (
+            A,
+            "repository: ~/symbiont-plan/<name>_Architecture_As_Built.md,\n~/symbiont-plan/<name>_Integration_Guide_v6.0.md,\n~/symbiont-plan/<name>_Implementation_Guide_v4.1.md. These files",
+            "repository: three documents under ~/symbiont-plan/, the As-Built document,\nthe Integration Guide v6.0 and\nthe Implementation Guide v4.1. These files",
+            1,
+        ),
+    ],
+    "docs/reference.md": [
+        (A, "Project doc \\<name\\>_Architecture_As_Built.md, ", "the Project's As-Built document, ", 6),
+        (A, "Project doc \\<name\\>_Operations_Manual_v1_0.md §4.2", "the Project's Operations Manual v1.0, §4.2", 1),
+        (A, "Project doc \\<name\\>_Integration_Guide_v6.0.md", "the Project's Integration Guide v6.0", 1),
+    ],
+    "docs/runs/2026-11-24_T06a/max-step-2.txt": [
+        (B, "the <name> drive is pulled", "the reference build's drive is pulled", 1),
+        (B, "the <name> guides, class material", "the reference build's guides, class material", 1),
+    ],
+    "docs/runs/2026-11-24_T06a/thread/review/README.txt": [
+        (B, "deviates from the <name> design.", "deviates from the reference build's design.", 1),
+        (B, "in the <name> guides by a Project search", "in the reference build's guides by a Project search", 1),
+        (B, "The reference build did: <name> Update Guide v4.0", "The reference build did: the reference build's Update Guide v4.0", 1),
+        (Q, "<name> reference system by hand", "[reference build] by hand", 2),
+    ],
+    "docs/spec.md": [
+        (B, "the reference build (\\<name\\> Integration Guide v6.0,", "the reference build (the reference build's Integration Guide v6.0,", 1),
+    ],
+}
+# what PR 31 placed in these files must be gone after the run; the five places inside identifiers lie in other
+# files or in other forms and are not touched
+GONE = ("<name>_Architecture", "<name>_Integration", "<name>_Implementation", "<name>_Operations", "\\<name\\>", "the <name> ", ": <name> ", "<name> reference")
+new = {}
+total = 0
+for f, ops in OPS.items():
+    t = (REPO / f).read_text(encoding="utf-8")
+    for kind, a, b, want in ops:
+        got = t.count(a)
+        if got != want:
+            sys.exit("REFUSED: %s, %s: found %d, expected %d" % (f, kind, got, want))
+        pos = 0
+        for _ in range(want):
+            i = t.index(a, pos)
+            first = t.count("\n", 0, i) + 1
+            last = first + a.count("\n")
+            print("%s:%s  %s" % (f, first if last == first else "%d to %d" % (first, last), kind))
+            pos = i + len(a)
+        t = t.replace(a, b)
+        total += want
+    body = t if f != "docs/decision_log.md" else t[: t.index("\n## Open questions")]
+    left = [g for g in GONE if g in body]
+    if left:
+        sys.exit("REFUSED: %s still holds a form that this run should have replaced: %d" % (f, len(left)))
+    new[f] = t
+for f, t in new.items():
+    (REPO / f).write_text(t, encoding="utf-8")
+print("operations applied: %d in %d files" % (total, len(new)))

@@ -1,0 +1,23 @@
+#!/usr/bin/env python3
+"""The count that erratum (f) of the first P1 thread owes: how many lines of the tree at 9576124 cite, by the first
+seven characters of its name, a commit that a rewrite of main from 1e12e94 on would have renamed (O16, D138).
+Run in a clone: python3 count_erratum_f.py.txt <clone>. It reads git objects and prints counts."""
+import collections, re, subprocess, sys
+REPO = sys.argv[1]
+def git(*a):
+    return subprocess.run(["git", "-C", REPO, *a], capture_output=True, check=True).stdout
+HEAD = "9576124"
+names = git("rev-list", "1e12e94^.." + HEAD).decode().split()
+short = sorted({n[:7] for n in names})
+pat = re.compile(rb"(?<![0-9a-f])(" + b"|".join(s.encode() for s in short) + rb")")
+lines = 0
+files = collections.Counter()
+for path in git("ls-tree", "-r", "--name-only", "-z", HEAD).decode().split("\0"):
+    if not path:
+        continue
+    for line in git("show", HEAD + ":" + path).split(b"\n"):
+        if pat.search(line):
+            lines += 1
+            files[path] += 1
+print("commits that the rewrite would have renamed (1e12e94 to %s): %d" % (HEAD, len(names)))
+print("lines of the tree at %s that cite one of them by its first seven characters: %d, in %d files" % (HEAD, lines, len(files)))

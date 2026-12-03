@@ -1,0 +1,161 @@
+# --- the search -------------------------------------------------------------------------------------------------
+HI = chr(0x80) + "-" + chr(0xFFFF)
+WORD = "0-9A-Za-z" + HI
+EDGE = (rb"(?<![0-9A-Za-z\x80-\xff])", rb"(?![0-9A-Za-z\x80-\xff])")
+UPLOAD_PREFIX = re.compile(r"^[0-9A-Fa-f]{8}(?:-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}[_-]")
+OUTTXT = OUT.parent / "p1_scan_output.txt"
+
+
+def name_parts(name):
+    name = UPLOAD_PREFIX.sub("", name)
+    stem = name.rsplit(".", 1)[0] if "." in name[1:] else name
+    return name, stem, [t for t in re.split("[^" + WORD + "]+", stem) if t]
+
+
+def doc_patterns(name):  # the fourth form's rule, docs/runs/2026-11-24_T06a/thread/p/t06a_template.py.txt lines 282 to 293
+    name, stem, parts = name_parts(name)
+    found = []
+    if len(name) >= 5:
+        found.append((os.fsencode(name).lower(), b"(?i)" + EDGE[0] + re.escape(os.fsencode(name)) + EDGE[1]))
+    if len(parts) >= 2 and sum(len(t) for t in parts) >= 10:
+        found.append((os.fsencode(max(parts, key=len)).lower(), b"(?i)" + EDGE[0] + rb"[^0-9A-Za-z\x80-\xff]{0,3}".join(re.escape(os.fsencode(t)) for t in parts) + EDGE[1]))
+    elif len(stem) >= 8:
+        found.append((os.fsencode(stem).lower(), b"(?i)" + EDGE[0] + re.escape(os.fsencode(stem)) + EDGE[1]))
+    return found
+
+
+def shape(v):
+    classes = [n for n, rx in (("letters", "[A-Za-z" + HI + "]"), ("digits", "[0-9]"), ("other characters", "[^" + WORD + "]")) if re.search(rx, v)]
+    return "%d characters: %s; %d word(s)" % (len(v), ", ".join(classes), len([t for t in re.split("[^" + WORD + "]+", v) if t]))
+
+
+def esc(v):
+    return re.escape(v.encode("utf-8"))
+
+
+def forms(kind, v):  # (name of the form, a lower-case needle that every match holds or None, the pattern)
+    low = v.encode("utf-8").lower()
+    if kind == "host name":
+        return [(kind, low, rb"(?i)(?<![A-Za-z0-9_-])" + esc(v) + rb"(?![A-Za-z0-9_-])")]
+    if kind == "user name":
+        return [(kind + ", in a login, a home path or after a user key", low, rb"(?<![A-Za-z0-9_.-])" + esc(v) + rb"@(?=[A-Za-z0-9<$\[{])|/home/" + esc(v) + rb"(?![A-Za-z0-9_-])|(?i:(?:user(?:name)?|login|-l|--user|-u)[ =:\"']{1,3})" + esc(v) + rb"(?![A-Za-z0-9_-])")]
+    if kind.startswith("address"):
+        o = [int(x) for x in v.split(".")]
+        hexa = b"%02x%02x%02x%02x" % (o[3], o[2], o[1], o[0])
+        found = [(kind + ", dotted", low, rb"(?<![0-9.])" + esc(v) + rb"(?![0-9])(?!/(?:8|12|16)(?![0-9]))"), (kind + ", as /proc/net/route prints it", hexa, rb"(?i)(?<![0-9A-Fa-f])" + hexa + rb"(?![0-9A-Fa-f])")]
+        if kind.endswith("private range"):
+            found.append((kind + ", its network of 24 bits, dotted", b"%d.%d.%d." % tuple(o[:3]), rb"(?<![0-9.])%d\.%d\.%d\.[0-9]{1,3}(?![0-9])(?!/(?:8|12|16)(?![0-9]))" % tuple(o[:3])))
+            found.append((kind + ", its network of 24 bits, as /proc/net/route prints it", hexa[2:], rb"(?i)(?<![0-9A-Fa-f])[0-9a-f]{2}" + hexa[2:] + rb"(?![0-9A-Fa-f])"))
+        return found
+    if kind == "IPv6 prefix of 64 bits":
+        short = ":".join(h.lstrip("0") or "0" for h in v.split(":"))
+        return [(kind, None, rb"(?i)(?<![0-9a-f:])(?:" + esc(v) + rb"|" + esc(short) + rb")(?=:)")]
+    if kind == "Wi-Fi name":
+        return [(kind, low, rb"(?<![A-Za-z0-9_])" + esc(v) + rb"(?![A-Za-z0-9_])")]
+    if kind == "name in a knowledge inventory":
+        return [(kind, needle, pat) for needle, pat in doc_patterns(v)]
+    if kind.startswith("serial number") or kind == "identifier of a drive":
+        return [(kind, low, rb"(?i)(?<![0-9A-Za-z])" + esc(v) + rb"(?![0-9A-Za-z])")]
+    return [(kind, low, rb"(?i)" + esc(v))]
+
+
+entries = {}  # label -> [shape, [(needle, pattern), ...]]
+number = collections.Counter()
+for kind, value in sorted(vals):
+    number[kind] += 1
+    for name, needle, pat in forms(kind, value):
+        entries.setdefault("%s #%d" % (name, number[kind]), [shape(value), []])[1].append((needle, re.compile(pat)))
+for n, name in enumerate(sorted(set(docs)), 1):
+    for needle, pat in doc_patterns(name):
+        entries.setdefault("a name under documents/ of the capture archive #%d" % n, [shape(name_parts(name)[0]), []])[1].append((needle, re.compile(pat)))
+
+
+def git(*args, data=None):
+    return subprocess.run(["git", "-C", str(CLONE), *args], input=data, capture_output=True, check=True).stdout
+
+
+problems, full = [], []
+found = collections.defaultdict(lambda: [0, 0, []])  # label -> objects, matches, first places
+if git("rev-parse", "--is-shallow-repository").strip() != b"false":
+    problems.append("the clone is shallow")
+if subprocess.run(["git", "-C", str(CLONE), "cat-file", "-e", HEAD + "^{commit}"], capture_output=True).returncode:
+    sys.exit("STOP: the clone does not hold " + HEAD[:7] + " (git switch main, git pull)")
+SIGNATURE = re.compile(rb"^gpgsig(?:-sha256)? .*\n(?: .*\n)*", re.M)
+listing = git("rev-list", "--objects", HEAD).decode("utf-8", "surrogateescape").splitlines()
+paths = dict((row.partition(" ")[0], row.partition(" ")[2]) for row in listing)
+blob = git("cat-file", "--batch", data=("\n".join(paths) + "\n").encode())
+pos, kinds, control_present, control_absent = 0, collections.Counter(), 0, 0
+ABSENT = b"p1-control-" + b"-".join([b"absent", b"string", b"7f3a"])
+
+
+def search(label, data, low):
+    return [m.start() for needle, rx in entries[label][1] if needle is None or needle in low for m in rx.finditer(data)]
+
+
+for sha, path in paths.items():
+    nl = blob.index(b"\n", pos)
+    head = blob[pos:nl].split()
+    typ, size = head[1].decode(), int(head[2])
+    body = blob[nl + 1 : nl + 1 + size]
+    pos = nl + 1 + size + 1
+    kinds[typ] += 1
+    shown = path
+    if path:
+        raw = os.fsencode(path)
+        in_path = [label for label in entries if search(label, raw, raw.lower())]
+        if in_path:
+            shown = "<name withheld>"
+        for label in in_path:
+            found[label][0] += 1
+            found[label][1] += 1
+            found[label][2].append("the path of %s %s" % (typ, sha[:7]))
+            full.append("  hit: %s in the path of %s %s" % (label, typ, sha[:7]))
+    if typ == "commit":
+        header, _, message = body.partition(b"\n\n")
+        body = SIGNATURE.sub(b"", header + b"\n") + b"\n" + message
+    if typ in ("blob", "commit"):
+        low = body.lower()
+        control_present += b"reference build example" in low
+        control_absent += ABSENT in low
+        for label in entries:
+            starts = sorted(search(label, body, low))
+            if starts:
+                line = body.count(b"\n", 0, starts[0]) + 1
+                found[label][0] += 1
+                found[label][1] += len(starts)
+                found[label][2].append("%s %s %s:%d" % (typ, sha[:7], shown, line) if typ == "blob" else "commit %s:%d" % (sha[:7], line))
+                full.append("  hit: %s x%d in %s %s %s, first at line %d" % (label, len(starts), typ, sha[:7], shown, line))
+lines = []
+lines.append("clone: %s; objects of its history: %s" % (HEAD[:7], ", ".join("%d %ss" % (kinds[k], k) for k in ("commit", "tree", "blob"))))
+per_form = collections.Counter(label.rsplit(" #", 1)[0] for label in entries)
+lines.append("searched for, by kind (values): " + (", ".join("%s %d" % kv for kv in sorted(per_form.items())) or "nothing"))
+if dict(kinds) != EXPECTED:
+    problems.append("the object counts are not the thread's (25 commits, 348 trees, 2684 blobs)")
+own, number = True, collections.Counter()
+for kind, value in sorted(vals):
+    number[kind] += 1
+    if kind != "name in a knowledge inventory":
+        probe = b" " + (value + "@x" if kind == "user name" else value + ":" if kind.startswith("IPv6") else value).encode("utf-8") + b" "
+        own = own and bool(search("%s #%d" % (forms(kind, value)[0][0], number[kind]), probe, probe.lower()))
+control = own and control_present > 0 and control_absent == 0
+lines.append("control (every value is found by its own pattern; a string that main holds is found in %d objects; a made-up one in %d): %s" % (control_present, control_absent, "ok" if control else "FAILED"))
+if not control:
+    problems.append("the control failed")
+if not docs:
+    problems.append("no file under documents/ of the capture archive: its names were not searched")
+if not vals:
+    problems.append("nothing collected from the archive")
+lines.append("Library test documents: no folder is named to the thread yet; their names were not searched")
+lines.append("hits: %d line(s) from %d value(s); by value, with its shape and never the value:" % (len(full), len(found)))
+for label, (objects, matches, places) in found.items():
+    lines.append("  %s (%s): %d object(s), %d match(es); first: %s" % (label, entries[label][0], objects, matches, "; ".join(places[:3])))
+for p in problems:
+    lines.append("  problem: " + p)
+result = "RESULT: STOP (%d hit line(s) from %d value(s), %d problem(s)); attach p1_scan_output.txt to the thread" % (len(full), len(found), len(problems)) if full or problems else "RESULT: clean"
+fd = os.open(OUTTXT, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+with os.fdopen(fd, "w", encoding="utf-8", errors="surrogateescape") as f:
+    f.write("\n".join(intro + lines + ["the full list:"] + full + [result]) + "\n")
+print("\n".join(lines))
+print("the full list of %d hit line(s), with no value in it, is in: %s" % (len(full), OUTTXT))
+print(result)
+sys.exit(1 if full or problems else 0)

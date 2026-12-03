@@ -1,0 +1,263 @@
+#!/usr/bin/env python3
+"""P1, items 2 and 3, the qube's half (D134, point 2). Run by Max in the dev qube; it changes nothing but its values file.
+
+1. Collects the old build's values, by kind, from the capture archive of T01 into a values file outside the clone.
+2. Searches every commit, path and blob of main's history, at the head named below, for them and for the names
+   under documents/ of the archive.
+
+It prints kinds, counts and places. It never prints a value, a name of a document, a size or a digest of the values
+file. The file holds no credential: the capture redacted those, and hardware addresses with them (docs/reference-build.md).
+P1_ARCHIVE, P1_CLONE and P1_OUT replace the three paths for the thread's test on a stand-in; Max sets none of them.
+"""
+import collections, ipaddress, json, os, pathlib, re, subprocess, sys
+
+HEAD = "9576124642fdaab55c7daee8b6d900ace6584bcb"
+EXPECTED = {"commit": 25, "tree": 348, "blob": 2684}  # the thread's count of the same history, 2026-11-30
+home = pathlib.Path.home()
+ARCH = pathlib.Path(os.environ.get("P1_ARCHIVE", home / "symbiont-archive" / "reference-build-2026-11-18-run2"))
+CLONE = pathlib.Path(os.environ.get("P1_CLONE", home / "symbiont-os"))
+OUT = pathlib.Path(os.environ.get("P1_OUT", home / "symbiont-private" / "p1" / "values_capture.tsv"))
+
+NETFILES = re.compile(r"ip-br-addr|ip-6-addr|proc-net-route|resolv-conf|dhcp-leases|netplan|networkd|dnsmasq|unbound|nft-ruleset|nftables-conf|iptables-save")
+KEPT4 = [ipaddress.ip_network(n) for n in ("10.10.10.0/24", "192.168.100.0/24", "192.168.200.0/24", "192.168.122.0/24", "172.16.0.0/12", "192.0.2.0/24", "198.51.100.0/24", "203.0.113.0/24")]
+GPT_TYPES = {"c12a7328-f81f-11d2-ba4b-00a0c93ec93b", "0fc63daf-8483-4772-8e79-3d69d8477de4", "21686148-6449-6e6f-744e-656564454649", "bc13c2ff-59e6-4262-a352-b275fd6f7172"}
+V4 = re.compile(r"(?<![\d.])(\d{1,3}(?:\.\d{1,3}){3})(?![\d.])(?!/(?:8|12|16)(?!\d))")
+V6 = re.compile(r"(?<![0-9A-Fa-f:.])((?:[0-9A-Fa-f]{1,4}:){2,7}[0-9A-Fa-f]{0,4}|(?:[0-9A-Fa-f]{1,4}:){1,6}:[0-9A-Fa-f]{1,4})(?![0-9A-Fa-f:.])")
+ROUTE = re.compile(r"(?<![0-9A-Fa-f])([0-9A-Fa-f]{8})\t([0-9A-Fa-f]{8})(?![0-9A-Fa-f])")
+UUID = re.compile(r"(?<![0-9A-Fa-f-])[0-9A-Fa-f]{8}(?:-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}(?![0-9A-Fa-f-])")
+FPR = re.compile(r"SHA256:([A-Za-z0-9+/]{43})(?![A-Za-z0-9+/])")
+HOMEDIR = re.compile(r"/home/([a-z_][a-z0-9_-]{0,31})(?![a-z0-9_-])")
+SUDOER = re.compile(r"(?m)^([a-z_][a-z0-9_-]{0,31})[ \t]+ALL[ \t]*=")
+SERIAL = re.compile(r"(?i)serial(?:[_ ]?(?:number|short))?[\"']?[ \t]*[:=]?[ \t]*[\"']?([A-Za-z0-9][A-Za-z0-9_.-]{5,})")
+USBHASH = re.compile(r"(?:parent-)?hash \"([^\"]{20,})\"")
+WWN = re.compile(r"(?i)\"(?:wwn|eui64?|nguid)\"[ \t]*:[ \t]*\"?([0-9A-Fa-fx. ]{8,})")
+ACCESS = re.compile(r"(?m)^([ \t]*)access-points:[ \t]*\n((?:\1[ \t]+.*\n?)+)")
+vals = collections.defaultdict(set)
+
+
+def add(kind, value, src):
+    value = value.strip()
+    if value:
+        vals[(kind, value)].add(src)
+
+
+def kept4(a):
+    v = int(a)
+    mask = bool(v & 0x80000000) and (v | (v - 1)) == 0xFFFFFFFF
+    return a.is_loopback or a.is_unspecified or a.is_multicast or a.is_link_local or mask or v >> 24 == 0 or any(a in n for n in KEPT4)
+
+
+def add4(text, src):
+    try:
+        a = ipaddress.IPv4Address(text)
+    except ValueError:
+        return
+    if not kept4(a):
+        add("address, private range" if a.is_private else "address, public range", str(a), src)
+
+
+def walk(node, src):
+    if isinstance(node, dict):
+        for k, v in node.items():
+            if isinstance(v, str) and re.search(r"(?i)name|title|collection", str(k)) and len(v) >= 4:
+                add("name in a knowledge inventory", v, src)
+            walk(v, src)
+    elif isinstance(node, list):
+        for v in node:
+            walk(v, src)
+
+
+if not ARCH.is_dir():
+    sys.exit("STOP: the capture archive is not at " + str(ARCH))
+docs, read, binary = [], 0, 0
+for p in sorted(ARCH.rglob("*")):
+    if not p.is_file():
+        continue
+    rel = p.relative_to(ARCH).as_posix()
+    if rel.startswith("documents/"):
+        docs.append(p.name)
+        continue
+    data = p.read_bytes()
+    if b"\0" in data[:8192]:
+        binary += 1
+        continue
+    read += 1
+    t = data.decode("utf-8", "replace")
+    src = rel.split("/")[0] + "/" + re.sub(r"\.txt$", "", rel.split("/")[1]) if "/" in rel else rel
+    if p.name == "hostname.txt" and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9.-]{1,62}", t.strip()):
+        add("host name", t.strip(), src)
+    for m in HOMEDIR.finditer(t):
+        add("user name", m.group(1), src)
+    if "sudoers" in rel:
+        for m in SUDOER.finditer(t):
+            if m.group(1) != "root":
+                add("user name", m.group(1), src)
+    if NETFILES.search(rel):
+        for m in V4.finditer(t):
+            add4(m.group(1), src)
+        for m in ROUTE.finditer(t):
+            for tok in m.groups():
+                add4(".".join(str(b) for b in reversed(bytes.fromhex(tok))), src)
+        for m in V6.finditer(t):
+            try:
+                a = ipaddress.IPv6Address(m.group(1))
+            except ValueError:
+                continue
+            if a in ipaddress.ip_network("2000::/3") and a not in ipaddress.ip_network("2001:db8::/32") or a in ipaddress.ip_network("fc00::/7"):
+                add("IPv6 prefix of 64 bits", ":".join(a.exploded.split(":")[:4]), src)
+    if "netplan" in rel:
+        for m in ACCESS.finditer(t):
+            rows = [r for r in m.group(2).split("\n") if r.strip() and not r.strip().startswith("#")]
+            depth = min((len(r) - len(r.lstrip()) for r in rows), default=0)
+            for r in rows:
+                if len(r) - len(r.lstrip()) == depth and r.rstrip().endswith(":"):
+                    add("Wi-Fi name", r.strip()[:-1].strip("\"'"), src)
+    for m in FPR.finditer(t):
+        add("key fingerprint", m.group(1), src)
+    for m in UUID.finditer(t):
+        if set(m.group(0)) - set("0-") and m.group(0).lower() not in GPT_TYPES:
+            add("UUID", m.group(0).lower(), src)
+    for rx, kind in ((SERIAL, "serial number"), (USBHASH, "hash of a USB device"), (WWN, "identifier of a drive")):
+        for m in rx.finditer(t):
+            if not re.fullmatch(r"\[REDACTED:[a-z_]+\]?", m.group(1)) and not m.group(1).lower().startswith("redacted"):
+                add(kind, m.group(1), src)
+    if "knowledge-inventory" in rel:
+        for row in [t] + t.split("\n"):
+            try:
+                walk(json.loads(row), src)
+            except ValueError:
+                pass
+OUT.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+fd = os.open(OUT, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+with os.fdopen(fd, "w", encoding="utf-8") as f:
+    f.write("# kind<TAB>value<TAB>places in the capture archive; private, never shown, never committed\n")
+    for (kind, value), srcs in sorted(vals.items()):
+        f.write("%s\t%s\t%s\n" % (kind, value.replace("\t", " ").replace("\n", " "), ",".join(sorted(srcs))))
+os.chmod(OUT, 0o600)
+by_kind = collections.Counter(kind for kind, _ in vals)
+print("archive: %d text files read, %d binary files passed over, %d files under documents/" % (read, binary, len(docs)))
+print("collected, by kind:", ", ".join("%s %d" % kv for kv in sorted(by_kind.items())) or "nothing")
+print("values file written outside the clone, mode 600:", "yes" if OUT.is_file() and not str(OUT.resolve()).startswith(str(CLONE.resolve()) + os.sep) else "NO")
+
+# --- the search -------------------------------------------------------------------------------------------------
+EDGE = (rb"(?<![0-9A-Za-z\x80-\xff])", rb"(?![0-9A-Za-z\x80-\xff])")
+UPLOAD_PREFIX = re.compile(r"^[0-9A-Fa-f]{8}(?:-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}[_-]")
+
+
+def doc_patterns(name):  # the fourth form's, docs/runs/2026-11-24_T06a/thread/p/t06a_template.py.txt lines 282 to 293
+    name = UPLOAD_PREFIX.sub("", name)
+    stem = name.rsplit(".", 1)[0] if "." in name[1:] else name
+    parts = [t for t in re.split(r"[^0-9A-Za-z\u0080-\uffff]+", stem) if t]
+    found = []
+    if len(name) >= 5:
+        found.append(EDGE[0] + re.escape(os.fsencode(name)) + EDGE[1])
+    if len(parts) >= 2 and sum(len(t) for t in parts) >= 10:
+        found.append(EDGE[0] + rb"[^0-9A-Za-z\x80-\xff]{0,3}".join(re.escape(os.fsencode(t)) for t in parts) + EDGE[1])
+    elif len(stem) >= 8:
+        found.append(EDGE[0] + re.escape(os.fsencode(stem)) + EDGE[1])
+    return found
+
+
+def esc(v):
+    return re.escape(v.encode("utf-8"))
+
+
+def forms(kind, v):
+    if kind == "host name":
+        return [(kind, rb"(?i)(?<![A-Za-z0-9_-])" + esc(v) + rb"(?![A-Za-z0-9_-])")]
+    if kind == "user name":
+        return [(kind + ", in a login, a home path or after a user key", rb"(?<![A-Za-z0-9_.-])" + esc(v) + rb"@(?=[A-Za-z0-9<$\[{])|/home/" + esc(v) + rb"(?![A-Za-z0-9_-])|(?i:(?:user(?:name)?|login|-l|--user|-u)[ =:\"']{1,3})" + esc(v) + rb"(?![A-Za-z0-9_-])")]
+    if kind.startswith("address"):
+        o = [int(x) for x in v.split(".")]
+        found = [(kind + ", dotted", rb"(?<![0-9.])" + esc(v) + rb"(?![0-9])"), (kind + ", as /proc/net/route prints it", rb"(?i)(?<![0-9A-Fa-f])%02x%02x%02x%02x(?![0-9A-Fa-f])" % (o[3], o[2], o[1], o[0]))]
+        if kind.endswith("private range"):
+            found.append((kind + ", its network of 24 bits, dotted", rb"(?<![0-9.])%d\.%d\.%d\.[0-9]{1,3}(?![0-9])(?!/8)" % tuple(o[:3])))
+            found.append((kind + ", its network of 24 bits, as /proc/net/route prints it", rb"(?i)(?<![0-9A-Fa-f])[0-9a-f]{2}%02x%02x%02x(?![0-9A-Fa-f])" % (o[2], o[1], o[0])))
+        return found
+    if kind == "IPv6 prefix of 64 bits":
+        short = ":".join(h.lstrip("0") or "0" for h in v.split(":"))
+        return [(kind, rb"(?i)(?<![0-9a-f:])(?:" + esc(v) + rb"|" + esc(short) + rb")(?=:)")]
+    if kind == "Wi-Fi name":
+        return [(kind, rb"(?<![A-Za-z0-9_])" + esc(v) + rb"(?![A-Za-z0-9_])")]
+    if kind == "name in a knowledge inventory":
+        return [(kind, b"(?i)" + pat) for pat in doc_patterns(v)]
+    return [(kind, rb"(?i)" + esc(v))]
+
+
+groups = collections.defaultdict(list)
+for kind, value in sorted(vals):
+    for name, pat in forms(kind, value):
+        groups[name].append(pat)
+for name in docs:
+    for pat in doc_patterns(name):
+        groups["a name under documents/ of the capture archive"].append(b"(?i)" + pat)
+compiled = {name: [re.compile(p) for p in sorted(set(pats))] for name, pats in groups.items()}
+
+
+def git(*args, data=None):
+    return subprocess.run(["git", "-C", str(CLONE), *args], input=data, capture_output=True, check=True).stdout
+
+
+problems, hits = [], []
+if git("rev-parse", "--is-shallow-repository").strip() != b"false":
+    problems.append("the clone is shallow")
+if subprocess.run(["git", "-C", str(CLONE), "cat-file", "-e", HEAD + "^{commit}"], capture_output=True).returncode:
+    sys.exit("STOP: the clone does not hold " + HEAD[:7] + " (git switch main, git pull)")
+SIGNATURE = re.compile(rb"^gpgsig(?:-sha256)? .*\n(?: .*\n)*", re.M)
+listing = git("rev-list", "--objects", HEAD).decode("utf-8", "surrogateescape").splitlines()
+paths = dict((row.partition(" ")[0], row.partition(" ")[2]) for row in listing)
+blob = git("cat-file", "--batch", data=("\n".join(paths) + "\n").encode())
+pos, kinds, control_present, control_absent = 0, collections.Counter(), 0, 0
+ABSENT = b"p1-control-" + b"-".join([b"absent", b"string", b"7f3a"])
+
+
+def withheld(path):
+    raw = os.fsencode(path)
+    return any(rx.search(raw) for rxs in compiled.values() for rx in rxs)
+
+
+for sha, path in paths.items():
+    nl = blob.index(b"\n", pos)
+    head = blob[pos:nl].split()
+    typ, size = head[1].decode(), int(head[2])
+    body = blob[nl + 1 : nl + 1 + size]
+    pos = nl + 1 + size + 1
+    kinds[typ] += 1
+    shown = "<name withheld>" if path and withheld(path) else path
+    if path:
+        raw = os.fsencode(path)
+        for name, rxs in compiled.items():
+            if any(rx.search(raw) for rx in rxs):
+                hits.append("  hit: %s in the path of %s %s" % (name, typ, sha[:7]))
+    if typ == "commit":
+        header, _, message = body.partition(b"\n\n")
+        body = SIGNATURE.sub(b"", header + b"\n") + b"\n" + message
+    if typ in ("blob", "commit"):
+        control_present += b"Reference build example" in body
+        control_absent += ABSENT in body
+        for name, rxs in compiled.items():
+            places = sorted(body.count(b"\n", 0, m.start()) + 1 for rx in rxs for m in rx.finditer(body))
+            if places:
+                hits.append("  hit: %s x%d in %s %s %s, first at line %d" % (name, len(places), typ, sha[:7], shown, places[0]))
+print("clone: %s; objects of its history: %s" % (HEAD[:7], ", ".join("%d %ss" % (kinds[k], k) for k in ("commit", "tree", "blob"))))
+print("searched for, by kind (patterns):", ", ".join("%s %d" % (k, len(v)) for k, v in sorted(compiled.items())) or "nothing")
+if dict(kinds) != EXPECTED:
+    problems.append("the object counts are not the thread's (25 commits, 348 trees, 2684 blobs)")
+own = all(any(rx.search(b" " + probe + b" ") for rx in compiled[name]) for (kind, value) in vals for name, _ in forms(kind, value)[:1]
+          for probe in [(value + "@x" if kind == "user name" else value + ":" if kind.startswith("IPv6") else value).encode("utf-8")]
+          if kind != "name in a knowledge inventory")
+control = own and control_present > 0 and control_absent == 0
+print("control (every kind finds a value of its own; a string that main holds is found in %d objects; a made-up one in %d):" % (control_present, control_absent), "ok" if control else "FAILED")
+if not control:
+    problems.append("the control failed")
+if not docs:
+    problems.append("no file under documents/ of the capture archive: its names were not searched")
+if not vals:
+    problems.append("nothing collected from the archive")
+print("Library test documents: no folder is named to the thread yet; their names were not searched")
+for h in hits:
+    print(h)
+for p in problems:
+    print("  problem:", p)
+print("RESULT: STOP (%d hit(s), %d problem(s)); paste this output to the thread" % (len(hits), len(problems)) if hits or problems else "RESULT: clean")
+sys.exit(1 if hits or problems else 0)

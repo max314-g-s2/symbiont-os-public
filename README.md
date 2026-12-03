@@ -71,7 +71,7 @@ pull request before the merge. The maintainer decides, and he alone merges.
   `max314-g-s2/symbiont-os-public` by the maintainer after a merge, with the same commits and the
   same hashes; no other branch and no pull request reaches it (D131).
 - A number in brackets at the end of a commit title, such as `(#21)`, names a pull request of the
-  private repository. It opens nothing in the public one.
+  private repository, not anything of the public one.
 - In the public repository pull requests are switched off, and issues are open to invited
   collaborators only. Security reports have their own channels: [SECURITY.md](SECURITY.md).
 

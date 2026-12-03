@@ -1,0 +1,51 @@
+# The search of main's whole history at the head of the first P1 thread's interim packet, 2026-12-03 (UTC).
+# A summary by the thread of what its two tools printed: scan_main.py.txt (beside the tools) and the search by the
+# thread's private values file, which stays private. Kinds, counts and places; never a value and no length of one.
+# The tools' full outputs name the shape of each value that hits and stay in the thread's folder.
+
+head searched: c5160ddbafd976af4bd1656c891c85eef87f95fd, the first commit of the branch docs/P1-interim-packet, on main 1a7f614
+objects of its history: 35 commits, 436 trees, 2758 blobs; the clone is not shallow
+the patterns: the fourth form's, read from docs/runs/2026-11-24_T06a/thread/p/t06a_template.py.txt; their digest caee9da62184a010 holds
+
+## the five values, in the fourth form's notations
+0 objects in every notation but one
+the router-side network as /proc/net/route prints it: 1 object, the message of commit 1e12e94 at line 287 (O16; kept by D138)
+the engine's line with the end of its key, by its form: 3 objects, all made-up lines of tests:
+   installer/tests/test_bench_engine.py, 2 lines, first at line 1087 (the version at the head and one older version)
+   installer/tests/test_dev_install_t06a.py, 3 lines, first at line 2397
+
+## the old build's values, by the thread's private file (66 entries)
+13 entries hit, and each is read:
+   the author's name: the author field of the 35 commits, and the author line of the Master Plan in the planning document
+   the two DNS names that carried the earlier name: 5 objects each, older versions of docs/troubleshooting.md; none at the head
+   the network of one address in route notation: the same line of commit 1e12e94 (D138)
+   a user name in a login form: 2 objects, the comment of a made-up key in installer/tests/test_dev_install.py (line 482 at the head, and one older version)
+   two host names and two mail addresses that are the Master Plan's made-up internal addresses: the planning document, and docs/troubleshooting.md line 111 with its older versions
+   four entries that the collecting script had taken as the text after a credential key and that are no values: the word for a credential, two fragments of code, one sentence of the Master Plan
+as lower-case words of their own, four entries of the kind user name stand in 356, 687, 31 and 27 objects: ordinary words (item 3 read them line by line at 9576124; what came since are the thread's own documents, each checked when it was added)
+no credential, no mail address of a person, no hardware address and no host name of a machine of the old build stands in any commit
+
+## the earlier name
+105 of 2758 blobs of the history; no commit message; no line of the head
+
+## by shape, with nothing allowed: distinct tokens, places, distinct at the head
+a UUID: 20, 87, 20
+a hardware address outside the documentation range: 11, 139, 11
+a key fingerprint: 3, 181, 3
+an IPv6 address outside the documentation range: 3, 8, 3
+an address in the notation of /proc/net/route outside the kept ranges: 2, 4, 2
+an address outside the kept ranges, in a file outside the run folders: 24, 116, 24
+the shape of a key: 24, 213, 24
+At 9576124 (item 3) the same kinds had 20, 11, 3, 1, 2, 23 and 24 distinct tokens, each read then. New since: two IPv6 prefixes and
+the network 192.168.122.0, public constants in the tools of this packet and in the as-built document.
+
+## the scanner's generic rule
+over the lines that 35 commits add (4166 hunks): 0 candidates, 14 ignored by .gitleaksignore (14 entries); no part of a diff unread
+
+## mail addresses, the thread's own reading and no shape of the check
+27 distinct: the root commit's author address (D137); the contact address of SECURITY.md; no-reply addresses of GitHub and of Anthropic;
+made-up addresses and the product's internal ones; names of systemd units that hold the sign
+
+## the second commit of the branch
+It adds this file, the expectations of the second thread and the packet's section of the decision log. Its added lines were
+checked by value and by shape with check_file.py.txt before the push; the result stands in the pull request's body.

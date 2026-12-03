@@ -1,0 +1,44 @@
+#!/usr/bin/env python3
+"""Makes the second form of the qube's block from the first by guarded replacements: every anchor exactly once."""
+import pathlib, sys
+src = pathlib.Path("p1_collect_and_scan.py").read_text(encoding="utf-8")
+def swap(text, old, new):
+    assert text.count(old) == 1, (text.count(old), old[:60])
+    return text.replace(old, new)
+t = src
+t = swap(t, 'It prints kinds, counts and places. It never prints a value, a name of a document, a size or a digest of the values\nfile.',
+ 'Second form (2026-12-02): a serial number is taken only after a separator or in a quoted field, never the word that\nfollows "serial"; every value is reported on a line of its own with its shape; the terminal gets a summary and the\nfull list goes to a text file beside the values file.\n\nIt prints kinds, shapes, counts and places. It never prints a value, a name of a document, a size or a digest of the\nvalues file.')
+t = swap(t, 'SERIAL = re.compile(r"(?i)serial(?:[_ ]?(?:number|short))?[\\"\']?[ \\t]*[:=]?[ \\t]*[\\"\']?([A-Za-z0-9][A-Za-z0-9_.-]{5,})")',
+ 'SERIAL = re.compile(r"(?i)(?<![A-Za-z])serial(?:[_ -]?(?:number|no|short))?[\\"\']?[ \\t]*[:=][ \\t]*[\\"\']?([A-Za-z0-9][^\\n\\"\',;]{5,})")\nUSBSERIAL = re.compile(r"(?<![A-Za-z-])serial \\"([^\\"]{4,})\\"")')
+t = swap(t, 'docs, read, binary = [], 0, 0\n', 'docs, read, binary, one_char = [], 0, 0, 0\n')
+t = swap(t, '''    for rx, kind in ((SERIAL, "serial number"), (USBHASH, "hash of a USB device"), (WWN, "identifier of a drive")):
+        for m in rx.finditer(t):
+            if not re.fullmatch(r"\\[REDACTED:[a-z_]+\\]?", m.group(1)) and not m.group(1).lower().startswith("redacted"):
+                add(kind, m.group(1), src)
+''', '''    for rx, kind in ((SERIAL, "serial number"), (USBSERIAL, "serial number"), (USBHASH, "hash of a USB device"), (WWN, "identifier of a drive")):
+        for m in rx.finditer(t):
+            v = m.group(1).strip()
+            if "redacted" in v.lower():
+                continue
+            if len(set(re.sub(r"[^0-9A-Za-z]", "", v).lower())) <= 1:
+                one_char += 1
+                continue
+            add(kind + ", letters only" if kind == "serial number" and not re.search(r"[0-9]", v) else kind, v, src)
+''')
+t = swap(t, '''print("archive: %d text files read, %d binary files passed over, %d files under documents/" % (read, binary, len(docs)))
+print("collected, by kind:", ", ".join("%s %d" % kv for kv in sorted(by_kind.items())) or "nothing")
+print("values file written outside the clone, mode 600:", "yes" if OUT.is_file() and not str(OUT.resolve()).startswith(str(CLONE.resolve()) + os.sep) else "NO")
+''', '''intro = [
+    "archive: %d text files read, %d binary files passed over, %d files under documents/" % (read, binary, len(docs)),
+    "collected, by kind: %s; passed over as a run of one character: %d" % (", ".join("%s %d" % kv for kv in sorted(by_kind.items())) or "nothing", one_char),
+    "values file written outside the clone, mode 600: " + ("yes" if OUT.is_file() and not str(OUT.resolve()).startswith(str(CLONE.resolve()) + os.sep) else "NO"),
+]
+print("\\n".join(intro))
+''')
+head, marker, _ = t.partition("# --- the search ---")
+assert marker
+tail = pathlib.Path("v2_search_half.py").read_text(encoding="utf-8")
+out = head + tail
+assert all(ord(c) < 128 for c in out), "non-ASCII"
+pathlib.Path("p1_collect_and_scan_v2.py").write_text(out, encoding="utf-8")
+print("written:", len(out.split("\n")) - 1, "lines")

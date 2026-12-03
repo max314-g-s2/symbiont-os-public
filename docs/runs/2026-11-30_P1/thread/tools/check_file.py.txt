@@ -1,0 +1,62 @@
+#!/usr/bin/env python3
+"""P1, item 4: one publication-safe file searched by value (the five values in the fourth form's notations, the
+thread's values file in the second form's forms) and by shape (the fourth form's shapes, nothing allowed).
+Prints kinds, counts and, for shapes, the tokens of the file itself; never a value of the two values files."""
+import collections, hashlib, ipaddress, math, os, pathlib, re, subprocess, sys
+REPO, FIVE, OLD, HALF = sys.argv[1:5]
+FILES = sys.argv[5:]
+tpl = open(os.path.join(REPO, "docs/runs/2026-11-24_T06a/thread/p/t06a_template.py.txt"), encoding="utf-8").read().split("\n")
+def block(a, b, first, last):
+    seg = tpl[a - 1 : b]
+    assert seg[0].startswith(first) and seg[-1].startswith(last), (a, b)
+    return "\n".join(seg) + "\n"
+five = dict(l.rstrip("\n").split("=", 1) for l in open(FIVE) if "=" in l and not l.startswith("#"))
+LOGIN, HOST, ADDR, KEYFILE, SSID = (five[k] for k in ("LOGIN", "HOST", "ADDR", "KEYFILE", "SSID"))
+SYSTEM_FPS = []
+ALLOWED_MACS = ALLOWED_V4 = ALLOWED_ALPHABETS = ALLOWED_ENGK = ()
+G = globals()
+exec(block(32, 55, "o = [int(x)", "}"), G)
+exec(block(58, 63, "ENGK = ", "    return found"), G)
+exec(block(64, 215, 'KEY = "the shape of a key"', "SIGNATURE = re.compile"), G)
+TESTED = "caee9da62184a010"
+exec(block(217, 217, "intact = hashlib.sha256", "intact = hashlib.sha256"), G)
+defaults_text = subprocess.run(["git", "-C", REPO, "show", "9576124:installer/symbiont_install/defaults.py"], capture_output=True).stdout
+DEFAULT_NETS = [ipaddress.ip_network(m.decode()) for m in re.findall(rb'"(\d{1,3}(?:\.\d{1,3}){3}/\d{1,2})"', defaults_text)]
+exec(block(222, 269, "def kept4(a):", "    return found"), G)
+exec(block(393, 415, "def entropy(t):", "        yield frag.count"), G)
+src = pathlib.Path(HALF).read_text(encoding="utf-8")
+H = {"re": re, "os": os, "collections": collections, "OUT": pathlib.Path("/tmp/x/y")}
+exec(src[: src.index("entries = {}")], H)
+KIND = {"user": "user name", "host": "host name", "wanaddr": "address, private range", "ssid": "Wi-Fi name", "fingerprint": "key fingerprint"}
+old = []
+for l in open(OLD, encoding="utf-8").read().split("\n"):
+    if l.strip() and not l.startswith("#"):
+        kind, value = l.split("\t")[:2]
+        if kind == "hwaddr":
+            pairs = [value[i : i + 2] for i in range(0, 12, 2)]
+            old.append(("hardware address", re.compile((r"(?i)(?<![0-9A-Fa-f])" + r"[:.-]?".join(pairs) + r"(?![0-9A-Fa-f])").encode())))
+        elif kind == "user":
+            old.append(("user name, in a login or a home path or as a word", re.compile(rb"(?<![A-Za-z0-9_.-])" + re.escape(value.encode()) + rb"(?![A-Za-z0-9_-])")))
+        else:
+            for name, needle, pat in H["forms"](KIND.get(kind, kind), value):
+                old.append((name, re.compile(pat)))
+print("the patterns are the tested ones:", "yes" if intact else "NO", "; values of the old build:", len(set(l.split("\t")[1] for l in open(OLD, encoding="utf-8").read().split("\n") if l.strip() and not l.startswith("#"))))
+for f in FILES:
+    body = pathlib.Path(f).read_bytes()
+    print("==", os.path.basename(f), "(%d lines)" % body.count(b"\n"))
+    fv = {name: len(pat.findall(body)) for name, pat in value_pats.items() if name != ENGK}
+    print("   the five values, 11 notations and the engine's form: %d hit(s)%s" % (sum(fv.values()) + len(engk_hits(body, f)), "" if not sum(fv.values()) else " " + str({k: v for k, v in fv.items() if v})))
+    ov = collections.Counter()
+    for name, pat in old:
+        n = len(pat.findall(body))
+        if n:
+            ov[name] += n
+    print("   the old build's values: %d hit(s) %s" % (sum(ov.values()), dict(ov) if ov else ""))
+    sh = collections.defaultdict(collections.Counter)
+    for name, tok, start, net24 in shapes(body, True):
+        sh[name][tok.decode("ascii", "replace")] += 1
+    print("   shapes, nothing allowed: %d kind(s)" % len(sh))
+    for name, toks in sh.items():
+        print("      %s: %s" % (name, ", ".join("%s x%d" % kv for kv in toks.most_common(12))))
+    cands = [(off, round(e, 2)) for off, e, n, before in generic_rule(body)]
+    print("   the scanner's generic rule on the whole file: %d candidate(s)" % len(cands))
