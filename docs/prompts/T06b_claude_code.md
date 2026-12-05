@@ -1,10 +1,10 @@
 # Kick-off prompt: T06b (Claude Code, plan mode, highest effort)
 
-Written by the T06a companion thread on 2026-11-30. Everything is pasted as it stands, with the angle-bracket fields filled by Max. Start Claude Code in `~/symbiont-os` on branch `task/T06b` in plan mode. The three SSH aliases of docs/dev_link.md exist in the qube since T03. Max creates the branch from `main` after he has merged part 2 of the T06a thread's closing packet, and opens the T06b companion thread first (`docs/prompts/T06b_companion.md`).
+Written by the T06a companion thread on 2026-11-30. Everything is pasted as it stands, with the angle-bracket fields filled by Max. Start Claude Code in `~/symbiont-os` on branch `task/T06b` in plan mode. The three SSH aliases of docs/dev_link.md exist in the qube since T03. Max creates the branch from `main` after the P1 thread's closing packet is merged and pushed and the article of P1 is posted (D132, D162), and opens the T06b companion thread first (`docs/prompts/T06b_companion.md`).
 
 ```
 Act for one task, locally on branch task/T06b, created from main at its current head (the squash
-merge of the pull request "docs: T06a closing packet, part 2").
+merge of the P1 thread's closing packet, or a later docs merge that the companion thread names).
 Read CLAUDE.md, docs/qc_checklist.md (sections B, C, G, H, I), docs/STATUS.md, the T06b row of
 docs/TASKS.md, then docs/handoffs/handoff_2026-11-30_T06b.md in full, then docs/spec.md sections 2,
 4, 6, 8, 9 (V4), 10 and 12, docs/architecture.md (the overview and phases 04 to 07),
@@ -127,6 +127,12 @@ pytest.
 
 Your own reading of a sample may stand beside Max's mark in the report, named as yours. It is
 never the verdict: the gates are judged by his eye (spec section 4).
+
+The repository is public as work in progress (D131, D132): what you commit on this branch is
+published when Max releases its merge, and nothing that is public can be taken back (C25). The
+predecessor is called "the reference build" in everything you write; its earlier name, which
+the documents under ~/symbiont-plan carry, enters no file, no commit message and no pull request
+body (D135).
 
 Commits: small steps, each message says what changed and which test or transcript proves it,
 with the trailer Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>. The handoff's

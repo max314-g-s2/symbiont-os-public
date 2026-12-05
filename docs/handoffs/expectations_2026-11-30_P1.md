@@ -57,5 +57,5 @@ Expected shape of the other outputs, not asserted: five publication-safe files, 
 
 ## After the run (filled by the P1 thread, copied into its closing packet)
 
-- The look: <measured against expected, with the file and line of the measured value>.
-- Errata on these expectations: <each wrong expectation, what it rested on, and what is right>.
+- The look: the first five rows, as the first thread measured them, stand in the table "The look so far" of `expectations_2026-12-03_P1.md`, each with the file of its value. Refs of the public repository after the first push: one, `main`, at `c50a128` with 37 commits (`docs/runs/2026-12-03_P1/thread/push/rest_read.txt`): met. The fresh thread's verdict, not predicted: for publication as it stood, with 13 findings (`docs/runs/2026-12-03_P1/thread/review/`). The task's span, not projected: from the kick-off on 2026-11-30 to the closing packet of 2026-12-05, in three threads and 15 pull requests, #25 to #38 and the packet, without the article (D162).
+- Errata on these expectations: the first row expected 0 hits of the five values, and the scan found 1 object, the message of `1e12e94`, kept by D138; the fourth row's count of blobs with the earlier name was taken at `791768f` and grew with the merges (errata (d) and (e) of the first thread). The expected shape "five publication-safe files" became six (D143). The order of the handoff's items 8 to 11 changed twice by Max's rulings: the review read no draft of the article (D153), and the article follows the closing packet (D162).

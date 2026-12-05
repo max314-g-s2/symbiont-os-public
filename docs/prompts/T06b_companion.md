@@ -1,6 +1,6 @@
 # Kick-off prompt: the T06b companion thread
 
-Written by the T06a companion thread on 2026-11-30. Angle-bracket fields are filled by Max when he pastes it. He opens this thread before he starts the code session.
+Written by the T06a companion thread on 2026-11-30. Angle-bracket fields are filled by Max when he pastes it. He opens this thread before he starts the code session. Refreshed by the third P1 companion thread on 2026-12-05 with one paragraph, on the public repository.
 
 ```
 Companion thread for task T06b: symbiont-ingest and the Library quality gates (D19, D20): the
@@ -18,6 +18,11 @@ repository, say so and I upload the files.
 Read docs/STATUS.md, docs/handoffs/handoff_2026-11-30_T06b.md,
 docs/handoffs/expectations_2026-11-30_T06b.md and docs/qc_checklist.md. State the next step in
 two lines and whether it fits spec section 7.1. Dates in the documents are UTC dates (D48).
+
+The repository is public as work in progress (D131, D132): what this task merges is published
+when I release the merge, after the check of docs/prompts/P1_public_push_check.md, and nothing
+that reaches the public repository can be taken back (C25). Read the section "What moved with
+P1" of the handoff before the plan arrives.
 
 The values that stay in this chat and enter no committed file, for your scan of the pull
 request: my login on the box: <login>. The box's host name: <host name>. The box's router-side

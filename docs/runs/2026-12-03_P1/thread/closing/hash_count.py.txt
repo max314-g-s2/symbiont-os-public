@@ -1,0 +1,45 @@
+#!/usr/bin/env python3
+"""P1, third thread, finding 9 of the fresh thread's review: which hash tokens of the main documents name an object
+that the public main holds.
+
+Reads five documents at a revision of main, takes every distinct token of 7 to 40 hexadecimal characters that
+stands alone in backticks, and asks the clone: is it (the start of) an object reachable from that revision; if not,
+is it an object that the clone holds because the heads of the private repository's pull requests were fetched
+(git fetch origin '+refs/pull/*/head:refs/remotes/pr/*'); if neither, it is counted by its length. Prints counts
+and no token. Usage: hash_count.py <clone> <revision>
+"""
+import collections
+import re
+import subprocess
+import sys
+
+clone, rev = sys.argv[1:3]
+FILES = ["README.md", "CHANGELOG.md", "docs/STATUS.md", "docs/TASKS.md", "docs/decision_log.md"]
+
+
+def git(*a):
+    return subprocess.run(["git", "-C", clone, *a], check=True, capture_output=True, text=True).stdout
+
+
+tokens = set()
+for f in FILES:
+    tokens |= set(re.findall(r"`([0-9a-f]{7,40})`", git("show", rev + ":" + f)))
+on_main = {row.split(" ")[0] for row in git("rev-list", "--objects", rev).split("\n") if row}
+held = {row.split()[0] for row in git("cat-file", "--batch-check", "--batch-all-objects").split("\n") if row}
+pulls = len([row for row in git("for-each-ref", "refs/remotes/pr").split("\n") if row])
+counts = collections.Counter()
+for t in sorted(tokens):
+    hit = [o for o in on_main if o.startswith(t)]
+    if hit:
+        counts["an object of main's history: a " + git("cat-file", "-t", hit[0]).strip()] += 1
+        continue
+    hit = [o for o in held if o.startswith(t)]
+    if hit:
+        counts["not in main's history, held with the pull request heads: a " + git("cat-file", "-t", hit[0]).strip()] += 1
+    else:
+        size = "40" if len(t) == 40 else "16" if len(t) == 16 else "7 to 12" if len(t) <= 12 else "another length"
+        counts["in neither, of %s characters" % size] += 1
+print("revision %s; pull request heads fetched: %d" % (git("rev-parse", rev).strip(), pulls))
+print("distinct tokens of 7 to 40 hexadecimal characters in backticks, in %d documents: %d" % (len(FILES), len(tokens)))
+for k, v in sorted(counts.items()):
+    print("  %-70s %d" % (k, v))

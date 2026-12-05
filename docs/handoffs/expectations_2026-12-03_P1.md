@@ -51,5 +51,5 @@ Errata on the expectations of 2026-11-30: the first and the fourth row, as above
 
 ## After the run (filled by the second P1 thread, copied into its closing packet)
 
-- The look: <measured against expected, with the file and line of the measured value>.
-- Errata on these expectations: <each wrong expectation, what it rested on, and what is right>.
+- The look: the table "After the second thread's run" of `expectations_2026-12-03_P1_3.md` has each row with its measured value: the check clean at each released head; one more kind of hit by value at the first run in the qube, a name under `documents/`, read and ruled before any push (D155); one ref after the first push; the settings as D147 has them, with a fourth that it had not named (D156); the verdict and the span as measured.
+- Errata on these expectations: none on a number. The file lists no digest of a ledger among what the check has to allow: the ledger rule over the whole history came with the new form and found one. The handoff beside this file says of `1e12e94` "in two notations of one of the five values"; measured, it is one match of one notation. Both stand in the second thread's quick-add 1 in docs/decision_log.md.

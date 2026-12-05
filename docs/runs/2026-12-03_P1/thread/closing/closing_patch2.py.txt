@@ -1,0 +1,51 @@
+#!/usr/bin/env python3
+"""P1, third thread, closing packet, second guarded patch: Max's output of the step of D164 arrived after the pull
+request was opened at 3297f3f. Replaces the sentences that said it was not in, and the numbers of the line "Checked
+before the pull request", which change with the two files that this step adds. Every anchor must match exactly once,
+or nothing is written. Usage: closing_patch2.py <clone> <objects new> <files> <trees>"""
+import pathlib
+import sys
+
+root = pathlib.Path(sys.argv[1])
+objects, files, trees = (int(a) for a in sys.argv[2:5])
+edits = {}
+
+
+def sub(path, old, new):
+    text = edits.get(path) or (root / path).read_text()
+    n = text.count(old)
+    if n != 1:
+        sys.exit("STOP: %s: an anchor matches %d times: %r" % (path, n, old[:70]))
+    edits[path] = text.replace(old, new)
+
+
+OUT = "`docs/runs/2026-12-03_P1/thread/closing/max_secret_scanning_terminal.txt`"
+L = "docs/decision_log.md"
+sub(L, "The step was given to Max on 2026-12-05 (`docs/runs/2026-12-03_P1/thread/closing/steps_as_given.md`); its output is not in at this writing.",
+    "Max ran the step on 2026-12-05 (" + OUT + "): before it the three settings read \"disabled\"; `patch: exit code 0`; after it secret scanning and push protection read \"enabled\" and Dependabot's security updates \"disabled\". No alert was open right after the switch, which is no result yet, since GitHub scans the history after it. A second run of the same step stopped at its guard and changed nothing.")
+sub(L, "Its commit carries `Co-Authored-By: Claude Fable 5.2`, the model that wrote it, and no session line (D144).",
+    "Its commit carries `Co-Authored-By: Claude Fable 5.2`, the model that wrote it, and no session line (D144). The pull request was opened at `3297f3f` while Max's output of the step of D164 was owed; when it arrived the thread made the branch's one commit anew with it and pushed over the first (the second guarded patch, `docs/runs/2026-12-03_P1/thread/closing/closing_patch2.py.txt`).")
+sub(L, "`RESULT: clean`, 1 commit and 39 objects new (26 files, 12 trees, the commit).",
+    "`RESULT: clean`, 1 commit and %d objects new (%d files, %d trees, the commit)." % (objects, files, trees))
+S = "docs/STATUS.md"
+sub(S, "Secret scanning and push protection are switched on there by Max's step of 2026-12-05, whose output is owed (D164); Dependabot's security updates stay off.",
+    "Secret scanning and push protection are on there since Max's step of 2026-12-05, read back by him over REST (D164); Dependabot's security updates stay off.")
+sub(S, "- For P1: the output of his step for secret scanning and push protection (D164); the merge of this pull request,",
+    "- For P1: the merge of this pull request,")
+sub("docs/sync_addenda/2026-12-05_P1_max_inputs_15.md",
+    "The thread gave it on 2026-12-05 (`docs/runs/2026-12-03_P1/thread/closing/steps_as_given.md`). Its output is not in at this writing.",
+    "The thread gave it on 2026-12-05 (`docs/runs/2026-12-03_P1/thread/closing/steps_as_given.md`). He ran it the same day and pasted its output: " + OUT + ". He ran it a second time, after the thread had given the step again with the pull request; that run stopped at its guard and changed nothing. He wrote nothing beside the output: no word on the README's wording, which the thread had put before him for his word before the merge, and none on the status of the row P1.")
+sub("docs/reference.md",
+    "D164: Max's one PATCH with its read-back; that one request takes both members is the thread's reading and was not tried by it",
+    "D164: Max's one PATCH with both members was accepted on 2026-12-05, by its read-back")
+sub("docs/runs/2026-12-03_P1/thread/closing/README.txt",
+    "  hash_count.py.txt        finding 9:",
+    "  max_secret_scanning_terminal.txt   Max's terminal text of that step, two runs: the first switched both settings on and\n"
+    "                           read them back; the second stopped at its guard, since they were on.\n"
+    "  closing_patch2.py.txt    the second guarded patch, run when that output had arrived after the pull request was opened:\n"
+    "                           it replaces the sentences that said the output was not in, and the numbers of the checked line.\n"
+    "  hash_count.py.txt        finding 9:")
+
+for path, text in edits.items():
+    (root / path).write_text(text)
+    print("written:", path)

@@ -72,7 +72,7 @@ Each is put to him with the box's figures after stage 1, never before and never 
 - The front matter carries the source's file name and sha256. That is right for the user's box and wrong for a record: a test that prints a front matter prints a made-up one.
 - A digest of one of the five documents, or of an output, in a ledger record is finding F3 again. The driver's ledger takes digests of what it fetches; for this task's outputs it must not, or the outputs must not be fetched through it. The plan says which, and the check before the push holds the line.
 - The five documents in the qube: the session can read them there, and it has eyes. It may report its own reading beside Max's marks. The gate is his (spec §4), and the thread decides the default per class from his marks, not from the session's.
-- New decision numbers, open questions and concerns start after the last numbers of the P1 thread's closing packet; P1 runs before this task (D132). On 2026-11-30, after the T06a thread's quick-add, the first free ones were D136, O28 and C26.
+- New decision numbers, open questions and concerns start after the last numbers of the P1 thread's closing packet; P1 runs before this task (D132). On 2026-11-30, after the T06a thread's quick-add, the first free ones were D136, O28 and C26; after the P1 thread's closing packet of 2026-12-05 they are D165, O28 and C28.
 
 ## For the T06c handoff, which the T06b thread writes
 

@@ -29,3 +29,15 @@ For the next companion thread only. The expectations of 2026-11-30 and of 2026-1
 2. The article: post or article, its length, what it names, whether a copy enters the repository, and whether it passes a fresh thread before it is posted (the last sentence of D153).
 3. GitHub's secret scanning in the public repository, which reads "disabled".
 4. Every later release of a merge to the public repository.
+
+## After the third thread's run (filled by the third P1 thread on 2026-12-05, for its closing packet)
+
+| quantity | expected | measured | verdict |
+|---|---|---|---|
+| the check on the merge of the interim packet, with `16ddc00` as its base | `RESULT: clean`; 1 commit new | clean at `e003174`, 1 commit and 30 objects new, by Max's run in the qube (`docs/runs/2026-12-03_P1/thread/push3/max_run5.out`) | met |
+| refs of the public repository after that push | one, `main`, at the merged head; 39 commits | one, at `e003174`, 39 commits, by git in a whole clone (`push3/thread_reads.txt`) | met |
+| a read without credentials | the public repository's page answers 200 and the private one's 404 | 200 and 404, by Max's read (`push3/max_third_push_terminal.txt`) | met |
+| the article's review by a fresh thread | not predicted | not done: the article follows the closing packet (D162) | |
+| the span of items 10 and 11 | not projected | the third push within the first hour of the thread, on 2026-12-03; the closing packet on 2026-12-05, after a pause of 38.7 hours before Max's last answers; the article not begun | |
+
+The choices that were Max's: his word on the open findings and on the copy of a check file, D163 and the section of the closing packet in docs/decision_log.md; the article, D162; GitHub's secret scanning, D164. Every later release of a merge to the public repository stays his.

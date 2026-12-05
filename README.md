@@ -52,9 +52,11 @@ verified.
    specification, [`docs/handoffs/handoff_2026-11-20_T05.md`](docs/handoffs/handoff_2026-11-20_T05.md);
    the review of the coding session's plan,
    [`docs/prompts/T05_plan_revision.md`](docs/prompts/T05_plan_revision.md); the record of its run
-   on the box, [`docs/runs/2026-11-21_T05/`](docs/runs/2026-11-21_T05/); and the review of its pull
-   request, in [`docs/decision_log.md`](docs/decision_log.md) under "Companion thread T05
-   (2026-11-21): closing packet".
+   on the box, [`docs/runs/2026-11-21_T05/`](docs/runs/2026-11-21_T05/), where `commands.jsonl`
+   lists every command with its exit code and the sha256 of each output and `measurements.txt`
+   holds what the task measured; and the review of its pull request, in
+   [`docs/decision_log.md`](docs/decision_log.md) under "Companion thread T05 (2026-11-21):
+   closing packet".
 5. **The reference build's documents**:
    [`docs/reference-build-documents/`](docs/reference-build-documents/), six publication-safe
    documents: four of the hand-built system, its diagram, and how SymbiontOS was planned.
@@ -72,8 +74,27 @@ pull request before the merge. The maintainer decides, and he alone merges.
   same hashes; no other branch and no pull request reaches it (D131).
 - A number in brackets at the end of a commit title, such as `(#21)`, names a pull request of the
   private repository, not anything of the public one.
+- A commit hash in the records that this repository does not hold names, in most cases, a commit
+  of a task branch or a pull request of the private repository: what was merged is on `main`, and
+  the trail of its review is not public.
 - In the public repository pull requests are switched off, and issues are open to invited
   collaborators only. Security reports have their own channels: [SECURITY.md](SECURITY.md).
+
+Six words of the method that the records use:
+
+- **companion thread**: a conversation with Claude beside the coding session. It writes a task's
+  specification, reviews the session's plan and its pull request, and writes the documents; it
+  writes no code of the product.
+- **the Project**: the maintainer's private workspace on claude.ai in which the companion threads
+  run. It holds the originals of the reference build's documents, which are not published.
+- **qube**: a virtual machine of Qubes OS, the system of the maintainer's workstation. The "dev
+  qube" holds the clone of the repository and reaches the box.
+- **closing packet**: the docs pull request with which a companion thread ends its task: the
+  review, the decisions, the rewritten `docs/STATUS.md` and the next task's handoff.
+- **quick-add**: a small docs pull request for an input that arrived after a packet.
+- **the look**: one comparison per task of the number that the task exists to produce with the
+  expectation that was written down before the run. "Max's look" is the maintainer's own
+  inspection of a result, of a page in the browser or of a file.
 
 ## Repository map
 

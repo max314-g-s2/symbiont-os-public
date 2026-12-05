@@ -1,0 +1,38 @@
+The third P1 thread's own reads around the third push, 2026-12-03 (UTC), and after a pause on 2026-12-05. Read-only. The
+public repository by git over anonymous HTTPS; the private one by git and by gh api (REST) with the session's access.
+
+2026-12-03 07:13:50  before the push
+  private repository, git ls-remote: HEAD and refs/heads/main at e00317409434fbee654bace36e14704c46e90168; 38 pull refs
+  the merge commit e003174: parent 16ddc00fa568d087aad126a6932ba634424b7f66, tree 83ce3107cf766b5ab1f6bf7a6357c11f81e2a87b,
+    committed 2026-12-03T07:06:57+00:00; 39 commits on main in the thread's clone, which is not shallow
+  public repository, git ls-remote: HEAD and refs/heads/main at 16ddc00fa568d087aad126a6932ba634424b7f66, and no other ref
+
+2026-12-03 07:31:05  after Max's push
+  public repository, git ls-remote: HEAD and refs/heads/main at e00317409434fbee654bace36e14704c46e90168, and no other ref
+
+2026-12-03 07:31:21  a fresh clone of the public repository, whole
+  not shallow; refs: refs/heads/main at e003174; head tree 83ce3107cf766b5ab1f6bf7a6357c11f81e2a87b, parent 16ddc00
+  commits: 39, identical in name and order to git rev-list of the private main at e003174
+  objects reachable from the head: 3368 (39 commits, 475 trees, 2854 blobs); each by name in the private clone, none
+    missing and none more; git fsck --full: exit code 0, no line
+
+2026-12-03 07:31:38  one try over REST, without the Claude GitHub app on that repository (D158)
+  gh api repos/max314-g-s2/symbiont-os-public, its git/refs, its private-vulnerability-reporting, its pulls and the check
+    runs of its head: each refused with HTTP 403, "GitHub access to this repository is not enabled for this session"
+  so the thread did not read back: the visibility, the settings, the check runs. The public repository was not added to the
+    session. Max's read without credentials in max_third_push_terminal.txt (the public page 200, the private page 404) is
+    the evidence for the visibility.
+
+2026-12-03, the private repository over REST
+  pull request 38: head docs/P1-second-thread-interim-packet at 70035bf8cd18094d993a82fb3686b307805a1ccd, whose tree is
+    83ce3107, the tree of the merge commit; merged at 2026-12-03T07:06:58Z as e003174; no session line in its message
+  check runs on e003174: 144077074164 "gitleaks (full history)" and 144077073777 "shellcheck, ruff, pytest, compose",
+    both completed with success; open pull requests: 0
+
+2026-12-05 01:08:08  after a pause of the thread
+  private main and the public main both at e00317409434fbee654bace36e14704c46e90168; 38 pull refs; nothing moved
+
+Not read by this thread, and why
+  the public repository's pages on github.com: two fetches of docs/decision_log.md's page were refused by a rate limit, and
+    one request from the workspace's shell with HTTP 403 by the session's proxy. Whether GitHub shows that file, 503629 bytes
+    at e003174, as rendered Markdown is not verified.

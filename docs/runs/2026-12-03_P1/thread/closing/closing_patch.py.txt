@@ -1,0 +1,288 @@
+#!/usr/bin/env python3
+"""P1, third thread, closing packet: guarded edits of existing files. Every anchor must match exactly once, or
+nothing is written. The new files of the packet are not made here. Usage: closing_patch.py <clone>"""
+import pathlib
+import re
+import sys
+
+root = pathlib.Path(sys.argv[1])
+edits = {}
+
+
+def get(path):
+    return edits.get(path) or (root / path).read_text()
+
+
+def sub(path, old, new):
+    text = get(path)
+    n = text.count(old)
+    if n != 1:
+        sys.exit("STOP: %s: an anchor matches %d times: %r" % (path, n, old[:70]))
+    edits[path] = text.replace(old, new)
+
+
+def line(path, start, new, where="replace"):
+    lines = get(path).split("\n")
+    hits = [i for i, l in enumerate(lines) if l.startswith(start)]
+    if len(hits) != 1:
+        sys.exit("STOP: %s: a line start matches %d times: %r" % (path, len(hits), start[:70]))
+    new = (new[:-1] if new.endswith("\n") else new).split("\n")  # a text that ends in an empty line keeps it
+    if where == "after":
+        lines[hits[0] + 1:hits[0] + 1] = new
+    elif where == "before":
+        lines[hits[0]:hits[0]] = new
+    else:
+        lines[hits[0]:hits[0] + 1] = new
+    edits[path] = "\n".join(lines)
+
+
+def cell(path, start, old, new):
+    lines = get(path).split("\n")
+    hits = [i for i, l in enumerate(lines) if l.startswith(start)]
+    if len(hits) != 1 or lines[hits[0]].count(old) != 1:
+        sys.exit("STOP: %s: the row %r or its cell %r is not there once" % (path, start[:40], old[:50]))
+    lines[hits[0]] = lines[hits[0]].replace(old, new)
+    edits[path] = "\n".join(lines)
+
+
+def append(path, new):
+    text = get(path)
+    if not text.endswith("\n"):
+        sys.exit("STOP: %s does not end in a newline" % path)
+    edits[path] = text + new
+
+
+# ---- README.md: findings 9 and 10 of the fresh thread's review, by Max's word (D163) -----------------------------
+R = "README.md"
+sub(R, """\
+   on the box, [`docs/runs/2026-11-21_T05/`](docs/runs/2026-11-21_T05/); and the review of its pull
+   request, in [`docs/decision_log.md`](docs/decision_log.md) under "Companion thread T05
+   (2026-11-21): closing packet".
+""", """\
+   on the box, [`docs/runs/2026-11-21_T05/`](docs/runs/2026-11-21_T05/), where `commands.jsonl`
+   lists every command with its exit code and the sha256 of each output and `measurements.txt`
+   holds what the task measured; and the review of its pull request, in
+   [`docs/decision_log.md`](docs/decision_log.md) under "Companion thread T05 (2026-11-21):
+   closing packet".
+""")
+sub(R, """\
+- A number in brackets at the end of a commit title, such as `(#21)`, names a pull request of the
+  private repository, not anything of the public one.
+""", """\
+- A number in brackets at the end of a commit title, such as `(#21)`, names a pull request of the
+  private repository, not anything of the public one.
+- A commit hash in the records that this repository does not hold names, in most cases, a commit
+  of a task branch or a pull request of the private repository: what was merged is on `main`, and
+  the trail of its review is not public.
+""")
+line(R, "## Repository map", """\
+Six words of the method that the records use:
+
+- **companion thread**: a conversation with Claude beside the coding session. It writes a task's
+  specification, reviews the session's plan and its pull request, and writes the documents; it
+  writes no code of the product.
+- **the Project**: the maintainer's private workspace on claude.ai in which the companion threads
+  run. It holds the originals of the reference build's documents, which are not published.
+- **qube**: a virtual machine of Qubes OS, the system of the maintainer's workstation. The "dev
+  qube" holds the clone of the repository and reaches the box.
+- **closing packet**: the docs pull request with which a companion thread ends its task: the
+  review, the decisions, the rewritten `docs/STATUS.md` and the next task's handoff.
+- **quick-add**: a small docs pull request for an input that arrived after a packet.
+- **the look**: one comparison per task of the number that the task exists to produce with the
+  expectation that was written down before the run. "Max's look" is the maintainer's own
+  inspection of a result, of a page in the browser or of a file.
+
+""", where="before")
+
+# ---- the run folder of T06a: finding 11 --------------------------------------------------------------------------
+append("docs/runs/2026-11-24_T06a/thread/README.md", """\
+- Added by the third P1 companion thread on 2026-12-05, by Max's word on finding 11 of the review of 2026-12-03 (D163): one record of this run folder's ledger no longer equals its file. Line 393 of `docs/runs/2026-11-24_T06a/commands.jsonl` records the sha256 of `max-step-2.txt` at the run, `40f5fbd2c535e3e6c238ba9b05b4a2a66c39c2cc083464271c238c5ea67e213e`. The file was changed after the run, when the reference build's earlier name was replaced at the head (PRs #31 and #32 of the private repository, D135), at 3 places on its line 22 and nowhere else, and has `78b37fef631c794ef46bc5a0e0597813b9dce398f4a663c26ea4c7eb050c4e3e` since. The ledger line stays as the run wrote it, so the ledger check of `docs/qc_checklist.md` section C answers "338 equal, 1 not" for this folder. The commit `ce2f530` holds the file as the run left it.
+""")
+
+# ---- docs/reference.md: finding 12, third point; and what was read at the source -------------------------------
+F = "docs/reference.md"
+cell(F, "| k9_ram_gb |", "| Business Case and Hardware Digest §7 (photos of 2026-08-03) |",
+     "| Business Case and Hardware Digest §7 (photos of 2026-08-03); a document of the Project, not published (D14) |")
+cell(F, "| ref_build_security_layers |", "| the Project's Integration Guide v6.0 |",
+     "| the Project's Integration Guide v6.0; not published (D133, D143) |")
+cell(F, "| ref_build_nginx_settings |", "| Integration Guide v6.0, Step 14.3 (outside git) |",
+     "| Integration Guide v6.0, Step 14.3 (outside git); a document of the Project, not published (D133, D143) |")
+line(F, "| gh_repo_edit_visibility |", """\
+| github_secret_scanning_partners | what scans a public repository without a setting | secret scanning alerts for partners run by default on public repositories and public npm packages; the configuration for partner patterns cannot be changed on public repositories; a secret found is reported to its provider and is not displayed in the repository's alerts | [literature] | docs.github.com, "Secret scanning for partners" and "Secret scanning" (excerpts, accessed 2026-12-03) | it runs on `symbiont-os-public` since the switch, whatever D164 sets |
+| github_secret_scanning_user_alerts | what the repository's own setting adds | secret scanning alerts for users can be enabled on any free public repository that its owner owns, with "Secret Protection" in the repository's settings; secret scanning scans the entire Git history on all branches and reports in the repository's tab "Security and quality" | [literature] | docs.github.com, "Enabling secret scanning for your repository" and "Secret scanning" (excerpts, accessed 2026-12-03) | D164: enabled in the public repository |
+| github_push_protection | the two kinds of push protection | for a repository: disabled by default, requires Secret Protection, blocks pushes that contain secrets from reaching the repository and generates alerts for bypasses; for a user: enabled by default, specific to the account, stops its pushes of secrets to public repositories and can be disabled in the account's settings | [literature] | docs.github.com, "Push protection" and "Push protection for users" (excerpts, accessed 2026-12-03) | D164: enabled for the public repository; the account's own setting is not visible to a thread |
+| github_security_and_analysis_rest | how both are set over REST | "Update a repository" takes an object `security_and_analysis` whose members `secret_scanning` and `secret_scanning_push_protection` each carry a `status` that can be `enabled` or `disabled` | [literature] | docs.github.com, "REST API endpoints for repositories" (excerpts, accessed 2026-12-03) | D164: Max's one PATCH with its read-back; that one request takes both members is the thread's reading and was not tried by it |
+| github_dependabot_security_updates | how Dependabot's security updates work | they are automated pull requests that update dependencies with known vulnerabilities | [literature] | docs.github.com, "Dependabot security updates" (excerpt, accessed 2026-12-03) | D164: they stay disabled; pull requests are off in the public repository (D147) |
+| linkedin_post_limit | the longest post on LinkedIn | 3000 characters | [literature] | linkedin.com/help, "Post and share updates" and "Differences between posting updates and publishing articles" (excerpts, accessed 2026-12-03) | for the article of P1 (D153, D162) |
+| linkedin_article_limit | the longest article on LinkedIn | 125,000 characters | [literature] | linkedin.com/help, "Differences between posting updates and publishing articles" (excerpt, accessed 2026-12-03) | for the article of P1; the limit of an article's title was found only in members' posts and is in no row |
+""", where="after")
+
+# ---- docs/decision_log.md: D162 to D164, and the thread's section ----------------------------------------------
+L = "docs/decision_log.md"
+line(L, "- D161. ", """\
+- D162. The repository first, then the article; the article is on LinkedIn alone. Changes the order of items 10 and 11 of the P1 handoff, and settles the last sentence of its item 10 and the third choice of the expectations of 2026-12-03. Max, in the dialog answered on 2026-12-05, asked who the article's first reader is: "It is people who hire, but the article should not focus on how I work. I want them to read what I envisioned (an AI research assistant capable of NDA and classified work), the architecture, and what is still missing. They will see my methodology etc. in other posts already... - Also, this article will be written after the final push of the public repo, when the public repo has caught up with the private repo, and does not require more modifications. That means, the article / post will only be on LinkedIn, and not in any the repo!" And, asked what the thread takes as the measure of his voice: "You draft, I revise in my words. Then, we go from there. - Again, repo first! Only when the repo is ready, we will write the articel / post for LinkedIn only!" So the closing packet of P1 comes before the article and holds no word of it but this line; no draft and no copy of the article enters either repository; the article is begun after the packet's merge is pushed to the public repository. With the packet the repository's part of P1 is closed: the row P1 is set to done by its acceptance list, six of six, and T06b starts after the article (D132). What stands of the handoff's item 10 for the text itself: it claims only what `docs/STATUS.md` section 1 holds, calls the predecessor the reference build, says who writes the code and what is Max's, and carries a number only with a locator that a reader can follow. Whether its draft passes a fresh thread before it is posted, the last sentence of D153, is not ruled on anew. Status: Max's ruling; that the row is done by its acceptance list is the thread's reading, his to overrule.
+- D163. The open findings of the fresh thread's review, each closed by Max's word, in the dialogs of 2026-12-03 and 2026-12-05 (`docs/sync_addenda/2026-12-05_P1_max_inputs_15.md`). Finding 9, "Add the sentence (Recommended)": the README says what a commit hash names that the public repository does not hold. The thread's count at `e003174` stood before him: of 158 distinct hash tokens in backticks in five documents, 69 are objects of `main`'s history, 66 are commits that only the heads of the private repository's pull requests hold, and 23 are neither (`docs/runs/2026-12-03_P1/thread/closing/hash_count.out`). Finding 10, "Explain the six words (Recommended)" and "Name the two files (Recommended)": the README names the two files to open in the run folder of T05 and explains six words of the method. He did not choose the anchor on the link to the review of T05; whether GitHub renders that file is not verified. Finding 11, "Add the line (Recommended)": one dated line in `docs/runs/2026-11-24_T06a/thread/README.md` says why line 393 of that folder's ledger no longer equals its file; the ledger line stays as the run wrote it. Finding 12, third point, "Mark them (Recommended)": the locators of the rows `k9_ram_gb`, `ref_build_security_layers` and `ref_build_nginx_settings` of `docs/reference.md` say that their document is not published. Finding 12, fourth point, "Leave as it is": no file names a copyright holder; LICENSE stays the unchanged text of the Apache License 2.0, whose appendix has the holder's notice attached to the work. The thread gave no recommendation there. Finding 12, second point: the two issue templates stay for T12 (D159). With this each of the 13 findings is closed. Status: Max's rulings.
+- D164. Secret scanning and push protection are switched on in the public repository; Dependabot's security updates stay off. Settles what the second thread had seen and not decided. Read at GitHub's documentation on 2026-12-03 (the rows `github_secret_scanning_partners` to `github_dependabot_security_updates` of `docs/reference.md`): scanning for partners runs on every public repository and cannot be changed; secret scanning alerts for users are free for a public repository of its owner and scan the whole history; push protection for a repository blocks a push that contains a supported secret before it reaches the repository; push protection for a user's account is on by default for pushes to public repositories; Dependabot's security updates work by pull requests, which are off there (D147). Max, in the dialog answered on 2026-12-05: "Scanning and push protection (Recommended)". A push that GitHub blocks is a stop like a stop of the check: nothing is pushed, the output goes to the thread, and nobody bypasses the block (C25). The step was given to Max on 2026-12-05 (`docs/runs/2026-12-03_P1/thread/closing/steps_as_given.md`); its output is not in at this writing. Status: Max's ruling on the thread's recommendation.
+""", where="after")
+append(L, """\
+
+## Companion thread P1, third thread (2026-12-03 to 2026-12-05): closing packet (the third push; Max's word on the review's open findings; D162 to D164; the repository's part of P1 closed; the T06b packet refreshed)
+
+- **The merge of the second thread's interim packet**: read by this thread by git on 2026-12-03 at 07:13 UTC, and over REST: `main` at `e00317409434fbee654bace36e14704c46e90168` on `16ddc00`; its tree `83ce3107cf766b5ab1f6bf7a6357c11f81e2a87b`, equal to the tree of the head `70035bf` of PR #38; merged at 07:06:58 UTC; 39 commits; `main` the only branch; check runs 144077074164 and 144077073777 succeeded; no session line in its message (D144). The thread works in its own clone with the whole history.
+- **Max's inputs**: `docs/sync_addenda/2026-12-05_P1_max_inputs_15.md`. What moved since the second thread closed, by his word in the first dialog: "None".
+- **The third push** (`docs/runs/2026-12-03_P1/thread/push3/`), the first after the switch: the check file made with `fill_public.py.txt` for `e003174`, its body byte for byte the committed one, form `abc7cf3269959116`; on the thread's stand-in with `16ddc00` as the base: `RESULT: clean`, 1 commit and 30 objects new, the same bytes under Python 3.13.18 and 3.14.6. Max's run in the qube: `RESULT: clean`, equal to the stand-in's line for line except the three lines with the counts of his own files; the name of D155 met once, at line 816 of this log. The push line ran three times: twice GitHub refused the key after three passphrase prompts, with exit code 128, and nothing reached GitHub; by Max's word a lock key was on while he typed. The third run pushed: a fast-forward `16ddc00..e003174` of 30 objects, `push: exit code 0`, between the thread's reads of 07:13:50 and 07:31:05 UTC.
+- **The thread's read of the public repository** (`push3/thread_reads.txt`), by git over anonymous HTTPS in a fresh whole clone at 07:31 UTC: one ref, `refs/heads/main` at `e003174`; the head's tree `83ce3107`; 39 commits, identical in name and order to the private `main`; 3368 objects reachable from the head, each by name in the private clone; `git fsck` clean. Max's read without credentials: the public page 200, the private page 404. Read again on 2026-12-05 at 01:08 UTC: both heads unchanged.
+- **The look, against `docs/handoffs/expectations_2026-12-03_P1_3.md`**: the check clean with 1 commit new: met. One ref at the merged head with 39 commits: met. The public page 200 and the private one 404: met. That file has the table now, and the "After the run" lines of the two earlier expectations files of P1 are filled by this packet.
+- **Two points that the handoff had as not verified**: (1) Why the passphrase was asked three times at the second push. This push, to a repository that was not empty, asked once for the push and once for the fetch after it, and its two refused runs show three prompts of ssh for one connection. So a push opens one connection, and the extra prompt of the second push fits one mistyped entry. A reading: nobody recorded that keystroke. (2) Whether a later session reads the public repository over REST without the Claude GitHub app. This thread's session was refused with HTTP 403 at five paths. It read that repository by git alone and none of its settings, and it did not add it to its session (D158).
+- **Max's word on what the second thread left open**: the findings 9 to 12 of the review: D163. The copy of a check file among the docs of the claude.ai Project: "Delete it (Recommended)"; the thread deleted that one doc on 2026-12-03 and read the list back, 16 docs where 17 had been. It had not opened it. GitHub's secret scanning: D164.
+- **Carried out by this pull request, for D163** (the guarded patch `docs/runs/2026-12-03_P1/thread/closing/closing_patch.py.txt`): in README.md one bullet on commit hashes, the two files named in step 4 of the reader's path, and six words of the method explained in the section "How it is built"; one dated line at the end of `docs/runs/2026-11-24_T06a/thread/README.md`; three locators of `docs/reference.md`. Checked by the thread before it asked: the count of the hash tokens (`closing/hash_count.py.txt` and its output); the ledger check of qc section C over the run folder of T06a, "338 equal, 1 not" (`closing/ledger_t06a.out`); that the commit before PR #31, `ce2f530`, holds `max-step-2.txt` with the digest that the ledger records.
+- **Read at the source on 2026-12-03, as the excerpts that a web search returned from the pages themselves and not as whole pages**: five rows on GitHub's secret scanning, push protection and Dependabot's security updates, and two on LinkedIn's limits for a post and for an article, in `docs/reference.md`.
+- **Item 10, the article**: not written. D162: after the push of this packet's merge, for LinkedIn alone, outside the repository.
+- **Item 11, this packet**: the record of items 1 to 9 is in the sections "Companion thread P1" above, and that of this thread's work is here. With it: the "After the run" lines of the expectations files; the new text of the Project block, `docs/prompts/project_block_2026-12-05.md`; the T06b packet refreshed, with a section "What moved with P1" in its handoff, the first free numbers in its expectations, and in its two kick-off prompts the base and a paragraph on the public repository and on the earlier name; `docs/STATUS.md` with the timeline map; in `docs/TASKS.md` P1 done and the reason of T06b's block. The kick-off of T06b is `docs/prompts/T06b_companion.md` and then `docs/prompts/T06b_claude_code.md`, after the article.
+- **Acceptance of the handoff of 2026-11-30**: six of six for the commit that is public, `e003174`. Items 1 and 6 were met anew at the third push (`push3/max_run5.out`, `push3/thread_reads.txt`) and are met anew at every push (C25).
+- **Decisions**: D162 to D164 above. No open question and no concern was opened or closed; C25 to C27 stay open. New numbers start at D165, O28 and C28.
+- **Errata, all three threads**: the first thread's (a) to (p) stand in its quick-adds 1, 2, 3, 5, 6 and 8, its interim packet and its quick-add 10. The second thread's (a) to (e) and its two errata on D147 stand in its quick-adds 1 and 2 and its interim packet. This thread's: (a) To read the Project's doc list back after the deletion it first called the Project's search, which returned a passage of an original guide of the reference build instead of the list. The passage holds no credential, and nothing of it was repeated or written. Impact: none on any file; the list was then read with the right call. (b) Its question to Max on finding 12 named D14 and D143 as the decisions that keep the two documents out; for the Integration Guide the first of them is D133. Impact: none; the three locators name the right ones.
+- **Seen and not changed**: the index of `docs/sync_addenda/README.md` ends with the addenda of T06, and the addenda of T06a and of P1 have no line there. No pull request of P1 added a clause to the amendment log of `docs/TASKS.md`; this packet adds one, because it changes two statuses. No check searches a new commit for the earlier name of the reference build (D135); the T06b handoff says so now.
+- **Not verified**: whether GitHub renders `docs/decision_log.md`, 503629 bytes at `e003174`, as Markdown: two fetches of its page were refused by a rate limit, and one request from the workspace's shell with HTTP 403. Whether a "#N" of a commit title becomes a link in the public repository. Whether a deleted session's address stops answering (C27). The two settings of the public repository that stand on Max's word, issues for collaborators only and comments on commits off. How long GitHub's scan of the history takes after the switch of D164.
+- **Mechanics**: the session's permission check refused the thread's first request for push access to the private repository, since the kick-off asks for reading; on Max's word "Claude pushes" the thread asked again and pushed this packet's branch itself. Its commit carries `Co-Authored-By: Claude Fable 5.2`, the model that wrote it, and no session line (D144).
+- **Checked before the pull request**: @CHECKED@
+- **On the box**: nothing. **In the qube**: Max's steps of the third push, which write the check's marker file in his private folder and nothing else. **On GitHub**: the third push, and the step of D164, both by Max. **In the claude.ai Project**: one doc deleted by the thread, on Max's word.
+- **Next**: the merge of this pull request; the check with `e003174` as its base, the push and the thread's read; then the article (D162); then T06b.
+""")
+
+# ---- docs/TASKS.md: the amendment log, P1 done, the reason of T06b's block --------------------------------------
+T = "docs/TASKS.md"
+sub(T, "the row T15 loses the repository's publication, which is P1's, and pushes the release's commit to the public repository.",
+    "the row T15 loses the repository's publication, which is P1's, and pushes the release's commit to the public repository; the P1 closing packet (D162): P1 is done by its acceptance list with its row's text unchanged, and the article that its title names follows outside the repository; T06b stays blocked until the article is posted and Max's five documents are in the qube.")
+sub(T, "in_progress (items 1 to 6 of the handoff done by the first P1 thread, PRs #25 to #33 and its interim packet, D148; items 7 to 9 by the second thread, PRs #36 and #37 and its interim packet: `symbiont-os-public` is public since 2026-12-03; items 10 and 11 by a third thread from `docs/handoffs/handoff_2026-12-03_P1_3.md`, D161)",
+    "done (acceptance 6 of 6; three companion threads, PRs #25 to #38 and the closing packet; `symbiont-os-public` is public since 2026-12-03; the fresh thread's 13 findings each closed, D163; the article, item 10 of the handoff, follows the push of the closing packet's merge, for LinkedIn alone and outside the repository, D162)")
+sub(T, "blocked (it runs after P1 by Max's order of 2026-11-30, D132; the five test documents are owed by Max, outside git)",
+    "blocked (it starts after the article of P1, which follows the push of the P1 closing packet, D132 and D162; the five test documents are owed by Max, outside git)")
+
+# ---- the expectations files of P1: the lines "After the run", and the third thread's table ----------------------
+E1 = "docs/handoffs/expectations_2026-11-30_P1.md"
+line(E1, "- The look: <measured against expected", """\
+- The look: the first five rows, as the first thread measured them, stand in the table "The look so far" of `expectations_2026-12-03_P1.md`, each with the file of its value. Refs of the public repository after the first push: one, `main`, at `c50a128` with 37 commits (`docs/runs/2026-12-03_P1/thread/push/rest_read.txt`): met. The fresh thread's verdict, not predicted: for publication as it stood, with 13 findings (`docs/runs/2026-12-03_P1/thread/review/`). The task's span, not projected: from the kick-off on 2026-11-30 to the closing packet of 2026-12-05, in three threads and 15 pull requests, #25 to #38 and the packet, without the article (D162).""")
+line(E1, "- Errata on these expectations: <each wrong expectation", """\
+- Errata on these expectations: the first row expected 0 hits of the five values, and the scan found 1 object, the message of `1e12e94`, kept by D138; the fourth row's count of blobs with the earlier name was taken at `791768f` and grew with the merges (errata (d) and (e) of the first thread). The expected shape "five publication-safe files" became six (D143). The order of the handoff's items 8 to 11 changed twice by Max's rulings: the review read no draft of the article (D153), and the article follows the closing packet (D162).""")
+E2 = "docs/handoffs/expectations_2026-12-03_P1.md"
+line(E2, "- The look: <measured against expected", """\
+- The look: the table "After the second thread's run" of `expectations_2026-12-03_P1_3.md` has each row with its measured value: the check clean at each released head; one more kind of hit by value at the first run in the qube, a name under `documents/`, read and ruled before any push (D155); one ref after the first push; the settings as D147 has them, with a fourth that it had not named (D156); the verdict and the span as measured.""")
+line(E2, "- Errata on these expectations: <each wrong expectation", """\
+- Errata on these expectations: none on a number. The file lists no digest of a ledger among what the check has to allow: the ledger rule over the whole history came with the new form and found one. The handoff beside this file says of `1e12e94` "in two notations of one of the five values"; measured, it is one match of one notation. Both stand in the second thread's quick-add 1 in docs/decision_log.md.""")
+append("docs/handoffs/expectations_2026-12-03_P1_3.md", """\
+
+## After the third thread's run (filled by the third P1 thread on 2026-12-05, for its closing packet)
+
+| quantity | expected | measured | verdict |
+|---|---|---|---|
+| the check on the merge of the interim packet, with `16ddc00` as its base | `RESULT: clean`; 1 commit new | clean at `e003174`, 1 commit and 30 objects new, by Max's run in the qube (`docs/runs/2026-12-03_P1/thread/push3/max_run5.out`) | met |
+| refs of the public repository after that push | one, `main`, at the merged head; 39 commits | one, at `e003174`, 39 commits, by git in a whole clone (`push3/thread_reads.txt`) | met |
+| a read without credentials | the public repository's page answers 200 and the private one's 404 | 200 and 404, by Max's read (`push3/max_third_push_terminal.txt`) | met |
+| the article's review by a fresh thread | not predicted | not done: the article follows the closing packet (D162) | |
+| the span of items 10 and 11 | not projected | the third push within the first hour of the thread, on 2026-12-03; the closing packet on 2026-12-05, after a pause of 38.7 hours before Max's last answers; the article not begun | |
+
+The choices that were Max's: his word on the open findings and on the copy of a check file, D163 and the section of the closing packet in docs/decision_log.md; the article, D162; GitHub's secret scanning, D164. Every later release of a merge to the public repository stays his.
+""")
+
+# ---- the T06b packet, refreshed -----------------------------------------------------------------------------
+H = "docs/handoffs/handoff_2026-11-30_T06b.md"
+line(H, "## Scope", """\
+## What moved with P1 (added by the third P1 companion thread on 2026-12-05)
+
+P1 changed no code, no test, no configuration and no default: `installer/`, `verify/`, `console/`, `companion/`, `scripts/`, `.claude/`, CLAUDE.md, `bootstrap.sh`, the requirements and `ruff.toml` are as they were at `4d69bbe`, and of `.github/` one line of the issue chooser changed (D159). What is new for this task:
+
+- **Two repositories (D131).** The branch, the pull request and CI stay in the private repository, as before. `main` is public up to the commit that Max last released. What this task merges is published when he releases the merge, after the check of `docs/prompts/P1_public_push_check.md` ended clean for it, and it cannot be taken back (C25). GitHub's push protection is on in the public repository (D164): a push that it blocks is a stop.
+- **The check for a public push allows by name.** Its body knows 70 tokens by their shape, read at `6110f97`; with a base it passes over a token that a file of the public head holds. A token of a shape that this task's files bring (a UUID, a hardware address, an address outside the kept ranges, a fingerprint, the shape of a key) stops that check at the release of the merge, until a thread has read it and made a new form of the check, which needs the regression of `docs/runs/2026-12-03_P1/thread/check/` again. The thread's check of the branch before its push (D79) meets the same shapes first; what it lets through by its reading is then let through there by name.
+- **The earlier name of the reference build (D135)** is written nowhere: in no file, no commit message and no pull request body. The documents under `~/symbiont-plan` carry it. No check searches a new commit for it. The thread's check of the branch can take the name on its first line, as the five values are taken, so that its body holds none. The kick-off prompt of the code session says so since this packet.
+- **In the qube's clone** `gh` has the private repository as its default (erratum (e) of the second P1 thread), so `gh pr create` means the private one; the remote `public` has no push address.
+- **Commits**: the code session's as D36 has them; a companion thread's with the co-author line of its own model and no session line (D144).
+- **The numbers**: new decisions start at D165, open questions at O28, concerns at C28.
+- **The Project's instructions**: the new text of their block is `docs/prompts/project_block_2026-12-05.md`. Once Max has pasted it, a kick-off names no point in which the instructions are older than the decisions.
+
+""", where="before")
+sub("docs/handoffs/expectations_2026-11-30_T06b.md",
+    "On 2026-11-30, after the T06a thread's quick-add, the first free ones were D136, O28 and C26.",
+    "On 2026-11-30, after the T06a thread's quick-add, the first free ones were D136, O28 and C26; after the P1 thread's closing packet of 2026-12-05 they are D165, O28 and C28.")
+PC = "docs/prompts/T06b_companion.md"
+sub(PC, "He opens this thread before he starts the code session.",
+    "He opens this thread before he starts the code session. Refreshed by the third P1 companion thread on 2026-12-05 with one paragraph, on the public repository.")
+sub(PC, """\
+two lines and whether it fits spec section 7.1. Dates in the documents are UTC dates (D48).
+""", """\
+two lines and whether it fits spec section 7.1. Dates in the documents are UTC dates (D48).
+
+The repository is public as work in progress (D131, D132): what this task merges is published
+when I release the merge, after the check of docs/prompts/P1_public_push_check.md, and nothing
+that reaches the public repository can be taken back (C25). Read the section "What moved with
+P1" of the handoff before the plan arrives.
+""")
+PS = "docs/prompts/T06b_claude_code.md"
+sub(PS, "Max creates the branch from `main` after he has merged part 2 of the T06a thread's closing packet, and opens",
+    "Max creates the branch from `main` after the P1 thread's closing packet is merged and pushed and the article of P1 is posted (D132, D162), and opens")
+sub(PS, """\
+Act for one task, locally on branch task/T06b, created from main at its current head (the squash
+merge of the pull request "docs: T06a closing packet, part 2").
+""", """\
+Act for one task, locally on branch task/T06b, created from main at its current head (the squash
+merge of the P1 thread's closing packet, or a later docs merge that the companion thread names).
+""")
+line(PS, "Commits: small steps, each message says what changed and which test or transcript proves it,", """\
+The repository is public as work in progress (D131, D132): what you commit on this branch is
+published when Max releases its merge, and nothing that is public can be taken back (C25). The
+predecessor is called "the reference build" in everything you write; its earlier name, which
+the documents under ~/symbiont-plan carry, enters no file, no commit message and no pull request
+body (D135).
+
+""", where="before")
+
+# ---- docs/STATUS.md --------------------------------------------------------------------------------------------
+S = "docs/STATUS.md"
+sub(S, "Updated 2026-12-03 (the second P1 companion thread: its interim closing packet, with the second push, the switch to public and the handoff of a third thread).",
+    "Updated 2026-12-05 (the third P1 companion thread: the closing packet of P1, with the third push, Max's word on the open findings of the review, D162 to D164 and the T06b packet refreshed).")
+sub(S, "- `main` is at `16ddc00` (PR #37, the second P1 thread's quick-add 2) plus this docs pull request, its interim closing packet.",
+    "- `main` is at `e003174` (PR #38, the second P1 thread's interim closing packet) plus this docs pull request, the closing packet of P1.")
+line(S, "- P1 (D130 to D135): the repository opens to the public as work in progress,", """\
+- P1 (D130 to D135): the repository is open to the public as work in progress, as a second repository, `symbiont-os-public` (D139), which receives `main` alone by Max's push after a merge that he releases; `max314-g-s2/symbiont-os` stays private, keeps its name and stays the place of all work (D131). Three companion threads did it, without a code session. The first did items 1 to 6 of `docs/handoffs/handoff_2026-11-30_P1.md` (PRs #25 to #35): the old build's values collected, `main`'s whole history searched by value and by shape, six publication-safe documents under `docs/reference-build-documents/` (D133, D136, D143, D146), the earlier name replaced at the head (D135), the README by state (D147). The second did items 7 to 9 (PRs #36 to #38): the check `docs/prompts/P1_public_push_check.md` with its push line (D154, D155), the public repository with its settings, two pushes, the review by a fresh thread, the switch. The third did the third push, took Max's word on the review's open findings and wrote this packet. The row's acceptance list is met, six of six, and with this packet the repository's part of P1 is closed (D162).""")
+line(S, "- The publication: `max314-g-s2/symbiont-os-public` is public since 2026-12-03,", """\
+- The publication: `max314-g-s2/symbiont-os-public` is public since 2026-12-03, switched by Max between 06:55:14 and 06:57:40 UTC, and holds `main` at `e003174` with one ref and nothing else, 39 commits, by the third thread's read by git in a whole clone on 2026-12-03 and again on 2026-12-05 (`docs/runs/2026-12-03_P1/thread/push3/`). Three pushes so far, each after the check had ended clean for the released commit: `c50a128` while that repository was private, `16ddc00` before the switch, `e003174` after it. The merge of this pull request is not pushed there yet. Every push is a publication at once (C25). A fresh thread reviewed the repository at `c50a128` before the switch and would make it public as it stood; each of its 13 findings is closed (`docs/runs/2026-12-03_P1/thread/review/`, D158 to D160, D163).
+- The article, item 10 of the P1 handoff, is not written. By Max's ruling of 2026-12-05 it is written after the push of this packet's merge, when the public repository has caught up with the private one, for LinkedIn alone; no draft and no copy of it enters a repository (D162). Its first reader is people who hire; its subject is what Max envisioned, the architecture and what is still missing.""")
+sub(S, "Seen and not decided: GitHub's secret scanning reads 'disabled' there.",
+    "Secret scanning and push protection are switched on there by Max's step of 2026-12-05, whose output is owed (D164); Dependabot's security updates stay off. A thread's session without the Claude GitHub app is refused over REST there: it reads that repository by git, and none of its settings.")
+line(S, "- Open from the fresh thread's review, put to Max,", """\
+- The review's findings 9 to 12, by Max's word (D163), carried out by this pull request: the README says what a commit hash names that the public repository does not hold, names the two files to open in the run folder of T05 and explains six words of the method; a dated line in `docs/runs/2026-11-24_T06a/thread/README.md` says why one record of that ledger no longer equals its file; three rows of `docs/reference.md` say that their document is not published. Left as they are: the licence, which names no holder, and the two issue templates, which stay for T12 (D159). Not verified: whether GitHub renders `docs/decision_log.md` as Markdown; the README's link to the review of T05 names its heading and has no anchor.""")
+text = get(S)
+m = re.search(r"## 2\. Next step \(in order\)\n\n(.*?)\n\n## 3\. Blockers", text, re.S)
+if not m or text.count("## 2. Next step (in order)") != 1:
+    sys.exit("STOP: section 2 of the status file not found once")
+old_steps = m.group(1).split("\n")
+t06b = [l for l in old_steps if l.startswith("4. Then T06b:")]
+if len(t06b) != 1 or len(old_steps) != 5:
+    sys.exit("STOP: section 2 of the status file is not the five steps the second thread wrote")
+new_steps = [
+    "1. Max: the merge of this docs pull request.",
+    "2. The push of that merge to the public repository: the check of `docs/prompts/P1_public_push_check.md` with `e003174` as its base, by Max in the qube with the check file that the third P1 thread makes and tests; the push line; the thread's read by git. With it the public repository has caught up with the private one.",
+    "3. The article, with the third P1 thread or a thread that Max opens for it: for LinkedIn alone, outside the repository (D162).",
+    t06b[0],
+    "5. Then T06c, T07 and T08, in that order.",
+]
+edits[S] = text.replace(m.group(1), "\n".join(new_steps))
+sub(S, "- T06b waits for P1, by Max's order (D132), and for the five Library test documents, which are owed.",
+    "- T06b waits for the article of P1, by Max's order (D132, D162), and for the five Library test documents, which are owed.")
+line(S, "- For P1, third thread:", """\
+- For P1: the output of his step for secret scanning and push protection (D164); the merge of this pull request, his run of the check and the push; then the article's text with the thread, for LinkedIn alone (D162), and his word on whether its draft passes a fresh thread before it is posted (the last sentence of D153). His to paste: the new text of the Project block, `docs/prompts/project_block_2026-12-05.md`.""")
+sub(S, "D161, and points 2 to 4 of D134;", "D161, the last sentence of D162, and points 2 to 4 of D134;")
+sub(S, "by the second P1 thread's run under CPython 3.13.18 with the pinned tools, and before that on the head of PR #37, whose tree is the tree of `main` at `16ddc00`;",
+    "by the third P1 thread's run under CPython 3.13.18 with the pinned tools, and before that at `e003174`;")
+sub(S, "CI on `16ddc00`: both jobs succeeded.", "CI on `e003174`: both jobs succeeded.")
+sub(S, "| second P1 thread + Max (the default repository of `gh`, the run of the check and the push, the switch with its steps, two answers, the merge) | this pull request | | |",
+    "| second P1 thread + Max (the default repository of `gh`, the run of the check and the push, the switch with its steps, two answers, the merge) | done (PR #38) | 12-03 | |")
+line(S, "| P1, items 10 and 11 |", """\
+| P1, the third push | the push of the second thread's interim packet to the public repository, the first after the switch; the thread's read of it | third P1 thread + Max (his values, the run of the check, three runs of the push line) | done: between the thread's reads of 07:13 and 07:31 UTC; it was not projected | 12-03 | |
+| docs PR | the closing packet of P1: the third push, Max's word on the review's open findings (D163), the article after the repository (D162), secret scanning and push protection (D164), the new text of the Project block, the T06b packet refreshed | third P1 thread + Max (eleven answers in three dialogs, one step on GitHub, the merge) | this pull request | | |
+| P1, the push of the closing packet | the check with `e003174` as its base, the push, the thread's read; the public repository has then caught up with the private one | third P1 thread + Max (the run of the check, the push) | not projected; the third push took under one hour | | **next** |
+| P1, the article | for LinkedIn alone, after that push and outside the repository (D162) | Max + a thread | not projected: the first of its kind, with no measured span | | |""")
+
+for path, text in edits.items():
+    (root / path).write_text(text)
+    print("written:", path)
